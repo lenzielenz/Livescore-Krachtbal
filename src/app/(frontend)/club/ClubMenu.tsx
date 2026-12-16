@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { BuitenWerkplatform } from '@/components/fed-shell/BuitenWerkplatform'
 import { verborgenInDemo } from '@/lib/omgeving'
 
 // De indeling van "Mijn club": vijf vaste plekken in een tabbalk, zodat niet alles onder elkaar staat.
@@ -9,13 +10,17 @@ import { verborgenInDemo } from '@/lib/omgeving'
 //   Geld        — boetes, facturen, scheidsrechterskosten                     (clubstaf)
 //   Meer        — statistieken, schermen, pronostiek, referendum, inschrijving
 // Elke tegel staat op precies één plek. Wat enkel de clubstaf aangaat, ziet een coach niet.
+//
+// Wie het clubplatform krijgt (clubstaf, coach, trainer: lib/club-nav.ts), heeft al die luiken in de
+// zijbalk; de tabbalk en de tegels trekken zich dan terug (BuitenWerkplatform). Elke tegel moet daarom
+// ook in CLUB_NAV staan — de test in tests/unit/club-nav.unit.spec.ts bewaakt dat.
 
 export type ClubTab = 'overzicht' | 'wedstrijden' | 'leden' | 'geld' | 'meer'
 export const CLUB_TABS: ClubTab[] = ['overzicht', 'wedstrijden', 'leden', 'geld', 'meer']
 
 type Tegel = { href: string; icoon: string; label: string; tab: Exclude<ClubTab, 'overzicht'>; staf?: boolean; beheerder?: boolean }
 
-const TEGELS: Tegel[] = [
+export const TEGELS: Tegel[] = [
   { tab: 'wedstrijden', href: '/wedstrijdbladen', icoon: '📄', label: 'Wedstrijdbladen' },
   { tab: 'leden', href: '/club/leden', icoon: '🪪', label: 'Leden — wie mag spelen', staf: true },
   { tab: 'leden', href: '/beheer/spelers', icoon: '➕', label: 'Speler toevoegen', staf: true },
@@ -50,17 +55,19 @@ export function zichtbareTabs(staf: boolean): ClubTab[] {
 /** De tabbalk bovenaan "Mijn club". `tellers` zet een bolletje met een getal achter een tab (iets te doen). */
 export function ClubTabs({ actief, staf, tellers = {} }: { actief: ClubTab; staf: boolean; tellers?: Partial<Record<ClubTab, number>> }) {
   return (
-    <nav className="ctabs" aria-label="Onderdelen van je club">
-      {zichtbareTabs(staf).map((t) => (
-        <Link key={t} href={t === 'overzicht' ? '/club' : `/club?tab=${t}`} className={`ctab${t === actief ? ' actief' : ''}`} aria-current={t === actief ? 'page' : undefined}>
-          <span className="ctab-icoon" aria-hidden>
-            {LABEL[t].icoon}
-          </span>
-          <span className="ctab-tekst">{LABEL[t].tekst}</span>
-          {tellers[t] ? <span className="ctab-teller">{tellers[t]}</span> : null}
-        </Link>
-      ))}
-    </nav>
+    <BuitenWerkplatform>
+      <nav className="ctabs" aria-label="Onderdelen van je club">
+        {zichtbareTabs(staf).map((t) => (
+          <Link key={t} href={t === 'overzicht' ? '/club' : `/club?tab=${t}`} className={`ctab${t === actief ? ' actief' : ''}`} aria-current={t === actief ? 'page' : undefined}>
+            <span className="ctab-icoon" aria-hidden>
+              {LABEL[t].icoon}
+            </span>
+            <span className="ctab-tekst">{LABEL[t].tekst}</span>
+            {tellers[t] ? <span className="ctab-teller">{tellers[t]}</span> : null}
+          </Link>
+        ))}
+      </nav>
+    </BuitenWerkplatform>
   )
 }
 
@@ -69,18 +76,20 @@ export function ClubTegels({ tab, staf, beheerder, titel }: { tab: Exclude<ClubT
   const tegels = TEGELS.filter((t) => t.tab === tab && (!t.staf || staf) && (!t.beheerder || beheerder) && !verborgenInDemo(t.href))
   if (!tegels.length) return null
   return (
-    <section className="cmenu">
-      {titel && <h2 className="cmenu-titel">{titel}</h2>}
-      <div className="cmenu-raster">
-        {tegels.map((t) => (
-          <Link key={t.href} href={t.href} className="cmenu-tegel">
-            <span className="cmenu-icoon" aria-hidden>
-              {t.icoon}
-            </span>
-            <span className="cmenu-label">{t.label}</span>
-          </Link>
-        ))}
-      </div>
-    </section>
+    <BuitenWerkplatform>
+      <section className="cmenu">
+        {titel && <h2 className="cmenu-titel">{titel}</h2>}
+        <div className="cmenu-raster">
+          {tegels.map((t) => (
+            <Link key={t.href} href={t.href} className="cmenu-tegel">
+              <span className="cmenu-icoon" aria-hidden>
+                {t.icoon}
+              </span>
+              <span className="cmenu-label">{t.label}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </BuitenWerkplatform>
   )
 }

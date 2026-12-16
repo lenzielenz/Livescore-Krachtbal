@@ -6,7 +6,7 @@ import { getAuthUser } from '@/lib/auth-user'
 import { draaiboek } from '@/lib/demoruimte/draaiboek'
 import { demoWedstrijden } from '@/lib/demoruimte/klaarzetten'
 import { DEMO_ROLLEN } from '@/lib/demoruimte/rollen'
-import { codeNodig, demoToegang, TOEGANG_COOKIE } from '@/lib/demoruimte/toegang'
+import { beheerNodig, codeNodig, demoToegang, TOEGANG_COOKIE } from '@/lib/demoruimte/toegang'
 import { isDemoOmgeving } from '@/lib/omgeving'
 import { getPayloadClient } from '@/lib/payload-client'
 import { CodeInvoer, Klaarzetten, ReferendumReset, RolKiezer } from './DemoBediening'
@@ -55,6 +55,15 @@ export default async function DemoruimtePage() {
   const payload = await getPayloadClient()
   const ids = await demoWedstrijden(payload).catch(() => ({ hoofd: null, dames: null, live: null, afgelopen: null, afgelast: null }))
   const klaar = ids.hoofd != null
+  // Staat de demowereld er nog (van een vorige dag)? Dan kan je er gewoon in verder werken; enkel de
+  // draaiboekstappen naar de wedstrijden van 'vandaag' vragen opnieuw klaarzetten.
+  const wereld =
+    klaar ||
+    (await payload
+      .find({ collection: 'teams', where: { name: { equals: 'Sint-Michiels Heren' } }, limit: 1, depth: 0, overrideAccess: true })
+      .then((r) => r.totalDocs > 0)
+      .catch(() => false))
+  const beheer = beheerNodig()
   const me = await getAuthUser().catch(() => null)
   const huidig = DEMO_ROLLEN.find((r) => String((me as { email?: unknown } | null)?.email ?? '') === `demo-${r.sleutel}@demo.krachtbal.be`)?.sleutel ?? null
   const icoon = (rol: string) => DEMO_ROLLEN.find((r) => r.sleutel === rol)?.icoon ?? '👤'
@@ -71,10 +80,17 @@ export default async function DemoruimtePage() {
               draaiboek.
             </p>
           </div>
-          <Klaarzetten klaar={klaar} />
+          <Klaarzetten klaar={wereld} beheer={beheer} />
         </header>
 
-        {!klaar && <p className="dr-melding">Er staat nog geen demo klaar (of ze is van een andere dag). Zet ze eerst klaar — liefst vlak voor de presentatie, dan staan de wedstrijden van vandaag juist.</p>}
+        {!wereld && <p className="dr-melding">Er staat nog geen demo klaar. Zet ze eerst klaar — liefst vlak voor de presentatie, dan staan de wedstrijden van vandaag juist.</p>}
+        {wereld && !klaar && (
+          <p className="dr-melding">
+            {beheer
+              ? 'De proefomgeving staat klaar: kies hieronder wie je bent en werk gewoon verder — alles wat je doet, blijft bewaard. De stappen van het draaiboek naar de wedstrijden van "vandaag" werken pas als de beheerder de wereld opnieuw klaarzet.'
+              : 'De demo is van een andere dag: je kan er gewoon in verder werken. Voor een presentatie zet je ze best opnieuw klaar, dan staan de wedstrijden van vandaag juist.'}
+          </p>
+        )}
 
         <section className="dr-blok">
           <h2>Wie ben je?</h2>
@@ -96,7 +112,7 @@ export default async function DemoruimtePage() {
                   <DemoStapKnop key={s.tekst} rol={s.rol} href={klaar ? s.href : null} icoon={icoon(s.rol)} tekst={`${s.tekst} · als ${label(s.rol)}`} />
                 ))}
               </div>
-              {h.sleutel === 'referendum' && klaar && <ReferendumReset />}
+              {h.sleutel === 'referendum' && wereld && <ReferendumReset beheer={beheer} />}
             </li>
           ))}
         </ol>

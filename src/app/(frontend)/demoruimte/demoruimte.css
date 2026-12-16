@@ -30,6 +30,7 @@
 .dr-stap-pijl { font-weight: 800; color: #7c5cff; }
 .dr-code { display: grid; gap: 10px; max-width: 360px; }
 .dr-code input { min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 0 12px; font-size: 1rem; }
+.dr-beheercode { min-height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 0 12px; font-size: 0.95rem; }
 .dr-voet { color: var(--dim); font-size: 0.8rem; }
 @media (max-width: 520px) {
   .dr-hoofdstukken { grid-template-columns: 1fr; }

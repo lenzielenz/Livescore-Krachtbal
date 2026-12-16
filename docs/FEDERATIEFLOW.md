@@ -26,6 +26,24 @@ federatie- of adminaccount, of een account van een andere club, wordt nooit over
 Eén bron: `src/lib/club-functies.ts`. De functie die iemand zelf op zijn profiel kiest, geeft
 nergens rechten.
 
+### Het clubplatform (zijbalk)
+
+Wie clubstaf is (beheerder of medewerker) of een ploegfunctie heeft (coach, trainer,
+jeugdverantwoordelijke), werkt in hetzelfde werkplatform als de federatie (§6): een vaste zijbalk
+links met de clubnaam bovenaan, een topbalk met kruimel, zoeken (**Ctrl+K**), meldingen en
+het accountmenu. De groepen: **Wedstrijden** (komende wedstrijden, bladen, inschrijving),
+**Leden & ploegen** (leden, lid toevoegen, ploegen, coaches & trainers, uitleningen, blessures),
+**Training**, **Geld** (wat open staat, facturen, boetes & SR-kosten) en **Club & supporters**
+(statistieken, schermen, pronostiek, Instagram, referendum). Naast Leden, Blessures, Boetes en
+Facturen staat hoeveel er te doen is (`/api/club/taken`, enkel voor de staf).
+
+Wie wat ziet, volgt de tabel hierboven: een coach ziet geen leden en geen geld, enkel de beheerder
+ziet *Coaches & trainers*. Een gewoon lid of speler krijgt geen zijbalk. Binnen het platform
+trekken de tabbalk en de tegels van "Mijn club" zich terug (de zijbalk heeft ze al); daarbuiten
+blijven ze. Code: `src/lib/club-nav.ts` (`CLUB_NAV` = enige bron, de test bewaakt dat elke tegel
+erin staat), `src/lib/club-taken.ts`, poort `components/fed-shell/FedShellGate.tsx` in de layouts
+van `club`, `lid`, `opstelling`, `meldingen` en de federatieluiken.
+
 ## 3. Spelers registreren — club, dan federatie
 
 1. Club, `/club/leden`: naam, voornaam, geboortedatum, geslacht, speler of gewoon lid, datum van de
