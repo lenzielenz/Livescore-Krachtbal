@@ -18,7 +18,8 @@ import { verplaatsingAanvragen, verplaatsingBeantwoorden } from '../verplaatsing
 import { klachtIndienen } from '../klacht'
 import { demoHandtekening } from './handtekening'
 import { demoReferendumKlaarzetten } from './referendum'
-import { DEMO_ROLLEN, demoEmail, isDemoAccount } from './rollen'
+import { DEMO_ROLLEN, demoEmail, isDemoAccount, isTesterAccount } from './rollen'
+import { testersHerkoppelen, testersOnthouden } from './testers'
 
 // De demowereld (zie docs/DEMORUIMTE.md): wist de demodatabank en zet een volledige, geloofwaardige
 // competitie klaar, met wedstrijden in elke fase van de wedstrijddag. Alles wat een rol "doet",
@@ -50,7 +51,8 @@ const NOOIT_WISSEN = new Set(['users', 'payload-preferences', 'payload-locked-do
 
 async function lijktDemo(payload: Payload): Promise<string | null> {
   const users = await payload.find({ collection: 'users', depth: 0, limit: 200, pagination: false, overrideAccess: true })
-  const echt = users.docs.filter((u) => !isDemoAccount(u.email))
+  // Demo-accounts en eigen testaccounts (…@proef.krachtbal.be) tellen niet als "echt".
+  const echt = users.docs.filter((u) => !isDemoAccount(u.email) && !isTesterAccount(u.email))
   const spelers = await payload.count({ collection: 'players', overrideAccess: true })
   if (echt.length > 5 || spelers.totalDocs > 600) {
     return `Deze databank lijkt geen demodatabank (${echt.length} echte accounts, ${spelers.totalDocs} spelers). Er is niets gewist.`
@@ -138,6 +140,8 @@ export async function demoKlaarzetten(payload: Payload, opties: { forceer?: bool
   if (twijfel) return { ok: false, stappen, fout: twijfel, duurMs: Date.now() - begin }
 
   try {
+    // De eigen testaccounts blijven; onthoud bij welke club/ploeg/scheidsrechter ze hoorden.
+    const testers = await testersOnthouden(payload)
     await wissen(payload)
     stap('Demodatabank leeggemaakt')
     const random = rng(20261020)
@@ -582,6 +586,9 @@ export async function demoKlaarzetten(payload: Payload, opties: { forceer?: bool
 
     // ── Referendum: open stemronde, de demo-speler mag stemmen ─────────────────────────────────
     stap(await demoReferendumKlaarzetten(payload))
+
+    // ── Eigen testaccounts terug aan hun club ──────────────────────────────────────────────────
+    if (testers.length > 0) stap(`${await testersHerkoppelen(payload, testers)} eigen testaccounts behouden en opnieuw gekoppeld`)
 
     return { ok: true, stappen, duurMs: Date.now() - begin }
   } catch (e) {

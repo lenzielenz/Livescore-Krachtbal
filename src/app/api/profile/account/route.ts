@@ -2,6 +2,7 @@ import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 
 import { hasRole, isFederationLevel, userClubId } from '@/lib/access'
+import { heeftBlijvendeStukken, persoonlijkeBijzakenWissen } from '@/lib/account-opruimen'
 import { getPayloadClient } from '@/lib/payload-client'
 import { LOGO_OFFSET_RANGE, LOGO_ZOOM_MAX, LOGO_ZOOM_MIN } from '@/lib/logo-fit'
 import { POSITION_VALUES } from '@/lib/positions'
@@ -179,9 +180,17 @@ export async function DELETE(req: Request) {
     }
   }
 
-  // Persoonlijke bijzaken die niets met het wedstrijdverslag te maken hebben: expliciet weg.
-  await payload.delete({ collection: 'push-subscriptions', where: { user: { equals: userId } }, overrideAccess: true }).catch(() => {})
-  await payload.delete({ collection: 'match-mvp-votes', where: { user: { equals: userId } }, overrideAccess: true }).catch(() => {})
+  // Een ondertekend scheidsrechtersrapport blijft bij de wedstrijd; zo'n account kan niet zomaar weg.
+  if (await heeftBlijvendeStukken(payload, userId)) {
+    return NextResponse.json(
+      { error: 'Je schreef scheidsrechtersrapporten; die horen bij de wedstrijd en blijven bewaard. Vraag de federatie om je account te verwijderen.' },
+      { status: 409 },
+    )
+  }
+
+  // Persoonlijke bijzaken die niets met het wedstrijdverslag te maken hebben: expliciet weg. Meldingen en
+  // functierechten MOETEN mee, anders weigert de databank het verwijderen (lib/account-opruimen.ts).
+  await persoonlijkeBijzakenWissen(payload, userId)
   const photoId = (user as { photo?: unknown }).photo
   const photoRel = photoId && typeof photoId === 'object' ? (photoId as { id?: number }).id : photoId
   if (typeof photoRel === 'number') {

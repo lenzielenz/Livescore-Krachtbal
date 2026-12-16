@@ -157,11 +157,10 @@ describe('club-nav: tellers en zoeken', () => {
 describe('club-nav: de demo', () => {
   afterEach(() => vi.unstubAllEnvs())
 
-  it('in de demo verdwijnt enkel het trainingsluik (dat de demo bewust verbergt), de rest blijft', () => {
+  it('in de demo (ook proefomgeving) blijft alles staan, ook het trainingsluik voor trainers', () => {
     vi.stubEnv('PLATFORM_OMGEVING', 'demo')
-    const training = CLUB_NAV.find((g) => g.key === 'training')!.items.map((i) => i.key)
     const groepen = clubNavVoor(clubShellRechten(beheerder)!)
-    expect(groepen.map((g) => g.key)).not.toContain('training')
-    expect(groepen.flatMap((g) => g.items.map((i) => i.key))).toEqual(alleItems.map((i) => i.key).filter((k) => !training.includes(k)))
+    expect(groepen.map((g) => g.key)).toContain('training')
+    expect(groepen.flatMap((g) => g.items.map((i) => i.key))).toEqual(alleItems.map((i) => i.key))
   })
 })

@@ -15,7 +15,7 @@ export async function wisselRol(rol: string, naar?: string | null): Promise<stri
 }
 
 /** Het keuzemenu in de demoband: "kijk als …" vanop elke pagina. */
-export function DemoRolWissel({ huidig }: { huidig: string | null }) {
+export function DemoRolWissel({ huidig, eigen = null }: { huidig: string | null; eigen?: string | null }) {
   const [bezig, setBezig] = useState(false)
   return (
     <select
@@ -24,6 +24,7 @@ export function DemoRolWissel({ huidig }: { huidig: string | null }) {
       value={huidig ?? 'publiek'}
       disabled={bezig}
       onChange={async (e) => {
+        if (e.target.value === 'eigen') return
         setBezig(true)
         const fout = await wisselRol(e.target.value)
         if (fout) {
@@ -32,6 +33,7 @@ export function DemoRolWissel({ huidig }: { huidig: string | null }) {
         }
       }}
     >
+      {eigen && <option value="eigen">🙋 Jij: {eigen}</option>}
       <option value="publiek">👤 Niet ingelogd</option>
       {DEMO_ROLLEN.map((r) => (
         <option key={r.sleutel} value={r.sleutel}>

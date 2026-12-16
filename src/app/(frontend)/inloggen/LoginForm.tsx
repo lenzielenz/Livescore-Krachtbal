@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 
+import { loginNaarEmail } from '@/lib/demoruimte/rollen'
 import { clearNavAuth } from '@/lib/nav-auth-cache'
+import { isDemoOmgeving } from '@/lib/omgeving'
 
 // Gebrande frontend-login: logt in via Payload's REST-auth en stuurt door naar
 // de wedstrijden. Werkt voor elk account (supporter, club, scheidsrechter, admin).
@@ -19,6 +21,8 @@ export function LoginForm() {
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // In de proefomgeving loggen testers in met hun loginnaam (zonder @): die hoort bij …@proef.krachtbal.be.
+  const proef = isDemoOmgeving()
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -29,7 +33,7 @@ export function LoginForm() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: proef && !email.includes('@') ? (loginNaarEmail(email) ?? email) : email, password }),
       })
       if (res.ok) {
         // Verse rol-staat afdwingen zodat de navigatie meteen de juiste menu-items toont.
@@ -49,8 +53,16 @@ export function LoginForm() {
   return (
     <form className="login-form" onSubmit={submit}>
       <label className="login-label">
-        E-mail
-        <input className="login-input" type="email" autoComplete="username" placeholder="naam@voorbeeld.be" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        {proef ? 'Loginnaam of e-mail' : 'E-mail'}
+        <input
+          className="login-input"
+          type={proef ? 'text' : 'email'}
+          autoComplete="username"
+          placeholder={proef ? 'bv. jan.sintmichiels' : 'naam@voorbeeld.be'}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
       </label>
       <label className="login-label">
         Wachtwoord
@@ -64,7 +76,15 @@ export function LoginForm() {
         <Link href="/wachtwoord-vergeten">Wachtwoord vergeten?</Link>
       </p>
       <p className="login-foot">
-        Nog geen account? <Link href="/registreren">Registreren</Link>
+        {proef ? (
+          <>
+            Nog geen testaccount? <Link href="/demoruimte#eigen-account">Maak je eigen account</Link>
+          </>
+        ) : (
+          <>
+            Nog geen account? <Link href="/registreren">Registreren</Link>
+          </>
+        )}
       </p>
     </form>
   )

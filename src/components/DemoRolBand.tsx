@@ -17,7 +17,8 @@ export async function DemoRolBand() {
       </span>
       <span className="demo-band-acties">
         <span className="demo-band-als">Kijk als</span>
-        <DemoRolWissel huidig={rol?.sleutel ?? (me ? null : 'publiek')} />
+        {/* Ingelogd met een eigen (test)account? Dan staat jouw naam in de keuze, niet "Niet ingelogd". */}
+        <DemoRolWissel huidig={rol?.sleutel ?? (me ? 'eigen' : 'publiek')} eigen={me && !rol ? String((me as { name?: unknown }).name || email) : null} />
         <Link href="/demoruimte" className="test-omgeving-link">
           📖 Draaiboek
         </Link>
