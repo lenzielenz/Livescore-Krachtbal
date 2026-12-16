@@ -41,3 +41,25 @@
 .dr-knop-klein { min-height: 42px; padding: 0 16px; font-size: 0.92rem; background: color-mix(in srgb, #6a4bec 70%, var(--panel)); }
 .dr-reset-ok { color: #2ec27e; font-weight: 600; font-size: 0.88rem; }
 .dr-reset-fout { color: #ff8a8a; font-weight: 600; font-size: 0.88rem; }
+/* Je eigen account (proefomgeving) */
+.dr-eigen { display: grid; gap: 14px; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); }
+.dr-eigen-rollen { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.dr-eigen-rol { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.dr-eigen-rol input { position: absolute; opacity: 0; pointer-events: none; }
+.dr-eigen-rol span { color: var(--dim); font-size: 0.8rem; }
+.dr-eigen-rol.aan { border-color: #7c5cff; box-shadow: 0 0 0 2px #7c5cff; }
+.dr-eigen-rol:focus-within { outline: 2px solid #7c5cff; outline-offset: 2px; }
+.dr-eigen-velden { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.dr-eigen-velden label { display: grid; gap: 4px; font-weight: 600; font-size: 0.88rem; }
+.dr-eigen-velden input, .dr-eigen-velden select { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 0 10px; font-size: 0.95rem; font-weight: 400; }
+.dr-eigen-tip { margin: 0; color: var(--dim); font-size: 0.82rem; }
+.dr-eigen .dr-knop { justify-self: start; }
+.dr-eigen-klaar { display: grid; gap: 10px; padding: 16px 18px; border-radius: 16px; border: 1px solid #2ec27e; background: color-mix(in srgb, #2ec27e 10%, var(--panel)); }
+.dr-eigen-klaar p { margin: 0; }
+.dr-knop-link { display: inline-grid; place-items: center; justify-self: start; text-decoration: none; }
+.dr-eigen-kop { margin: 18px 0 8px; font-size: 0.98rem; }
+.dr-testers { overflow-x: auto; }
+.dr-testers table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.dr-testers th, .dr-testers td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+.dr-testers th { color: var(--dim); font-weight: 600; font-size: 0.78rem; }
+.dr-weg { border: 1px solid var(--line); background: transparent; color: #e0533d; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 0.8rem; }

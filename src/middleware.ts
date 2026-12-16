@@ -46,7 +46,7 @@ export function middleware(req: NextRequest) {
   if (pad === '/admin/forgot') {
     return NextResponse.redirect(new URL('/wachtwoord-vergeten', req.url))
   }
-  // Demoruimte: het virtuele stadion en het trainingsluik horen niet bij de voorstelling.
+  // Demoruimte: het virtuele stadion hoort niet bij de voorstelling (lib/omgeving.ts, DEMO_VERBORGEN).
   if (verborgenInDemo(pad)) {
     return NextResponse.redirect(new URL('/demoruimte', req.url))
   }

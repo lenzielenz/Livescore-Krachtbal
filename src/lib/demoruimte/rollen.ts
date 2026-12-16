@@ -28,3 +28,40 @@ export const DEMO_ROLLEN: DemoRol[] = [
 ]
 
 export const demoRol = (sleutel: string) => DEMO_ROLLEN.find((r) => r.sleutel === sleutel) ?? null
+
+// ── Eigen accounts in de proefomgeving ───────────────────────────────────────────────────────────
+// Naast de gedeelde demo-rollen maakt elke tester een eigen account: een loginnaam + eigen wachtwoord,
+// een club en een rol. Het e-mailadres is <loginnaam>@proef.krachtbal.be: er gaan nooit mails naar echte
+// mensen, het account is herkenbaar als tester (blijft bij opnieuw klaarzetten, telt niet als "echt").
+
+export const PROEF_DOMEIN = 'proef.krachtbal.be'
+export const isTesterAccount = (email: unknown) => typeof email === 'string' && email.toLowerCase().endsWith(`@${PROEF_DOMEIN}`)
+
+export type TesterRol = 'federatie' | 'clubbeheerder' | 'clubmedewerker' | 'coach' | 'trainer' | 'scheidsrechter'
+
+export const TESTER_ROLLEN: { sleutel: TesterRol; label: string; uitleg: string; club: boolean; ploeg: boolean; start: string }[] = [
+  { sleutel: 'clubbeheerder', label: 'Clubbeheerder', uitleg: 'beheert de hele club: leden, ploegen, staf, facturen', club: true, ploeg: false, start: '/club' },
+  { sleutel: 'clubmedewerker', label: 'Clubmedewerker', uitleg: 'secretariaat, tafel, wedstrijddag', club: true, ploeg: false, start: '/club' },
+  { sleutel: 'coach', label: 'Coach', uitleg: 'selectie en opstelling van één ploeg', club: true, ploeg: true, start: '/club' },
+  { sleutel: 'trainer', label: 'Trainer', uitleg: 'trainingen en aanwezigheden van één ploeg', club: true, ploeg: true, start: '/club' },
+  { sleutel: 'federatie', label: 'Federatie', uitleg: 'kalender, leden, boetes, scheidsrechters, alles', club: false, ploeg: false, start: '/federatie' },
+  { sleutel: 'scheidsrechter', label: 'Scheidsrechter', uitleg: 'eigen wedstrijden, controle, rapport, vergoeding', club: false, ploeg: false, start: '/scheidsrechter/portaal' },
+]
+export const testerRol = (s: unknown) => TESTER_ROLLEN.find((r) => r.sleutel === s) ?? null
+
+/** Loginnaam → e-mailadres van het testaccount, of null als de naam niet bruikbaar is (3–40 tekens). */
+export function loginNaarEmail(loginnaam: unknown): string | null {
+  if (typeof loginnaam !== 'string') return null
+  const t = loginnaam.trim().toLowerCase()
+  if (t.endsWith(`@${PROEF_DOMEIN}`)) return loginNaarEmail(t.slice(0, -PROEF_DOMEIN.length - 1))
+  // Een echt e-mailadres is geen loginnaam: dat zou er een vreemd account van maken (en hoort hier niet).
+  if (t.includes('@')) return null
+  const schoon = t
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\s_]+/g, '.')
+    .replace(/[^a-z0-9.-]/g, '')
+    .replace(/\.{2,}/g, '.')
+    .replace(/^[.-]+|[.-]+$/g, '')
+  return schoon.length >= 3 && schoon.length <= 40 ? `${schoon}@${PROEF_DOMEIN}` : null
+}

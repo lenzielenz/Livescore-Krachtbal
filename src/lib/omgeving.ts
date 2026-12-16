@@ -31,10 +31,11 @@ export function isDemoOmgeving(): boolean {
   return omgeving() === DEMO_OMGEVING
 }
 
-/** Luiken die in de demoruimte niet getoond worden: de demo gaat over de federatieflow, niet over
- *  het virtuele stadion of het trainingsluik. Hun menu-items en knoppen verdwijnen, en wie er toch
- *  rechtstreeks naartoe surft, komt terug in het draaiboek (middleware). */
-export const DEMO_VERBORGEN = ['/virtueel', '/beheer/training'] as const
+/** Luiken die in de demoruimte niet getoond worden: de demo gaat over de federatie- en clubwerking, niet
+ *  over het virtuele stadion. Hun menu-items en knoppen verdwijnen, en wie er toch rechtstreeks naartoe
+ *  surft, komt terug in het draaiboek (middleware). Het trainingsluik was eerst ook verborgen, maar de demo
+ *  is nu ook een proefomgeving met eigen accounts voor trainers: die moeten er kunnen werken. */
+export const DEMO_VERBORGEN = ['/virtueel'] as const
 
 /** Is dit pad (of een link ernaar) in de demoruimte verborgen? Altijd false buiten de demo. */
 export function verborgenInDemo(pad: string): boolean {

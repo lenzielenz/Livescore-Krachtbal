@@ -80,8 +80,26 @@ pushberichten naar echte mensen.
   routes weigeren zonder (403). Zonder `DEMO_BEHEERCODE` blijft het zoals voor een presentatie.
 - Is de wereld van een vorige dag, dan zegt de demoruimte "werk gewoon verder" in plaats van "zet eerst klaar".
   Enkel de draaiboekstappen naar de wedstrijden van *vandaag* wachten op een nieuwe klaarzetting.
-- Iedereen kiest bovenaan zijn rol. Let op: een rol is één gedeeld account (bv. de clubbeheerder van
-  Sint-Michiels) — twee testers in dezelfde rol zien en wijzigen dezelfde gegevens.
+- De rollen bovenaan (*Kijk als …*) zijn gedeelde accounts: twee mensen die "clubbeheerder Sint-Michiels" kiezen,
+  werken in hetzelfde account. Wie langer test, maakt daarom een **eigen account** (hieronder).
+- Het trainingsluik is zichtbaar (trainers moeten er kunnen werken); enkel het virtuele stadion blijft verborgen.
+
+### Eigen accounts per club en tester
+
+Op `/demoruimte` → **Je eigen account** (`lib/demoruimte/testers.ts`, `/api/demoruimte/testers`):
+
+- Elke tester kiest een **rol** (clubbeheerder, clubmedewerker, coach, trainer, federatie, scheidsrechter), zijn
+  **club** — of maakt zijn eigen club aan (krijgt een heren- en damesploeg) — en voor coach/trainer de ploeg.
+- Inloggen met een **loginnaam** en een eigen wachtwoord, op `/inloggen`. Achter de schermen is dat
+  `<loginnaam>@proef.krachtbal.be`: geen echt e-mailadres, er gaat nooit een mail naar iemand. Een echt
+  e-mailadres als loginnaam wordt geweigerd.
+- **Opnieuw klaarzetten wist de testaccounts niet.** Vooraf onthoudt het per account de club, ploeg en
+  scheidsrechter (op naam) en koppelt het daarna opnieuw; een eigen club komt leeg terug. Testaccounts tellen niet
+  mee in de veiligheidscontrole "meer dan 5 echte accounts".
+- *Wie test er mee* toont alle testaccounts. **Weghalen** vraagt de beheercode; meldingen, pushabonnementen en
+  functierechten gaan mee weg (`lib/account-opruimen.ts`). Een account dat een scheidsrechtersrapport schreef,
+  blijft (het rapport hoort bij de wedstrijd).
+- Hoogstens 300 testaccounts. Maken vraagt enkel de toegangscode.
 
 ## De federatie-app (Android)
 

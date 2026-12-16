@@ -6,10 +6,12 @@ import { getAuthUser } from '@/lib/auth-user'
 import { draaiboek } from '@/lib/demoruimte/draaiboek'
 import { demoWedstrijden } from '@/lib/demoruimte/klaarzetten'
 import { DEMO_ROLLEN } from '@/lib/demoruimte/rollen'
+import { lijstTesters } from '@/lib/demoruimte/testers'
 import { beheerNodig, codeNodig, demoToegang, TOEGANG_COOKIE } from '@/lib/demoruimte/toegang'
 import { isDemoOmgeving } from '@/lib/omgeving'
 import { getPayloadClient } from '@/lib/payload-client'
 import { CodeInvoer, Klaarzetten, ReferendumReset, RolKiezer } from './DemoBediening'
+import { EigenAccount, TesterLijst, type ClubKeuze } from './EigenAccount'
 import './demoruimte.css'
 
 export const dynamic = 'force-dynamic'
@@ -64,6 +66,19 @@ export default async function DemoruimtePage() {
       .then((r) => r.totalDocs > 0)
       .catch(() => false))
   const beheer = beheerNodig()
+  // Voor "Je eigen account": de clubs met hun ploegen, en wie er al mee test.
+  const [clubDocs, ploegDocs, testers] = await Promise.all([
+    payload.find({ collection: 'clubs', depth: 0, limit: 500, sort: 'name', pagination: false, overrideAccess: true }).catch(() => ({ docs: [] })),
+    payload.find({ collection: 'teams', depth: 0, limit: 2000, sort: 'name', pagination: false, overrideAccess: true }).catch(() => ({ docs: [] })),
+    lijstTesters(payload).catch(() => []),
+  ])
+  const clubs: ClubKeuze[] = clubDocs.docs.map((c) => ({
+    id: Number(c.id),
+    naam: String(c.name ?? ''),
+    ploegen: ploegDocs.docs
+      .filter((p) => Number(typeof p.club === 'object' && p.club ? p.club.id : p.club) === Number(c.id))
+      .map((p) => ({ id: Number(p.id), naam: String(p.name ?? '') })),
+  }))
   const me = await getAuthUser().catch(() => null)
   const huidig = DEMO_ROLLEN.find((r) => String((me as { email?: unknown } | null)?.email ?? '') === `demo-${r.sleutel}@demo.krachtbal.be`)?.sleutel ?? null
   const icoon = (rol: string) => DEMO_ROLLEN.find((r) => r.sleutel === rol)?.icoon ?? '👤'
@@ -95,6 +110,17 @@ export default async function DemoruimtePage() {
         <section className="dr-blok">
           <h2>Wie ben je?</h2>
           <RolKiezer huidig={huidig} rollen={DEMO_ROLLEN.map((r) => ({ sleutel: r.sleutel, label: r.label, naam: r.naam, icoon: r.icoon, start: r.start }))} />
+        </section>
+
+        <section className="dr-blok" id="eigen-account">
+          <h2>Je eigen account</h2>
+          <p className="acc-page-intro">
+            Test je langer of samen met anderen? Maak je eigen account voor je eigen club en rol. Niemand anders werkt dan in jouw naam, en je account blijft bestaan, ook als de demo opnieuw
+            klaargezet wordt. Al een account? <a href="/inloggen">Inloggen</a> met je loginnaam.
+          </p>
+          <EigenAccount clubs={clubs} />
+          <h3 className="dr-eigen-kop">Wie test er mee ({testers.length})</h3>
+          <TesterLijst testers={testers} beheer={beheer} />
         </section>
 
         <ol className="dr-hoofdstukken">
