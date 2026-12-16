@@ -2,10 +2,10 @@
 
 import { Bell, ChevronDown, ChevronRight, Eye, Globe, House, LogOut, Menu, Search, X } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { usePathname, useSearchParams } from 'next/navigation'
+import { type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { actiefItem, groepVan, inShell, navVoor, tellersPerItem } from '@/lib/federatie-nav'
+import { actiefItem, type FedNavGroup, groepVan, inShell, tellersPerItem } from '@/lib/federatie-nav'
 import { uitloggen, zetKijkmodus } from '@/lib/sessie-client'
 import { FedPalette } from './FedPalette'
 import { FedShellProvider } from './context'
@@ -13,17 +13,35 @@ import { FedIcon } from './FedIcon'
 import { SnelMenu } from './SnelMenu'
 import './fed-shell.css'
 
-// Het werkplatform voor de federatie: vaste zijbalk met alle tools in groepen, een topbalk met
-// zoeken (Ctrl+K), meldingen en account, en daarnaast de pagina zelf. De pagina's blijven wat ze
-// zijn; enkel hun kader verandert. Voor iedereen zonder federatierechten (en voor de clubluiken
-// onder /beheer) doet dit niets: zie FedShellGate en inShell().
+// Het werkplatform: vaste zijbalk met alle tools in groepen, een topbalk met zoeken (Ctrl+K),
+// meldingen en account, en daarnaast de pagina zelf. De pagina's blijven wat ze zijn; enkel hun
+// kader verandert. Twee soorten, zelfde uitzicht:
+//   federatie  het federatieplatform (lib/federatie-nav.ts); de clubluiken onder /beheer blijven erbuiten
+//   club       het clubplatform voor clubstaf, coaches en trainers (lib/club-nav.ts)
+// Welke soort iemand krijgt (of geen), beslist FedShellGate; de zijbalk komt daar al berekend binnen.
+
+export type ShellSoort = 'federatie' | 'club'
 
 type Taak = { sleutel: string; href: string; aantal: number; dringend: 'rood' | 'oranje' | 'groen' }
 type TakenStand = { taken: Taak[]; totaal: number; aanvragen?: { nieuw: number; bezig: number; wacht: number; open: number } | null }
 
-const TAKEN_KEY = 'kb-fed-taken'
-const GROEPEN_KEY = 'kb-fed-groepen'
+const OPSLAG: Record<ShellSoort, string> = { federatie: 'fed', club: 'club' }
 const TAKEN_VERS_MS = 30_000
+
+type ShellProps = {
+  soort: ShellSoort
+  /** De zijbalk, al gefilterd op wat deze gebruiker mag (navVoor / clubNavVoor). */
+  groepen: FedNavGroup[]
+  naam: string
+  rolLabel: string
+  /** Onder "Krachtbal Live" in de zijbalk: "Federatie" of de naam van de club. */
+  merkSub: string
+  /** Het dashboard: het merk en "open" linken hierheen. */
+  startHref: string
+  /** Open taken voor de tellers naast de menu-items; null = geen tellers. */
+  takenUrl: string | null
+  children: ReactNode
+}
 
 const initialen = (naam: string) =>
   naam
@@ -33,23 +51,31 @@ const initialen = (naam: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join('') || '?'
 
-export function FedShell({ naam, rolLabel, isAdmin, children }: { naam: string; rolLabel: string; isAdmin: boolean; children: ReactNode }) {
+export function FedShell(props: ShellProps) {
   const pad = usePathname()
-  // Een clubluik onder /beheer (coach, club-team): geen zijbalk, de pagina blijft zoals ze was.
-  if (!inShell(pad)) return <>{children}</>
+  // Federatie op een clubluik onder /beheer (coach, club-team): geen zijbalk, de pagina blijft zoals ze was.
+  if (props.soort === 'federatie' && !inShell(pad)) return <>{props.children}</>
   return (
     <FedShellProvider value>
-      <ShellBinnen naam={naam} rolLabel={rolLabel} isAdmin={isAdmin} pad={pad}>
-        {children}
-      </ShellBinnen>
+      <ShellBinnen {...props} pad={pad} />
     </FedShellProvider>
   )
 }
 
-function ShellBinnen({ naam, rolLabel, isAdmin, pad, children }: { naam: string; rolLabel: string; isAdmin: boolean; pad: string; children: ReactNode }) {
-  const groepen = useMemo(() => navVoor({ isAdmin }), [isAdmin])
-  const actief = useMemo(() => actiefItem(groepen, pad), [groepen, pad])
+/** Volgt de querystring (?tab=… op /club): een tabblad is daar een eigen menu-item. In een Suspense,
+ *  zodat useSearchParams een pagina nooit uit de server-render haalt. */
+function ZoekVolger({ onZoek }: { onZoek: (zoek: string) => void }) {
+  const zoek = useSearchParams().toString()
+  useEffect(() => onZoek(zoek), [zoek, onZoek])
+  return null
+}
+
+function ShellBinnen({ soort, groepen, naam, rolLabel, merkSub, startHref, takenUrl, pad, children }: ShellProps & { pad: string }) {
+  const [zoek, setZoek] = useState('')
+  const actief = useMemo(() => actiefItem(groepen, pad, zoek), [groepen, pad, zoek])
   const actieveGroep = groepVan(groepen, actief)
+  const TAKEN_KEY = `kb-${OPSLAG[soort]}-taken`
+  const GROEPEN_KEY = `kb-${OPSLAG[soort]}-groepen`
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [paletOpen, setPaletOpen] = useState(false)
@@ -66,7 +92,9 @@ function ShellBinnen({ naam, rolLabel, isAdmin, pad, children }: { naam: string;
     if (stand.aanvragen?.nieuw) t.aanvragen = stand.aanvragen.nieuw
     return t
   }, [groepen, stand])
-  const standaardOpen = (key: string, heeftTeller: boolean) => key === 'overzicht' || actieveGroep?.key === key || heeftTeller
+  // Federatie: veel tools, dus enkel open wat nu telt (huidige groep, openstaand werk). Club: een kleiner
+  // menu dat in één keer op het scherm past, dus alles open. Wat iemand zelf in- of uitklapt, wint altijd.
+  const standaardOpen = (key: string, heeftTeller: boolean) => soort === 'club' || key === 'overzicht' || actieveGroep?.key === key || heeftTeller
   const isOpen = (g: { key: string; items: { key: string }[] }) => klap[g.key] ?? standaardOpen(g.key, g.items.some((i) => tellers[i.key]))
 
   // Eerder ingeklapte/uitgeklapte groepen terughalen (pas na het mounten: geen hydration-verschil).
@@ -77,7 +105,7 @@ function ShellBinnen({ naam, rolLabel, isAdmin, pad, children }: { naam: string;
     } catch {
       /* geen opslag — gewoon de standaard */
     }
-  }, [])
+  }, [GROEPEN_KEY])
   const wissel = (key: string, nu: boolean) => {
     const volgende = { ...klap, [key]: !nu }
     setKlap(volgende)
@@ -91,6 +119,7 @@ function ShellBinnen({ naam, rolLabel, isAdmin, pad, children }: { naam: string;
   // Open taken voor de tellers. Hoogstens om de 30 s opvragen: navigeren tussen tools hoeft de
   // databank niet telkens te raken, en de tellers zijn een wegwijzer, geen live bord.
   const laadTaken = useCallback((geforceerd = false) => {
+    if (!takenUrl) return
     try {
       const c = JSON.parse(sessionStorage.getItem(TAKEN_KEY) ?? 'null') as { s: TakenStand; t: number } | null
       if (c && !geforceerd) {
@@ -100,7 +129,7 @@ function ShellBinnen({ naam, rolLabel, isAdmin, pad, children }: { naam: string;
     } catch {
       /* geen opslag — gewoon opvragen */
     }
-    fetch('/api/federatie/taken', { credentials: 'include' })
+    fetch(takenUrl, { credentials: 'include' })
       .then((r) => (r.ok ? (r.json() as Promise<TakenStand>) : null))
       .then((s) => {
         if (!s) return
@@ -112,7 +141,7 @@ function ShellBinnen({ naam, rolLabel, isAdmin, pad, children }: { naam: string;
         }
       })
       .catch(() => {})
-  }, [])
+  }, [takenUrl, TAKEN_KEY])
   useEffect(() => laadTaken(), [pad, laadTaken])
 
   // 🔔 Ongelezen meldingen: dezelfde teller (en dezelfde minuut-cache) als de gewone header.
@@ -145,7 +174,7 @@ function ShellBinnen({ naam, rolLabel, isAdmin, pad, children }: { naam: string;
   useEffect(() => {
     setMenuOpen(false)
     if (gebruikersmenu.current) gebruikersmenu.current.open = false
-  }, [pad])
+  }, [pad, zoek])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -173,13 +202,15 @@ function ShellBinnen({ naam, rolLabel, isAdmin, pad, children }: { naam: string;
   return (
     <div className="fs">
       {menuOpen && <div className="fs-scrim" onClick={() => setMenuOpen(false)} aria-hidden />}
-      <aside className={`fs-side ${menuOpen ? 'open' : ''}`} aria-label="Federatienavigatie">
+      <aside className={`fs-side ${menuOpen ? 'open' : ''}`} aria-label={soort === 'club' ? 'Clubnavigatie' : 'Federatienavigatie'}>
         <div className="fs-side-kop">
-          <Link href="/federatie" className="fs-merk" aria-label="Federatie — naar het dashboard">
+          <Link href={startHref} className="fs-merk" aria-label={`${merkSub} — naar het overzicht`}>
             <span className="fs-merk-naam">
               Krachtbal <span className="brand">Live</span>
             </span>
-            <span className="fs-merk-sub">Federatie</span>
+            <span className="fs-merk-sub" title={merkSub}>
+              {merkSub}
+            </span>
           </Link>
           <button type="button" className="fs-icoonknop fs-alleen-mobiel" onClick={() => setMenuOpen(false)} aria-label="Menu sluiten">
             <X className="fs-icon" aria-hidden />
@@ -243,7 +274,7 @@ function ShellBinnen({ naam, rolLabel, isAdmin, pad, children }: { naam: string;
                 <ChevronRight className="fs-chev" aria-hidden />
               </>
             )}
-            <strong>{actief?.label ?? 'Federatie'}</strong>
+            <strong>{actief?.label ?? merkSub}</strong>
           </nav>
 
           <button type="button" className="fs-zoek" onClick={() => setPaletOpen(true)} aria-label="Zoek een scherm (Ctrl+K)">
@@ -256,9 +287,9 @@ function ShellBinnen({ naam, rolLabel, isAdmin, pad, children }: { naam: string;
           </button>
 
           <div className="fs-top-rechts">
-            <SnelMenu />
+            {soort === 'federatie' && <SnelMenu />}
             {totaal > 0 && (
-              <Link href="/federatie" className="fs-open-taken" title="Open taken op het dashboard">
+              <Link href={startHref} className="fs-open-taken" title="Open taken op het overzicht">
                 <span className="fs-teller">{totaal}</span>
                 <span className="fs-open-taken-tekst">open</span>
               </Link>
@@ -303,6 +334,9 @@ function ShellBinnen({ naam, rolLabel, isAdmin, pad, children }: { naam: string;
       </div>
 
       <FedPalette open={paletOpen} onClose={() => setPaletOpen(false)} groepen={groepen} />
+      <Suspense fallback={null}>
+        <ZoekVolger onZoek={setZoek} />
+      </Suspense>
     </div>
   )
 }

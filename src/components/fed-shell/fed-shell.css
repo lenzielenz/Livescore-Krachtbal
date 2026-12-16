@@ -55,6 +55,7 @@ body:has(.fs) .site-foot {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
   text-decoration: none;
   color: var(--txt);
 }
@@ -70,6 +71,10 @@ body:has(.fs) .site-foot {
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--dim);
+  /* In het clubplatform staat hier de clubnaam: een lange naam wordt afgekapt, niet over de rand. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .fs-nav {

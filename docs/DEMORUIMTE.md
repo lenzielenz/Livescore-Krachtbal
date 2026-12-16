@@ -69,6 +69,20 @@ Alles wat een rol "doet", gebeurt via dezelfde routes als in de echte app (selec
 vrijgave, start, blessure, afgelasting, aftrap, verplaatsing): de demo toont nooit iets wat de app
 zelf niet kan.
 
+## Als proefomgeving (sandbox)
+
+Dezelfde demoruimte is ook een **proefomgeving** waar de federatie en de clubs zo lang en zoveel werken als ze
+willen: alles wat ze doen, blijft bewaard (eigen Postgres), niets raakt live, en er gaan geen mails of
+pushberichten naar echte mensen.
+
+- Zet naast `DEMO_TOEGANGSCODE` (voor iedereen die mag testen) ook **`DEMO_BEHEERCODE`** (enkel voor jou). Dan kan
+  niemand anders **↻ Opnieuw klaarzetten** of het referendum resetten: die knoppen vragen de beheercode, de
+  routes weigeren zonder (403). Zonder `DEMO_BEHEERCODE` blijft het zoals voor een presentatie.
+- Is de wereld van een vorige dag, dan zegt de demoruimte "werk gewoon verder" in plaats van "zet eerst klaar".
+  Enkel de draaiboekstappen naar de wedstrijden van *vandaag* wachten op een nieuwe klaarzetting.
+- Iedereen kiest bovenaan zijn rol. Let op: een rol is één gedeeld account (bv. de clubbeheerder van
+  Sint-Michiels) — twee testers in dezelfde rol zien en wijzigen dezelfde gegevens.
+
 ## De federatie-app (Android)
 
 De demoruimte heeft een eigen app, **Krachtbal Federatie**, te downloaden op `/app` van elke omgeving (zie
@@ -93,6 +107,7 @@ stappen één voor één verspringen terwijl op het grote scherm de site meekijk
   dan zet rol wisselen het stil terug.
 - Met `DEMO_TOEGANGSCODE` vraagt de demoruimte eerst een code (één keer per toestel). Zet die als
   het adres gedeeld wordt.
+- Met `DEMO_BEHEERCODE` vraagt alles wissen nog een tweede code: testers kunnen elkaars werk niet wegvegen.
 - Een beheerder die de omgeving opzette (eigen account, geen demo-adres) blijft bij het klaarzetten
   gewoon bestaan.
 
@@ -111,6 +126,7 @@ stappen één voor één verspringen terwijl op het grote scherm de site meekijk
    | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` — de Postgres **van de demo-omgeving** |
    | `PAYLOAD_SECRET` | een **nieuw** geheim (min. 32 tekens, niet dat van live) |
    | `DEMO_TOEGANGSCODE` | een code die je bij een presentatie ingeeft (aangeraden) |
+   | `DEMO_BEHEERCODE` | als proefomgeving: enkel wie deze code kent, wist alles (zie hierboven) |
    | `LIVE_URL` | `https://livescore.roodgries.be` |
 
    Laat `CRON_SECRET`, `SEED_SECRET`, `CV_BRIDGE_TOKEN`, `RESEND_API_KEY` en de VAPID-sleutels weg:

@@ -7,7 +7,8 @@ import { competitionWhere } from '@/lib/analyse-access'
 import { OPEN_STATUSSEN } from '@/lib/boetes'
 import { clinchStatus } from '@/lib/championship'
 import { magOpstellingVoor } from '@/lib/club-functies'
-import { clubOverzicht, type LidToon } from '@/lib/club-overzicht'
+import { clubOverzicht } from '@/lib/club-overzicht'
+import { ledenToonPerPloeg } from '@/lib/club-taken'
 import { dateStrBE, formatDateBE, shiftDateStr, zaterdagVan } from '@/lib/datetime'
 import { facturenLijst } from '@/lib/facturatie-server'
 import { getAuthUser } from '@/lib/auth-user'
@@ -17,8 +18,6 @@ import { sheetOpenForScoring } from '@/lib/matchsheet-workflow'
 import { getPayloadClient } from '@/lib/payload-client'
 import { buildReeksStandings } from '@/lib/reeks-standings'
 import { reeksNaam, REEKS_OPTIONS } from '@/lib/reeksen'
-import { registratieIcoon } from '@/lib/registratie'
-import { emailVanaf } from '@/lib/registratie-server'
 import { isSupportersMode } from '@/lib/score-mode'
 import { claimHeld, sanitizeTrust } from '@/lib/score-trust'
 import { formatEuro } from '@/lib/vergoeding'
@@ -435,39 +434,15 @@ async function wedstrijdRijen(payload: Payload, user: unknown, clubId: number | 
 /** Kerncijfers, te doen en ledenbestand per ploeg (lib/club-overzicht.ts). Alles afgeleid. */
 async function clubCijfers(payload: Payload, clubId: number | string, teams: Record<string, unknown>[], rows: Row[], supportersMode: boolean, tweeWeken: number) {
   const teamIds = teams.map((t) => t.id as number)
-  const [spelers, blessures, boetes, vanaf] = await Promise.all([
-    payload.find({ collection: 'players', where: { team: { in: teamIds } }, depth: 0, limit: 3000, pagination: false, overrideAccess: true }),
+  const [toonPerPloeg, blessures, boetes] = await Promise.all([
+    ledenToonPerPloeg(payload, teamIds),
     payload
       .find({ collection: 'accidents', where: { and: [{ club: { equals: clubId } }, { status: { in: ['gemeld', 'ingediend'] } }] }, depth: 0, limit: 500, pagination: false, overrideAccess: true })
       .catch(() => ({ docs: [] as { status?: unknown }[] })),
     payload
       .find({ collection: 'boetes', where: { and: [{ club: { equals: clubId } }, { status: { in: [...OPEN_STATUSSEN] } }] }, depth: 0, limit: 500, pagination: false, overrideAccess: true })
       .catch(() => ({ docs: [] as { status?: unknown; bedrag?: unknown }[] })),
-    emailVanaf(payload),
   ])
-  const toonPerPloeg = new Map<number, LidToon[]>()
-  for (const p of spelers.docs) {
-    const tid = Number(typeof p.team === 'object' && p.team ? (p.team as { id?: unknown }).id : p.team)
-    const toon = registratieIcoon(
-      {
-        voornaam: String(p.voornaam ?? ''),
-        achternaam: String(p.achternaam ?? ''),
-        birthDate: p.birthDate ? String(p.birthDate).slice(0, 10) : '',
-        geslacht: String(p.geslacht ?? ''),
-        soortLid: String(p.soortLid ?? 'speler'),
-        medischeKeuringOp: p.medischeKeuringOp ? String(p.medischeKeuringOp).slice(0, 10) : '',
-        email: String(p.email ?? ''),
-        heeftAttest: Boolean(p.medischAttestBestand),
-        registratieStatus: String(p.registratieStatus ?? ''),
-        vergunningsstatus: String(p.vergunningsstatus ?? 'geen'),
-        medischAttest: Boolean(p.medischAttest),
-        actief: p.actief !== false,
-      },
-      undefined,
-      vanaf,
-    ).toon as LidToon
-    toonPerPloeg.set(tid, [...(toonPerPloeg.get(tid) ?? []), toon])
-  }
   return clubOverzicht({
     ploegen: teams.map((t) => ({
       id: Number(t.id),

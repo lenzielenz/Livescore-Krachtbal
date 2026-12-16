@@ -1,0 +1,135 @@
+import { canTraining, hasRole, isFederationLevel, userClubId } from './access'
+import { clubFunctiesVan } from './club-functies'
+import type { FedNavGroup, FedNavItem } from './federatie-nav'
+import { verborgenInDemo } from './omgeving'
+
+// De navigatie van het clubplatform: dezelfde zijbalk, topbalk en Ctrl+K als bij de federatie
+// (components/fed-shell), maar met de luiken van een club. Eén bron van waarheid: wat in de zijbalk
+// staat, wat het zoekpalet vindt en welke tellers er verschijnen. Puur, zodat het getest kan worden.
+//
+// Wie wat ziet volgt de rechten in de club (docs/FEDERATIEFLOW.md §2):
+//   clubbeheerder   alles, ook coaches & trainers aanstellen
+//   clubmedewerker  alles behalve de rollen en functies
+//   coach, trainer, jeugdverantwoordelijke   wedstrijden, training en de clubpagina's voor iedereen
+// Een gewoon lid of een speler krijgt geen werkplatform: die ziet de site zoals ze is.
+
+export type ClubRechten = {
+  /** Clubbeheerder: rollen en functies toekennen. */
+  beheerder: boolean
+  /** Clubstaf (beheerder of medewerker): leden, geld, inschrijving, schermen. */
+  staf: boolean
+  /** Het trainingsluik (canTraining). */
+  training: boolean
+}
+
+type ClubNavItem = FedNavItem & {
+  /** Enkel voor de clubstaf (beheerder of medewerker). */
+  staf?: boolean
+  /** Enkel voor de clubbeheerder. */
+  beheerder?: boolean
+  /** Enkel wie het trainingsluik mag zien. */
+  training?: boolean
+}
+
+type ClubNavGroup = { key: string; titel: string; items: ClubNavItem[] }
+
+export const CLUB_NAV: ClubNavGroup[] = [
+  {
+    key: 'overzicht',
+    titel: 'Overzicht',
+    items: [
+      { key: 'dashboard', label: 'Overzicht', hint: 'Wat er te doen is en de wedstrijden van dit en volgend weekend', href: '/club', icon: 'dashboard', zoek: ['start', 'dashboard', 'te doen', 'dit weekend'] },
+    ],
+  },
+  {
+    key: 'wedstrijden',
+    titel: 'Wedstrijden',
+    items: [
+      { key: 'wedstrijden', label: 'Komende wedstrijden', hint: 'Alle wedstrijden per speelweekend: opstelling zetten, aantekenen, coach claimen', href: '/club?tab=wedstrijden', icon: 'wedstrijden', zoek: ['opstelling', 'aantekenen', 'kalender', 'coach', 'speelweekend'], ook: ['/opstelling'] },
+      { key: 'bladen', label: 'Wedstrijdbladen', hint: 'Elk blad van de club met de PDF; klacht indienen', href: '/wedstrijdbladen', icon: 'bladen', zoek: ['pdf', 'blad', 'uitslag', 'klacht'] },
+      { key: 'inschrijving', label: 'Inschrijving seizoen', hint: 'Ploegen inschrijven voor het nieuwe seizoen, met voorkeuren voor de kalender', href: '/club/inschrijving', icon: 'inschrijvingen', staf: true, zoek: ['ploeg inschrijven', 'voorkeur', 'nieuw seizoen'] },
+    ],
+  },
+  {
+    key: 'leden',
+    titel: 'Leden & ploegen',
+    items: [
+      { key: 'leden', label: 'Leden', hint: 'Wie mag spelen: registratie, medische keuring, ledenfiche en export', href: '/club/leden', icon: 'leden', staf: true, zoek: ['spelers', 'registratie', 'keuring', 'medisch', 'attest', 'ledenfiche', 'export', 'ouders'], ook: ['/lid'] },
+      { key: 'lid-toevoegen', label: 'Lid toevoegen', hint: 'Een nieuwe speler of een gewoon lid inschrijven bij een ploeg', href: '/beheer/spelers', icon: 'lidToevoegen', staf: true, zoek: ['speler toevoegen', 'nieuw lid', 'aansluiten'] },
+      { key: 'ploegen', label: 'Ploegen', hint: 'Het ledenbestand per ploeg: wie mag spelen, wie wacht, wat aan te vullen is', href: '/club?tab=leden', icon: 'ploegen', staf: true, zoek: ['ploeg', 'team', 'ledenbestand'] },
+      { key: 'staf', label: 'Coaches & trainers', hint: 'Wie welke rol en functie heeft: beheerder, medewerker, coach, trainer, tafel', href: '/beheer/club-team', icon: 'staf', beheerder: true, zoek: ['coach', 'trainer', 'jeugdverantwoordelijke', 'medewerker', 'rollen', 'functies', 'tafel', 'aantekenaar', 'uitnodigen'] },
+      { key: 'uitleningen', label: 'Uitleningen jeugd', hint: 'Een jeugdspeler uitlenen aan of lenen van een andere club', href: '/club/uitleningen', icon: 'uitleningen', staf: true, zoek: ['uitlenen', 'lenen', 'jeugd'] },
+      { key: 'blessures', label: 'Blessures & ongevallen', hint: 'Aangiften en getuigschriften voor de verzekering', href: '/ongevallen', icon: 'ongevallen', staf: true, zoek: ['blessure', 'ongeval', 'getuigschrift', 'verzekering'] },
+    ],
+  },
+  {
+    key: 'training',
+    titel: 'Training',
+    items: [
+      { key: 'training', label: 'Training', hint: 'Het trainingsluik: plan op maat, belasting, voeding en alle tools', href: '/beheer/training', icon: 'training', training: true, zoek: ['trainingsplan', 'plan', 'trends', 'belasting', 'voeding'] },
+      { key: 'trainingskalender', label: 'Trainingskalender', hint: 'Trainingen en wedstrijden in één kalender, met een jaarplan', href: '/beheer/training/kalender', icon: 'kalender', training: true, zoek: ['jaarplan'] },
+      { key: 'aanwezigheid', label: 'Aanwezigheid', hint: 'Per training bijhouden wie er was', href: '/beheer/training/aanwezigheid', icon: 'aanwezigheid', training: true, zoek: ['opkomst', 'aanwezig'] },
+      { key: 'oefeningen', label: 'Oefeningen', hint: 'De oefeningenbibliotheek en sessiesjablonen', href: '/beheer/training/oefeningen', icon: 'oefeningen', training: true, zoek: ['drills', 'sjablonen'] },
+      { key: 'progressie', label: 'Progressie', hint: 'Sprint en werpafstand per speler meten en opvolgen', href: '/beheer/training/progressie', icon: 'progressie', training: true, zoek: ['meten', 'sprint', 'werpafstand'] },
+    ],
+  },
+  {
+    key: 'geld',
+    titel: 'Geld',
+    items: [
+      { key: 'geld', label: 'Wat open staat', hint: 'Te betalen facturen en open boetes in één oogopslag', href: '/club?tab=geld', icon: 'geld', staf: true, zoek: ['betalen', 'open', 'saldo'] },
+      { key: 'facturen', label: 'Facturen', hint: 'Facturen van de federatie: betaal-QR, mededeling, PDF en e-factuur', href: '/club/facturen', icon: 'facturen', staf: true, zoek: ['factuur', 'betaling', 'qr', 'mededeling', 'lidgeld', 'aansluiting', 'peppol'] },
+      { key: 'boetes', label: 'Boetes & SR-kosten', hint: 'Opgelegde boetes en scheidsrechterskosten: betalen of betwisten', href: '/club/boetes', icon: 'boetes', staf: true, zoek: ['boete', 'scheidsrechterskosten', 'betwisten', 'forfait'] },
+    ],
+  },
+  {
+    key: 'club',
+    titel: 'Club & supporters',
+    items: [
+      { key: 'seizoen', label: 'Seizoensstatistieken', hint: 'Hoe de ploegen van de club het dit seizoen doen', href: '/club/seizoen', icon: 'statistieken', zoek: ['statistieken', 'cijfers', 'stand'] },
+      { key: 'veldscherm', label: 'Veldscherm', hint: 'Het scorebord op een scherm langs het veld', href: '/club/veldscherm', icon: 'scherm', staf: true, zoek: ['scherm', 'scorebord'] },
+      { key: 'kantine', label: 'Kantinescherm', hint: 'De wedstrijden van de dag op de tv in de kantine', href: '/kantine', icon: 'tv', staf: true, zoek: ['tv', 'kantine'] },
+      { key: 'cast', label: 'Naar tv sturen', hint: 'Het scorebord naar een Chromecast sturen', href: '/cast', icon: 'tv', staf: true, zoek: ['chromecast', 'cast', 'tv'] },
+      { key: 'pronostiek', label: 'Pronostiek', hint: 'Een voorspellingswedstrijd voor de supporters van de club', href: '/club/voorspel', icon: 'pronostiek', staf: true, zoek: ['voorspellen', 'pool', 'supporters'] },
+      { key: 'instagram', label: 'Weekend op Instagram', hint: 'Het weekendplan van de club als Instagram-story', href: '/club?tab=meer', icon: 'instagram', zoek: ['story', 'sociale media', 'weekendplan'] },
+      { key: 'referendum', label: 'Speler van het jaar', hint: 'Het referendum: stemmen en uitslag', href: '/referendum', icon: 'referendum', zoek: ['referendum', 'stemmen'] },
+    ],
+  },
+]
+
+const PLOEGFUNCTIES = new Set(['coach', 'trainer', 'jeugdverantwoordelijke'])
+
+/**
+ * Krijgt deze gebruiker het clubplatform, en met welke rechten? Null = nee: geen club, een gewoon lid
+ * of speler, of federatie (die heeft haar eigen platform). Federatie gaat altijd voor.
+ */
+export function clubShellRechten(user: unknown): ClubRechten | null {
+  if (!user || isFederationLevel(user) || userClubId(user) == null) return null
+  const beheerder = hasRole(user, 'club-beheerder')
+  const staf = beheerder || hasRole(user, 'club-medewerker')
+  const ploegfunctie = clubFunctiesVan(user).some((f) => PLOEGFUNCTIES.has(f))
+  if (!staf && !ploegfunctie) return null
+  return { beheerder, staf, training: canTraining(user) }
+}
+
+/** Hoe de gebruiker onderaan de zijbalk staat: zijn rol in de club, anders zijn functies. */
+export function clubRolLabel(user: unknown): string {
+  if (hasRole(user, 'club-beheerder')) return 'Clubbeheerder'
+  if (hasRole(user, 'club-medewerker')) return 'Clubmedewerker'
+  const namen: Record<string, string> = { jeugdverantwoordelijke: 'Jeugdverantwoordelijke', coach: 'Coach', trainer: 'Trainer' }
+  const f = clubFunctiesVan(user)
+    .filter((x) => PLOEGFUNCTIES.has(x))
+    .map((x) => namen[x]!)
+  return f.length ? f.join(' · ') : 'Club'
+}
+
+/** De zijbalk voor deze rechten: wat de gebruiker niet mag, verdwijnt; lege groepen ook. */
+export function clubNavVoor(r: ClubRechten): FedNavGroup[] {
+  return CLUB_NAV.map((g) => ({
+    key: g.key,
+    titel: g.titel,
+    items: g.items
+      .filter((i) => (!i.staf || r.staf) && (!i.beheerder || r.beheerder) && (!i.training || r.training) && !verborgenInDemo(i.href))
+      .map(({ staf: _s, beheerder: _b, training: _t, ...item }) => item),
+  })).filter((g) => g.items.length > 0)
+}

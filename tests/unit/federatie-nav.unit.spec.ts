@@ -166,11 +166,14 @@ describe('federatie-nav: elk luik met de shell-poort heeft ook een laadskelet', 
     }
   })
 
-  it('vindt de zes luiken van de federatie', () => {
-    expect(luiken.sort()).toEqual(['beheer', 'bekerfinale', 'federatie', 'knipjes', 'ongevallen', 'wedstrijdbladen'])
+  // De zes luiken van de federatie, plus die van het clubplatform (club, lid, opstelling) en meldingen.
+  const LUIKEN = ['beheer', 'bekerfinale', 'club', 'federatie', 'knipjes', 'lid', 'meldingen', 'ongevallen', 'opstelling', 'wedstrijdbladen']
+
+  it('vindt de luiken van de federatie en de club', () => {
+    expect(luiken.sort()).toEqual(LUIKEN)
   })
 
-  it.each(['beheer', 'bekerfinale', 'federatie', 'knipjes', 'ongevallen', 'wedstrijdbladen'])('%s heeft een loading.tsx', (luik) => {
+  it.each(LUIKEN)('%s heeft een loading.tsx', (luik) => {
     expect(existsSync(join(frontend, luik, 'loading.tsx')), luik).toBe(true)
   })
 })

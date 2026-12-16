@@ -1,0 +1,76 @@
+import type { Payload } from 'payload'
+
+import { competitionWhere } from './analyse-access'
+import type { LidToon } from './club-overzicht'
+import { facturenLijst } from './facturatie-server'
+import { registratieIcoon } from './registratie'
+import { emailVanaf } from './registratie-server'
+
+// Wat een club zelf nog moet doen, per menu-item van het clubplatform (lib/club-nav.ts): voedt de
+// tellers in de zijbalk. Alles afgeleid uit de leden, blessures, boetes en facturen zoals ze nu zijn;
+// niets wordt opgeslagen. Dezelfde ledentoestand als het clubdashboard (ledenToonPerPloeg).
+
+export type ClubTaak = { sleutel: string; href: string; aantal: number; dringend: 'rood' | 'oranje' | 'groen' }
+
+type Speler = Record<string, unknown> & { team?: unknown }
+
+/** De toestand van elk lid (mag spelen, wacht, aan te vullen…), per ploeg. */
+export async function ledenToonPerPloeg(payload: Payload, teamIds: (number | string)[]): Promise<Map<number, LidToon[]>> {
+  const perPloeg = new Map<number, LidToon[]>()
+  if (!teamIds.length) return perPloeg
+  const [spelers, vanaf] = await Promise.all([
+    payload.find({ collection: 'players', where: { team: { in: teamIds } }, depth: 0, limit: 3000, pagination: false, overrideAccess: true }),
+    emailVanaf(payload),
+  ])
+  for (const p of spelers.docs as unknown as Speler[]) {
+    const tid = Number(typeof p.team === 'object' && p.team ? (p.team as { id?: unknown }).id : p.team)
+    const toon = registratieIcoon(
+      {
+        voornaam: String(p.voornaam ?? ''),
+        achternaam: String(p.achternaam ?? ''),
+        birthDate: p.birthDate ? String(p.birthDate).slice(0, 10) : '',
+        geslacht: String(p.geslacht ?? ''),
+        soortLid: String(p.soortLid ?? 'speler'),
+        medischeKeuringOp: p.medischeKeuringOp ? String(p.medischeKeuringOp).slice(0, 10) : '',
+        email: String(p.email ?? ''),
+        heeftAttest: Boolean(p.medischAttestBestand),
+        registratieStatus: String(p.registratieStatus ?? ''),
+        vergunningsstatus: String(p.vergunningsstatus ?? 'geen'),
+        medischAttest: Boolean(p.medischAttest),
+        actief: p.actief !== false,
+      },
+      undefined,
+      vanaf,
+    ).toon as LidToon
+    perPloeg.set(tid, [...(perPloeg.get(tid) ?? []), toon])
+  }
+  return perPloeg
+}
+
+/** Aan te vullen = alles wat niet mag spelen, niet bij de federatie wacht en geen gewoon lid is. */
+export const aanTeVullen = (toon: LidToon) => toon === 'todo' || toon === 'fout'
+
+/** De open taken van de club, enkel wat de club zelf moet doen. Taken zonder werk vallen weg. */
+export async function clubTaken(payload: Payload, clubId: number | string): Promise<ClubTaak[]> {
+  const teams = await payload.find({ collection: 'teams', where: { and: [{ club: { equals: clubId } }, competitionWhere()] }, depth: 0, limit: 200, pagination: false, overrideAccess: true })
+  const [toon, blessures, boetes, facturen] = await Promise.all([
+    ledenToonPerPloeg(
+      payload,
+      teams.docs.map((t) => t.id),
+    ),
+    payload.count({ collection: 'accidents', where: { and: [{ club: { equals: clubId } }, { status: { equals: 'gemeld' } }] }, overrideAccess: true }).catch(() => ({ totalDocs: 0 })),
+    payload.count({ collection: 'boetes', where: { and: [{ club: { equals: clubId } }, { status: { equals: 'opgelegd' } }] }, overrideAccess: true }).catch(() => ({ totalDocs: 0 })),
+    facturenLijst(payload, { and: [{ club: { equals: clubId } }, { status: { equals: 'verstuurd' } }] }).catch(() => []),
+  ])
+  const open = facturen.filter((f) => f.beeld.open > 0)
+  const vervallen = open.filter((f) => f.beeld.stand === 'vervallen').length
+  const leden = [...toon.values()].flat().filter(aanTeVullen).length
+
+  const taken: ClubTaak[] = [
+    { sleutel: 'leden', href: '/club/leden', aantal: leden, dringend: 'oranje' },
+    { sleutel: 'blessures', href: '/ongevallen', aantal: blessures.totalDocs, dringend: 'oranje' },
+    { sleutel: 'boetes', href: '/club/boetes', aantal: boetes.totalDocs, dringend: 'rood' },
+    { sleutel: 'facturen', href: '/club/facturen', aantal: open.length, dringend: vervallen ? 'rood' : 'oranje' },
+  ]
+  return taken.filter((t) => t.aantal > 0)
+}

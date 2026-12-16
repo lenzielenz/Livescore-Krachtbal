@@ -35,6 +35,22 @@ export type FedIcon =
   | 'accounts'
   | 'rechten'
   | 'admin'
+  // Het clubplatform (lib/club-nav.ts) gebruikt dezelfde zijbalk, met deze extra iconen.
+  | 'wedstrijden'
+  | 'lidToevoegen'
+  | 'ploegen'
+  | 'staf'
+  | 'uitleningen'
+  | 'training'
+  | 'aanwezigheid'
+  | 'oefeningen'
+  | 'progressie'
+  | 'geld'
+  | 'facturen'
+  | 'scherm'
+  | 'tv'
+  | 'pronostiek'
+  | 'instagram'
 
 export type FedNavItem = {
   /** Stabiele sleutel (ook voor testen en voor het onthouden van ingeklapte groepen). */
@@ -149,20 +165,29 @@ export function navVoor({ isAdmin }: { isAdmin: boolean }): FedNavGroup[] {
 }
 
 const zonderQuery = (href: string) => href.split(/[?#]/)[0]
+const queryVan = (href: string): URLSearchParams | null => {
+  const q = href.split('#')[0]!.split('?')[1]
+  return q ? new URLSearchParams(q) : null
+}
 
 /** Welk item hoort bij dit pad? Het langste passende pad wint, zodat /federatie (dashboard) niet
- *  oplicht op /federatie/reglement. Geen match → null (bv. een pagina die niet in het menu staat). */
-export function actiefItem(groepen: FedNavGroup[], pad: string): FedNavItem | null {
+ *  oplicht op /federatie/reglement. Geen match → null (bv. een pagina die niet in het menu staat).
+ *  `zoek` is de querystring van de pagina: een item met een eigen ?tab= (zoals /club?tab=geld) past
+ *  enkel als die parameters er staan, en wint dan van hetzelfde pad zonder (/club). */
+export function actiefItem(groepen: FedNavGroup[], pad: string, zoek = ''): FedNavItem | null {
+  const huidig = new URLSearchParams(zoek)
   let beste: FedNavItem | null = null
   let besteLengte = -1
   for (const g of groepen) {
     for (const i of g.items) {
       for (const kandidaat of [i.href, ...(i.ook ?? [])]) {
         const p = zonderQuery(kandidaat)
-        const raak = pad === p || pad.startsWith(`${p}/`)
-        if (raak && p.length > besteLengte) {
+        const q = queryVan(kandidaat)
+        const raak = (pad === p || pad.startsWith(`${p}/`)) && (!q || [...q].every(([k, v]) => huidig.get(k) === v))
+        const lengte = p.length + (q ? 0.5 : 0)
+        if (raak && lengte > besteLengte) {
           beste = i
-          besteLengte = p.length
+          besteLengte = lengte
         }
       }
     }
