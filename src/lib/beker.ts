@@ -23,20 +23,22 @@ type BekerDef = {
   categorie: Category
   /** Waar we de ploegen zoeken wanneer de federatie geen reekscode achter de naam zet (jeugd). */
   ploegReeksen: Reeks[]
+  /** Bestandsnaam van de boom-PDF op krachtbal.be ("Boom" op bekercompetitie.php). */
+  pdf: string
 }
 
 export const BEKERS: readonly BekerDef[] = [
-  { code: 'BHH', naam: 'Beker Hoger Heren', regelReeks: '1NAH', categorie: 'senioren', ploegReeksen: ['1NAH', '1NAHB', '2NAH', '2NAHB'] },
-  { code: 'BHD', naam: 'Beker Hoger Dames', regelReeks: '1NAD', categorie: 'senioren', ploegReeksen: ['1NAD'] },
-  { code: 'BLH', naam: 'Beker Lager Heren', regelReeks: 'LH', categorie: 'senioren', ploegReeksen: ['LH', 'RHA', 'RHB', 'RHC'] },
-  { code: 'BLD', naam: 'Beker Lager Dames', regelReeks: 'LD', categorie: 'senioren', ploegReeksen: ['LD', 'RDA', 'RDB'] },
-  { code: 'BU18J', naam: 'Beker U18 Jongens', regelReeks: 'U18J', categorie: 'U18', ploegReeksen: ['U18J'] },
-  { code: 'BU18M', naam: 'Beker U18 Meisjes', regelReeks: 'U18M', categorie: 'U18', ploegReeksen: ['U18M'] },
-  { code: 'BU16J', naam: 'Beker U16 Jongens', regelReeks: 'U16J', categorie: 'U16', ploegReeksen: ['U16J'] },
-  { code: 'BU16M', naam: 'Beker U16 Meisjes', regelReeks: 'U16M', categorie: 'U16', ploegReeksen: ['U16M', 'U16MA', 'U16MB'] },
-  { code: 'BU14J', naam: 'Beker U14 Jongens', regelReeks: 'U14J', categorie: 'U14', ploegReeksen: ['U14J', 'U14JA', 'U14JB'] },
-  { code: 'BU14M', naam: 'Beker U14 Meisjes', regelReeks: 'U14M', categorie: 'U14', ploegReeksen: ['U14M'] },
-  { code: 'BU12', naam: 'Beker U12', regelReeks: 'U12', categorie: 'U12', ploegReeksen: ['U12', 'U12A', 'U12B'] },
+  { code: 'BHH', naam: 'Beker Hoger Heren', regelReeks: '1NAH', categorie: 'senioren', ploegReeksen: ['1NAH', '1NAHB', '2NAH', '2NAHB'], pdf: 'Beker Heren Hoger.pdf' },
+  { code: 'BHD', naam: 'Beker Hoger Dames', regelReeks: '1NAD', categorie: 'senioren', ploegReeksen: ['1NAD'], pdf: 'Beker Dames Hoger.pdf' },
+  { code: 'BLH', naam: 'Beker Lager Heren', regelReeks: 'LH', categorie: 'senioren', ploegReeksen: ['LH', 'RHA', 'RHB', 'RHC'], pdf: 'Beker Heren Lager.pdf' },
+  { code: 'BLD', naam: 'Beker Lager Dames', regelReeks: 'LD', categorie: 'senioren', ploegReeksen: ['LD', 'RDA', 'RDB'], pdf: 'Beker Dames Lager.pdf' },
+  { code: 'BU18J', naam: 'Beker U18 Jongens', regelReeks: 'U18J', categorie: 'U18', ploegReeksen: ['U18J'], pdf: 'Beker U18J.pdf' },
+  { code: 'BU18M', naam: 'Beker U18 Meisjes', regelReeks: 'U18M', categorie: 'U18', ploegReeksen: ['U18M'], pdf: 'Beker U18M.pdf' },
+  { code: 'BU16J', naam: 'Beker U16 Jongens', regelReeks: 'U16J', categorie: 'U16', ploegReeksen: ['U16J'], pdf: 'Beker U16J.pdf' },
+  { code: 'BU16M', naam: 'Beker U16 Meisjes', regelReeks: 'U16M', categorie: 'U16', ploegReeksen: ['U16M', 'U16MA', 'U16MB'], pdf: 'Beker U16M.pdf' },
+  { code: 'BU14J', naam: 'Beker U14 Jongens', regelReeks: 'U14J', categorie: 'U14', ploegReeksen: ['U14J', 'U14JA', 'U14JB'], pdf: 'Beker U14J.pdf' },
+  { code: 'BU14M', naam: 'Beker U14 Meisjes', regelReeks: 'U14M', categorie: 'U14', ploegReeksen: ['U14M'], pdf: 'Beker U14M.pdf' },
+  { code: 'BU12', naam: 'Beker U12', regelReeks: 'U12', categorie: 'U12', ploegReeksen: ['U12', 'U12A', 'U12B'], pdf: 'Beker U12.pdf' },
 ]
 
 export const BEKER_OPTIONS = BEKERS.map((b) => ({ label: `${b.code} — ${b.naam}`, value: b.code }))

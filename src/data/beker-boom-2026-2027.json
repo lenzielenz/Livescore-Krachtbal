@@ -1,0 +1,4617 @@
+{
+ "seizoen": "2026-2027",
+ "bron": "https://www.krachtbal.be/bekercompetitie.php",
+ "bekers": {
+  "BHH": {
+   "titel": "BEKER VAN BELGIË · HEREN HOGER - 2026-2027",
+   "rondes": [
+    {
+     "ronde": "1/16",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "KBC Heist",
+        "code": "2NH",
+        "voorgift": 3
+       },
+       "uit": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2026-12-19",
+       "uur": "20:00",
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "t Botterken Baasrode B",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "2NH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "KSVV Inter Assebroek",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "HO Beitem",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": {
+        "naam": "KBC Male",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "KBC St. Michiels",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": {
+        "naam": "HO Beitem",
+        "code": "2NH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 9,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "t Botterken Baasrode A",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2026-12-19",
+       "uur": "16:45",
+       "terrein": null
+      },
+      {
+       "plaats": 10,
+       "thuis": {
+        "naam": "KBC Male",
+        "code": "2NH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 11,
+       "thuis": {
+        "naam": "Atlas Varsenare",
+        "code": "2NH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 12,
+       "thuis": {
+        "naam": "Krachtbal Snellegem",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 13,
+       "thuis": {
+        "naam": "KBC St. Michiels",
+        "code": "2NH",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBK Temse",
+        "code": "2NH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2026-12-19",
+       "uur": "17:30",
+       "terrein": null
+      },
+      {
+       "plaats": 14,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 15,
+       "thuis": {
+        "naam": "KBK Ichtegem",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 16,
+       "thuis": {
+        "naam": "Sporting Brugge",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/8",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": {
+        "naam": "t Botterken Baasrode B",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "2NH",
+        "voorgift": 3
+       },
+       "uit": {
+        "naam": "KSVV Inter Assebroek",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-13",
+       "uur": "20:00",
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "HO Beitem",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBC Male",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-14",
+       "uur": "11:30",
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "KBC St. Michiels",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "HO Beitem",
+        "code": "2NH",
+        "voorgift": 3
+       },
+       "vrij": false,
+       "datum": "2027-02-13",
+       "uur": "14:15",
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": null,
+       "uit": {
+        "naam": "KBC Male",
+        "code": "2NH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": {
+        "naam": "Atlas Varsenare",
+        "code": "2NH",
+        "voorgift": 3
+       },
+       "uit": {
+        "naam": "Krachtbal Snellegem",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-14",
+       "uur": "11:15",
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "KBC St. Michiels",
+        "code": "2NH",
+        "voorgift": 3
+       },
+       "uit": {
+        "naam": "KRB Jabbeke",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-13",
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": {
+        "naam": "KBK Ichtegem",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "Sporting Brugge",
+        "code": "1NH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-14",
+       "uur": "11:30",
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/4",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/2",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-23",
+       "uur": "15:30",
+       "terrein": "KBC Maldegem-Donk"
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-23",
+       "uur": "16:45",
+       "terrein": "KBC Maldegem-Donk"
+      }
+     ]
+    },
+    {
+     "ronde": "finale",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-29",
+       "uur": "17:15",
+       "terrein": "KBC St. Michiels"
+      }
+     ]
+    }
+   ]
+  },
+  "BHD": {
+   "titel": "BEKER VAN BELGIË · DAMES HOGER - 2026-2027",
+   "rondes": [
+    {
+     "ronde": "1/16",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "KBC St. Michiels",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "Noordster Dudzele",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 9,
+       "thuis": {
+        "naam": "KBC Male",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 10,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 11,
+       "thuis": {
+        "naam": "KBK Ichtegem",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 12,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 13,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 14,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 15,
+       "thuis": {
+        "naam": "Atlas Varsenare",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 16,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/8",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "KBC St. Michiels",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "Noordster Dudzele",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "KBC Male",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": {
+        "naam": "KBK Ichtegem",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": {
+        "naam": "Atlas Varsenare",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/4",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "KBC St. Michiels",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "t Botterken Baasrode",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-01",
+       "uur": "13:00",
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "Noordster Dudzele",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-01",
+       "uur": "17:30",
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "KBC Male",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBK Ichtegem",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-01",
+       "uur": "17:30",
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "Atlas Varsenare",
+        "code": "1ND",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-02",
+       "uur": "11:30",
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/2",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-22",
+       "uur": "18:45",
+       "terrein": "Sporting Brugge"
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-22",
+       "uur": "20:00",
+       "terrein": "Sporting Brugge"
+      }
+     ]
+    },
+    {
+     "ronde": "finale",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-29",
+       "uur": "16:00",
+       "terrein": "KBC St. Michiels"
+      }
+     ]
+    }
+   ]
+  },
+  "BLH": {
+   "titel": "BEKER VAN BELGIË · HEREN LAGER 2026-2027",
+   "rondes": [
+    {
+     "ronde": "1/16",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "Krachtbal Torhout A",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "Sporting Brugge",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2026-12-19",
+       "uur": "12:00",
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "Krachtbal Torhout B",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "KBC Aalter",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "HO Beitem A",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": {
+        "naam": "D&W Koekelare A",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "D&W Koekelare B",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": {
+        "naam": "KBC Opstal",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 9,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KSVV Inter Assebroek",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2026-12-20",
+       "uur": "11:30",
+       "terrein": null
+      },
+      {
+       "plaats": 10,
+       "thuis": {
+        "naam": "Atlas Varsenare",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 11,
+       "thuis": {
+        "naam": "KBC Overpelt",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 12,
+       "thuis": {
+        "naam": "KBC Male",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 13,
+       "thuis": {
+        "naam": "HO Grote Brogel",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "PJ Kaulille",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2026-12-19",
+       "uur": "18:00",
+       "terrein": null
+      },
+      {
+       "plaats": 14,
+       "thuis": {
+        "naam": "WWR Ingelmunster",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 15,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 16,
+       "thuis": {
+        "naam": "HO Beitem B",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/8",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": {
+        "naam": "t Botterken Baasrode",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "Krachtbal Torhout B",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBC Aalter",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-14",
+       "uur": "12:00",
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "HO Beitem A",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "D&W Koekelare A",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-14",
+       "uur": "10:15",
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "D&W Koekelare B",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBC Opstal",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-13",
+       "uur": "17:00",
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": null,
+       "uit": {
+        "naam": "Atlas Varsenare",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": {
+        "naam": "KBC Overpelt",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBC Male",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-14",
+       "uur": "10:30",
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": null,
+       "uit": {
+        "naam": "WWR Ingelmunster",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "HO Beitem B",
+        "code": "REGH",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-14",
+       "uur": "15:00",
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/4",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/2",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-22",
+       "uur": "15:30",
+       "terrein": "KBK Temse"
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-22",
+       "uur": "16:45",
+       "terrein": "KBK Temse"
+      }
+     ]
+    },
+    {
+     "ronde": "finale",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-29",
+       "uur": "10:30",
+       "terrein": "KBC St. Michiels"
+      }
+     ]
+    }
+   ]
+  },
+  "BLD": {
+   "titel": "BEKER VAN BELGIË · DAMES LAGER - 2026-2027",
+   "rondes": [
+    {
+     "ronde": "1/16",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "WWR Ingelmunster",
+        "code": "REGD",
+        "voorgift": 3
+       },
+       "uit": {
+        "naam": "KBC St. Michiels",
+        "code": "LD",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2026-12-20",
+       "uur": "10:30",
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "Krachtbal Torhout",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBC St. Michiels",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2026-12-20",
+       "uur": "10:15",
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "KBK Temse",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "Krachtbal Snellegem",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "Sporting Brugge",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2026-12-19",
+       "uur": "18:30",
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": {
+        "naam": "KBC Maldegem-Donk",
+        "code": "LD",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "HO Beitem",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": {
+        "naam": "KBK Ichtegem",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 9,
+       "thuis": {
+        "naam": "KBC Heist",
+        "code": "LD",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "Grenskracht Menen",
+        "code": "LD",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2026-12-19",
+       "uur": "18:45",
+       "terrein": null
+      },
+      {
+       "plaats": 10,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 11,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "LD",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 12,
+       "thuis": {
+        "naam": "Noordster Dudzele",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 13,
+       "thuis": {
+        "naam": "KBC Male",
+        "code": "LD",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "t Botterken Baasrode",
+        "code": "LD",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2026-12-19",
+       "uur": "16:15",
+       "terrein": null
+      },
+      {
+       "plaats": 14,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "LD",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 15,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 16,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "LD",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/8",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": {
+        "naam": "Krachtbal Torhout",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": {
+        "naam": "KBK Temse",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": null,
+       "uit": {
+        "naam": "KBC Maldegem-Donk",
+        "code": "LD",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "HO Beitem",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBK Ichtegem",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-14",
+       "uur": "10:15",
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": null,
+       "uit": {
+        "naam": "D&W Koekelare",
+        "code": "REGD",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "LD",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "Noordster Dudzele",
+        "code": "REGD",
+        "voorgift": 3
+       },
+       "vrij": false,
+       "datum": "2027-02-14",
+       "uur": "15:00",
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": null,
+       "uit": {
+        "naam": "KRB Jabbeke",
+        "code": "LD",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "REGD",
+        "voorgift": 3
+       },
+       "uit": {
+        "naam": "D&W Koekelare",
+        "code": "LD",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-13",
+       "uur": "10:00",
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/4",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/2",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-22",
+       "uur": "15:30",
+       "terrein": "KBC Heist"
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-22",
+       "uur": "16:45",
+       "terrein": "KBC Heist"
+      }
+     ]
+    },
+    {
+     "ronde": "finale",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": "09:15",
+       "terrein": "29/5/20257 KBC St. Michiels"
+      }
+     ]
+    }
+   ]
+  },
+  "BU18J": {
+   "titel": "BEKER VAN BELGIË · U18J - 2026-2027",
+   "rondes": [
+    {
+     "ronde": "1/16",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "KBC St. Michiels",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "KBK Temse",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 9,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 10,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 11,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 12,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 13,
+       "thuis": {
+        "naam": "Grenskracht Menen",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 14,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 15,
+       "thuis": {
+        "naam": "KBK Ichtegem",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 16,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/8",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KRB Jabbeke",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "KBC St. Michiels",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "KBK Temse",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "Grenskracht Menen",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": {
+        "naam": "KBK Ichtegem",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/4",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": {
+        "naam": "KBC St. Michiels",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBK Temse",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-01",
+       "uur": "18:45",
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "D&W Koekelare",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-01",
+       "uur": "20:00",
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "Grenskracht Menen",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBK Ichtegem",
+        "code": "U18J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-01",
+       "uur": "11:15",
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/2",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-22",
+       "uur": "13:00",
+       "terrein": "KBK Temse"
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-22",
+       "uur": "14:15",
+       "terrein": "KBK Temse"
+      }
+     ]
+    },
+    {
+     "ronde": "finale",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-29",
+       "uur": "13:45",
+       "terrein": "KBC St. Michiels"
+      }
+     ]
+    }
+   ]
+  },
+  "BU18M": {
+   "titel": "BEKER VAN BELGIË · U18M - 2026-2027",
+   "rondes": [
+    {
+     "ronde": "1/16",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 9,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 10,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 11,
+       "thuis": {
+        "naam": "Noordster Dudzele",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 12,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 13,
+       "thuis": {
+        "naam": "KBK Ichtegem",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 14,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 15,
+       "thuis": {
+        "naam": "KBC St. Michiels",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 16,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/8",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": {
+        "naam": "Noordster Dudzele",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "KBK Ichtegem",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": {
+        "naam": "KBC St. Michiels",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/4",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "Avanti Lissewege",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-02",
+       "uur": "09:00",
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": "2027-05-01",
+       "uur": "17:00",
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "Noordster Dudzele",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-01",
+       "uur": "18:45",
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "KBK Ichtegem",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBC St. Michiels",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-02",
+       "uur": "09:00",
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/2",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": {
+        "naam": "D&W Koekelare",
+        "code": "U18M",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-22",
+       "uur": "16:00",
+       "terrein": "KBC Heist"
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-22",
+       "uur": "17:15",
+       "terrein": "KBC Heist"
+      }
+     ]
+    },
+    {
+     "ronde": "finale",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-29",
+       "uur": "12:30",
+       "terrein": "KBC St. Michiels"
+      }
+     ]
+    }
+   ]
+  },
+  "BU16J": {
+   "titel": "BEKER VAN BELGIË · U16J - 2026-2027",
+   "rondes": [
+    {
+     "ronde": "1/16",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "Krachtbal Torhout",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "Krachtbal Snellegem",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 9,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 10,
+       "thuis": {
+        "naam": "HO Beitem",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 11,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 12,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 13,
+       "thuis": {
+        "naam": "Sporting Brugge",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 14,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 15,
+       "thuis": {
+        "naam": "KBK Ichtegem",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 16,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/8",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "Krachtbal Torhout",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-13",
+       "uur": "20:00",
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "Krachtbal Snellegem",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "HO Beitem",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-14",
+       "uur": "11:00",
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "Sporting Brugge",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": {
+        "naam": "KBK Ichtegem",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/4",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "Krachtbal Snellegem",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-01",
+       "uur": "16:00",
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": null,
+       "uit": {
+        "naam": "Avanti Lissewege",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "Sporting Brugge",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBK Ichtegem",
+        "code": "U16J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-01",
+       "uur": "11:30",
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/2",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-23",
+       "uur": "10:00",
+       "terrein": "HO Beitem"
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-23",
+       "uur": "11:15",
+       "terrein": "HO Beitem"
+      }
+     ]
+    },
+    {
+     "ronde": "finale",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-29",
+       "uur": "11:15",
+       "terrein": "KBC St. Michiels"
+      }
+     ]
+    }
+   ]
+  },
+  "BU16M": {
+   "titel": "BEKER VAN BELGIË · U16M - 2026-2027",
+   "rondes": [
+    {
+     "ronde": "1/16",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "KBC St. Michiels",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "Grenskracht Menen",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "KBK Ichtegem",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 9,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 10,
+       "thuis": {
+        "naam": "Krachtbal Snellegem",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 11,
+       "thuis": {
+        "naam": "Sporting Brugge",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 12,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 13,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 14,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 15,
+       "thuis": {
+        "naam": "HO Beitem",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 16,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/8",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBC St. Michiels",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-13",
+       "uur": "19:00",
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "Grenskracht Menen",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "KBK Ichtegem",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "Krachtbal Snellegem",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-13",
+       "uur": "09:00",
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": {
+        "naam": "Sporting Brugge",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": {
+        "naam": "HO Beitem",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/4",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": {
+        "naam": "Grenskracht Menen",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBK Ichtegem",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-01",
+       "uur": "15:00",
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": null,
+       "uit": {
+        "naam": "Sporting Brugge",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "HO Beitem",
+        "code": "U16M",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-02",
+       "uur": "12:30",
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/2",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-22",
+       "uur": "13:30",
+       "terrein": "KBC Male"
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-22",
+       "uur": "14:45",
+       "terrein": "KBC Male"
+      }
+     ]
+    },
+    {
+     "ronde": "finale",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-29",
+       "uur": "10:00",
+       "terrein": "KBC St. Michiels"
+      }
+     ]
+    }
+   ]
+  },
+  "BU14J": {
+   "titel": "BEKER VAN BELGIË · U14J - 2026-2027",
+   "rondes": [
+    {
+     "ronde": "1/16",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "D&W Koekelare B",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "Sporting Brugge",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "Atlas Varsenare B",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "Krachtbal Torhout B",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 9,
+       "thuis": {
+        "naam": "Atlas Varsenare A",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 10,
+       "thuis": {
+        "naam": "KBC Male",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 11,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 12,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 13,
+       "thuis": {
+        "naam": "Krachtbal Torhout A",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 14,
+       "thuis": {
+        "naam": "HO Beitem",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 15,
+       "thuis": {
+        "naam": "D&W Koekelare A",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 16,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/8",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "D&W Koekelare B",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "Sporting Brugge",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-13",
+       "uur": "15:00",
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "Atlas Varsenare B",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "Krachtbal Torhout B",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "Atlas Varsenare A",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBC Male",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-14",
+       "uur": "09:00",
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "Krachtbal Torhout A",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "HO Beitem",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-14",
+       "uur": "09:00",
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": {
+        "naam": "D&W Koekelare A",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/4",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": {
+        "naam": "Atlas Varsenare B",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "Krachtbal Torhout B",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-02",
+       "uur": "11:30",
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": null,
+       "uit": {
+        "naam": "Avanti Lissewege",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": null,
+       "uit": {
+        "naam": "D&W Koekelare A",
+        "code": "U14J",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/2",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-23",
+       "uur": "09:30",
+       "terrein": "HO Beitem"
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-23",
+       "uur": "10:45",
+       "terrein": "HO Beitem"
+      }
+     ]
+    },
+    {
+     "ronde": "finale",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-29",
+       "uur": "12:45",
+       "terrein": "KBC St. Michiels"
+      }
+     ]
+    }
+   ]
+  },
+  "BU14M": {
+   "titel": "BEKER VAN BELGIË · U14M - 2026-2027",
+   "rondes": [
+    {
+     "ronde": "1/16",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "HO Beitem",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 9,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 10,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 11,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 12,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 13,
+       "thuis": {
+        "naam": "Atlas Varsenare",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 14,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 15,
+       "thuis": {
+        "naam": "KBC Male",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 16,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/8",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "HO Beitem",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": {
+        "naam": "D&W Koekelare",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "Atlas Varsenare",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": {
+        "naam": "KBC Male",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/4",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-02",
+       "uur": "10:00",
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "HO Beitem",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "t Botterken Baasrode",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-01",
+       "uur": "14:00",
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "D&W Koekelare",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-01",
+       "uur": "11:15",
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "Atlas Varsenare",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBC Male",
+        "code": "U14M",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-05-02",
+       "uur": "11:15",
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/2",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-22",
+       "uur": "13:00",
+       "terrein": "KBC Male"
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-22",
+       "uur": "14:15",
+       "terrein": "KBC Male"
+      }
+     ]
+    },
+    {
+     "ronde": "finale",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-29",
+       "uur": "11:45",
+       "terrein": "KBC St. Michiels"
+      }
+     ]
+    }
+   ]
+  },
+  "BU12": {
+   "titel": "BEKER VAN BELGIË · U12 2026-2027",
+   "rondes": [
+    {
+     "ronde": "1/16",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": {
+        "naam": "Grenskracht Menen",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "t Klaverken Buggenhout",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2026-12-19",
+       "uur": "10:15",
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "Atlas Varsenare",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "Krachtbal Snellegem",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "D&W Koekelare A",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "KBC Heist",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": {
+        "naam": "KBC St. Michiels B",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "HO Beitem",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": {
+        "naam": "KBC Male",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 9,
+       "thuis": {
+        "naam": "KBK Ichtegem B",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 10,
+       "thuis": {
+        "naam": "t Botterken Baasrode",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 11,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 12,
+       "thuis": {
+        "naam": "D&W Koekelare B",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 13,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 14,
+       "thuis": {
+        "naam": "KBK Ichtegem A",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 15,
+       "thuis": {
+        "naam": "Sporting Brugge",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 16,
+       "thuis": {
+        "naam": "KBC St. Michiels A",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": null,
+       "vrij": true,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/8",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": {
+        "naam": "Atlas Varsenare",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": {
+        "naam": "Krachtbal Snellegem",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "D&W Koekelare A",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-13",
+       "uur": "14:00",
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": {
+        "naam": "KBC Heist",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBC St. Michiels B",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-13",
+       "uur": "17:30",
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": {
+        "naam": "HO Beitem",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBC Male",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-13",
+       "uur": "13:30",
+       "terrein": null
+      },
+      {
+       "plaats": 5,
+       "thuis": {
+        "naam": "KBK Ichtegem B",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "t Botterken Baasrode",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-14",
+       "uur": "10:00",
+       "terrein": null
+      },
+      {
+       "plaats": 6,
+       "thuis": {
+        "naam": "KRB Jabbeke",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "D&W Koekelare B",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-14",
+       "uur": "09:00",
+       "terrein": null
+      },
+      {
+       "plaats": 7,
+       "thuis": {
+        "naam": "Avanti Lissewege",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBK Ichtegem A",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-13",
+       "uur": "10:00",
+       "terrein": null
+      },
+      {
+       "plaats": 8,
+       "thuis": {
+        "naam": "Sporting Brugge",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "uit": {
+        "naam": "KBC St. Michiels A",
+        "code": "U12",
+        "voorgift": 0
+       },
+       "vrij": false,
+       "datum": "2027-02-13",
+       "uur": "09:30",
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/4",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 3,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      },
+      {
+       "plaats": 4,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": null,
+       "uur": null,
+       "terrein": null
+      }
+     ]
+    },
+    {
+     "ronde": "1/2",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-23",
+       "uur": "13:00",
+       "terrein": "KBC Maldegem-Donk"
+      },
+      {
+       "plaats": 2,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-23",
+       "uur": "14:15",
+       "terrein": "KBC Maldegem-Donk"
+      }
+     ]
+    },
+    {
+     "ronde": "finale",
+     "vakken": [
+      {
+       "plaats": 1,
+       "thuis": null,
+       "uit": null,
+       "vrij": false,
+       "datum": "2027-05-29",
+       "uur": "09:00",
+       "terrein": "KBC St. Michiels"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

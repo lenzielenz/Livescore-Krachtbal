@@ -3,7 +3,9 @@ import type { Payload } from 'payload'
 import { competitionWhere } from './analyse-access'
 import { BEKER_REEKS, bekerDef, bekerLabel } from './beker'
 import type { BekerRij } from './beker-import'
+import { withLock } from './async-mutex'
 import { brusselsWallUtc } from './datetime'
+import { withDbLock } from './db-lock'
 import { dedupeKey } from './dedupe'
 import { buildFixedSimpleScore, readSimpleScore } from './simple-score'
 
@@ -64,9 +66,38 @@ export function zoekBekerPloeg(perNaam: Map<string, Ploeg[]>, naam: string, kand
   const suffix = /\s([AB])$/i.exec(naam.trim())?.[1]?.toUpperCase()
   if (!suffix) return null
   const kaal = inKand(perNaam.get(dedupeKey(naam.trim().slice(0, -1))))
-  const metLetter = kaal.filter((p) => p.reeks.endsWith(suffix) && /^U\d/.test(p.reeks))
+  const metLetter = kaal.filter((p) => p.reeks.endsWith(suffix) && JEUGD_AB.test(p.reeks))
   if (metLetter.length) return metLetter[0].id
-  return kaal.length === 1 ? kaal[0].id : null
+  // Eén kandidaat zonder letter mag ("Baasrode A" = onze "Baasrode"), maar NIET als die in de
+  // tegenovergestelde jeugdreeks speelt: "Torhout B" is nooit de ploeg uit U14JA.
+  if (kaal.length === 1 && !JEUGD_AB.test(kaal[0].reeks)) return kaal[0].id
+  return null
+}
+
+/** Jeugdreeks met een A/B-poule: U12A, U14JB, U16MA, … */
+const JEUGD_AB = /^U\d+[A-Z]*[AB]$/
+
+/** Alle competitieploegen, per genormaliseerde naam — de basis om bekernamen te koppelen. */
+export async function laadPloegIndex(payload: Payload): Promise<Map<string, Ploeg[]>> {
+  const teamsRes = await payload
+    .find({ collection: 'teams', where: competitionWhere(), depth: 0, limit: 5000, overrideAccess: true })
+    .catch(() => ({ docs: [] as Record<string, unknown>[] }))
+  const perNaam = new Map<string, Ploeg[]>()
+  for (const t of teamsRes.docs) {
+    const key = dedupeKey(String((t as { name?: unknown }).name ?? ''))
+    if (!key) continue
+    const arr = perNaam.get(key) ?? []
+    arr.push({ id: (t as { id: number }).id, reeks: String((t as { reeks?: unknown }).reeks ?? '') })
+    perNaam.set(key, arr)
+  }
+  return perNaam
+}
+
+/** De ploeg bij een bekernaam + reekscode ("KBC Heist", "2NH") binnen een beker (BHH, BU12, …). */
+export function zoekPloegVoorBeker(perNaam: Map<string, Ploeg[]>, naam: string, code: string | null, bekerCode: string): number | null {
+  const def = bekerDef(bekerCode)
+  if (!def) return null
+  return zoekBekerPloeg(perNaam, naam, (code && CODE_REEKSEN[code]) || def.ploegReeksen)
 }
 
 function aftrap(rij: BekerRij): Date {
@@ -76,7 +107,17 @@ function aftrap(rij: BekerRij): Date {
   return brusselsWallUtc(y, m, d, hh, mm)
 }
 
+/**
+ * Een import die schrijft, loopt nooit twee keer tegelijk: anders vinden de automatische sync en een
+ * klik op "Overnemen" allebei geen wedstrijd en maken ze ze allebei aan. Een in-process slot plus een
+ * Postgres advisory lock (meerdere instances); een voorbeeld (geen commit) hoeft niet te wachten.
+ */
 export async function pasBekerToe(payload: Payload, rijen: BekerRij[], opties: { commit?: boolean } = {}): Promise<BekerRapport> {
+  if (opties.commit !== true) return pasBekerToeOnveilig(payload, rijen, opties)
+  return withLock('beker-import', () => withDbLock(payload, 'bekerImport', 1, () => pasBekerToeOnveilig(payload, rijen, opties)))
+}
+
+async function pasBekerToeOnveilig(payload: Payload, rijen: BekerRij[], opties: { commit?: boolean }): Promise<BekerRapport> {
   const commit = opties.commit === true
   const rapport: BekerRapport = {
     gelezen: rijen.length,
@@ -91,17 +132,7 @@ export async function pasBekerToe(payload: Payload, rijen: BekerRij[], opties: {
   }
   if (!rijen.length) return rapport
 
-  const teamsRes = await payload
-    .find({ collection: 'teams', where: competitionWhere(), depth: 0, limit: 5000, overrideAccess: true })
-    .catch(() => ({ docs: [] as Record<string, unknown>[] }))
-  const perNaam = new Map<string, Ploeg[]>()
-  for (const t of teamsRes.docs) {
-    const key = dedupeKey(String((t as { name?: unknown }).name ?? ''))
-    if (!key) continue
-    const arr = perNaam.get(key) ?? []
-    arr.push({ id: (t as { id: number }).id, reeks: String((t as { reeks?: unknown }).reeks ?? '') })
-    perNaam.set(key, arr)
-  }
+  const perNaam = await laadPloegIndex(payload)
 
   // Onze bestaande bekerwedstrijden vanaf een maand vóór de vroegste loting (ruim dit seizoen).
   const vroegste = rijen.map((r) => r.datum).sort()[0]
@@ -149,9 +180,8 @@ export async function pasBekerToe(payload: Payload, rijen: BekerRij[], opties: {
     if (!def) continue
     const label = bekerLabel({ bekerCode: rij.bekerCode, bekerRonde: rij.ronde })
     const omschrijving = `${rij.datum} ${rij.uur ?? '??:??'} · ${label} · ${rij.thuis}${rij.thuisCode ? ` (${rij.thuisCode})` : ''} – ${rij.uit}${rij.uitCode ? ` (${rij.uitCode})` : ''}`
-    const kand = (code: string | null) => (code && CODE_REEKSEN[code]) || def.ploegReeksen
-    const thuisId = zoekBekerPloeg(perNaam, rij.thuis, kand(rij.thuisCode))
-    const uitId = zoekBekerPloeg(perNaam, rij.uit, kand(rij.uitCode))
+    const thuisId = zoekPloegVoorBeker(perNaam, rij.thuis, rij.thuisCode, rij.bekerCode)
+    const uitId = zoekPloegVoorBeker(perNaam, rij.uit, rij.uitCode, rij.bekerCode)
     if (thuisId == null || uitId == null) {
       const wie = [thuisId == null ? rij.thuis : null, uitId == null ? rij.uit : null].filter(Boolean).join(' en ')
       if (rapport.onbekend.length < 80) rapport.onbekend.push(`${omschrijving} — niet gevonden: ${wie}`)
