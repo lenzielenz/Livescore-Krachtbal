@@ -15,6 +15,7 @@ import { ReeksindelingImport } from './ReeksindelingImport'
 import { ReeksindelingTeamsImport } from './ReeksindelingTeamsImport'
 import { ResultsImport } from './ResultsImport'
 import { UitslagenSync } from './UitslagenSync'
+import { BekerSync } from './BekerSync'
 import { TeamCleanup, type CleanupTeam } from './TeamCleanup'
 import '../analyse.css'
 
@@ -93,6 +94,14 @@ export default async function ResultsImportPage() {
           Zet dan een scheduler op <code>/api/cron/uitslagen</code> — zie <code>.env.example</code>.
         </p>
         <UitslagenSync />
+
+        <h2 className="an-sub">🏆 Bekerloting overnemen</h2>
+        <p className="an-intro">
+          Zet de loting van <code>krachtbal.be/bekercompetitie.php</code> met datum en uur op de kalender. Bekerwedstrijden
+          tellen niet mee in de rangschikking en verschijnen met een 🏆 op het live-bord. Nieuwe rondes en verplaatsingen
+          komen er vanzelf bij met de uitslagen-sync (elk uur in het weekend, <code>/api/cron/beker</code>).
+        </p>
+        <BekerSync />
 
         <h2 className="an-sub">📋 Reeksindeling importeren (club + ploeg + reeks + uur)</h2>
         <p className="an-intro">De federatie-reeksindeling-PDF: maakt automatisch de clubs en ploegen aan met hun reeks én zet meteen het thuisuur (dag + uur). Kies het seizoen, eerst <em>Voorbeeld</em>, daarna <em>Importeren</em>. Bestaande clubs/ploegen blijven behouden.</p>

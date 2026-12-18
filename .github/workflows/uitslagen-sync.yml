@@ -1,6 +1,6 @@
 name: Uitslagen synchroniseren
 
-# Roept /api/cron/uitslagen aan op de live site: haalt de uitslagen van de federatie
+# Roept /api/cron/uitslagen (en daarna /api/cron/beker) aan op de live site: haalt de uitslagen van de federatie
 # (krachtbal.be) op en vult ze aan bij wedstrijden die wij zelf niet aantekenden — zie
 # docs/UITSLAGEN-SYNC.md. Geen login nodig: het endpoint controleert enkel CRON_SECRET
 # (moet zowel hier als op Railway ingesteld zijn).
@@ -37,3 +37,12 @@ jobs:
           curl --fail-with-body -sS \
             -H "Authorization: Bearer $CRON_SECRET" \
             https://livescore.roodgries.be/api/cron/uitslagen
+      - name: Bekerloting bijwerken
+        if: always()
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          # Nieuwe rondes, verplaatste bekerwedstrijden en forfaits — zie lib/beker-toepassen.ts.
+          curl --fail-with-body -sS \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            https://livescore.roodgries.be/api/cron/beker

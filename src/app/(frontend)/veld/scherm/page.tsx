@@ -1,9 +1,10 @@
+import { regelReeks } from '@/lib/beker'
 import Link from 'next/link'
 
 import { loadAds } from '@/lib/ads'
 import { buildMatchState, buildTimeline } from '@/lib/match-engine'
 import { getPayloadClient } from '@/lib/payload-client'
-import { reeksHalfDurationSeconds, reeksNaam, type Reeks } from '@/lib/reeksen'
+import { reeksHalfDurationSeconds, reeksNaam } from '@/lib/reeksen'
 import { readVeldMatchId } from '@/lib/screen-selection'
 import { FieldScreen } from '../[id]/FieldScreen'
 import { VeldSchermSync } from './VeldSchermSync'
@@ -27,7 +28,7 @@ export default async function VeldSchermPage() {
       if (matchDoc && !matchDoc.analyseOnly) {
         const [state, timeline] = await Promise.all([buildMatchState(payload, id), buildTimeline(payload, id)])
         const reeks = reeksLabel(matchDoc.reeks)
-        const halfSeconds = matchDoc.reeks ? reeksHalfDurationSeconds(matchDoc.reeks as Reeks) : 1500
+        const halfSeconds = matchDoc.reeks ? reeksHalfDurationSeconds(regelReeks(matchDoc)) : 1500
         const ads = await loadAds(payload, 'veldscherm')
         return (
           <>

@@ -2,6 +2,7 @@
 // valideer handtekeningen → genereer PDF → mail naar beide clubs → upload naar federatie (adapter)
 // → zet status definitief op 'ingediend' (onwijzigbaar, Item 37).
 
+import { regelReeks } from '../beker'
 import type { Payload } from 'payload'
 
 import type { User } from '@/payload-types'
@@ -232,7 +233,8 @@ export async function submitMatchSheet(
   // Officials-functies valideren tegen de reeks-vereisten (Wedstrijdblad_invullen.pdf):
   // verplichte functies aanwezig + volledige naam/voornaam + coach ≠ grensrechter.
   const officials = (sheet.officials ?? {}) as Record<string, string>
-  const reeks = match?.reeks as Reeks | undefined
+  // Beker: de vereisten van zijn leeftijdsgroep (lib/beker.ts).
+  const reeks = match?.reeks ? regelReeks(match) : undefined
   if (reeks) {
     const check = validateOfficials(reeks, officials)
     if (!check.ok) {

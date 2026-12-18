@@ -29,6 +29,8 @@ type TeamRef = {
 export type DayMatch = {
   id: number
   reeks: string
+  /** Bekerwedstrijd: "Beker Hoger Heren · 1/16e finale" (lib/beker.ts). Leeg = competitie. */
+  beker?: string
   time: string
   /** ISO-datum/uur van de aftrap (voor het weer rond de wedstrijd). */
   kickoff: string
@@ -769,7 +771,7 @@ export function LiveBoard({
             const isCollapsed = !flatSort && collapsed.has(reeks)
             const liveInGroup = list.filter((m) => m.status === 'live').length
             return (
-            <section key={reeks || '__flat__'} className={`lb-group ${isCollapsed ? 'collapsed' : ''}`}>
+            <section key={reeks || '__flat__'} className={`lb-group ${isCollapsed ? 'collapsed' : ''}${!flatSort && list[0]?.beker ? ' beker' : ''}`}>
               {!flatSort && (
                 <div className="lb-group-head-row">
                   <button
@@ -876,6 +878,12 @@ export function LiveBoard({
                             <TeamLogo name={m.home.name} logoUrl={m.home.logoUrl} logoFit={m.home.logoFit} side="home" size={44} ringColor={m.home.colors?.primary} lazy />
                           </Link>
                           <span className="lbl-center">
+                            {/* Bekerwedstrijd: altijd herkenbaar, ook in de "nu live"-lijst of bij sorteren op tijd. */}
+                            {m.beker && (
+                              <span className="lb-bekerbadge" title={m.beker}>
+                                🏆 Beker
+                              </span>
+                            )}
                             {live ? (
                               <span className="lb-livebadge">LIVE</span>
                             ) : m.status === 'finished' ? (

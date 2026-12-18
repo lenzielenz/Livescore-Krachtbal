@@ -1,3 +1,4 @@
+import { regelReeks } from '@/lib/beker'
 import Link from 'next/link'
 
 import { FlowNietNodig } from '@/components/FlowNietNodig'
@@ -17,7 +18,6 @@ import { hasRole, isFederationLevel, userClubId } from '@/lib/access'
 import { klachtWeigering } from '@/lib/klacht'
 import { TeamLogo } from '@/components/TeamLogo'
 import { validateOfficials } from '@/lib/officials-rules'
-import type { Reeks } from '@/lib/reeksen'
 import { buildMatchSheetPdfData } from '@/lib/submit'
 import { scorersVan } from '@/lib/submit/pdf'
 import { magWedstrijdbladZien } from '@/lib/wedstrijdblad-toegang'
@@ -119,7 +119,7 @@ export default async function AftekenenPage({ params }: { params: Promise<{ matc
     voorwaarden.push({ tekst: 'De scheidsrechter bevestigt wie er speelde.', href: `/scheidsrechter/${matchId}#deelname` })
   }
   if (match.reeks) {
-    const check = validateOfficials(match.reeks as Reeks, (sheet.officials ?? {}) as Record<string, string>)
+    const check = validateOfficials(regelReeks(match), (sheet.officials ?? {}) as Record<string, string>)
     if (!check.ok) voorwaarden.push({ tekst: `Officials aanvullen: ${check.errors.join(' ')}`, href: `/scheidsrechter/${matchId}#officials` })
   }
   const thuis = built?.teams.home.name ?? blad?.homeTeam ?? 'Thuis'

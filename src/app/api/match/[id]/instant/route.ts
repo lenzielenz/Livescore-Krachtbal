@@ -1,7 +1,8 @@
+import { regelReeks } from '@/lib/beker'
 import { getAuthUser } from '@/lib/auth-user'
 import { addInstant } from '@/lib/match-channel'
 import { getPayloadClient } from '@/lib/payload-client'
-import { isAdultReeks, type Reeks } from '@/lib/reeksen'
+import { isAdultReeks } from '@/lib/reeksen'
 import { rateLimit } from '@/lib/sse-hub'
 import { fotoVensterOpen } from '@/lib/tribune'
 
@@ -62,7 +63,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!match) return Response.json({ error: 'Wedstrijd niet gevonden' }, { status: 404 })
 
   // Safeguarding: foto-/video-tribune enkel op volwassen reeksen.
-  if (!isAdultReeks(match.reeks as Reeks)) {
+  if (!isAdultReeks(regelReeks(match))) {
     return Response.json({ error: 'De tribune staat enkel aan op volwassen wedstrijden.' }, { status: 403 })
   }
   // Mag vanaf een uur vóór de aftrap (al klaarzetten) tot de tribune sluit (tijdens de match en

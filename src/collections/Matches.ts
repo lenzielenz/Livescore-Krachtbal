@@ -3,6 +3,7 @@ import type { CollectionConfig, FieldHook, Where } from 'payload'
 import { isFederationLevel } from '../lib/access'
 import { CATEGORY_OPTIONS } from '../lib/categories'
 import { unpairFieldScreensForMatch } from '../lib/field-screens-data'
+import { BEKER_OPTIONS, BEKER_REEKS, BEKER_RONDES, bekerDef } from '../lib/beker'
 import { verwijderMatchKinderen } from '../lib/match-cleanup'
 import { notifyMatchStatusChange } from '../lib/match-notify'
 import { EINDRONDE_REEKS, EINDRONDE_REEKS_OPTIE, REEKS_OPTIONS, reeksCategorie, type Reeks } from '../lib/reeksen'
@@ -314,6 +315,16 @@ export const Matches: CollectionConfig = {
       },
     },
     {
+      // Bekerwedstrijd: welke beker en welke ronde (lib/beker.ts). De reeks 'beker' houdt ze uit
+      // de rangschikking; de beker bepaalt de spelregels (regelReeks) en de categorie.
+      type: 'row',
+      admin: { condition: (d) => d?.reeks === BEKER_REEKS },
+      fields: [
+        { name: 'bekerCode', label: 'Beker', type: 'select', options: [...BEKER_OPTIONS], index: true },
+        { name: 'bekerRonde', label: 'Ronde', type: 'select', options: [...BEKER_RONDES] },
+      ],
+    },
+    {
       name: 'eindronde',
       label: 'Eindronde',
       type: 'relationship',
@@ -348,9 +359,9 @@ export const Matches: CollectionConfig = {
             const other = sd.awayTeam
             const otherId = other && typeof other === 'object' ? (other as { id?: unknown }).id : other
             // Analyse-wedstrijd → enkel analyse-ploegen; competitie-wedstrijd → enkel competitie-ploegen.
-            // Eindronde: ploegen uit verschillende reeksen — dan niet op reeks filteren.
+            // Eindronde en beker: ploegen uit verschillende reeksen — dan niet op reeks filteren.
             const and: Where[] = [
-              ...(sd.reeks === EINDRONDE_REEKS ? [] : [{ reeks: { equals: sd.reeks } }]),
+              ...(sd.reeks === EINDRONDE_REEKS || sd.reeks === BEKER_REEKS ? [] : [{ reeks: { equals: sd.reeks } }]),
               { analyseOnly: sd.analyseOnly ? { equals: true } : { not_equals: true } },
             ]
             if (otherId != null) and.push({ id: { not_equals: otherId } })
@@ -370,9 +381,9 @@ export const Matches: CollectionConfig = {
             const other = sd.homeTeam
             const otherId = other && typeof other === 'object' ? (other as { id?: unknown }).id : other
             // Analyse-wedstrijd → enkel analyse-ploegen; competitie-wedstrijd → enkel competitie-ploegen.
-            // Eindronde: ploegen uit verschillende reeksen — dan niet op reeks filteren.
+            // Eindronde en beker: ploegen uit verschillende reeksen — dan niet op reeks filteren.
             const and: Where[] = [
-              ...(sd.reeks === EINDRONDE_REEKS ? [] : [{ reeks: { equals: sd.reeks } }]),
+              ...(sd.reeks === EINDRONDE_REEKS || sd.reeks === BEKER_REEKS ? [] : [{ reeks: { equals: sd.reeks } }]),
               { analyseOnly: sd.analyseOnly ? { equals: true } : { not_equals: true } },
             ]
             if (otherId != null) and.push({ id: { not_equals: otherId } })
@@ -544,6 +555,8 @@ export const Matches: CollectionConfig = {
             const r = (siblingData as { reeks?: string })?.reeks
             // Eindronde: de categorie komt van de eindronde zelf (de reeks zegt het niet).
             if (r === EINDRONDE_REEKS) return value ?? 'senioren'
+            // Beker: de leeftijdsgroep van de beker (een U12-beker is U12, geen senioren).
+            if (r === BEKER_REEKS) return bekerDef((siblingData as { bekerCode?: string })?.bekerCode)?.categorie ?? value ?? 'senioren'
             return r ? reeksCategorie(r as Reeks) : (value ?? 'senioren')
           },
         ],

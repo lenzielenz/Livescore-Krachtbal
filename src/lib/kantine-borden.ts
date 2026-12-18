@@ -1,3 +1,4 @@
+import { bekerLabel, isBekerMatch } from './beker'
 import type { Payload } from 'payload'
 
 import type { ClubColors } from './club-colors'
@@ -43,6 +44,8 @@ export type KantineBord = {
 export type KantineBordBron = {
   id: number
   reeks?: unknown
+  bekerCode?: unknown
+  bekerRonde?: unknown
   date?: unknown
   homeTeam?: unknown
   awayTeam?: unknown
@@ -81,7 +84,7 @@ export async function bouwKantineBorden(payload: Payload, docs: KantineBordBron[
     if (!c) continue
     borden.push({
       id: m.id,
-      reeks: reeksNaam(m.reeks),
+      reeks: isBekerMatch(m) ? `🏆 ${bekerLabel(m)}` : reeksNaam(m.reeks),
       time: typeof m.date === 'string' ? kantineTijdLabel(m.date) : '',
       date: typeof m.date === 'string' ? m.date : null,
       status: c.status,

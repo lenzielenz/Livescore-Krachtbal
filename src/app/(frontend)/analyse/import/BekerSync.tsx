@@ -1,0 +1,96 @@
+'use client'
+
+import { useState } from 'react'
+
+type Rapport = {
+  ok?: boolean
+  commit?: boolean
+  url?: string
+  gelezen?: number
+  aangemaakt?: number
+  verplaatst?: number
+  ongewijzigd?: number
+  uitslagen?: number
+  zelfAangetekend?: string[]
+  onbekend?: string[]
+  voorbeelden?: string[]
+  fouten?: string[]
+  error?: string
+}
+
+// De bekerloting van krachtbal.be/bekercompetitie.php op de kalender zetten. Eerst een
+// voorbeschouwing; pas na "Overnemen" wordt er iets aangemaakt (zie lib/beker-toepassen.ts).
+export function BekerSync() {
+  const [busy, setBusy] = useState(false)
+  const [rapport, setRapport] = useState<Rapport | null>(null)
+
+  const run = async (commit: boolean) => {
+    setBusy(true)
+    try {
+      const res = await fetch('/api/beker/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ commit }),
+      })
+      setRapport(await res.json())
+    } catch (e) {
+      setRapport({ error: (e as Error).message })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const lijst = (titel: string, items: string[] | undefined, hint?: string, open = false) =>
+    items && items.length > 0 ? (
+      <details className="imp-det" open={open}>
+        <summary>
+          {titel}: {items.length}
+        </summary>
+        <ul>{items.map((s, i) => <li key={i}>{s}</li>)}</ul>
+        {hint && <p className="imp-hint">{hint}</p>}
+      </details>
+    ) : null
+
+  return (
+    <div className="imp">
+      <div className="imp-actions">
+        <button type="button" className="sk-btn" disabled={busy} onClick={() => void run(false)}>
+          {busy ? 'Bezig…' : '👁 Loting ophalen en tonen (niets opslaan)'}
+        </button>
+        <button type="button" className="sk-btn primary" disabled={busy} onClick={() => void run(true)}>
+          {busy ? 'Bezig…' : '🏆 Bekerwedstrijden overnemen'}
+        </button>
+      </div>
+
+      {rapport &&
+        (rapport.error ? (
+          <p className="wb-msg">{rapport.error}</p>
+        ) : (
+          <div className="imp-report">
+            <div className="rep-cards">
+              <div className="rep-card"><span className="rep-num">{rapport.gelezen ?? 0}</span><span className="rep-lbl">Op de site</span></div>
+              <div className="rep-card"><span className="rep-num">{rapport.aangemaakt ?? 0}</span><span className="rep-lbl">{rapport.commit ? 'Aangemaakt' : 'Nieuw'}</span></div>
+              <div className="rep-card"><span className="rep-num">{rapport.verplaatst ?? 0}</span><span className="rep-lbl">Verplaatst</span></div>
+              <div className="rep-card"><span className="rep-num">{rapport.uitslagen ?? 0}</span><span className="rep-lbl">Uitslagen</span></div>
+              <div className="rep-card"><span className="rep-num">{rapport.ongewijzigd ?? 0}</span><span className="rep-lbl">Al gelijk</span></div>
+            </div>
+            <p className="imp-note">
+              {rapport.commit
+                ? `✓ Bekerkalender bijgewerkt van ${rapport.url ?? 'krachtbal.be'}.`
+                : 'Voorbeeld — er is nog niets opgeslagen. Controleer hieronder en klik "Bekerwedstrijden overnemen".'}
+            </p>
+            {lijst('Wedstrijden', rapport.voorbeelden, undefined, true)}
+            {lijst(
+              '? Ploeg niet gevonden — niet aangemaakt',
+              rapport.onbekend,
+              'Die ploeg staat niet (of anders geschreven) in het platform. Maak ze aan of zet de naam recht en haal de loting opnieuw op.',
+              true,
+            )}
+            {lijst('↷ Zelf aangetekend — uitslag niet aangeraakt', rapport.zelfAangetekend)}
+            {lijst('Fouten', rapport.fouten)}
+          </div>
+        ))}
+    </div>
+  )
+}

@@ -1,9 +1,10 @@
+import { regelReeks } from '@/lib/beker'
 import { notFound } from 'next/navigation'
 
 import { loadAds } from '@/lib/ads'
 import { buildMatchState, buildTimeline } from '@/lib/match-engine'
 import { getPayloadClient } from '@/lib/payload-client'
-import { reeksHalfDurationSeconds, reeksNaam, type Reeks } from '@/lib/reeksen'
+import { reeksHalfDurationSeconds, reeksNaam } from '@/lib/reeksen'
 import { fictionalDagplanning } from '@/lib/field-screens'
 import { getPublicFieldScreenState, todaysHomeMatches } from '@/lib/field-screens-data'
 import { FieldScreen } from '../../[id]/FieldScreen'
@@ -40,7 +41,7 @@ export default async function VeldClubSchermPage({ params }: { params: Promise<{
           buildTimeline(payload, screen.pairedMatchId),
         ])
         const reeks = matchDoc.reeks ? reeksNaam(matchDoc.reeks) : null
-        const halfSeconds = matchDoc.reeks ? reeksHalfDurationSeconds(matchDoc.reeks as Reeks) : 1500
+        const halfSeconds = matchDoc.reeks ? reeksHalfDurationSeconds(regelReeks(matchDoc)) : 1500
         const ads = await loadAds(payload, 'veldscherm')
         return (
           <>

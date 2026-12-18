@@ -2,6 +2,7 @@ import { brusselsDayBoundsUtc, brusselsNoonUtc, brusselsParts, dateStrBE, format
 import { purgeExpiredDemos } from '@/lib/demo'
 import { buildScoreboards, type ScoreboardData } from '@/lib/match-engine'
 import { getPayloadClient } from '@/lib/payload-client'
+import { bekerLabel, isBekerMatch } from '@/lib/beker'
 import { reeksNaam } from '@/lib/reeksen'
 import { MATCH_ASSUMED_DONE_MS } from '@/lib/simple-score'
 import type { Speeldag } from '@/lib/speeldagen'
@@ -151,7 +152,10 @@ export async function loadLiveWeekend(zaterdag: string, today: string): Promise<
  * het bord tekent. Gedeeld door loadLiveDay hierboven en searchSeizoen hieronder, zodat een
  * wedstrijd er hetzelfde uitziet ongeacht via welk pad ze geladen werd.
  */
-function cardsToDayMatches(docs: { id: number; date?: unknown; reeks?: unknown }[], cards: Map<number, ScoreboardData>): DayMatch[] {
+function cardsToDayMatches(
+  docs: { id: number; date?: unknown; reeks?: unknown; bekerCode?: unknown; bekerRonde?: unknown }[],
+  cards: Map<number, ScoreboardData>,
+): DayMatch[] {
   // Auto-live: een geplande wedstrijd waarvan het ingestelde uur al voorbij is, tonen we als "live"
   // (ook al heeft nog niemand ze gestart). Instant-vergelijking → tijdzone-onafhankelijk.
   // MAAR: dat venster is begrensd. Een match die uren geleden begon en nooit genoteerd werd, is
@@ -170,7 +174,10 @@ function cardsToDayMatches(docs: { id: number; date?: unknown; reeks?: unknown }
     const hw = c.teams.home
     days.push({
       id: m.id,
-      reeks: reeksLabel(m.reeks),
+      // Bekerwedstrijden groeperen per beker + ronde ("🏆 Beker Hoger Heren · 1/16e finale") i.p.v.
+      // allemaal samen onder "Beker"; de kaart krijgt bovendien een bekerbadge (LiveBoard).
+      reeks: isBekerMatch(m) ? `🏆 ${bekerLabel(m)}` : reeksLabel(m.reeks),
+      beker: isBekerMatch(m) ? bekerLabel(m) : undefined,
       time: formatTimeBE(m.date as string),
       kickoff: String(m.date),
       status: autoLive ? 'live' : c.status,

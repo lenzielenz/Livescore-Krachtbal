@@ -1,0 +1,115 @@
+import { describe, it, expect } from 'vitest'
+
+import { bekerLabel, bekerRondeUitTekst, isBekerMatch, regelReeks } from '@/lib/beker'
+import { parseBekerHtml, splitsPloeg } from '@/lib/beker-import'
+import { zoekBekerPloeg } from '@/lib/beker-toepassen'
+import { dedupeKey } from '@/lib/dedupe'
+import { isAdultReeks, reeksHalfDurationSeconds } from '@/lib/reeksen'
+
+// Eén kaartje zoals krachtbal.be/bekercompetitie.php het toont (opbouw overgenomen van de pagina).
+const kaartje = (label: string, datum: string, uur: string, thuis: string, score: string, uit: string, scheids = 'Nog Niet Toegewezen') => `
+  <div class="kb-natdatagrid"><div class="kb-griditem">
+    <ul class="kb-nhadateholder"><li><span>${label}</span></li><li><span>${datum}</span></li><li><span>${uur}</span></li></ul>
+    <ul class="kb-natlogoarea">
+      <li><figure><a href="#"><img src="x.gif" alt=""></a></figure><span>${thuis}</span></li>
+      <li><span> ${score} </span></li>
+      <li><figure><a href="#"><img src="y.gif" alt=""></a></figure><span>${uit}</span></li>
+    </ul>
+    <div class="kb-locationarea"><i class="icon-location2"></i><span><a href="#">Pannenstraat 218, 8301 Heist</a></span></div>
+    <div class="kb-locationarea"><span align="right"><img src="https://www.krachtbal.be/images/scheids.png"> ${scheids}</span></div>
+  </div></div>`
+
+describe('parseBekerHtml', () => {
+  const html = `<html><body>
+    ${kaartje('BHH 1/16e Finale', '19/12/2026', '20:00', 'KBC Heist (2NH)', '-', 't Klaverken Buggenhout (1NH)', 'Deleu Lars')}
+    ${kaartje('BHH 1/16e Finale', '19/12/2026', '17:30', 'KBC St. Michiels (2NH)', '30 - 0', 'KBK Temse (2NH)')}
+    ${kaartje('BU14M 1/4 Finale', '1/05/2027', '9:00', 'D&amp;W Koekelare', '-', 'KBK Ichtegem')}
+    ${kaartje('XYZ 1/8e Finale', '1/05/2027', '9:00', 'A', '-', 'B')}
+  </body></html>`
+  const rijen = parseBekerHtml(html)
+
+  it('leest beker, ronde, datum, uur, ploegen en reekscode', () => {
+    expect(rijen).toHaveLength(3)
+    expect(rijen[0]).toMatchObject({
+      bekerCode: 'BHH',
+      ronde: '1/16',
+      datum: '2026-12-19',
+      uur: '20:00',
+      thuis: 'KBC Heist',
+      thuisCode: '2NH',
+      uit: 't Klaverken Buggenhout',
+      uitCode: '1NH',
+      score: null,
+      terrein: 'Pannenstraat 218, 8301 Heist',
+      scheidsrechter: 'Deleu Lars',
+    })
+  })
+
+  it('neemt een ingevulde uitslag (forfait) mee en laat "nog niet toegewezen" weg', () => {
+    expect(rijen[1].score).toEqual({ thuis: 30, uit: 0 })
+    expect(rijen[1].scheidsrechter).toBeNull()
+  })
+
+  it('jeugd: geen reekscode, entiteiten gedecodeerd, uur aangevuld', () => {
+    expect(rijen[2]).toMatchObject({ bekerCode: 'BU14M', ronde: '1/4', datum: '2027-05-01', uur: '09:00', thuis: 'D&W Koekelare', thuisCode: null })
+  })
+})
+
+describe('beker-helpers', () => {
+  it('ronde uit tekst', () => {
+    expect(bekerRondeUitTekst('1/16e Finale')).toBe('1/16')
+    expect(bekerRondeUitTekst('1/2 finale')).toBe('1/2')
+    expect(bekerRondeUitTekst('Finale')).toBe('finale')
+  })
+
+  it('splitst ploeg en reekscode', () => {
+    expect(splitsPloeg('t Botterken Baasrode A (1NH)')).toEqual({ naam: 't Botterken Baasrode A', code: '1NH' })
+    expect(splitsPloeg('Krachtbal Torhout')).toEqual({ naam: 'Krachtbal Torhout', code: null })
+  })
+
+  it('label en herkenning', () => {
+    const m = { reeks: 'beker', bekerCode: 'BHH', bekerRonde: '1/16' }
+    expect(isBekerMatch(m)).toBe(true)
+    expect(bekerLabel(m)).toBe('Beker Hoger Heren · 1/16e finale')
+    expect(isBekerMatch({ reeks: 'LH' })).toBe(false)
+  })
+
+  it('spelregels en safeguarding volgen de leeftijdsgroep van de beker', () => {
+    const u12 = { reeks: 'beker', bekerCode: 'BU12' }
+    expect(regelReeks(u12)).toBe('U12')
+    expect(isAdultReeks(regelReeks(u12))).toBe(false)
+    expect(reeksHalfDurationSeconds(regelReeks(u12))).toBe(20 * 60)
+    expect(isAdultReeks(regelReeks({ reeks: 'beker', bekerCode: 'BLD' }))).toBe(true)
+    expect(regelReeks({ reeks: 'LH' })).toBe('LH')
+  })
+})
+
+describe('zoekBekerPloeg', () => {
+  const ploegen = [
+    { id: 1, naam: 'KBC Heist', reeks: '2NAH' },
+    { id: 2, naam: 'KBC Heist', reeks: 'U12' },
+    { id: 3, naam: 't Botterken Baasrode', reeks: '1NAH' },
+    { id: 4, naam: 'Krachtbal Torhout', reeks: 'U14JA' },
+    { id: 5, naam: 'Krachtbal Torhout', reeks: 'U14JB' },
+    { id: 6, naam: 'Krachtbal Torhout A', reeks: 'RHA' },
+  ]
+  const perNaam = new Map<string, { id: number; reeks: string }[]>()
+  for (const p of ploegen) perNaam.set(dedupeKey(p.naam), [...(perNaam.get(dedupeKey(p.naam)) ?? []), { id: p.id, reeks: p.reeks }])
+
+  it('kiest de ploeg in de juiste reeks', () => {
+    expect(zoekBekerPloeg(perNaam, 'KBC Heist', ['2NAH'])).toBe(1)
+    expect(zoekBekerPloeg(perNaam, 'KBC Heist', ['U12', 'U12A', 'U12B'])).toBe(2)
+  })
+  it('"Baasrode A" in 1NH = onze "Baasrode" als die eenduidig is', () => {
+    expect(zoekBekerPloeg(perNaam, 't Botterken Baasrode A', ['1NAH'])).toBe(3)
+  })
+  it('jeugd: "Torhout B" = de ploeg in de B-reeks', () => {
+    expect(zoekBekerPloeg(perNaam, 'Krachtbal Torhout B', ['U14J', 'U14JA', 'U14JB'])).toBe(5)
+  })
+  it('exacte naam gaat voor', () => {
+    expect(zoekBekerPloeg(perNaam, 'Krachtbal Torhout A', ['RHA', 'RHB', 'RHC'])).toBe(6)
+  })
+  it('onbekend = null, geen gok', () => {
+    expect(zoekBekerPloeg(perNaam, 'HO Grote Brogel', ['LH', 'RHA'])).toBeNull()
+  })
+})

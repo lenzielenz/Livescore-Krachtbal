@@ -1,3 +1,4 @@
+import { regelReeks } from '@/lib/beker'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
@@ -12,7 +13,7 @@ import { getAuthUser } from '@/lib/auth-user'
 import { leesToewijzing } from '@/lib/cv-werpers'
 import { buildDefenseStats, buildMatchSheet, buildMatchStats, buildMatchState, buildPassStats } from '@/lib/match-engine'
 import { getPayloadClient } from '@/lib/payload-client'
-import { reeksHalfDurationSeconds, reeksNaam, type Reeks } from '@/lib/reeksen'
+import { reeksHalfDurationSeconds, reeksNaam } from '@/lib/reeksen'
 import { readSync } from '@/lib/video-sync'
 import { mayEditMatchVideo } from '@/lib/video-access'
 import { AnalyseDetailView, type FysiekSpeler } from './AnalyseDetailView'
@@ -197,7 +198,7 @@ export default async function AnalyseDetailPage({ params }: { params: Promise<{ 
       }
     })
     .sort((a, b) => a.half - b.half || a.gameClock - b.gameClock)
-  const halfSeconds = reeksHalfDurationSeconds(matchDoc?.reeks as Reeks)
+  const halfSeconds = reeksHalfDurationSeconds(regelReeks(matchDoc))
   // Wat er al aangeduid is op het veld: het aantal kruisingen bepaalt of er überhaupt gemeten
   // kan worden (4 is het minimum voor een homografie), en over hoeveel beelden ze verdeeld staan.
   const kal = (matchDoc?.cvKalibratie ?? null) as

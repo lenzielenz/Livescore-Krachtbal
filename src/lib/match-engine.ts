@@ -6,6 +6,7 @@
 
 import type { Payload } from 'payload'
 
+import { bekerLabel, isBekerMatch, regelReeks } from './beker'
 import type { Category } from './categories'
 import { type ClubColors, clubColorsFrom, distinguishAway } from './club-colors'
 import { type LogoFit, normalizeLogoFit } from './logo-fit'
@@ -243,7 +244,7 @@ export async function startMatch(payload: Payload, matchId: number, startingTeam
     teamId: startingTeamId,
     setupSide: 'own',
     category: match.category as Category,
-    reeks: match.reeks,
+    reeks: regelReeks(match),
     dir,
     point: { x: 0.5, y: ownHalfY },
     half: 1,
@@ -444,7 +445,7 @@ export async function recordThrow(payload: Payload, input: RecordThrowInput) {
           teamId: nextTeamId,
           setupSide: ns.setupSide,
           category: match.category as Category,
-          reeks: match.reeks,
+          reeks: regelReeks(match),
           dir: ns.dir,
           point: ns.point,
           half,
@@ -549,7 +550,7 @@ export async function recordPass(payload: Payload, input: RecordPassInput) {
       teamId: ns.team === 'home' ? homeId : awayId,
       setupSide: ns.setupSide,
       category: match.category as Category,
-      reeks: match.reeks,
+      reeks: regelReeks(match),
       dir: ns.dir,
       point: ns.point,
       half,
@@ -874,7 +875,7 @@ export async function startNextHalf(payload: Payload, matchId: number) {
     teamId: startTeamId,
     setupSide: 'own',
     category: match.category as Category,
-    reeks: match.reeks,
+    reeks: regelReeks(match),
     dir,
     point: { x: 0.5, y: ownHalfY },
     half: nextHalf,
@@ -1276,6 +1277,8 @@ export interface MatchState {
     category: Category
     /** Reekscode (bv. 1NAD) — bepaalt o.a. het voorgeschreven balgewicht (§3). */
     reeks: string | null
+    /** Bekerwedstrijd: welke beker en ronde (label bv. "Beker Hoger Heren · 1/16e finale"); anders null. */
+    beker: { code: string | null; ronde: string | null; label: string } | null
     currentHalf: number
     clockSeconds: number
     clockRunning: boolean
@@ -2076,7 +2079,10 @@ export async function buildMatchState(payload: Payload, matchId: number): Promis
       title: match.title ?? null,
       status: match.status,
       category: match.category as Category,
-      reeks: (match.reeks as string | null | undefined) ?? null,
+      // De reeks waarvan de REGELS gelden (balgewicht, officials, helftduur — ook in de Android-app).
+      // Voor een bekerwedstrijd is dat de leeftijdsgroep van de beker; zie lib/beker.ts.
+      reeks: (match.reeks ? regelReeks(match) : null) || null,
+      beker: isBekerMatch(match) ? { code: (match.bekerCode as string | null | undefined) ?? null, ronde: (match.bekerRonde as string | null | undefined) ?? null, label: bekerLabel(match) } : null,
       currentHalf: half,
       clockSeconds: match.clockSeconds ?? 0,
       clockRunning: match.clockRunning ?? false,
