@@ -193,10 +193,24 @@ async function pasBekerToeOnveilig(payload: Payload, rijen: BekerRij[], opties: 
     .catch(() => ({ docs: [] as Record<string, unknown>[] }))
   type Bestaand = { id: number; date: string; status: string; simpleScore: unknown }
   const bestaand = new Map<string, Bestaand>()
+  // Tweede sleutel op CLUB i.p.v. ploeg: heeft een club twee gelijknamige ploegen (bv. "KBK
+  // Ichtegem" in U16MA én U16MB) en kiest de koppeling later de andere, dan is het toch dezelfde
+  // bekerwedstrijd — niet nog eens aanmaken.
+  const naamVan = new Map<number, string>()
+  for (const lijst of perNaam.values()) for (const p of lijst) naamVan.set(p.id, p.naam)
+  const clubKey = (code: unknown, ronde: unknown, thuis: number | null, uit: number | null) => {
+    const t = thuis != null ? naamVan.get(thuis) : undefined
+    const u = uit != null ? naamVan.get(uit) : undefined
+    return t && u ? `${code}|${ronde}|${clubSleutel(t)}|${clubSleutel(u)}` : null
+  }
+  const perClub = new Map<string, Bestaand>()
   for (const m of bestaandRes.docs) {
     const mm = m as { id: number; bekerCode?: string; bekerRonde?: string; homeTeam?: unknown; awayTeam?: unknown; date?: string; status?: string; simpleScore?: unknown }
     const key = `${mm.bekerCode}|${mm.bekerRonde}|${rel(mm.homeTeam)}|${rel(mm.awayTeam)}`
-    bestaand.set(key, { id: mm.id, date: String(mm.date ?? ''), status: String(mm.status ?? ''), simpleScore: mm.simpleScore })
+    const b = { id: mm.id, date: String(mm.date ?? ''), status: String(mm.status ?? ''), simpleScore: mm.simpleScore }
+    bestaand.set(key, b)
+    const ck = clubKey(mm.bekerCode, mm.bekerRonde, rel(mm.homeTeam), rel(mm.awayTeam))
+    if (ck && !perClub.has(ck)) perClub.set(ck, b)
   }
 
   // Eigen registratie (worpen / ingediend wedstrijdblad) → nooit een uitslag van de webpagina.
@@ -235,7 +249,7 @@ async function pasBekerToeOnveilig(payload: Payload, rijen: BekerRij[], opties: 
 
     const datum = aftrap(rij).toISOString()
     const key = `${rij.bekerCode}|${rij.ronde}|${thuisId}|${uitId}`
-    let wedstrijd = bestaand.get(key)
+    let wedstrijd = bestaand.get(key) ?? perClub.get(clubKey(rij.bekerCode, rij.ronde, thuisId, uitId) ?? '')
 
     try {
       if (!wedstrijd) {
