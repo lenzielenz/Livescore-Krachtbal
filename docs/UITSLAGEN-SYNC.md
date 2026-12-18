@@ -92,3 +92,20 @@ gevonden wordt, staat in het rapport.
 Bekerwedstrijden hebben `reeks: 'beker'` (dus geen rangschikking) plus `bekerCode`/`bekerRonde`.
 De spelregels en de foto-safeguarding volgen de leeftijdsgroep van de beker via `regelReeks()`
 (`lib/beker.ts`) — een U12-bekermatch duurt 2×20 en is geen volwassen wedstrijd.
+
+### Bekerboom (Tornooien → Beker van België)
+
+Per beker een boom op `/tornooi/beker/<code>` (BHH, BHD, … BU12), gelinkt vanaf `/tornooi`. De
+**loting** (welke ploeg in welk 1/16-vak, met byes) komt uit de boom-PDF's van de federatie en
+staat vast in `src/data/beker-boom-<seizoen>.json`. Na de loting van een nieuw seizoen:
+
+```bash
+pnpm exec tsx scripts/beker-boom-uit-pdf.ts 2027-2028   # vraagt pdftotext (poppler)
+```
+
+en het nieuwe bestand bovenaan `SEIZOENEN` in `lib/beker-boom-server.ts` zetten.
+
+Wie doorgaat, wordt **afgeleid**, niet opgeslagen (`lib/beker-boom.ts`): uit de uitslag van de
+bekerwedstrijd in livescore (plus voorgift: 3 per reeksverschil, max 6 — een federatie-uitslag
+nemen we zoals ze is), of uit een latere ronde die al vaststaat. Een winnaar schuift zo vanzelf
+naar het volgende vak.

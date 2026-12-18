@@ -4,6 +4,9 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel, magTornooiAantekenen } from '@/lib/access'
 import { TOURNAMENT_CATEGORY_OPTIONS } from '@/lib/categories'
 import { getAuthUser } from '@/lib/auth-user'
+import { rondeNaam } from '@/lib/beker'
+import { HUIDIG_BEKERSEIZOEN, laadBekerOverzicht } from '@/lib/beker-boom-server'
+import { formatDateBE } from '@/lib/datetime'
 import { getPayloadClient } from '@/lib/payload-client'
 import { gestarteTornooien, tornooiBadge } from '@/lib/tornooi-status'
 import { UITLEG_PAD } from '@/lib/aantekenen-uitleg'
@@ -47,6 +50,8 @@ export default async function TornooiHub() {
   const done = los.filter((t) => t.status === 'finished')
   // "Bezig" pas wanneer er écht gespeeld wordt — anders "Nog niet gestart".
   const gestart = await gestarteTornooien(payload, docs.map((t) => t.id))
+  // De Beker van België: één boom per beker, afgeleid uit de loting en de bekerwedstrijden.
+  const bekers = await laadBekerOverzicht(payload).catch(() => [])
 
   return (
     <>
@@ -73,6 +78,32 @@ export default async function TornooiHub() {
       )}
 
       <main className="trn-hub">
+        {bekers.length > 0 && (
+          <section className="trn-hub-sec">
+            <h2>Beker van België {HUIDIG_BEKERSEIZOEN.replace('-', '–')}</h2>
+            <div className="trn-hub-list">
+              {bekers.map((b) => {
+                const cls = b.live > 0 ? 'live' : b.kampioen ? 'finished' : 'pending'
+                return (
+                  <Link key={b.code} href={`/tornooi/beker/${b.code}`} className={`trn-hub-card groep ${cls}`}>
+                    <span className="trn-hub-name">🏆 {b.naam}</span>
+                    <span className="trn-hub-meta">
+                      {b.kampioen
+                        ? `Winnaar: ${b.kampioen}`
+                        : b.volgende
+                          ? `${b.volgende.thuis} – ${b.volgende.uit}${b.volgende.datum ? ` · ${formatDateBE(b.volgende.datum.length > 10 ? b.volgende.datum : `${b.volgende.datum}T12:00:00Z`, { day: 'numeric', month: 'short' })}` : ''}`
+                          : 'Bekerboom'}
+                    </span>
+                    <span className={`trn-hub-status ${cls}`}>
+                      {b.live > 0 && <span className="trn-hub-dot" aria-hidden />}
+                      {b.live > 0 ? `${b.live} live` : b.kampioen ? 'Afgelopen' : b.huidigeRonde ? rondeNaam(b.huidigeRonde) : 'Boom'}
+                    </span>
+                  </Link>
+                )
+              })}
+            </div>
+          </section>
+        )}
         {/* Tornooi-eerst: één kaart per tornooidag. Openen = de categorieën zien (groepspagina). */}
         {groepen.size > 0 && (
           <section className="trn-hub-sec">

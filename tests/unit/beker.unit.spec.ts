@@ -113,3 +113,11 @@ describe('zoekBekerPloeg', () => {
     expect(zoekBekerPloeg(perNaam, 'HO Grote Brogel', ['LH', 'RHA'])).toBeNull()
   })
 })
+
+describe('zoekBekerPloeg — A/B in de jeugd', () => {
+  it('"Torhout B" valt nooit terug op de enige Torhout als die in de A-reeks speelt', () => {
+    const perNaam = new Map([[dedupeKey('Krachtbal Torhout'), [{ id: 9, reeks: 'U14JA' }]]])
+    expect(zoekBekerPloeg(perNaam, 'Krachtbal Torhout B', ['U14J', 'U14JA', 'U14JB'])).toBeNull()
+    expect(zoekBekerPloeg(perNaam, 'Krachtbal Torhout A', ['U14J', 'U14JA', 'U14JB'])).toBe(9)
+  })
+})
