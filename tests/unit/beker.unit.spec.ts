@@ -93,8 +93,8 @@ describe('zoekBekerPloeg', () => {
     { id: 5, naam: 'Krachtbal Torhout', reeks: 'U14JB' },
     { id: 6, naam: 'Krachtbal Torhout A', reeks: 'RHA' },
   ]
-  const perNaam = new Map<string, { id: number; reeks: string }[]>()
-  for (const p of ploegen) perNaam.set(dedupeKey(p.naam), [...(perNaam.get(dedupeKey(p.naam)) ?? []), { id: p.id, reeks: p.reeks }])
+  const perNaam = new Map<string, { id: number; reeks: string; naam: string }[]>()
+  for (const p of ploegen) perNaam.set(dedupeKey(p.naam), [...(perNaam.get(dedupeKey(p.naam)) ?? []), { id: p.id, reeks: p.reeks, naam: p.naam }])
 
   it('kiest de ploeg in de juiste reeks', () => {
     expect(zoekBekerPloeg(perNaam, 'KBC Heist', ['2NAH'])).toBe(1)
@@ -116,8 +116,40 @@ describe('zoekBekerPloeg', () => {
 
 describe('zoekBekerPloeg — A/B in de jeugd', () => {
   it('"Torhout B" valt nooit terug op de enige Torhout als die in de A-reeks speelt', () => {
-    const perNaam = new Map([[dedupeKey('Krachtbal Torhout'), [{ id: 9, reeks: 'U14JA' }]]])
+    const perNaam = new Map([[dedupeKey('Krachtbal Torhout'), [{ id: 9, reeks: 'U14JA', naam: 'Krachtbal Torhout' }]]])
     expect(zoekBekerPloeg(perNaam, 'Krachtbal Torhout B', ['U14J', 'U14JA', 'U14JB'])).toBeNull()
     expect(zoekBekerPloeg(perNaam, 'Krachtbal Torhout A', ['U14J', 'U14JA', 'U14JB'])).toBe(9)
+  })
+})
+
+describe('zoekBekerPloeg — de reekscode beslist', () => {
+  const ploegen = [
+    { id: 800, naam: 'KBC St. Michiels A', reeks: '2NAH' },
+    { id: 802, naam: 'KBC St. Michiels B', reeks: '2NAH' },
+    { id: 862, naam: 'KBC St. Michiels A', reeks: '2NAHB' },
+    { id: 325, naam: 'KBC St. Michiels', reeks: '1NAH' },
+    { id: 755, naam: 'Krachtbal Torhout', reeks: 'RHA' },
+    { id: 756, naam: 'Krachtbal Torhout', reeks: 'RHB' },
+    { id: 745, naam: 'KBK Ichtegem A', reeks: 'U12A' },
+    { id: 747, naam: 'KBK Ichtegem B', reeks: 'U12A' },
+    { id: 742, naam: 'KBK Ichtegem', reeks: 'U12B' },
+    { id: 900, naam: 'KB Wingene', reeks: 'RHC' },
+  ]
+  const perNaam = new Map<string, { id: number; reeks: string; naam: string }[]>()
+  for (const p of ploegen) perNaam.set(dedupeKey(p.naam), [...(perNaam.get(dedupeKey(p.naam)) ?? []), { id: p.id, reeks: p.reeks, naam: p.naam }])
+
+  it('"KBC Sint-Michiels (2NH)" = de 2NH-ploeg van de club, ook als die bij ons A heet', () => {
+    expect(zoekBekerPloeg(perNaam, 'KBC Sint-Michiels', ['2NAH'])).toBe(800)
+    expect(zoekBekerPloeg(perNaam, 'KBC St. Michiels', ['1NAH'])).toBe(325)
+  })
+  it('regionaal: de letter kiest de poule', () => {
+    expect(zoekBekerPloeg(perNaam, 'Krachtbal Torhout A', ['RHA', 'RHB', 'RHC'])).toBe(755)
+    expect(zoekBekerPloeg(perNaam, 'Krachtbal Torhout B', ['RHA', 'RHB', 'RHC'])).toBe(756)
+  })
+  it('exact dezelfde naam wint, ook in de andere jeugdpoule', () => {
+    expect(zoekBekerPloeg(perNaam, 'KBK Ichtegem B', ['U12', 'U12A', 'U12B'])).toBe(747)
+  })
+  it('clubafkorting mag ontbreken of anders zijn', () => {
+    expect(zoekBekerPloeg(perNaam, 'Krachtbal Wingene', ['RHA', 'RHB', 'RHC'])).toBe(900)
   })
 })

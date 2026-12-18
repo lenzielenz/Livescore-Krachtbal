@@ -46,36 +46,81 @@ const CODE_REEKSEN: Record<string, string[]> = {
   LD: ['LD'],
   REGH: ['RHA', 'RHB', 'RHC'],
   REGD: ['RDA', 'RDB'],
+  // Regionaal Limburg: in de boom-PDF van de federatie staan die ploegen gewoon als REGH.
+  RRL: ['RHA', 'RHB', 'RHC'],
 }
 
-type Ploeg = { id: number; reeks: string }
+type Ploeg = { id: number; reeks: string; naam: string }
 
 const rel = (v: unknown): number | null =>
   v && typeof v === 'object' ? ((v as { id?: number }).id ?? null) : typeof v === 'number' ? v : null
 
-/**
- * Zoekt de ploeg bij een naam zoals de bekerpagina ze schrijft ("Krachtbal Torhout A", "KBC Heist").
- * Eerst exact in de kandidaat-reeksen; dan "Torhout A" als de ploeg "Torhout" in een A-reeks
- * (U14JA); dan de naam zonder A/B als die in de kandidaat-reeksen eenduidig is ("t Botterken
- * Baasrode A" in 1NH heet bij ons gewoon "t Botterken Baasrode").
- */
-export function zoekBekerPloeg(perNaam: Map<string, Ploeg[]>, naam: string, kandidaten: string[]): number | null {
-  const inKand = (lijst: Ploeg[] | undefined) => (lijst ?? []).filter((p) => kandidaten.includes(p.reeks)).sort((a, b) => a.id - b.id)
-  const exact = inKand(perNaam.get(dedupeKey(naam)))
-  if (exact.length) return exact[0].id
-  const suffix = /\s([AB])$/i.exec(naam.trim())?.[1]?.toUpperCase()
-  if (!suffix) return null
-  const kaal = inKand(perNaam.get(dedupeKey(naam.trim().slice(0, -1))))
-  const metLetter = kaal.filter((p) => p.reeks.endsWith(suffix) && JEUGD_AB.test(p.reeks))
-  if (metLetter.length) return metLetter[0].id
-  // Eén kandidaat zonder letter mag ("Baasrode A" = onze "Baasrode"), maar NIET als die in de
-  // tegenovergestelde jeugdreeks speelt: "Torhout B" is nooit de ploeg uit U14JA.
-  if (kaal.length === 1 && !JEUGD_AB.test(kaal[0].reeks)) return kaal[0].id
-  return null
-}
-
 /** Jeugdreeks met een A/B-poule: U12A, U14JB, U16MA, … */
 const JEUGD_AB = /^U\d+[A-Z]*[AB]$/
+
+const letterVan = (naam: string): 'A' | 'B' | null => (/\s([AB])$/i.exec(naam.trim())?.[1]?.toUpperCase() as 'A' | 'B' | undefined) ?? null
+
+/** Club zonder ploegletter: "KBC St. Michiels A" en "KBC Sint-Michiels" → dezelfde sleutel. */
+export function clubSleutel(naam: string): string {
+  return dedupeKey(naam.trim().replace(/\s+[AB]$/i, ''))
+}
+
+/**
+ * Club zonder de gangbare clubafkorting vooraan: "Krachtbal Torhout", "KB Torhout" en "Torhout"
+ * komen alle drie uit op "torhout". Enkel als laatste redmiddel, en alleen als dat één club geeft.
+ */
+export function kernSleutel(naam: string): string {
+  const zonderLetter = naam.trim().replace(/\s+[AB]$/i, '')
+  return dedupeKey(zonderLetter.replace(/^(krachtbalclub|krachtbal|kbc|kbk|krb|kb|kc|ho|ksvv|wwr|pj|vkb)\s+/i, ''))
+}
+
+/**
+ * Zoekt de ploeg bij een naam zoals de federatie ze schrijft ("KBC St. Michiels", "Krachtbal
+ * Torhout A") binnen de reeksen die bij haar reekscode horen.
+ *
+ * De reekscode beslist: een club heeft per reeks één ploeg in de beker, dus "KBC St. Michiels (2NH)"
+ * is de 2NH-ploeg van St. Michiels, ook al heet die bij ons "KBC St. Michiels A". Afkortingen
+ * (Sint/St., KBC/Krachtbal/…) vallen weg in de sleutel. Een A/B achter de naam stuurt de keuze
+ * wanneer een club er meer heeft: de ploeg met die letter, of anders de poule met die letter
+ * (RHA, U14JB). Nooit de ploeg met de ANDERE letter, en in de jeugd nooit de andere A/B-reeks.
+ */
+export function zoekBekerPloeg(perNaam: Map<string, Ploeg[]>, naam: string, kandidaten: string[]): number | null {
+  const letter = letterVan(naam)
+  const alle = [...perNaam.values()].flat().filter((p) => kandidaten.includes(p.reeks))
+  const geldig = (p: Ploeg) => {
+    if (dedupeKey(p.naam) === dedupeKey(naam)) return true // exact dezelfde naam is altijd goed
+    const eigen = letterVan(p.naam)
+    if (letter && eigen && eigen !== letter) return false
+    if (letter && JEUGD_AB.test(p.reeks) && !p.reeks.endsWith(letter)) return false
+    return true
+  }
+  const rang = (p: Ploeg) => {
+    const eigen = letterVan(p.naam)
+    return [
+      dedupeKey(p.naam) === dedupeKey(naam) ? 0 : 1, // exacte naam
+      letter ? (eigen === letter ? 0 : p.reeks.endsWith(letter) ? 1 : 2) : eigen ? 1 : 0, // letter
+      kandidaten.indexOf(p.reeks), // hoofdreeks vóór poule B
+      eigen === 'B' ? 1 : 0, // anders A vóór B
+      p.id,
+    ]
+  }
+  const beste = (lijst: Ploeg[]) =>
+    lijst
+      .filter(geldig)
+      .sort((a, b) => {
+        const ra = rang(a)
+        const rb = rang(b)
+        for (let i = 0; i < ra.length; i++) if (ra[i] !== rb[i]) return ra[i] - rb[i]
+        return 0
+      })[0]?.id ?? null
+
+  const club = alle.filter((p) => clubSleutel(p.naam) === clubSleutel(naam))
+  if (club.length) return beste(club)
+  // Laatste redmiddel: zonder clubafkorting, maar enkel als dat precies één club oplevert.
+  const kern = alle.filter((p) => kernSleutel(p.naam) === kernSleutel(naam))
+  if (kern.length && new Set(kern.map((p) => clubSleutel(p.naam))).size === 1) return beste(kern)
+  return null
+}
 
 /** Alle competitieploegen, per genormaliseerde naam — de basis om bekernamen te koppelen. */
 export async function laadPloegIndex(payload: Payload): Promise<Map<string, Ploeg[]>> {
@@ -87,7 +132,7 @@ export async function laadPloegIndex(payload: Payload): Promise<Map<string, Ploe
     const key = dedupeKey(String((t as { name?: unknown }).name ?? ''))
     if (!key) continue
     const arr = perNaam.get(key) ?? []
-    arr.push({ id: (t as { id: number }).id, reeks: String((t as { reeks?: unknown }).reeks ?? '') })
+    arr.push({ id: (t as { id: number }).id, reeks: String((t as { reeks?: unknown }).reeks ?? ''), naam: String((t as { name?: unknown }).name ?? '') })
     perNaam.set(key, arr)
   }
   return perNaam
