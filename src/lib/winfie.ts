@@ -67,7 +67,7 @@ export function buildWinfieDesign(
   const date = state.match.date
     ? formatDateBE(new Date(state.match.date), { day: '2-digit', month: 'long', year: 'numeric' })
     : ''
-  const series = state.match.reeks ? reeksNaam(state.match.reeks) : 'Krachtbal'
+  const series = state.match.beker?.label ?? (state.match.reeks ? reeksNaam(state.match.reeks) : 'Krachtbal')
   const progress = winfieProgress(timeline)
   const last = progress.at(-1)
   // Ook een geïmporteerde/handmatig bevestigde eindstand zonder volledige doelpuntentijdlijn

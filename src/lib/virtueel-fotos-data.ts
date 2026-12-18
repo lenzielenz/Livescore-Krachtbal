@@ -1,6 +1,7 @@
+import { regelReeks } from './beker'
 import type { Payload } from 'payload'
 
-import { isAdultReeks, type Reeks } from './reeksen'
+import { isAdultReeks } from './reeksen'
 import type { GalerijFoto, GalerijWedstrijd } from './virtueel-fotos'
 
 // Laadt de supportersfoto's (match-instants) van live wedstrijden van één club, voor de
@@ -35,9 +36,9 @@ export async function laadClubFotos(
     },
     depth: 0,
     pagination: false,
-    select: { reeks: true, date: true, homeTeam: true, awayTeam: true },
+    select: { reeks: true, bekerCode: true, date: true, homeTeam: true, awayTeam: true },
   })
-  const volwassen = matches.docs.filter((m) => isAdultReeks((m as { reeks?: unknown }).reeks as Reeks))
+  const volwassen = matches.docs.filter((m) => isAdultReeks(regelReeks(m as { reeks?: unknown; bekerCode?: unknown })))
   if (volwassen.length === 0) return leeg
 
   const instants = await payload.find({

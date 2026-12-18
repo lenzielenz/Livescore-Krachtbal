@@ -1,3 +1,4 @@
+import { regelReeks } from '@/lib/beker'
 import type { Payload } from 'payload'
 
 import type { TeamSide } from '@/lib/krachtbal-rules'
@@ -6,7 +7,7 @@ import { kantineIds } from '@/lib/kantine-channel'
 import { bouwVerhaal, dagSamenvatting, type DagSamenvatting, type WedstrijdVerhaal } from '@/lib/kantine-dagverhaal'
 import { buildTimeline } from '@/lib/match-engine'
 import { getPayloadClient } from '@/lib/payload-client'
-import { reeksHalfDurationSeconds, type Reeks } from '@/lib/reeksen'
+import { reeksHalfDurationSeconds } from '@/lib/reeksen'
 
 export const dynamic = 'force-dynamic'
 
@@ -92,7 +93,7 @@ async function bouw(payload: Payload, ids: number[]): Promise<Antwoord> {
         reeks: bord.reeks,
         score: bord.score,
         tijdlijn: tijdlijnen[i] ?? [],
-        halfSeconds: typeof reeksCode === 'string' ? reeksHalfDurationSeconds(reeksCode as Reeks) : 1500,
+        halfSeconds: typeof reeksCode === 'string' ? reeksHalfDurationSeconds(regelReeks(d as { reeks?: unknown; bekerCode?: unknown })) : 1500,
         berichten: (d as { liveShoutouts?: unknown }).liveShoutouts,
         kudos: (d as { liveReactions?: unknown }).liveReactions,
         kijkers: (d as { peakViewers?: unknown }).peakViewers,

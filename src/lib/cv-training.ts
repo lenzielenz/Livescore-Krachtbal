@@ -1,3 +1,4 @@
+import { regelReeks } from './beker'
 import { spawn } from 'child_process'
 import { existsSync } from 'fs'
 import fs from 'fs/promises'
@@ -7,7 +8,7 @@ import type { Payload } from 'payload'
 
 import { cvMap, instellingenPad, pythonVoorSpawn, spawnOmgeving, werkmap } from './cv-analyse'
 import { resolveMediaDir } from './media-dir'
-import { reeksHalfDurationSeconds, type Reeks } from './reeksen'
+import { reeksHalfDurationSeconds } from './reeksen'
 import { VENSTER_S } from './cv-score'
 import { momentToVideo, readSync } from './video-sync'
 
@@ -170,7 +171,7 @@ export async function verzamelWedstrijden(
         .find({ collection: 'throws', where: { match: { equals: matchId } }, depth: 0, limit: 2000 })
         .catch(() => ({ docs: [] as Record<string, unknown>[] }))
       const sync = readSync({ offsetH1: match.videoOffsetH1, offsetH2: match.videoOffsetH2 })
-      const halfSeconds = reeksHalfDurationSeconds(match.reeks as Reeks)
+      const halfSeconds = reeksHalfDurationSeconds(regelReeks(match))
       uitWorpen = handWorpen(worpenRes.docs as { bron?: unknown }[]).map((t) =>
         momentToVideo(
           {

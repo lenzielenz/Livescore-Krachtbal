@@ -156,6 +156,7 @@ import * as migration_20261113_080000_kaart_qr from './20261113_080000_kaart_qr'
 import * as migration_20261113_140000_attest_nakijken from './20261113_140000_attest_nakijken'
 import * as migration_20261113_200000_facturatie from './20261113_200000_facturatie'
 import * as migration_20261113_230000_ledenfiche_documenten from './20261113_230000_ledenfiche_documenten'
+import * as migration_20261218_080000_beker_wedstrijden from './20261218_080000_beker_wedstrijden'
 
 export const migrations = [
   {
@@ -942,5 +943,10 @@ export const migrations = [
     up: migration_20261113_230000_ledenfiche_documenten.up,
     down: migration_20261113_230000_ledenfiche_documenten.down,
     name: '20261113_230000_ledenfiche_documenten',
+  },
+  {
+    up: migration_20261218_080000_beker_wedstrijden.up,
+    down: migration_20261218_080000_beker_wedstrijden.down,
+    name: '20261218_080000_beker_wedstrijden',
   },
 ];

@@ -1,3 +1,4 @@
+import { regelReeks } from '@/lib/beker'
 import Link from 'next/link'
 
 import { FlowNietNodig } from '@/components/FlowNietNodig'
@@ -16,7 +17,7 @@ import { buildRoster, getOrCreateMatchSheet } from '@/lib/matchsheet-data'
 import { isReleaseTime } from '@/lib/matchsheet-workflow'
 import { getAuthUser } from '@/lib/auth-user'
 import { getPayloadClient } from '@/lib/payload-client'
-import { vereisteOfficialsTekst, type Reeks } from '@/lib/reeksen'
+import { vereisteOfficialsTekst } from '@/lib/reeksen'
 import { isSupportersMode } from '@/lib/score-mode'
 import { DeelnameBevestigen, type DeelnameKant } from './DeelnameBevestigen'
 import { Afgelasten } from './Afgelasten'
@@ -169,7 +170,7 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
   const paneel = (f: Fase | 'uitzondering') => (
         <RefereePanel
           matchId={matchId}
-          reeks={(match.reeks as Reeks) ?? null}
+          reeks={match.reeks ? regelReeks(match) : null}
           assignedRefereeId={
             typeof sheet?.assignedReferee === 'object'
               ? (sheet?.assignedReferee?.id ?? null)
@@ -202,7 +203,7 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
             homeOk: countLineup(sheet?.homeLineup) >= SELECTIE_MIN,
             awayOk: countLineup(sheet?.awayLineup) >= SELECTIE_MIN,
           }}
-          officialsHint={match.reeks ? vereisteOfficialsTekst(match.reeks as Reeks) : null}
+          officialsHint={match.reeks ? vereisteOfficialsTekst(regelReeks(match)) : null}
           isFederation={isFederation}
           fase={f}
           kmTariefTekst={kmTekst}

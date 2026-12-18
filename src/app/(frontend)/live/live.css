@@ -1514,3 +1514,24 @@
 /* Thuis/Uit sorteren: één kop per groep in plaats van een tagje boven elke kaart. */
 .lb-tu-kop { margin: 14px 0 6px 4px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
 .lb-rowwrap:first-child .lb-tu-kop { margin-top: 2px; }
+
+/* Bekerwedstrijd: gouden badge op de kaart en een gouden accent op de groepskop. */
+.lb-bekerbadge {
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #1a1405;
+  background: linear-gradient(135deg, #fde68a, #f5b301);
+  padding: 2px 8px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+.lb-group.beker .lb-group-name {
+  color: #fcd34d;
+}
+.lb-group.beker .lb-group-head-row {
+  border-left: 3px solid #f5b301;
+  padding-left: 6px;
+}

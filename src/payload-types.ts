@@ -1024,6 +1024,10 @@ export interface Match {
     | 'beker'
     | 'andere'
     | 'EINDR';
+  bekerCode?:
+    | ('BHH' | 'BHD' | 'BLH' | 'BLD' | 'BU18J' | 'BU18M' | 'BU16J' | 'BU16M' | 'BU14J' | 'BU14M' | 'BU12')
+    | null;
+  bekerRonde?: ('1/16' | '1/8' | '1/4' | '1/2' | 'finale') | null;
   /**
    * Aangemaakt uit een eindronde-regel.
    */
@@ -4009,6 +4013,8 @@ export interface MatchesSelect<T extends boolean = true> {
   cvAnalyse?: T;
   cvFysiek?: T;
   reeks?: T;
+  bekerCode?: T;
+  bekerRonde?: T;
   eindronde?: T;
   seizoen?: T;
   homeTeam?: T;

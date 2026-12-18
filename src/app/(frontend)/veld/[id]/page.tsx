@@ -1,9 +1,10 @@
+import { regelReeks } from '@/lib/beker'
 import { notFound } from 'next/navigation'
 
 import { loadAds } from '@/lib/ads'
 import { buildMatchState, buildTimeline } from '@/lib/match-engine'
 import { getPayloadClient } from '@/lib/payload-client'
-import { reeksHalfDurationSeconds, reeksNaam, type Reeks } from '@/lib/reeksen'
+import { reeksHalfDurationSeconds, reeksNaam } from '@/lib/reeksen'
 import { FieldScreen } from './FieldScreen'
 import './veld.css'
 
@@ -28,7 +29,7 @@ export default async function VeldPage({ params }: { params: Promise<{ id: strin
   // Analysewedstrijden zijn privé en horen niet op het publieke veld-/tv-scherm.
   if (matchDoc?.analyseOnly) notFound()
   const reeks = matchDoc?.reeks ? reeksNaam(matchDoc.reeks) : null
-  const halfSeconds = matchDoc?.reeks ? reeksHalfDurationSeconds(matchDoc.reeks as Reeks) : 1500
+  const halfSeconds = matchDoc?.reeks ? reeksHalfDurationSeconds(regelReeks(matchDoc)) : 1500
   const ads = await loadAds(payload, 'veldscherm')
 
   return <FieldScreen matchId={matchId} reeks={reeks} halfSeconds={halfSeconds} ads={ads} initial={{ state, timeline }} />

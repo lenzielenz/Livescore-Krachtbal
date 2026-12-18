@@ -77,3 +77,18 @@ Onze eigen livescore blijft de snelste en rijkste bron: die geeft de stand tijde
 plus worpen, statistieken en het wedstrijdblad. De federatie-uitslag komt pas later en is enkel de
 eindstand. Deze sync is er voor de wedstrijden die **niemand** bij ons aantekende — zodat het
 klassement toch klopt.
+
+## Bekerloting (krachtbal.be/bekercompetitie.php)
+
+Zelfde opzet voor de beker: `lib/beker-import.ts` leest de pagina, `lib/beker-toepassen.ts` zet ze
+op de kalender. Verschil met de uitslagen: hier worden wedstrijden wél **aangemaakt** — de loting
+staat nergens anders. Een bekerwedstrijd is uniek door (beker, ronde, thuis, uit); bestaat ze al,
+dan schuift enkel datum/uur mee zolang ze niet begonnen is. Ploegen worden niet aangemaakt: wie niet
+gevonden wordt, staat in het rapport.
+
+- Met de hand: Analyse → Uitslagen importeren → **Bekerloting overnemen**.
+- Automatisch: de workflow roept na de uitslagen ook `/api/cron/beker` aan (zelfde `CRON_SECRET`).
+
+Bekerwedstrijden hebben `reeks: 'beker'` (dus geen rangschikking) plus `bekerCode`/`bekerRonde`.
+De spelregels en de foto-safeguarding volgen de leeftijdsgroep van de beker via `regelReeks()`
+(`lib/beker.ts`) — een U12-bekermatch duurt 2×20 en is geen volwassen wedstrijd.

@@ -27,7 +27,8 @@ import { buildMatchReport } from '@/lib/match-report'
 import { getPayloadClient } from '@/lib/payload-client'
 import { activeTokens, type RadToken } from '@/lib/pronostiek-rad'
 import { countUserWeekendPredictions, LIVE_PRONOSTIEK_MAX_PER_WEEKEND, pronostiekOpen, pronostiekOpenVanaf } from '@/lib/pronostiek-weekend'
-import { isAdultReeks, krachtbalKleur, reeksHalfDurationSeconds, reeksNaam, reeksType, type Reeks } from '@/lib/reeksen'
+import { bekerLabel, isBekerMatch, regelReeks } from '@/lib/beker'
+import { isAdultReeks, krachtbalKleur, reeksHalfDurationSeconds, reeksNaam, reeksType } from '@/lib/reeksen'
 import { isSupportersMode } from '@/lib/score-mode'
 import { mayClaim, mayVote, sanitizeTrust, voteWindowOpen } from '@/lib/score-trust'
 import { MATCH_ASSUMED_DONE_MS } from '@/lib/simple-score'
@@ -75,7 +76,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const home = state.teams.home.name
   const away = state.teams.away.name
   const played = state.match.status !== 'scheduled'
-  const reeks = matchDoc?.reeks ? reeksNaam(matchDoc.reeks) : 'Krachtbal'
+  const reeks = matchDoc && isBekerMatch(matchDoc) ? `🏆 ${bekerLabel(matchDoc)}` : matchDoc?.reeks ? reeksNaam(matchDoc.reeks) : 'Krachtbal'
   const scoreBit = played ? ` ${state.score.home}–${state.score.away} ` : ' – '
   const statusBit = state.match.status === 'live' ? 'LIVE · ' : state.match.status === 'finished' ? 'Eindstand · ' : ''
   const title = `${home}${scoreBit}${away} · Krachtbal Live`
@@ -129,9 +130,12 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       )}`
     : null
   // Toon de leesbare reeksnaam zonder de code-prefix ("1ste Nationale Dames" i.p.v. "1NAD — …").
-  const reeks = matchDoc?.reeks ? reeksNaam(matchDoc.reeks) : null
+  // Bekerwedstrijd: "🏆 Beker Hoger Heren · 1/16e finale" i.p.v. de reeks.
+  const isBeker = isBekerMatch(matchDoc)
+  const reeks = matchDoc && isBeker ? `🏆 ${bekerLabel(matchDoc)}` : matchDoc?.reeks ? reeksNaam(matchDoc.reeks) : null
   // Live winstkans: helftduur + verwacht scoretempo strikt uit de reeks (veilige defaults binnen reeksen.ts).
-  const reeksRaw = matchDoc?.reeks as Reeks
+  // Voor een beker: de reeks van zijn leeftijdsgroep (lib/beker.ts → regelReeks).
+  const reeksRaw = regelReeks(matchDoc)
   const halfSeconds = reeksHalfDurationSeconds(reeksRaw)
   const ratePerMin = BASE_RATE_PER_MIN[reeksType(reeksRaw)]
   // Balkleur volgt de categorie: dames rood, heren wit, U12/U14 geel, U16/U18 blauw.
@@ -239,7 +243,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       startIso: matchDatum,
       location: terrein,
       details: [
-        reeks ? `Reeks: ${reeks}` : null,
+        reeks ? (isBeker ? reeks : `Reeks: ${reeks}`) : null,
         `Thuisploeg: ${state.teams.home.name}`,
         terrein ? `Terrein: ${terrein}` : 'Terrein: nog niet gekend',
         origin ? `Live volgen: ${origin}/match/${matchId}` : null,
@@ -506,7 +510,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           die staan op het wedstrijdblad, niet op de publieke pagina. */}
       {(reeks || datum || terreinLabel || referee) && (
         <div className="match-meta">
-          {reeks && <span className="match-meta-reeks">{reeks}</span>}
+          {reeks && <span className={`match-meta-reeks${isBeker ? ' beker' : ''}`}>{reeks}</span>}
           {datum && <span className="match-meta-bit">{datum}</span>}
           {terreinLabel && mapsUrl && (
             <a className="match-meta-bit match-meta-loc" href={mapsUrl} target="_blank" rel="noopener noreferrer" title="Route via Google Maps">
