@@ -28,26 +28,32 @@ export interface FetchResultaat {
  * de meegegeven charset — anders komt "Sint-Michiels" als "Sint-Michiels" binnen en matcht geen
  * enkele ploegnaam.
  */
-export async function haalFederatiePagina(url: string, timeoutMs = 20_000): Promise<FetchResultaat> {
+export async function haalFederatiePagina(
+  url: string,
+  timeoutMs = 20_000,
+  opties: { cookie?: string; volgDoor?: boolean } = {},
+): Promise<FetchResultaat & { cookie?: string }> {
   if (!isToegelatenBron(url)) throw new Error('Enkel adressen op krachtbal.be zijn toegelaten.')
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), timeoutMs)
   try {
     const res = await fetch(url, {
       signal: ctrl.signal,
-      redirect: 'follow',
+      redirect: opties.volgDoor === false ? 'manual' : 'follow',
       headers: {
         // Een gewone browser-identificatie; sommige sites weigeren een lege user-agent.
         'User-Agent': 'Mozilla/5.0 (compatible; KrachtbalLive/1.0; +https://krachtbal.be)',
         Accept: 'text/html,application/xhtml+xml',
         'Accept-Language': 'nl-BE,nl;q=0.9',
+        ...(opties.cookie ? { Cookie: opties.cookie } : {}),
       },
       cache: 'no-store',
     })
     const buf = new Uint8Array(await res.arrayBuffer())
     const type = res.headers.get('content-type') ?? ''
     const html = decodeer(buf, type)
-    return { html, status: res.status, url: res.url || url }
+    const sessie = /PHPSESSID=[^;]+/.exec(res.headers.get('set-cookie') ?? '')?.[0]
+    return { html, status: res.status, url: res.url || url, ...(sessie ? { cookie: sessie } : {}) }
   } finally {
     clearTimeout(timer)
   }

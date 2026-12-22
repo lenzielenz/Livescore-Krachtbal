@@ -2,8 +2,9 @@ import type { Payload } from 'payload'
 
 import { competitionWhere } from './analyse-access'
 import { dedupeKey } from './dedupe'
+import type { UitgesteldeWedstrijd } from './federatie-uitslagen'
 import { isPlayed, type RawResult } from './results-import'
-import { buildFixedSimpleScore, readSimpleScore } from './simple-score'
+import { buildFixedSimpleScore, EMPTY_SIMPLE_SCORE, readSimpleScore } from './simple-score'
 
 // Officiële uitslagen op onze kalender toepassen.
 //
@@ -16,6 +17,11 @@ import { buildFixedSimpleScore, readSimpleScore } from './simple-score'
 //
 // Daarom: enkel wedstrijden aanvullen die bij ons nog géén eigen registratie hebben. De rest wordt
 // gerapporteerd, niet stilzwijgend overgeslagen — zo zie je meteen wanneer twee bronnen uiteenlopen.
+//
+// "Eigen registratie" = alles wat iemand bij ons manueel ingaf: worpen, een ingediend of
+// afgetekend wedstrijdblad, een gemeld forfait, of een score die met de hand (zonder import)
+// werd ingevuld. Wat wél uit de import komt (autoImported), volgt de federatie: ook als die haar
+// uitslag later verbetert, er achteraf een forfait van maakt, of de wedstrijd uitstelt.
 
 export interface UitslagRapport {
   /** Rijen met een echte uitslag (vrije weekends en niet-gespeelde eruit). */
@@ -30,6 +36,8 @@ export interface UitslagRapport {
   zelfAangetekend: string[]
   /** Onze stand verschilt van die van de federatie — vraagt een menselijke blik. */
   conflicten: string[]
+  /** Geïmporteerde uitslagen teruggezet naar gepland: de federatie toont de wedstrijd als uitgesteld. */
+  teruggezet: string[]
   /** Niet teruggevonden in onze kalender. */
   onbekend: string[]
   /** Reekscodes die we niet kennen. */
@@ -48,6 +56,7 @@ const leeg = (): UitslagRapport => ({
   ongewijzigd: 0,
   zelfAangetekend: [],
   conflicten: [],
+  teruggezet: [],
   onbekend: [],
   reeksOnbekend: [],
   voorbeelden: [],
@@ -65,13 +74,14 @@ const DAG_MS = 24 * 60 * 60 * 1000
 export async function pasUitslagenToe(
   payload: Payload,
   rijen: RawResult[],
-  opties: { commit?: boolean } = {},
+  opties: { commit?: boolean; uitgesteld?: UitgesteldeWedstrijd[] } = {},
 ): Promise<UitslagRapport> {
   const commit = opties.commit === true
   const rapport = leeg()
   const gespeeld = rijen.filter(isPlayed)
+  const uitgesteld = (opties.uitgesteld ?? []).filter((u) => u.reeks)
   rapport.gespeeld = gespeeld.length
-  if (gespeeld.length === 0) return rapport
+  if (gespeeld.length === 0 && uitgesteld.length === 0) return rapport
 
   // Ploegen per (naam, reeks). We maken hier bewust géén nieuwe ploegen aan: de kalender staat al
   // in het platform, en een tikfout in een naam mag geen spookploeg opleveren. Wat niet matcht,
@@ -101,13 +111,13 @@ export async function pasUitslagenToe(
   }
 
   // Onze wedstrijden van de betrokken reeksen, geïndexeerd op ploegenpaar.
-  const reeksen = [...new Set(gespeeld.map((r) => r.reeks).filter((x): x is string => !!x))]
+  const reeksen = [...new Set([...gespeeld, ...uitgesteld].map((r) => r.reeks).filter((x): x is string => !!x))]
   const matchRes = reeksen.length
     ? await payload
         .find({ collection: 'matches', where: { reeks: { in: reeksen } }, depth: 0, limit: 8000, overrideAccess: true })
         .catch(() => ({ docs: [] as Record<string, unknown>[] }))
     : { docs: [] as Record<string, unknown>[] }
-  type Wedstrijd = { id: number; date: string; status: string; simpleScore: unknown }
+  type Wedstrijd = { id: number; date: string; status: string; simpleScore: unknown; autoImported: boolean }
   const perPaar = new Map<string, Wedstrijd[]>()
   for (const m of matchRes.docs) {
     if ((m as { analyseOnly?: boolean }).analyseOnly) continue
@@ -121,6 +131,7 @@ export async function pasUitslagenToe(
       date: String((m as { date?: unknown }).date ?? ''),
       status: String((m as { status?: unknown }).status ?? ''),
       simpleScore: (m as { simpleScore?: unknown }).simpleScore,
+      autoImported: (m as { autoImported?: unknown }).autoImported === true,
     })
     perPaar.set(key, arr)
   }
@@ -141,13 +152,46 @@ export async function pasUitslagenToe(
       .find({ collection: 'matchsheets', where: { match: { in: alleIds } }, depth: 0, limit: 8000, overrideAccess: true })
       .catch(() => ({ docs: [] as Record<string, unknown>[] }))
     for (const s of bladen.docs) {
-      if (String((s as { status?: unknown }).status ?? 'concept') === 'concept') continue
+      const forfait = (s as { forfait?: { uitslag?: unknown } }).forfait?.uitslag
+      const gemeldForfait = typeof forfait === 'string' && forfait !== 'geen'
+      if (String((s as { status?: unknown }).status ?? 'concept') === 'concept' && !gemeldForfait) continue
       const mid = rel((s as { match?: unknown }).match)
       if (mid != null) metBlad.add(mid)
     }
   }
+  /** Manueel ingegeven: worpen, een (ingediend) blad of gemeld forfait, of een score die niet uit de import komt. */
+  const isManueel = (m: Wedstrijd): boolean =>
+    metWorpen.has(m.id) || metBlad.has(m.id) || (!m.autoImported && readSimpleScore({ simpleScore: m.simpleScore }).goals.length > 0)
 
-  for (const r of gespeeld) {
+  const kandidatenVoor = (reeks: string, thuisIds: number[], uitIds: number[], datum: string, vrij: Set<number>): Wedstrijd | undefined => {
+    const kandidaten = thuisIds
+      .flatMap((hid) => uitIds.flatMap((aid) => perPaar.get(`${reeks}|${hid}|${aid}`) ?? []))
+      .filter((m) => !vrij.has(m.id))
+    let w: Wedstrijd | undefined = kandidaten.find((m) => m.date.slice(0, 10) === datum)
+    if (!w && datum) {
+      const doel = new Date(`${datum}T12:00:00`).getTime()
+      w = kandidaten
+        .map((m) => ({ m, afstand: Math.abs(new Date(m.date).getTime() - doel) }))
+        .filter((x) => Number.isFinite(x.afstand) && x.afstand <= DAG_MARGE * DAG_MS)
+        .sort((a, b) => a.afstand - b.afstand)[0]?.m
+    }
+    // Verder verplaatst dan een week: een wedstrijd schuift op, niet vooruit — de dichtstbijzijnde
+    // vroegere wedstrijd van dat paar (in reeksen waar ploegen elkaar drie keer treffen, is er meer dan één).
+    if (!w && datum) {
+      w = kandidaten
+        .filter((m) => m.date && m.date.slice(0, 10) < datum)
+        .sort((a, b) => b.date.localeCompare(a.date))[0]
+    }
+    if (!w && kandidaten.length === 1) w = kandidaten[0]
+    return w
+  }
+  /** Wedstrijden die in deze run al een uitslag kregen: een "Uitg." op een oude datum raakt ze niet meer. */
+  const behandeld = new Set<number>()
+
+  // Chronologisch: een vroegere wedstrijd van een paar claimt eerst haar eigen wedstrijd, vóór een
+  // latere (verplaatste) uitslag van hetzelfde paar op zoek gaat naar een vroegere kandidaat.
+  const opDatum = [...gespeeld].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))
+  for (const r of opDatum) {
     if (!r.reeks) {
       if (!rapport.reeksOnbekend.includes(r.reeksCode)) rapport.reeksOnbekend.push(r.reeksCode)
       continue
@@ -162,25 +206,21 @@ export async function pasUitslagenToe(
 
     // Zelfde ploegen in dezelfde reeks: eerst exact op datum, anders de dichtstbijzijnde binnen
     // een week (een verplaatste wedstrijd houdt bij de federatie soms de oude datum).
-    const kandidaten = thuisIds.flatMap((hid) => uitIds.flatMap((aid) => perPaar.get(`${r.reeks}|${hid}|${aid}`) ?? []))
-    let wedstrijd: Wedstrijd | undefined = kandidaten.find((m) => m.date.slice(0, 10) === r.date)
-    if (!wedstrijd && r.date) {
-      const doel = new Date(`${r.date}T12:00:00`).getTime()
-      const dichtbij = kandidaten
-        .map((m) => ({ m, afstand: Math.abs(new Date(m.date).getTime() - doel) }))
-        .filter((x) => Number.isFinite(x.afstand) && x.afstand <= DAG_MARGE * DAG_MS)
-        .sort((a, b) => a.afstand - b.afstand)
-      wedstrijd = dichtbij[0]?.m
-    }
-    if (!wedstrijd && kandidaten.length === 1) wedstrijd = kandidaten[0]
+    const wedstrijd = kandidatenVoor(r.reeks, thuisIds, uitIds, r.date, behandeld)
     if (!wedstrijd) {
       if (rapport.onbekend.length < 60) rapport.onbekend.push(omschrijving)
       continue
     }
+    behandeld.add(wedstrijd.id)
     rapport.gekoppeld++
 
-    if (metWorpen.has(wedstrijd.id) || metBlad.has(wedstrijd.id)) {
-      if (rapport.zelfAangetekend.length < 60) rapport.zelfAangetekend.push(omschrijving)
+    if (isManueel(wedstrijd)) {
+      // Manueel ingegeven blijft staan — maar een afwijking tonen we wel.
+      const eigen = readSimpleScore({ simpleScore: wedstrijd.simpleScore })
+      const t = eigen.goals.filter((g) => g.side === 'home').reduce((n, g) => n + g.points, 0)
+      const u = eigen.goals.filter((g) => g.side === 'away').reduce((n, g) => n + g.points, 0)
+      const verschil = !metWorpen.has(wedstrijd.id) && eigen.goals.length > 0 && (t !== r.homeScore || u !== r.awayScore)
+      if (rapport.zelfAangetekend.length < 60) rapport.zelfAangetekend.push(verschil ? `${omschrijving} — bij ons ${t}–${u}` : omschrijving)
       continue
     }
 
@@ -218,6 +258,44 @@ export async function pasUitslagenToe(
     } catch (e) {
       if (rapport.fouten.length < 10) rapport.fouten.push(`${omschrijving}: ${(e as Error).message}`)
       rapport.bijgewerkt--
+    }
+  }
+
+  // Uitgestelde wedstrijden: stond er een GEÏMPORTEERDE uitslag op (vaak een forfait dat de federatie
+  // eerst toonde en daarna introk), dan gaat de wedstrijd terug naar gepland. Een forfait vervalt
+  // bij uitstel (RCVK item 34). Manueel ingegeven wedstrijden blijven onaangeroerd.
+  for (const u of uitgesteld) {
+    const thuisIds = zoekPloegen(u.home, u.reeks!)
+    const uitIds = zoekPloegen(u.away, u.reeks!)
+    if (!thuisIds.length || !uitIds.length || !u.date) continue
+    const doel = new Date(`${u.date}T12:00:00`).getTime()
+    const paar = thuisIds
+      .flatMap((hid) => uitIds.flatMap((aid) => perPaar.get(`${u.reeks}|${hid}|${aid}`) ?? []))
+      .filter((m) => !behandeld.has(m.id))
+    // Binnen een week van de datum, of — eerst verplaatst, dan uitgesteld — de enige wedstrijd van dat paar.
+    const w =
+      paar
+        .filter((m) => Math.abs(new Date(m.date).getTime() - doel) <= DAG_MARGE * DAG_MS)
+        .sort((a, b) => Math.abs(new Date(a.date).getTime() - doel) - Math.abs(new Date(b.date).getTime() - doel))[0] ??
+      (paar.length === 1 ? paar[0] : undefined)
+    if (!w || w.status !== 'finished' || isManueel(w)) continue
+    const huidig = readSimpleScore({ simpleScore: w.simpleScore })
+    // Een geïmporteerde uitslag, of een "afgelopen" wedstrijd zonder enige ingave (0–0 zonder data).
+    if (!w.autoImported && huidig.goals.length > 0) continue
+    behandeld.add(w.id)
+    const t = huidig.goals.filter((g) => g.side === 'home').reduce((n, g) => n + g.points, 0)
+    const a = huidig.goals.filter((g) => g.side === 'away').reduce((n, g) => n + g.points, 0)
+    if (rapport.teruggezet.length < 60) rapport.teruggezet.push(`${u.date} · ${u.home} – ${u.away} (${u.reeks}): uitgesteld, bij ons stond ${t}–${a}`)
+    if (!commit) continue
+    try {
+      await payload.update({
+        collection: 'matches',
+        id: w.id,
+        data: { status: 'scheduled', simpleScore: EMPTY_SIMPLE_SCORE as unknown as Record<string, unknown>, autoImported: false },
+        overrideAccess: true,
+      })
+    } catch (e) {
+      if (rapport.fouten.length < 10) rapport.fouten.push(`${u.home} – ${u.away}: ${(e as Error).message}`)
     }
   }
 
