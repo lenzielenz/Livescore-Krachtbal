@@ -16,8 +16,9 @@ import { buildFixedSimpleScore, readSimpleScore } from './simple-score'
 // aan. Zo kan dit gerust elk uur draaien: een nieuwe ronde die de federatie na de loting invult,
 // verschijnt vanzelf, en een verplaatste wedstrijd schuift mee.
 //
-// Net als bij de uitslagen-sync (uitslagen-toepassen.ts) maken we GEEN ploegen aan: een ploeg die
-// we niet terugvinden komt in het rapport. En een wedstrijd die wij zelf aantekenden (worpen of een
+// Een ploeg die we nergens terugvinden, bestaat bij ons niet (de club speelt geen competitie in
+// livescore): die maken we aan als bekerploeg (reeks 'beker', zie maakBekerPloeg) en ze staat in
+// het rapport. En een wedstrijd die wij zelf aantekenden (worpen of een
 // ingediend wedstrijdblad) krijgt nooit een uitslag van de webpagina over zich heen.
 
 export interface BekerRapport {
@@ -31,6 +32,8 @@ export interface BekerRapport {
   zelfAangetekend: string[]
   /** Ploeg niet gevonden — wedstrijd niet aangemaakt. */
   onbekend: string[]
+  /** Ploegen die we voor de beker aanmaakten (bestonden niet in livescore). */
+  nieuwePloegen: string[]
   voorbeelden: string[]
   fouten: string[]
 }
@@ -132,7 +135,10 @@ export async function laadPloegIndex(payload: Payload): Promise<Map<string, Ploe
     const key = dedupeKey(String((t as { name?: unknown }).name ?? ''))
     if (!key) continue
     const arr = perNaam.get(key) ?? []
-    arr.push({ id: (t as { id: number }).id, reeks: String((t as { reeks?: unknown }).reeks ?? ''), naam: String((t as { name?: unknown }).name ?? '') })
+    const reeks = String((t as { reeks?: unknown }).reeks ?? '')
+    // Een bekerploeg (reeks 'beker', zie maakBekerPloeg) telt enkel binnen haar categorie.
+    const r = reeks === BEKER_REEKS ? bekerPloegReeks(String((t as { category?: unknown }).category ?? '')) : reeks
+    arr.push({ id: (t as { id: number }).id, reeks: r, naam: String((t as { name?: unknown }).name ?? '') })
     perNaam.set(key, arr)
   }
   return perNaam
@@ -142,7 +148,35 @@ export async function laadPloegIndex(payload: Payload): Promise<Map<string, Ploe
 export function zoekPloegVoorBeker(perNaam: Map<string, Ploeg[]>, naam: string, code: string | null, bekerCode: string): number | null {
   const def = bekerDef(bekerCode)
   if (!def) return null
-  return zoekBekerPloeg(perNaam, naam, (code && CODE_REEKSEN[code]) || def.ploegReeksen)
+  // Als laatste: een bekerploeg die de import zelf aanmaakte (de club speelt geen competitie bij ons).
+  return zoekBekerPloeg(perNaam, naam, [...((code && CODE_REEKSEN[code]) || def.ploegReeksen), bekerPloegReeks(def.categorie)])
+}
+
+/** Sleutel waaronder een bekerploeg in de index staat: 'beker' + haar categorie. */
+const bekerPloegReeks = (categorie: string) => `${BEKER_REEKS}:${categorie}`
+
+/**
+ * Een ploeg die de beker speelt maar bij ons geen competitie (Limburgse clubs, een jeugdploeg die
+ * enkel beker speelt …). We maken ze aan in de reeks 'beker' — zo verschijnt ze in geen enkele
+ * rangschikking — onder de bestaande club (of een nieuwe club met die naam).
+ */
+async function maakBekerPloeg(payload: Payload, perNaam: Map<string, Ploeg[]>, naam: string, bekerCode: string): Promise<number> {
+  const def = bekerDef(bekerCode)!
+  const clubNaam = naam.trim().replace(/\s+[AB]$/i, '')
+  const clubs = await payload.find({ collection: 'clubs', depth: 0, limit: 2000, overrideAccess: true, select: { name: true } })
+  let clubId = (clubs.docs as { id: number; name?: string }[]).find((c) => clubSleutel(c.name ?? '') === clubSleutel(clubNaam))?.id
+  if (clubId == null) {
+    const club = await payload.create({ collection: 'clubs', data: { name: clubNaam }, overrideAccess: true })
+    clubId = club.id as number
+  }
+  const team = await payload.create({
+    collection: 'teams',
+    data: { name: naam.trim(), club: clubId, reeks: BEKER_REEKS as never, category: def.categorie as never },
+    overrideAccess: true,
+  })
+  const key = dedupeKey(naam)
+  perNaam.set(key, [...(perNaam.get(key) ?? []), { id: team.id as number, reeks: bekerPloegReeks(def.categorie), naam: naam.trim() }])
+  return team.id as number
 }
 
 function aftrap(rij: BekerRij): Date {
@@ -172,6 +206,7 @@ async function pasBekerToeOnveilig(payload: Payload, rijen: BekerRij[], opties: 
     uitslagen: 0,
     zelfAangetekend: [],
     onbekend: [],
+    nieuwePloegen: [],
     voorbeelden: [],
     fouten: [],
   }
@@ -239,12 +274,27 @@ async function pasBekerToeOnveilig(payload: Payload, rijen: BekerRij[], opties: 
     if (!def) continue
     const label = bekerLabel({ bekerCode: rij.bekerCode, bekerRonde: rij.ronde })
     const omschrijving = `${rij.datum} ${rij.uur ?? '??:??'} · ${label} · ${rij.thuis}${rij.thuisCode ? ` (${rij.thuisCode})` : ''} – ${rij.uit}${rij.uitCode ? ` (${rij.uitCode})` : ''}`
-    const thuisId = zoekPloegVoorBeker(perNaam, rij.thuis, rij.thuisCode, rij.bekerCode)
-    const uitId = zoekPloegVoorBeker(perNaam, rij.uit, rij.uitCode, rij.bekerCode)
+    let thuisId = zoekPloegVoorBeker(perNaam, rij.thuis, rij.thuisCode, rij.bekerCode)
+    let uitId = zoekPloegVoorBeker(perNaam, rij.uit, rij.uitCode, rij.bekerCode)
     if (thuisId == null || uitId == null) {
-      const wie = [thuisId == null ? rij.thuis : null, uitId == null ? rij.uit : null].filter(Boolean).join(' en ')
-      if (rapport.onbekend.length < 80) rapport.onbekend.push(`${omschrijving} — niet gevonden: ${wie}`)
-      continue
+      const ontbrekend = [thuisId == null ? rij.thuis : null, uitId == null ? rij.uit : null].filter((x): x is string => !!x)
+      for (const n of ontbrekend) {
+        const lbl = `${n} (${def.naam})`
+        if (!rapport.nieuwePloegen.includes(lbl)) rapport.nieuwePloegen.push(lbl)
+      }
+      if (!commit) {
+        // Voorbeeld: de wedstrijd komt er bij het overnemen bij, samen met de nieuwe ploeg(en).
+        rapport.aangemaakt++
+        if (rapport.voorbeelden.length < 15) rapport.voorbeelden.push(`${omschrijving} (nieuwe ploeg: ${ontbrekend.join(', ')})`)
+        continue
+      }
+      try {
+        if (thuisId == null) thuisId = await maakBekerPloeg(payload, perNaam, rij.thuis, rij.bekerCode)
+        if (uitId == null) uitId = await maakBekerPloeg(payload, perNaam, rij.uit, rij.bekerCode)
+      } catch (e) {
+        if (rapport.onbekend.length < 80) rapport.onbekend.push(`${omschrijving} — ploeg aanmaken mislukt: ${(e as Error).message}`)
+        continue
+      }
     }
 
     const datum = aftrap(rij).toISOString()
