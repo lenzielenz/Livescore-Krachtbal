@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { normaliseerPad } from './lib/pad-normaliseren'
+import { isGeweerdeRobot } from './lib/robots-weren'
 import { PRIVE_HEADER, heeftSessie, isSchermPagina } from './lib/prive-pagina'
 
 /**
@@ -33,6 +34,10 @@ const DICHT: Record<string, string> = {
 
 export function middleware(req: NextRequest) {
   const pad = normaliseerPad(req.nextUrl.pathname)
+  // Robots die enkel kosten: meteen weg, vóór er een pagina opgebouwd wordt. robots.txt mogen ze wel lezen.
+  if (pad !== '/robots.txt' && isGeweerdeRobot(req.headers.get('user-agent'))) {
+    return new NextResponse(null, { status: 403 })
+  }
   const dicht = DICHT[pad]
   // Elke methode, niet enkel POST: een endpoint dat hier niet hoort te bestaan, bestaat ook niet
   // voor GET of PUT.

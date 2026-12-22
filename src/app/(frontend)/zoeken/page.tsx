@@ -45,14 +45,14 @@ async function zoekPloegen(payload: Awaited<ReturnType<typeof getPayloadClient>>
   const q = term.trim()
   if (q.length < 2) return []
   const res = await payload
-    .find({ collection: 'teams', where: competitionWhere(), sort: 'name', depth: 2, limit: 5000 })
+    .find({ collection: 'teams', where: competitionWhere(), sort: 'name', depth: 1, limit: 5000, select: { name: true, reeks: true, club: true }, populate: { clubs: { name: true } } })
     .catch(() => ({ docs: [] as TeamDoc[] }))
   return (res.docs as TeamDoc[])
     .filter((t) => pastBijZoekterm(q, String(t.name ?? ''), clubNaamVan(t)))
     .slice(0, MAX_TEAMS)
 }
 
-/** Clubnaam van een ploeg (bij depth 2 zit de club als object mee). */
+/** Clubnaam van een ploeg (bij depth 1 zit de club als object mee). */
 function clubNaamVan(t: TeamDoc): string | null {
   const c = t.club
   return c && typeof c === 'object' ? String((c as { name?: unknown }).name ?? '') || null : null

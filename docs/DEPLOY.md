@@ -64,6 +64,20 @@ worden nadat het Volume is gekoppeld.
 - **Build faalt met `next/font/google queries have exactly one entry`** (of `Can't resolve '@vercel/turbopack-next/internal/font/google/font'`, via `src/app/(frontend)/layout.tsx`): `next/font/google` (Sora, Inter) haalt de lettertypes **tijdens de build** bij Google op; lukt dat even niet, dan faalt de hele build en toont de Railway-log enkel "exit code 1". Dat is tijdelijk en geen codefout: de vorige versie blijft gewoon draaien. Rol opnieuw uit (nieuwe commit op `main`, of *Redeploy* in het dashboard); de MCP-`redeploy` hergebruikt de mislukte build en helpt dus niet. De echte fout staat in de buildlog onder "Build error occurred" (`get-logs` met `types: ["build"]`); `get-deployment-diagnosis` kan hem niet vinden.
 
 
+## Geheugen (Railway rekent het per minuut aan)
+
+Geheugen is zowat de hele factuur, de processor telt nauwelijks mee. Daarom (2026-12-22):
+
+- **Limiet op de heap**: `--max-old-space-size=768` in `railway.json` en in het script `start`. Zonder limiet ruimt
+  Node pas laat op en blijft elke piek staan. Stopt de server ooit met `heap out of memory` in de logs, verhoog dit
+  getal dan op **beide** plekken.
+- **`exec node …`** in `railway.json` in plaats van `pnpm start`: de omhulsels bleven anders mee in het geheugen.
+- **`lib/kort-geheugen.ts`**: de kaarten van een speeldag (15 s), de lijst speeldagen en de zoeklijst (60 s) worden
+  gedeeld door alle bezoekers. De stand loopt niet achter: die komt binnen via de live-stream.
+- **`lib/robots-weren.ts`**: zware robots krijgen een 403 vóór er een pagina opgebouwd wordt.
+
+Gemeten met 1.500+ wedstrijden (SQLite) en salvo's van 30 aanvragen op de startpagina: van 2,3 GB naar 0,8 à 0,9 GB.
+
 ## Een migratie lokaal testen zoals Railway ze draait
 
 Lokaal draait SQLite met dev-push, dus een fout in een handgeschreven Postgres-migratie merk je pas bij
