@@ -13,6 +13,7 @@ type Rapport = {
   uitslagen?: number
   zelfAangetekend?: string[]
   onbekend?: string[]
+  nieuwePloegen?: string[]
   voorbeelden?: string[]
   fouten?: string[]
   error?: string
@@ -82,9 +83,15 @@ export function BekerSync() {
             </p>
             {lijst('Wedstrijden', rapport.voorbeelden, undefined, true)}
             {lijst(
-              '? Ploeg niet gevonden — niet aangemaakt',
+              '? Niet gelukt',
               rapport.onbekend,
-              'Die ploeg staat niet (of anders geschreven) in het platform. Maak ze aan of zet de naam recht en haal de loting opnieuw op.',
+              'Deze wedstrijden konden niet aangemaakt worden; de reden staat erbij.',
+              true,
+            )}
+            {lijst(
+              rapport.commit ? '＋ Nieuwe bekerploeg aangemaakt' : '＋ Nieuwe bekerploeg (wordt aangemaakt)',
+              rapport.nieuwePloegen,
+              'Bestond niet in livescore. Ze staat in de reeks "beker" en telt dus in geen rangschikking mee.',
               true,
             )}
             {lijst('↷ Zelf aangetekend — uitslag niet aangeraakt', rapport.zelfAangetekend)}

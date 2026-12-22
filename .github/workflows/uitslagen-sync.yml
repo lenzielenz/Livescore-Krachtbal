@@ -11,6 +11,8 @@ on:
     - cron: '0 * * * 6,0'
     # Maandagochtend, voor late correcties.
     - cron: '0 7 * * 1'
+    # Weekdagen 's ochtends en 's avonds: de federatie verplaatst bekerwedstrijden ook midweek.
+    - cron: '15 6,17 * * 1-5'
   workflow_dispatch:
 
 permissions:
