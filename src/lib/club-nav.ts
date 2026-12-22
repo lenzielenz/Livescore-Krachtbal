@@ -1,7 +1,6 @@
 import { canTraining, hasRole, isFederationLevel, userClubId } from './access'
 import { clubFunctiesVan } from './club-functies'
 import type { FedNavGroup, FedNavItem } from './federatie-nav'
-import { verborgenInDemo } from './omgeving'
 
 // De navigatie van het clubplatform: dezelfde zijbalk, topbalk en Ctrl+K als bij de federatie
 // (components/fed-shell), maar met de luiken van een club. Eén bron van waarheid: wat in de zijbalk
@@ -129,7 +128,7 @@ export function clubNavVoor(r: ClubRechten): FedNavGroup[] {
     key: g.key,
     titel: g.titel,
     items: g.items
-      .filter((i) => (!i.staf || r.staf) && (!i.beheerder || r.beheerder) && (!i.training || r.training) && !verborgenInDemo(i.href))
+      .filter((i) => (!i.staf || r.staf) && (!i.beheerder || r.beheerder) && (!i.training || r.training))
       .map(({ staf: _s, beheerder: _b, training: _t, ...item }) => item),
   })).filter((g) => g.items.length > 0)
 }

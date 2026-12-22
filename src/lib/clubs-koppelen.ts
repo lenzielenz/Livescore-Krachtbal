@@ -29,9 +29,6 @@ export const CLUB_VERWIJZINGEN: { collection: CollectionSlug; veld: string }[] =
   { collection: 'medische-attesten', veld: 'club' },
   { collection: 'medische-kaart-aanvragen', veld: 'club' },
   { collection: 'ongeval-documenten', veld: 'club' },
-  { collection: 'graffiti-tags', veld: 'club' },
-  { collection: 'photobooth-fotos', veld: 'club' },
-  { collection: 'virtuele-sporen', veld: 'club' },
   { collection: 'uitleningen', veld: 'vanClub' },
   { collection: 'uitleningen', veld: 'naarClub' },
   // Facturen en betalingen: dubbele clubrecords zijn dezelfde vereniging, de factuur hoort bij de club die blijft.

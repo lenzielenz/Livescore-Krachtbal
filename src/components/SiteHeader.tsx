@@ -7,7 +7,6 @@ import { useInFedShell } from '@/components/fed-shell/context'
 import { WeatherWidget } from '@/components/WeatherWidget'
 import { menuRechten } from '@/lib/menu-rechten'
 import { readNavAuth, writeNavAuth } from '@/lib/nav-auth-cache'
-import { verborgenInDemo } from '@/lib/omgeving'
 import { PROFILES } from '@/lib/profiles'
 import { kijkmodusCookieAan, uitloggen, zetKijkmodus } from '@/lib/sessie-client'
 import './site-header.css'
@@ -40,7 +39,6 @@ const ONTDEKKEN: { href: string; label: string }[] = [
   { href: '/nieuws', label: '📣 Nieuws' },
   { href: '/erelijst', label: '🥇 Erelijst' },
   { href: '/kantine', label: '📺 Kantinescherm' },
-  { href: '/virtueel', label: '🥽 Virtueel krachtbal' },
 ]
 
 // Welke rol een profiel-ingang mag zien. Federatie/admin zien alles.
@@ -184,7 +182,7 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
                   </div>
                   <div className="sh-more-group">
                     <div className="sh-more-grouphead">Ontdekken</div>
-                    {ONTDEKKEN.filter((l) => !verborgenInDemo(l.href)).map((l) => (
+                    {ONTDEKKEN.map((l) => (
                       <Link key={l.href} href={l.href} className="sh-more-item" onClick={() => setOpen(false)}>
                         {l.label}
                       </Link>

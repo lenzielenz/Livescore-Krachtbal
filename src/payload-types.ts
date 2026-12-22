@@ -131,10 +131,6 @@ export interface Config {
     'processed-ops': ProcessedOp;
     'cv-events': CvEvent;
     'function-grants': FunctionGrant;
-    'graffiti-tags': GraffitiTag;
-    'virtuele-sporen': VirtueleSporen;
-    'photobooth-fotos': PhotoboothFoto;
-    'virtuele-metingen': VirtueleMetingen;
     'analyse-notities': AnalyseNotity;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -207,10 +203,6 @@ export interface Config {
     'processed-ops': ProcessedOpsSelect<false> | ProcessedOpsSelect<true>;
     'cv-events': CvEventsSelect<false> | CvEventsSelect<true>;
     'function-grants': FunctionGrantsSelect<false> | FunctionGrantsSelect<true>;
-    'graffiti-tags': GraffitiTagsSelect<false> | GraffitiTagsSelect<true>;
-    'virtuele-sporen': VirtueleSporenSelect<false> | VirtueleSporenSelect<true>;
-    'photobooth-fotos': PhotoboothFotosSelect<false> | PhotoboothFotosSelect<true>;
-    'virtuele-metingen': VirtueleMetingenSelect<false> | VirtueleMetingenSelect<true>;
     'analyse-notities': AnalyseNotitiesSelect<false> | AnalyseNotitiesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -2954,118 +2946,6 @@ export interface FunctionGrant {
   createdAt: string;
 }
 /**
- * Wat bezoekers op de graffitimuur van hun club spoten. Verwijder hier een ongepaste tag.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "graffiti-tags".
- */
-export interface GraffitiTag {
-  id: number;
-  /**
-   * Leeg = de algemene muur (bezoekers zonder club).
-   */
-  club?: (number | null) | Club;
-  author?: (number | null) | User;
-  authorName?: string | null;
-  /**
-   * 'kleedkamer' (aan het stadion) of 'kelder' (de speelhal op -1).
-   */
-  wall?: string | null;
-  strokes:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Wat bezoekers in het virtuele stadion achterlieten. Verwijder hier iets ongepasts.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "virtuele-sporen".
- */
-export interface VirtueleSporen {
-  id: number;
-  /**
-   * Leeg = het algemene stadion (bezoekers zonder club).
-   */
-  club?: (number | null) | Club;
-  soort: string;
-  author?: (number | null) | User;
-  authorName?: string | null;
-  waarde:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Selfies uit de photobooth van het virtuele stadion. Verwijder hier wat niet gepast is.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "photobooth-fotos".
- */
-export interface PhotoboothFoto {
-  id: number;
-  /**
-   * Leeg = het algemene stadion (bezoekers zonder club).
-   */
-  club?: (number | null) | Club;
-  author?: (number | null) | User;
-  authorName?: string | null;
-  /**
-   * Klein voorbeeld (data-URL) voor de mozaïek.
-   */
-  tegel?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * Hoe vlot het stadion loopt per bezoek (anoniem). De analyse met knelpunten en advies: /federatie/stadion.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "virtuele-metingen".
- */
-export interface VirtueleMetingen {
-  id: number;
-  sessie?: string | null;
-  gpu?: string | null;
-  licht?: boolean | null;
-  duur?: number | null;
-  fps?: number | null;
-  data?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "analyse-notities".
  */
@@ -3374,22 +3254,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'function-grants';
         value: number | FunctionGrant;
-      } | null)
-    | ({
-        relationTo: 'graffiti-tags';
-        value: number | GraffitiTag;
-      } | null)
-    | ({
-        relationTo: 'virtuele-sporen';
-        value: number | VirtueleSporen;
-      } | null)
-    | ({
-        relationTo: 'photobooth-fotos';
-        value: number | PhotoboothFoto;
-      } | null)
-    | ({
-        relationTo: 'virtuele-metingen';
-        value: number | VirtueleMetingen;
       } | null)
     | ({
         relationTo: 'analyse-notities';
@@ -4949,67 +4813,6 @@ export interface FunctionGrantsSelect<T extends boolean = true> {
   user?: T;
   functie?: T;
   club?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "graffiti-tags_select".
- */
-export interface GraffitiTagsSelect<T extends boolean = true> {
-  club?: T;
-  author?: T;
-  authorName?: T;
-  wall?: T;
-  strokes?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "virtuele-sporen_select".
- */
-export interface VirtueleSporenSelect<T extends boolean = true> {
-  club?: T;
-  soort?: T;
-  author?: T;
-  authorName?: T;
-  waarde?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "photobooth-fotos_select".
- */
-export interface PhotoboothFotosSelect<T extends boolean = true> {
-  club?: T;
-  author?: T;
-  authorName?: T;
-  tegel?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "virtuele-metingen_select".
- */
-export interface VirtueleMetingenSelect<T extends boolean = true> {
-  sessie?: T;
-  gpu?: T;
-  licht?: T;
-  duur?: T;
-  fps?: T;
-  data?: T;
   updatedAt?: T;
   createdAt?: T;
 }

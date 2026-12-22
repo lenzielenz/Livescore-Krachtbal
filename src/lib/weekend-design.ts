@@ -65,7 +65,7 @@ function statChip(x: number, y: number, value: number, text: string, color: stri
 }
 
 // ── Krachtbal-beeldtaal ─────────────────────────────────────────────────────────────────────
-// Dezelfde bal als in het virtueel stadion (virtueel/[slug]/krachtbal.ts): acht lederen stroken
+// Dezelfde bal als in het vroegere virtueel stadion: acht lederen stroken
 // die aan beide kanten samenkomen in een klein rond kapje, met KRACHTBAL op de strook die naar
 // je kijkt. Hier van opzij gezien: de polen links en rechts, de naden zijn de meridianen.
 

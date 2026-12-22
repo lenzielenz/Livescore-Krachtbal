@@ -82,7 +82,7 @@ pushberichten naar echte mensen.
   Enkel de draaiboekstappen naar de wedstrijden van *vandaag* wachten op een nieuwe klaarzetting.
 - De rollen bovenaan (*Kijk als …*) zijn gedeelde accounts: twee mensen die "clubbeheerder Sint-Michiels" kiezen,
   werken in hetzelfde account. Wie langer test, maakt daarom een **eigen account** (hieronder).
-- Het trainingsluik is zichtbaar (trainers moeten er kunnen werken); enkel het virtuele stadion blijft verborgen.
+- Het trainingsluik is zichtbaar (trainers moeten er kunnen werken).
 
 ### Eigen accounts per club en tester
 

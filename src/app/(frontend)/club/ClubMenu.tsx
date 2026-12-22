@@ -1,7 +1,6 @@
 import Link from 'next/link'
 
 import { BuitenWerkplatform } from '@/components/fed-shell/BuitenWerkplatform'
-import { verborgenInDemo } from '@/lib/omgeving'
 
 // De indeling van "Mijn club": vijf vaste plekken in een tabbalk, zodat niet alles onder elkaar staat.
 //   Overzicht   — wat te doen is en de wedstrijden van dit en volgend weekend (startpunt)
@@ -73,7 +72,7 @@ export function ClubTabs({ actief, staf, tellers = {} }: { actief: ClubTab; staf
 
 /** De tegels van één tabblad. */
 export function ClubTegels({ tab, staf, beheerder, titel }: { tab: Exclude<ClubTab, 'overzicht'>; staf: boolean; beheerder: boolean; titel?: string }) {
-  const tegels = TEGELS.filter((t) => t.tab === tab && (!t.staf || staf) && (!t.beheerder || beheerder) && !verborgenInDemo(t.href))
+  const tegels = TEGELS.filter((t) => t.tab === tab && (!t.staf || staf) && (!t.beheerder || beheerder))
   if (!tegels.length) return null
   return (
     <BuitenWerkplatform>

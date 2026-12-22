@@ -1,4 +1,3 @@
-import { verborgenInDemo } from './omgeving'
 
 // De navigatie van het federatieplatform (zijbalk + zoekpalet). Eén bron van waarheid voor álle
 // federatietools: wat er in de zijbalk staat, wat Ctrl+K vindt en waar de tellers (open taken)
@@ -31,7 +30,6 @@ export type FedIcon =
   | 'referendum'
   | 'reglement'
   | 'beker'
-  | 'stadion'
   | 'accounts'
   | 'rechten'
   | 'admin'
@@ -134,7 +132,6 @@ export const FED_NAV: FedNavGroup[] = [
       { key: 'referendum', label: 'Speler van het jaar', hint: 'Stemronde openen, sluiten en uitslag bekendmaken', href: '/federatie/referendum', icon: 'referendum', zoek: ['referendum', 'stemmen', 'erelijst', 'rha', 'rda'] },
       { key: 'reglement', label: 'Reglement & regels', hint: 'Versies, verslagen, vastspelen en eindrondes', href: '/federatie/reglement', icon: 'reglement', zoek: ['regels', 'eindronde', 'versie'] },
       { key: 'bekerfinale', label: 'Bekerfinale', hint: 'Finaledag voorbereiden', href: '/bekerfinale', icon: 'beker', zoek: ['beker', 'finale'] },
-      { key: 'stadion', label: 'Vlotheid stadion', hint: 'Hoe vlot het virtuele stadion draait', href: '/federatie/stadion', icon: 'stadion', zoek: ['virtueel'] },
     ],
   },
   {
@@ -160,7 +157,7 @@ export function inShell(pad: string): boolean {
 export function navVoor({ isAdmin }: { isAdmin: boolean }): FedNavGroup[] {
   return FED_NAV.map((g) => ({
     ...g,
-    items: g.items.filter((i) => (isAdmin || !i.adminOnly) && !verborgenInDemo(i.href)),
+    items: g.items.filter((i) => (isAdmin || !i.adminOnly)),
   })).filter((g) => g.items.length > 0)
 }
 
