@@ -1,3 +1,4 @@
+import { Sneeuw } from '@/components/Sneeuw'
 import type { Metadata, Viewport } from 'next'
 import { Inter, Sora } from 'next/font/google'
 import React from 'react'
@@ -52,6 +53,8 @@ export default function RootLayout(props: { children: React.ReactNode }) {
         <ServiceWorker />
         <SessieVerlengen />
         <Installeren />
+        {/* Feestdagen (en vorst): sneeuw zoals de kersteditie van Loxone — lib/sneeuw.ts. */}
+        <Sneeuw />
       </body>
     </html>
   )
