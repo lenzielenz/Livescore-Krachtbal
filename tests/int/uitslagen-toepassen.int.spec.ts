@@ -4,7 +4,7 @@ import { describe, it, beforeAll, expect } from 'vitest'
 import config from '@/payload.config'
 import { finishMatch, recordThrow, setLineup, startMatch } from '@/lib/match-engine'
 import type { RawResult } from '@/lib/results-import'
-import { readSimpleScore } from '@/lib/simple-score'
+import { buildFixedSimpleScore, readSimpleScore } from '@/lib/simple-score'
 import { pasUitslagenToe } from '@/lib/uitslagen-toepassen'
 
 // De gevaarlijke kant van een automatische uitslagen-import: ze mag nooit een wedstrijd
@@ -226,5 +226,83 @@ describe('uitslagen van de federatie toepassen', () => {
     )
     expect(rapport.gespeeld).toBe(0)
     expect(rapport.bijgewerkt).toBe(0)
+  })
+  it('volgt een latere correctie van de federatie: een geïmporteerde uitslag wordt een forfait', async () => {
+    const o = await maakOmgeving()
+    const m = await o.maakMatch()
+    await pasUitslagenToe(payload, [uitslag({ home: o.naam.thuis, away: o.naam.uit, homeScore: 17, awayScore: 21, date: o.datum })], { commit: true })
+    const rapport = await pasUitslagenToe(payload, [uitslag({ home: o.naam.thuis, away: o.naam.uit, homeScore: 0, awayScore: 30, date: o.datum })], { commit: true })
+    expect(rapport.bijgewerkt).toBe(1)
+    const score = readSimpleScore(await payload.findByID({ collection: 'matches', id: m.id, depth: 0 }))
+    expect(score.goals.filter((g) => g.side === 'away').reduce((n, g) => n + g.points, 0)).toBe(30)
+    expect(score.goals.filter((g) => g.side === 'home')).toHaveLength(0)
+  })
+
+  it('laat een MANUEEL ingetikte score (zonder worpen, niet geïmporteerd) staan en meldt het verschil', async () => {
+    const o = await maakOmgeving()
+    const m = await o.maakMatch()
+    await payload.update({
+      collection: 'matches',
+      id: m.id,
+      data: { status: 'finished', simpleScore: buildFixedSimpleScore(22, 22) as unknown as Record<string, unknown> },
+      overrideAccess: true,
+    })
+    const rapport = await pasUitslagenToe(payload, [uitslag({ home: o.naam.thuis, away: o.naam.uit, homeScore: 30, awayScore: 0, date: o.datum })], { commit: true })
+    expect(rapport.bijgewerkt).toBe(0)
+    expect(rapport.zelfAangetekend[0]).toContain('bij ons 22–22')
+    const score = readSimpleScore(await payload.findByID({ collection: 'matches', id: m.id, depth: 0 }))
+    expect(score.goals.filter((g) => g.side === 'home').length).toBe(22)
+  })
+
+  it('laat een gemeld forfait (blad nog in concept) staan', async () => {
+    const o = await maakOmgeving()
+    const m = await o.maakMatch()
+    await payload.create({ collection: 'matchsheets', data: { match: m.id, forfait: { uitslag: 'uit' } } as never, overrideAccess: true })
+    const rapport = await pasUitslagenToe(payload, [uitslag({ home: o.naam.thuis, away: o.naam.uit, homeScore: 12, awayScore: 8, date: o.datum })], { commit: true })
+    expect(rapport.bijgewerkt).toBe(0)
+    expect(rapport.zelfAangetekend).toHaveLength(1)
+  })
+
+  it('zet een geïmporteerd forfait terug naar gepland als de federatie de wedstrijd uitstelt', async () => {
+    const o = await maakOmgeving()
+    const m = await o.maakMatch()
+    await pasUitslagenToe(payload, [uitslag({ home: o.naam.thuis, away: o.naam.uit, homeScore: 30, awayScore: 0, date: o.datum })], { commit: true })
+    const rapport = await pasUitslagenToe(payload, [], {
+      commit: true,
+      uitgesteld: [{ reeksCode: 'LH', reeks: 'LH', date: o.datum, home: o.naam.thuis, away: o.naam.uit }],
+    })
+    expect(rapport.teruggezet).toHaveLength(1)
+    const na = await payload.findByID({ collection: 'matches', id: m.id, depth: 0 })
+    expect(na.status).toBe('scheduled')
+    expect(readSimpleScore(na).goals).toHaveLength(0)
+  })
+
+  it('zet een manueel ingegeven uitslag NIET terug bij uitstel', async () => {
+    const o = await maakOmgeving()
+    const m = await o.maakMatch()
+    await payload.update({
+      collection: 'matches',
+      id: m.id,
+      data: { status: 'finished', simpleScore: buildFixedSimpleScore(30, 0) as unknown as Record<string, unknown> },
+      overrideAccess: true,
+    })
+    const rapport = await pasUitslagenToe(payload, [], {
+      commit: true,
+      uitgesteld: [{ reeksCode: 'LH', reeks: 'LH', date: o.datum, home: o.naam.thuis, away: o.naam.uit }],
+    })
+    expect(rapport.teruggezet).toHaveLength(0)
+    expect((await payload.findByID({ collection: 'matches', id: m.id, depth: 0 })).status).toBe('finished')
+  })
+
+  it('zet een "afgelopen" wedstrijd zonder enige ingave terug bij uitstel, ook als ze eerst verplaatst werd', async () => {
+    const o = await maakOmgeving()
+    const m = await o.maakMatch()
+    await payload.update({ collection: 'matches', id: m.id, data: { status: 'finished' }, overrideAccess: true })
+    const rapport = await pasUitslagenToe(payload, [], {
+      commit: true,
+      uitgesteld: [{ reeksCode: 'LH', reeks: 'LH', date: '2026-05-02', home: o.naam.thuis, away: o.naam.uit }],
+    })
+    expect(rapport.teruggezet).toHaveLength(1)
+    expect((await payload.findByID({ collection: 'matches', id: m.id, depth: 0 })).status).toBe('scheduled')
   })
 })

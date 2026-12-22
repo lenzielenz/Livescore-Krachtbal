@@ -13,6 +13,8 @@ type Rapport = {
   ongewijzigd?: number
   zelfAangetekend?: string[]
   conflicten?: string[]
+  teruggezet?: string[]
+  weken?: number
   onbekend?: string[]
   reeksOnbekend?: string[]
   voorbeelden?: string[]
@@ -95,7 +97,7 @@ export function UitslagenSync() {
             </div>
             <p className="imp-note">
               {rapport.commit
-                ? `✓ ${rapport.bijgewerkt ?? 0} uitslagen overgenomen van ${rapport.url ?? 'de federatie'}.`
+                ? `✓ ${rapport.bijgewerkt ?? 0} uitslagen overgenomen van ${rapport.weken ? `${rapport.weken} speelweken` : (rapport.url ?? 'de federatie')}.`
                 : 'Voorbeeld — er is nog niets opgeslagen. Controleer hieronder en klik "Uitslagen overnemen".'}
             </p>
 
@@ -106,9 +108,14 @@ export function UitslagenSync() {
               'De federatie is de officiële bron, dus haar uitslag wordt overgenomen. Loopt dit vaak op, kijk dan na wie er aantekende.',
             )}
             {lijst(
-              '↷ Zelf aangetekend — niet aangeraakt',
+              '⏸ Uitgesteld — terug naar gepland',
+              rapport.teruggezet,
+              'De federatie toont deze wedstrijden als uitgesteld. De uitslag die de import er eerder op zette (vaak een forfait) vervalt.',
+            )}
+            {lijst(
+              '↷ Manueel ingegeven — niet aangeraakt',
               rapport.zelfAangetekend,
-              'Deze wedstrijden hebben eigen worpdata of een ingediend wedstrijdblad. Die tellen zwaarder dan een webpagina, dus we laten ze staan.',
+              'Deze wedstrijden zijn bij ons met de hand ingegeven: worpen, een wedstrijdblad, een gemeld forfait of een ingetikte score. Die blijven staan. Staat er "bij ons", dan verschilt onze uitslag van die van de federatie.',
             )}
             {lijst(
               '? Niet teruggevonden in onze kalender',
