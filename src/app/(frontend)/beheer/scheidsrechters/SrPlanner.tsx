@@ -185,7 +185,7 @@ export function SrPlanner({ data }: { data: SrData }) {
       {gewijzigd.size > 0 && (
         <div className="srp-bewaar" role="region" aria-label="Niet bewaarde wijzigingen">
           <span>
-            <strong>{gewijzigd.size}</strong> {gewijzigd.size === 1 ? 'wijziging' : 'wijzigingen'}
+            <strong>{gewijzigd.size}</strong> <span className="woord">{gewijzigd.size === 1 ? 'wijziging' : 'wijzigingen'}</span>
           </span>
           <button type="button" className="srp-knop" disabled={bezig} onClick={() => setKeuze(new Map())}>
             Wissen
