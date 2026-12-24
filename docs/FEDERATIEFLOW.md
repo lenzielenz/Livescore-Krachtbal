@@ -36,7 +36,7 @@ hij al had, blijft op zijn plaats.
 | Blok | Voor wie |
 |---|---|
 | Voor jou | iedereen: profiel, badges, eigen ledenfiche, ontwikkeling, fiches van je kinderen |
-| Scheidsrechter | rol scheidsrechter of een gekoppeld dossier |
+| Scheidsrechter | rol scheidsrechter, of de federatie met een eigen dossier |
 | Mijn club | clubstaf, coach, trainer, jeugdverantwoordelijke; ook de federatie met een eigen club |
 | Jouw taken | losse functies uit `/beheer/rechten`, bv. *Scheidsrechters verdelen* |
 | Federatie | federatie en admin (§6) |

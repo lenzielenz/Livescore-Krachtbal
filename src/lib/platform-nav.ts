@@ -8,7 +8,7 @@ import { verborgenInDemo } from './omgeving'
 // lid scheidsrechter of clubmedewerker wordt, vindt dus alles terug waar het stond.
 //
 //   Voor jou         iedereen: profiel, badges, eigen ledenfiche(s)
-//   Scheidsrechter   rol scheidsrechter, of een gekoppeld scheidsrechtersdossier
+//   Scheidsrechter   rol scheidsrechter, of de federatie met een eigen scheidsrechtersdossier
 //   Mijn club        clubstaf, coach, trainer … (lib/club-nav.ts), of de federatie met een eigen club
 //   Jouw taken       losse functies die de federatie toekende (lib/function-grants.ts)
 //   Federatie        federatie of admin (lib/federatie-nav.ts)
@@ -65,10 +65,12 @@ function jijItems(user: unknown): FedNavItem[] {
   return uit
 }
 
-/** Is dit iemand die zelf fluit? Een admin erft de rol voor de rechten, maar fluit daarom nog niet. */
+/** Is dit iemand die zelf fluit? Zelfde regel als het portaal: de rol scheidsrechter, of de federatie met
+ *  een eigen dossier. Een dossier zonder de rol volstaat niet (rol afgenomen), en een admin erft de rol
+ *  wel voor de rechten, maar fluit daarom nog niet. */
 function fluitZelf(user: unknown): boolean {
   const rollen = (user as { roles?: unknown } | null)?.roles
-  return userOfficialId(user) != null || (Array.isArray(rollen) && rollen.includes('scheidsrechter'))
+  return (Array.isArray(rollen) && rollen.includes('scheidsrechter')) || (isFederationLevel(user) && userOfficialId(user) != null)
 }
 
 /** De menu-items van losse toegekende functies ("beheer/scheidsrechters" → Scheidsrechters). */

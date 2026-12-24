@@ -33,6 +33,11 @@ describe('platform: wie krijgt welke blokken', () => {
     expect(blokken(admin)).toEqual(['jij', 'federatie'])
   })
 
+  it('een dossier zonder de rol geeft geen scheidsrechtersblok: het portaal zou weigeren', () => {
+    expect(blokken({ ...supporter, official: 4 })).toEqual(['jij'])
+    expect(blokken({ ...admin, official: 4 })).toEqual(['jij', 'scheidsrechter', 'federatie'])
+  })
+
   it('een gewone supporter ziet niets van club of federatie', () => {
     expect(items(supporter).some((i) => /^\/(beheer|federatie|club|scheidsrechter|admin)/.test(i.href))).toBe(false)
   })
