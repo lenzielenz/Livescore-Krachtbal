@@ -110,10 +110,10 @@ describe('inschrijving → kalender → verplaatsing', () => {
     expect(thuisKermis).toHaveLength(0)
   }, 120_000)
 
-  it('verplaatsingsaanvraag: club vraagt, tegenpartij akkoord, federatie keurt goed', async () => {
+  it('verplaatsingsaanvraag: uitclub vraagt, thuisclub akkoord, federatie keurt goed', async () => {
     const ms = await payload.find({ collection: 'matches', where: { seizoen: { equals: SEIZOEN } }, depth: 2, limit: 100, overrideAccess: true })
-    const m = ms.docs.find((x) => ((x.homeTeam as { club: { id: number } }).club.id === clubIds[1]))!
-    const tegen = clubIds.indexOf((m.awayTeam as { club: { id: number } }).club.id)
+    const m = ms.docs.find((x) => ((x.awayTeam as { club: { id: number } }).club.id === clubIds[1]))!
+    const tegen = clubIds.indexOf((m.homeTeam as { club: { id: number } }).club.id)
     const nieuw = new Date(new Date(String(m.date)).getTime() + 7 * 86_400_000).toISOString()
     const id = String(m.id)
     // Een club die niet speelt, kan niets aanvragen.
@@ -122,7 +122,7 @@ describe('inschrijving → kalender → verplaatsing', () => {
     const a = await post(verplaatsingRoute, 'club1', { actie: 'aanvragen', voorgesteld: nieuw, reden: 'Ziekte in de ploeg' }, id)
     expect(a.status).toBe(200)
     const aid = ((await a.json()) as { id: number }).id
-    // De aanvrager kan zelf niet akkoord gaan; de federatie wacht op de tegenpartij.
+    // De aanvrager kan zelf niet akkoord gaan; de federatie wacht op de thuisclub.
     expect((await post(verplaatsingRoute, 'club1', { actie: 'akkoord', id: aid }, id)).status).toBe(403)
     expect((await post(verplaatsingRoute, `club${tegen}`, { actie: 'akkoord', id: aid }, id)).status).toBe(200)
     expect((await post(verplaatsingRoute, `club${tegen}`, { actie: 'goedkeuren', id: aid }, id)).status).toBe(403)
