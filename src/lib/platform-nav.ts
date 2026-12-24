@@ -102,7 +102,7 @@ export function platformBlokken(user: unknown, functies: string[] = []): Platfor
   const fedGroepen = fed ? navVoor({ isAdmin: hasRole(user, 'admin') }) : []
   const inFed = new Set(fedGroepen.flatMap((g) => g.items.map((i) => i.href)))
   // De federatie met een eigen club mag daar alles, zoals voorheen via "Mijn club".
-  const rechten = fed ? (userClubId(user) != null ? { beheerder: true, staf: true, training: true } : null) : clubRechtenVan(user)
+  const rechten = fed ? (userClubId(user) != null ? { beheerder: true, staf: true, training: true, federatie: !hasRole(user, 'club-beheerder', 'club-medewerker') } : null) : clubRechtenVan(user)
   if (rechten) {
     // Eigen sleutels (club-…): sommige luiken bestaan ook bij de federatie. Hetzelfde scherm staat er
     // maar één keer in.
