@@ -449,23 +449,23 @@ describe('de keten van de federatie: van eerste lid tot boete en document', () =
     expect((await mijnBoetes(ids.mVooraf)).map((b) => b.status)).toEqual(['vernietigd'])
   }, 120_000)
 
-  it('verplaatsingsaanvraag: club vraagt, tegenpartij akkoord, federatie keurt goed op het bord, administratieve kost voor de jeugd', async () => {
+  it('verplaatsingsaanvraag: uitclub vraagt, thuisclub akkoord, federatie keurt goed op het bord, administratieve kost voor de jeugd', async () => {
     const nieuw = new Date(Date.now() + 22 * DAG).toISOString()
-    const a = await json(await verplaatsingRoute(req('stafThuis', { actie: 'aanvragen', voorgesteld: nieuw, reden: 'Terrein bezet door de gemeente (kermis)' }), ctx(ids.mJeugd)))
+    const a = await json(await verplaatsingRoute(req('stafUit', { actie: 'aanvragen', voorgesteld: nieuw, reden: 'Geen vervoer' }), ctx(ids.mJeugd)))
     const aid = Number(a.id)
     expect(aid).toBeGreaterThan(0)
     let k = await kaart(`verplaatsing:${aid}`)
     expect(k && kolomVan(k)).toBe('wacht')
-    // Bij de tegenpartij beslist de federatie nog niet.
+    // Ligt het nog bij de thuisclub, dan beslist de federatie nog niet.
     expect((await bordPost(req('fed', { sleutel: `verplaatsing:${aid}`, actie: 'goedkeuren' }))).status).toBe(409)
-    expect((await verplaatsingRoute(req('stafUit', { actie: 'akkoord', id: aid }), ctx(ids.mJeugd))).status).toBe(200)
+    expect((await verplaatsingRoute(req('stafThuis', { actie: 'akkoord', id: aid }), ctx(ids.mJeugd))).status).toBe(200)
     k = await kaart(`verplaatsing:${aid}`)
     expect(k && kolomVan(k)).toBe('nieuw')
     expect((await bordPost(req('fed', { sleutel: `verplaatsing:${aid}`, actie: 'goedkeuren' }))).status).toBe(200)
     const m = await payload.findByID({ collection: 'matches', id: ids.mJeugd, depth: 0, overrideAccess: true })
     expect(new Date(String(m.date)).toISOString()).toBe(nieuw)
     // De jeugdkost (10), niet die van de senioren (20), voor de club die vroeg.
-    expect((await mijnBoetes(ids.mJeugd)).map((b) => [Number(b.club), soortVan(b), b.bedrag])).toEqual([[ids.clubThuis, ids.verplJeugd, 10]])
+    expect((await mijnBoetes(ids.mJeugd)).map((b) => [Number(b.club), soortVan(b), b.bedrag])).toEqual([[ids.clubUit, ids.verplJeugd, 10]])
   }, 120_000)
 
   it('het bord klopt: wat afgehandeld is staat bij Afgehandeld, wat bij een club ligt bij Wacht', async () => {
