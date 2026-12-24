@@ -228,11 +228,13 @@ describe('berichten', () => {
     const echt = await sharp({ create: { width: 2400, height: 1200, channels: 3, background: '#0af' } }).withExif({ IFD0: { Copyright: 'geheim' } }).jpeg().toBuffer()
     const r = await post(new Uint8Array(echt))
     expect(r.status).toBe(200)
-    const haal = (n: string) => fotoGet(new Request(`http://localhost/api?g=${encodeURIComponent(g)}&id=${r.id}`, { headers: { authorization: n } }))
+    const haal = (n: string, etag = '') => fotoGet(new Request(`http://localhost/api?g=${encodeURIComponent(g)}&id=${r.id}`, { headers: { authorization: n, 'if-none-match': etag } }))
     const goed = await haal('kind')
     const meta = await sharp(Buffer.from(await goed.arrayBuffer())).metadata()
     expect([goed.status, meta.format, meta.width, meta.exif]).toEqual([200, 'webp', 1600, undefined])
     expect((await haal('fan')).status).toBe(404)
+    const etag = goed.headers.get('etag')!
+    expect([(await haal('kind', etag)).status, (await haal('fan', etag)).status]).toEqual([304, 404])
     expect((await haal('niemand')).status).toBe(401)
     const naam = (await payload.findByID({ collection: 'chat-berichten', id: r.id!, overrideAccess: true })).foto
     expect(await fotoLezen(naam)).not.toBeNull()
