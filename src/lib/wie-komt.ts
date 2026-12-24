@@ -6,6 +6,7 @@ import { formatDateTimeBE } from './datetime'
 import { accountsVanSpeler, clubStaf, meld, meldEenmalig, relId } from './meldingen'
 import { kinderIds } from './ouders'
 import { reeksNaam } from './reeksen'
+import { plaatsVrij } from './samen'
 
 // "Kom je?": spelers en ouders tikken per wedstrijd aan of ze komen, de coach ziet wie hij heeft.
 //   · antwoorden   de speler, zijn ouder(s), of wie de ploeg leidt
@@ -28,7 +29,7 @@ export const komtSleutel = (matchId: number, playerId: number) => `${matchId}|${
 
 const naam = (t: unknown) => (t && typeof t === 'object' ? String((t as { name?: unknown }).name ?? '?') : '?')
 
-async function komende(payload: Payload, teamIds: number[], nu: number, totMs = KOMT_DAGEN * DAG) {
+export async function komende(payload: Payload, teamIds: number[], nu: number, totMs = KOMT_DAGEN * DAG) {
   if (!teamIds.length) return []
   const res = await payload.find({
     collection: 'matches',
@@ -58,7 +59,7 @@ async function antwoorden(payload: Payload, where: Where): Promise<Map<string, K
 }
 
 /** De actieve spelers van deze ploegen. */
-async function spelersVan(payload: Payload, teamIds: number[]) {
+export async function spelersVan(payload: Payload, teamIds: number[]) {
   const res = await payload.find({
     collection: 'players',
     where: { and: [{ team: { in: teamIds } }, { analyseOnly: { not_equals: true } }, { actief: { not_equals: false } }, { soortLid: { not_equals: 'lid' } }] },
@@ -172,6 +173,7 @@ export async function antwoord(payload: Payload, user: unknown, matchId: number,
       if (!(await werkBij())) throw err
     }
   }
+  if (a === 'nee') await plaatsVrij(payload, matchId, playerId).catch(() => undefined)
   if (zelf && a === 'nee' && aftrap - nu < LAAT_MS) {
     await meldEenmalig(payload, await leidersVan(payload, ploeg), {
       sleutel: `komt-niet|${sleutel}`,

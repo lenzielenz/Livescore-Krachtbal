@@ -572,3 +572,17 @@ Details en aannames: [REGELS-CONFORMITEIT.md §6](REGELS-CONFORMITEIT.md).
   bankafschrift (CSV) boekt op die mededeling, nooit dubbel. Cash of een overschrijving boekt de staf zelf.
 - **Herinneren**: één keer per schijf na de vervaldag (dagelijkse cron), of met de knop.
 - De federatie ziet het lidgeld van een club niet. Dit staat los van de facturen van de federatie aan de clubs.
+
+## Wat een ploeg onderling regelt
+
+- **Trainingen in "Kom je?"**: de coach zet vaste uren (of één losse training) op `/club/wie-komt`. De trainingen
+  worden daaruit berekend, enkel de antwoorden worden bewaard. Eén training aflassen verwittigt de ploeg.
+  Code: `src/lib/training-komt.ts`.
+- **Vervoer**: bij een uitwedstrijd zegt iemand van de ploeg hoeveel plaatsen hij heeft; een ouder zet zichzelf of
+  zijn kind erbij. Nooit meer dan er plaats is, nooit in twee auto's; wie "nee" antwoordt, geeft zijn plaats vrij.
+- **Taken**: wie de ploeg leidt zet er klaar (kantine, tafel…), ouders en spelers nemen er een. Vervoer en taken
+  staan op `/hub` en op `/club/wie-komt`. Namen ziet enkel wie bij de ploeg hoort. Code: `src/lib/samen.ts`.
+- **Feedback** (`/club/feedback`): een compliment of tip voor één speler. Zien: de speler, zijn ouders en wie zijn
+  ploeg leidt. Andere spelers en de federatie niet. Code: `src/lib/feedback.ts`.
+- **Materiaal** (`/club/materiaal`): wat er is, wat vrij is en wie wat meekreeg. Code: `src/lib/materiaal.ts`.
+

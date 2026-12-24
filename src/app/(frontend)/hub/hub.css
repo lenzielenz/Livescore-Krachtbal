@@ -141,3 +141,12 @@
 .hl dl { margin: 0; font-size: 0.92rem; }
 .hl dt { font-size: 0.76rem; color: var(--dim-strong); }
 .hl dd { margin: 0 0 7px; font-weight: 700; user-select: all; }
+.kj-wat svg { vertical-align: -2px; color: var(--accent); }
+
+/* Vervoer, taken en feedback */
+.hub-samen, .hub-fb { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 8px; align-items: start; margin: 0; padding: 0; list-style: none; }
+.hub-samen > .sm { padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.hub-fb li { display: flex; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-left: 4px solid #f6c544; border-radius: 14px; background: var(--panel); }
+.hub-fb li.top { border-left-color: #2fd18b; }
+.hub-fb p { margin: 0 0 3px; font-size: 0.95rem; line-height: 1.4; overflow-wrap: anywhere; }
+.hub-fb small { font-size: 0.78rem; color: var(--dim-strong); }

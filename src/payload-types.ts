@@ -89,6 +89,12 @@ export interface Config {
     'rapport-bijlagen': RapportBijlagen;
     uitleningen: Uitleningen;
     'match-komt': MatchKomt;
+    'training-uren': TrainingUren;
+    'training-komt': TrainingKomt;
+    'match-ritten': MatchRitten;
+    'match-taken': MatchTaken;
+    'speler-feedback': SpelerFeedback;
+    'club-materiaal': ClubMateriaal;
     'club-lidgeld': ClubLidgeld;
     'lid-aanvragen': LidAanvragen;
     lidgelden: Lidgelden;
@@ -172,6 +178,12 @@ export interface Config {
     'rapport-bijlagen': RapportBijlagenSelect<false> | RapportBijlagenSelect<true>;
     uitleningen: UitleningenSelect<false> | UitleningenSelect<true>;
     'match-komt': MatchKomtSelect<false> | MatchKomtSelect<true>;
+    'training-uren': TrainingUrenSelect<false> | TrainingUrenSelect<true>;
+    'training-komt': TrainingKomtSelect<false> | TrainingKomtSelect<true>;
+    'match-ritten': MatchRittenSelect<false> | MatchRittenSelect<true>;
+    'match-taken': MatchTakenSelect<false> | MatchTakenSelect<true>;
+    'speler-feedback': SpelerFeedbackSelect<false> | SpelerFeedbackSelect<true>;
+    'club-materiaal': ClubMateriaalSelect<false> | ClubMateriaalSelect<true>;
     'club-lidgeld': ClubLidgeldSelect<false> | ClubLidgeldSelect<true>;
     'lid-aanvragen': LidAanvragenSelect<false> | LidAanvragenSelect<true>;
     lidgelden: LidgeldenSelect<false> | LidgeldenSelect<true>;
@@ -1736,6 +1748,123 @@ export interface MatchKomt {
   player: number | Player;
   sleutel: string;
   antwoord: 'ja' | 'nee';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "training-uren".
+ */
+export interface TrainingUren {
+  id: number;
+  team?: (number | null) | Team;
+  weekdag?: number | null;
+  datum?: string | null;
+  uur: string;
+  plaats?: string | null;
+  afgelast?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "training-komt".
+ */
+export interface TrainingKomt {
+  id: number;
+  uren: number | TrainingUren;
+  player: number | Player;
+  datum: string;
+  antwoord: 'ja' | 'nee';
+  sleutel: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-ritten".
+ */
+export interface MatchRitten {
+  id: number;
+  match: number | Match;
+  team?: (number | null) | Team;
+  user?: (number | null) | User;
+  plaatsen: number;
+  vertrek?: string | null;
+  spelers?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-taken".
+ */
+export interface MatchTaken {
+  id: number;
+  match: number | Match;
+  team?: (number | null) | Team;
+  wat: string;
+  aantal: number;
+  wie?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "speler-feedback".
+ */
+export interface SpelerFeedback {
+  id: number;
+  player: number | Player;
+  door?: (number | null) | User;
+  naam?: string | null;
+  soort: 'top' | 'werkpunt';
+  tekst: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "club-materiaal".
+ */
+export interface ClubMateriaal {
+  id: number;
+  club?: (number | null) | Club;
+  naam: string;
+  aantal: number;
+  uit?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3384,6 +3513,30 @@ export interface PayloadLockedDocument {
         value: number | MatchKomt;
       } | null)
     | ({
+        relationTo: 'training-uren';
+        value: number | TrainingUren;
+      } | null)
+    | ({
+        relationTo: 'training-komt';
+        value: number | TrainingKomt;
+      } | null)
+    | ({
+        relationTo: 'match-ritten';
+        value: number | MatchRitten;
+      } | null)
+    | ({
+        relationTo: 'match-taken';
+        value: number | MatchTaken;
+      } | null)
+    | ({
+        relationTo: 'speler-feedback';
+        value: number | SpelerFeedback;
+      } | null)
+    | ({
+        relationTo: 'club-materiaal';
+        value: number | ClubMateriaal;
+      } | null)
+    | ({
         relationTo: 'club-lidgeld';
         value: number | ClubLidgeld;
       } | null)
@@ -4151,6 +4304,85 @@ export interface MatchKomtSelect<T extends boolean = true> {
   player?: T;
   sleutel?: T;
   antwoord?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "training-uren_select".
+ */
+export interface TrainingUrenSelect<T extends boolean = true> {
+  team?: T;
+  weekdag?: T;
+  datum?: T;
+  uur?: T;
+  plaats?: T;
+  afgelast?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "training-komt_select".
+ */
+export interface TrainingKomtSelect<T extends boolean = true> {
+  uren?: T;
+  player?: T;
+  datum?: T;
+  antwoord?: T;
+  sleutel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-ritten_select".
+ */
+export interface MatchRittenSelect<T extends boolean = true> {
+  match?: T;
+  team?: T;
+  user?: T;
+  plaatsen?: T;
+  vertrek?: T;
+  spelers?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-taken_select".
+ */
+export interface MatchTakenSelect<T extends boolean = true> {
+  match?: T;
+  team?: T;
+  wat?: T;
+  aantal?: T;
+  wie?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "speler-feedback_select".
+ */
+export interface SpelerFeedbackSelect<T extends boolean = true> {
+  player?: T;
+  door?: T;
+  naam?: T;
+  soort?: T;
+  tekst?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "club-materiaal_select".
+ */
+export interface ClubMateriaalSelect<T extends boolean = true> {
+  club?: T;
+  naam?: T;
+  aantal?: T;
+  uit?: T;
   updatedAt?: T;
   createdAt?: T;
 }

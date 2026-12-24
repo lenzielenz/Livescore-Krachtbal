@@ -2,6 +2,7 @@ import { authUser } from '@/lib/api-auth'
 import { leesJson, relId } from '@/lib/federatie-api'
 import { bankInlezen, betalingBoeken, betalingSchrappen, herinnerLaat, instellingenBewaren, kwijtschelden, lidgeldMaken, stafClub, type Fout } from '@/lib/lidgeld-server'
 import { getPayloadClient } from '@/lib/payload-client'
+import { leesbareFout } from '@/lib/route-uitkomst'
 import { huidigSeizoen } from '@/lib/uitlening'
 
 // Het lidgeld van de eigen club (enkel clubstaf). POST { actie, … }:
@@ -41,6 +42,6 @@ export async function POST(req: Request) {
     }
     return Response.json({ error: 'Ongeldige aanvraag.' }, { status: 400 })
   } catch (err) {
-    return Response.json({ error: (err as Error).message }, { status: 400 })
+    return Response.json({ error: leesbareFout(err) }, { status: 400 })
   }
 }

@@ -3,6 +3,7 @@ import { leesJson, relId } from '@/lib/federatie-api'
 import { aanvraagBehandelen } from '@/lib/lid-aanvraag'
 import { stafClub } from '@/lib/lidgeld-server'
 import { getPayloadClient } from '@/lib/payload-client'
+import { leesbareFout } from '@/lib/route-uitkomst'
 
 // Aanvraag goedkeuren (met een ploeg) of weigeren (teamId null). POST { id, teamId } → { ok, lidgeld? }
 export async function POST(req: Request) {
@@ -17,6 +18,6 @@ export async function POST(req: Request) {
     const r = await aanvraagBehandelen(payload, club, id, teamId)
     return r.ok ? Response.json(r) : Response.json({ error: r.error }, { status: r.status })
   } catch (err) {
-    return Response.json({ error: (err as Error).message }, { status: 400 })
+    return Response.json({ error: leesbareFout(err) }, { status: 400 })
   }
 }

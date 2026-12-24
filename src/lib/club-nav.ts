@@ -46,7 +46,7 @@ export const CLUB_NAV: ClubNavGroup[] = [
     titel: 'Wedstrijden',
     items: [
       { key: 'wedstrijden', label: 'Komende wedstrijden', hint: 'Alle wedstrijden per speelweekend: opstelling zetten, aantekenen, coach claimen', href: '/club?tab=wedstrijden', icon: 'wedstrijden', zoek: ['opstelling', 'aantekenen', 'kalender', 'coach', 'speelweekend'], ook: ['/opstelling'] },
-      { key: 'wie-komt', label: 'Wie komt?', hint: 'Per wedstrijd zien wie er is, en herinneren', href: '/club/wie-komt', icon: 'aanwezigheid', zoek: ['aanwezig', 'afwezig', 'beschikbaar', 'selectie', 'opkomst'] },
+      { key: 'wie-komt', label: 'Wie komt?', hint: 'Per wedstrijd en training zien wie er is; trainingsuren, vervoer en taken', href: '/club/wie-komt', icon: 'aanwezigheid', zoek: ['aanwezig', 'afwezig', 'beschikbaar', 'selectie', 'opkomst', 'trainingsuren', 'carpool', 'vervoer', 'taken'] },
       { key: 'bladen', label: 'Wedstrijdbladen', hint: 'Elk blad van de club met de PDF; klacht indienen', href: '/wedstrijdbladen', icon: 'bladen', zoek: ['pdf', 'blad', 'uitslag', 'klacht'] },
       { key: 'inschrijving', label: 'Inschrijving seizoen', hint: 'Ploegen inschrijven voor het nieuwe seizoen, met voorkeuren voor de kalender', href: '/club/inschrijving', icon: 'inschrijvingen', staf: true, zoek: ['ploeg inschrijven', 'voorkeur', 'nieuw seizoen'] },
     ],
@@ -71,6 +71,7 @@ export const CLUB_NAV: ClubNavGroup[] = [
       { key: 'training', label: 'Training', hint: 'Het trainingsluik: plan op maat, belasting, voeding en alle tools', href: '/beheer/training', icon: 'training', training: true, zoek: ['trainingsplan', 'plan', 'trends', 'belasting', 'voeding'] },
       { key: 'trainingskalender', label: 'Trainingskalender', hint: 'Trainingen en wedstrijden in één kalender, met een jaarplan', href: '/beheer/training/kalender', icon: 'kalender', training: true, zoek: ['jaarplan'] },
       { key: 'aanwezigheid', label: 'Aanwezigheid', hint: 'Per training bijhouden wie er was', href: '/beheer/training/aanwezigheid', icon: 'aanwezigheid', training: true, zoek: ['opkomst', 'aanwezig'] },
+      { key: 'feedback', label: 'Feedback', hint: 'Een compliment of tip voor één speler; enkel hij en zijn ouders zien het', href: '/club/feedback', icon: 'bladen', training: true, zoek: ['tip', 'compliment', 'werkpunt', 'evaluatie'] },
       { key: 'oefeningen', label: 'Oefeningen', hint: 'De oefeningenbibliotheek en sessiesjablonen', href: '/beheer/training/oefeningen', icon: 'oefeningen', training: true, zoek: ['drills', 'sjablonen'] },
       { key: 'progressie', label: 'Progressie', hint: 'Sprint en werpafstand per speler meten en opvolgen', href: '/beheer/training/progressie', icon: 'progressie', training: true, zoek: ['meten', 'sprint', 'werpafstand'] },
     ],
@@ -90,6 +91,7 @@ export const CLUB_NAV: ClubNavGroup[] = [
     titel: 'Club & supporters',
     items: [
       { key: 'seizoen', label: 'Seizoensstatistieken', hint: 'Hoe de ploegen van de club het dit seizoen doen', href: '/club/seizoen', icon: 'statistieken', zoek: ['statistieken', 'cijfers', 'stand'] },
+      { key: 'materiaal', label: 'Materiaal', hint: 'Ballen, truitjes en meer: wat er is en wie wat meekreeg', href: '/club/materiaal', icon: 'ploegen', training: true, zoek: ['ballen', 'truitjes', 'uitrusting', 'uitlenen', 'inventaris'] },
       { key: 'veldscherm', label: 'Veldscherm', hint: 'Het scorebord op een scherm langs het veld', href: '/club/veldscherm', icon: 'scherm', staf: true, zoek: ['scherm', 'scorebord'] },
       { key: 'kantine', label: 'Kantinescherm', hint: 'De wedstrijden van de dag op de tv in de kantine', href: '/kantine', icon: 'tv', staf: true, zoek: ['tv', 'kantine'] },
       { key: 'cast', label: 'Naar tv sturen', hint: 'Het scorebord naar een Chromecast sturen', href: '/cast', icon: 'tv', staf: true, zoek: ['chromecast', 'cast', 'tv'] },

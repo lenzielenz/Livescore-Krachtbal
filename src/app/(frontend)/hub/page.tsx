@@ -8,12 +8,17 @@ import { appVoorId, grootteTekst } from '@/lib/app-downloads'
 import { buildMatchState, clubLogoFit, clubLogoUrl } from '@/lib/match-engine'
 import { getPayloadClient } from '@/lib/payload-client'
 import { mijnLidgeld } from '@/lib/lidgeld-server'
-import { eigenSpelers, mijnVragen } from '@/lib/wie-komt'
+import { mijnFeedback } from '@/lib/feedback'
+import { samenVoor } from '@/lib/samen'
+import { mijnTrainingen } from '@/lib/training-komt'
+import { eigenSpelers, komtSleutel, mijnVragen } from '@/lib/wie-komt'
 import { snelItems } from '@/lib/platform-nav'
 import { mijnPlatform } from '@/lib/platform-server'
 import { reeksNaam, type Reeks } from '@/lib/reeksen'
 import { TeamLogo } from '@/components/TeamLogo'
-import { KomJe } from './KomJe'
+import { Samen } from '@/components/Samen'
+import { formatDateBE } from '@/lib/datetime'
+import { KomJe, type Vraag } from './KomJe'
 import { Lidgeld } from './Lidgeld'
 import { HubWedstrijd, type HubWedstrijdInfo } from './HubWedstrijd'
 import './hub.css'
@@ -87,7 +92,15 @@ async function nextLastForTeamIds(
 export default async function HubPage() {
   const { user: me, blokken } = await mijnPlatform()
   const payload = await getPayloadClient()
-  const vragen = me ? await mijnVragen(payload, me).catch(() => []) : []
+  const heeftSpelers = eigenSpelers(me).length > 0
+  const [wedstrijdVragen, trainingen, samen, feedback] = heeftSpelers
+    ? await Promise.all([mijnVragen(payload, me).catch(() => []), mijnTrainingen(payload, me).catch(() => []), samenVoor(payload, me).catch(() => []), mijnFeedback(payload, me).catch(() => [])])
+    : [[], [], [], []]
+  const vragen: Vraag[] = [
+    ...wedstrijdVragen.map((v) => ({ sleutel: komtSleutel(v.matchId, v.playerId), playerId: v.playerId, speler: v.speler, aftrap: v.aftrap, wat: `${v.thuis} – ${v.uit}`, training: false, antwoord: v.antwoord })),
+    ...trainingen.map((t) => ({ sleutel: `${t.urenId}|${t.datum}|${t.playerId}`, playerId: t.playerId, speler: t.speler, aftrap: t.aftrap, wat: t.plaats ? `Training, ${t.plaats}` : 'Training', training: true, antwoord: t.antwoord })),
+  ].sort((a, b) => a.aftrap.localeCompare(b.aftrap))
+  const regelen = samen.filter((s) => s.isUit || s.taken.length).slice(0, 4)
   const lidgeld = me ? await mijnLidgeld(payload, eigenSpelers(me)).catch(() => []) : []
   const clubId = userClubId(me)
   // Account gekoppeld aan een speler-dossier? Dan tonen we de eigen ontwikkeling.
@@ -159,7 +172,26 @@ export default async function HubPage() {
         <h1 className="page-title">🏠 <span className="brand">Mijn Krachtbal</span></h1>
 
         {vragen.length > 0 && <KomJe vragen={vragen} />}
+        {regelen.length > 0 && (
+          <section className="hub-sec">
+            <h2 className="hub-h2">Vervoer &amp; taken</h2>
+            <div className="hub-samen">{regelen.map((s) => <Samen key={`${s.matchId}|${s.teamId}`} s={s} kop />)}</div>
+          </section>
+        )}
         {lidgeld.length > 0 && <Lidgeld lijst={lidgeld} />}
+        {feedback.length > 0 && (
+          <section className="hub-sec">
+            <h2 className="hub-h2">Van je coach</h2>
+            <ul className="hub-fb">
+              {feedback.slice(0, 5).map((f) => (
+                <li key={f.id} className={f.soort}>
+                  <span aria-hidden>{f.soort === 'top' ? '👍' : '🎯'}</span>
+                  <div><p>{f.tekst}</p><small>{f.speler} · {f.door} · {formatDateBE(f.op, { day: 'numeric', month: 'short' })}</small></div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* Jouw blokken: dezelfde als in de zijbalk (lib/platform-nav.ts). Krijg je er rechten bij, dan
             komt er een blok bij. Een gewone supporter heeft er geen en begint meteen bij zijn club. */}
