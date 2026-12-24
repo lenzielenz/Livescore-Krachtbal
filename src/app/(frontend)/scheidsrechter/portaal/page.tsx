@@ -8,9 +8,12 @@ import { getPayloadClient } from '@/lib/payload-client'
 import { reeksNaam } from '@/lib/reeksen'
 import { personalCode, personalQrValue } from '@/lib/referee-credentials'
 import { isSupportersMode } from '@/lib/score-mode'
+import { Beschikbaarheid } from './Beschikbaarheid'
+import { laadMijnBeschikbaarheid } from './laad-beschikbaarheid'
 import { RefereeLogin } from './RefereeLogin'
 import { RefereeMatches, type RefMatch, type RefOfficial } from './RefereeMatches'
 import { RefereePortal } from './RefereePortal'
+import './beschikbaarheid.css'
 import './referee-matches.css'
 import '../../wedstrijdblad.css'
 
@@ -72,13 +75,15 @@ async function loadRefereeMatches(): Promise<{ matches: RefMatch[]; officials: R
 
 // Het scheidsrechtersportaal, in tabbladen (in plaats van alles onder elkaar):
 //   Mijn wedstrijden (standaard) — jouw komende en net gespeelde wedstrijden, met "Open wedstrijdblad"
+//   Beschikbaarheid              — per speelweekend aantikken wanneer je kan fluiten
 //   Vrije wedstrijden            — zelf een wedstrijd zonder scheidsrechter opnemen
 //   Mijn QR                      — je persoonlijke QR (+ code) om een wedstrijd vrij te geven; tijdelijke QR bij ziekte
 //   Vergoedingen                 — je kwitantie
 //   Alle wedstrijden             — enkel de federatie: toewijzen en doorgeven over alle wedstrijden
-type PortaalTab = 'mijn' | 'vrij' | 'qr' | 'vergoedingen' | 'alle'
+type PortaalTab = 'mijn' | 'beschikbaar' | 'vrij' | 'qr' | 'vergoedingen' | 'alle'
 const TAB_LABEL: Record<PortaalTab, [string, string]> = {
-  mijn: ['🟨', 'Mijn wedstrijden'],
+  mijn: ['🟨', 'Wedstrijden'],
+  beschikbaar: ['🗓️', 'Beschikbaar'],
   vrij: ['🙋', 'Vrije'],
   qr: ['🔳', 'Mijn QR'],
   vergoedingen: ['💶', 'Vergoeding'],
@@ -106,7 +111,7 @@ export default async function RefereePortaalPage({ searchParams }: { searchParam
     )
   }
   const isFed = isFederationLevel(user)
-  const tabs: PortaalTab[] = isFed ? ['mijn', 'vrij', 'alle', 'qr', 'vergoedingen'] : ['mijn', 'vrij', 'qr', 'vergoedingen']
+  const tabs: PortaalTab[] = isFed ? ['mijn', 'beschikbaar', 'vrij', 'alle', 'qr', 'vergoedingen'] : ['mijn', 'beschikbaar', 'vrij', 'qr', 'vergoedingen']
   const gevraagd = (await searchParams).tab as PortaalTab | undefined
   const tab: PortaalTab = gevraagd && tabs.includes(gevraagd) ? gevraagd : 'mijn'
   const officialId = userOfficialId(user)
@@ -119,6 +124,13 @@ export default async function RefereePortaalPage({ searchParams }: { searchParam
     if (tab === 'mijn' && myOfficialId == null && !isFed) {
       inhoud = <p className="wb-intro">Je account is nog niet gekoppeld aan een scheidsrechtersdossier. Contacteer de federatie om je account te koppelen.</p>
     }
+  } else if (tab === 'beschikbaar') {
+    inhoud =
+      myOfficialId == null ? (
+        <p className="wb-intro">Je account is nog niet gekoppeld aan een scheidsrechtersdossier. Contacteer de federatie om je account te koppelen.</p>
+      ) : (
+        <Beschikbaarheid {...(await laadMijnBeschikbaarheid(myOfficialId))} />
+      )
   } else if (tab === 'qr') {
     if (officialId == null) {
       inhoud = (

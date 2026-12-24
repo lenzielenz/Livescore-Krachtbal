@@ -114,8 +114,18 @@ weten als hij dan niet kan. Code: `src/lib/verplaatsing.ts`.
 
 - `/beheer/kalender`: snel één reeks: heen en terug, thuis en uit eerlijk verdeeld, vrije data,
   vast thuisuur per ploeg (ook "za 16:00" uit de reeksindeling). Eerst een voorstel, dan aanmaken.
-- `/beheer/scheidsrechters`: per speeldag toewijzen; conflicten (dubbel geboekt, fluiten bij de eigen
-  club) in het rood; "Vul automatisch" verdeelt eerlijk. Elke scheidsrechter krijgt een melding (🔔 en push),
+- **Beschikbaarheid** (`/scheidsrechter/portaal?tab=beschikbaar`): de scheidsrechter tikt per speelweekend
+  aan wanneer hij kan (za voormiddag/namiddag/avond, zo voormiddag/namiddag). Meteen bewaard. Zegt hij *kan
+  niet* voor een wedstrijd die hij al kreeg, dan hoort de verantwoordelijke het.
+- `/beheer/scheidsrechters`, voor de federatie of wie de functie *Scheidsrechters verdelen* kreeg
+  (`/beheer/rechten`). Drie tabbladen: **Verdelen** (per wedstrijd wie kan, wie niets invulde en wie niet
+  past, met de reden), **Beschikbaarheid** (iedereen naast elkaar; ook invullen voor wie belt; een
+  herinnering sturen) en **Scheidsrechters** (vervoer, vertrekplaats, toegelaten terreinen, clubs en reeksen
+  niet, maximum per dag). Wat niet klopt staat rood maar houdt nooit iets tegen. Twee wedstrijden na elkaar
+  op hetzelfde terrein kan vanaf 75 minuten, anders 3 uur. "Vul automatisch" begint bij de wedstrijd met
+  de minste kandidaten en verdeelt eerlijk. De afspraken staan bewust niet op het (publieke) officialdossier
+  maar in `sr-profielen`. Code: `src/lib/scheidsrechter-planning.ts`, `src/lib/sr-beschikbaarheid.ts`.
+  Elke scheidsrechter krijgt een melding (🔔 en push),
   en wie een wedstrijd kwijtraakt aan een collega ook — anders rijdt hij voor niets naar het terrein.
   Een nieuwe scheidsrechter voeg je toe met **Snel doen → Scheidsrechter toevoegen** (met e-mailadres
   meteen een login en een uitnodigingslink).

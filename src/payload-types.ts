@@ -88,6 +88,8 @@ export interface Config {
     'sr-rapporten': SrRapporten;
     'rapport-bijlagen': RapportBijlagen;
     uitleningen: Uitleningen;
+    'sr-profielen': SrProfielen;
+    'sr-beschikbaarheid': SrBeschikbaarheid;
     dossiers: Dossier;
     'medische-kaart-aanvragen': MedischeKaartAanvragen;
     meldingen: Meldingen;
@@ -164,6 +166,8 @@ export interface Config {
     'sr-rapporten': SrRapportenSelect<false> | SrRapportenSelect<true>;
     'rapport-bijlagen': RapportBijlagenSelect<false> | RapportBijlagenSelect<true>;
     uitleningen: UitleningenSelect<false> | UitleningenSelect<true>;
+    'sr-profielen': SrProfielenSelect<false> | SrProfielenSelect<true>;
+    'sr-beschikbaarheid': SrBeschikbaarheidSelect<false> | SrBeschikbaarheidSelect<true>;
     dossiers: DossiersSelect<false> | DossiersSelect<true>;
     'medische-kaart-aanvragen': MedischeKaartAanvragenSelect<false> | MedischeKaartAanvragenSelect<true>;
     meldingen: MeldingenSelect<false> | MeldingenSelect<true>;
@@ -1713,6 +1717,68 @@ export interface Uitleningen {
   createdAt: string;
 }
 /**
+ * Bewerken gaat het vlotst via Scheidsrechters verdelen (/beheer/scheidsrechters).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-profielen".
+ */
+export interface SrProfielen {
+  id: number;
+  official: number | Official;
+  vervoer?: ('auto' | 'fiets' | 'openbaar' | 'meerijden') | null;
+  plaats?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  beperkt?: boolean | null;
+  terreinen?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  nietClubs?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  reeksen?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  maxPerDag?: number | null;
+  notitie?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-beschikbaarheid".
+ */
+export interface SrBeschikbaarheid {
+  id: number;
+  official: number | Official;
+  dag: string;
+  sleutel: string;
+  voormiddag?: ('ja' | 'nee') | null;
+  namiddag?: ('ja' | 'nee') | null;
+  avond?: ('ja' | 'nee') | null;
+  opmerking?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Opvolging van aanvragen en taken op het bord /federatie/aanvragen. De aanvraag zelf staat in haar eigen collection.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2944,6 +3010,7 @@ export interface FunctionGrant {
     | 'beheer/leden'
     | 'beheer/aantekenaars'
     | 'beheer/planning'
+    | 'beheer/scheidsrechters'
     | 'knipjes'
     | 'bekerfinale';
   /**
@@ -3202,6 +3269,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'uitleningen';
         value: number | Uitleningen;
+      } | null)
+    | ({
+        relationTo: 'sr-profielen';
+        value: number | SrProfielen;
+      } | null)
+    | ({
+        relationTo: 'sr-beschikbaarheid';
+        value: number | SrBeschikbaarheid;
       } | null)
     | ({
         relationTo: 'dossiers';
@@ -3935,6 +4010,40 @@ export interface UitleningenSelect<T extends boolean = true> {
   behandeldDoor?: T;
   behandeldOp?: T;
   toelichting?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-profielen_select".
+ */
+export interface SrProfielenSelect<T extends boolean = true> {
+  official?: T;
+  vervoer?: T;
+  plaats?: T;
+  lat?: T;
+  lng?: T;
+  beperkt?: T;
+  terreinen?: T;
+  nietClubs?: T;
+  reeksen?: T;
+  maxPerDag?: T;
+  notitie?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-beschikbaarheid_select".
+ */
+export interface SrBeschikbaarheidSelect<T extends boolean = true> {
+  official?: T;
+  dag?: T;
+  sleutel?: T;
+  voormiddag?: T;
+  namiddag?: T;
+  avond?: T;
+  opmerking?: T;
   updatedAt?: T;
   createdAt?: T;
 }

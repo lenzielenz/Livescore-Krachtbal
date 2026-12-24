@@ -2,21 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { isFederationLevel } from '../lib/access'
 import { analyseEntityFields } from '../lib/analyse-fields'
-
-// Zet een gemeente/plaats om naar coördinaten (Open-Meteo geocoding, gratis). Zo heeft de
-// buienradar altijd exacte coördinaten — betrouwbaarder dan elke keer client-side geocoderen.
-async function geocodePlaats(plaats: string): Promise<{ lat: number; lng: number } | null> {
-  try {
-    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(plaats)}&count=5&language=nl&format=json`
-    const res = await fetch(url).then((r) => (r.ok ? r.json() : null))
-    const list = (res?.results ?? []) as { latitude: number; longitude: number; country_code?: string }[]
-    if (!list.length) return null
-    const be = list.find((r) => r.country_code === 'BE') ?? list[0]
-    return { lat: be.latitude, lng: be.longitude }
-  } catch {
-    return null
-  }
-}
+import { geocodePlaats } from '../lib/geocode'
 
 // Bovenste niveau van de hiërarchie: Club → Ploegen (per categorie) → Spelers.
 export const Clubs: CollectionConfig = {

@@ -1,14 +1,15 @@
 import { formatDateTimeBE } from '@/lib/datetime'
-import { federatieToegang, leesJson, relId } from '@/lib/federatie-api'
+import { leesJson, relId } from '@/lib/federatie-api'
 import { getOrCreateMatchSheet } from '@/lib/matchsheet-data'
 import { meld } from '@/lib/meldingen'
+import { srToegang } from '@/lib/sr-toegang'
 
 // Scheidsrechters toewijzen in bulk (vanuit /beheer/scheidsrechters).
 //   POST { toewijzingen: [{ matchId, officialId | null }] } → { ok, gewijzigd }
 // Enkel wat echt verandert wordt geschreven. Wie er een wedstrijd bij krijgt, krijgt een melding (🔔 + push);
 // wie er een kwijtraakt ook — anders rijdt een vervangen scheidsrechter voor niets naar het terrein.
 export async function POST(req: Request) {
-  const t = await federatieToegang(req)
+  const t = await srToegang(req)
   if (t.fout) return t.fout
   const { payload } = t
   const body = await leesJson(req)

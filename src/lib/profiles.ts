@@ -64,7 +64,7 @@ export const PROFILES: Profile[] = [
       { href: '/beheer/accounts', label: '👤 Accounts', adminOnly: true },
       { href: '/beheer/leden', label: '🩺 Ledenkeuring' },
       { href: '/beheer/clubs', label: '🏟️ Clubs & logins' },
-      { href: '/beheer/scheidsrechters', label: '🧑‍⚖️ Scheidsrechters toewijzen' },
+      { href: '/beheer/scheidsrechters', label: '🧑‍⚖️ Scheidsrechters verdelen' },
       { href: '/beheer/wedstrijden', label: '🔁 Wedstrijden verplaatsen' },
       { href: '/beheer/kalender', label: '🗓️ Kalender opmaken' },
       { href: '/beheer/inschrijvingen', label: '📝 Inschrijvingen & seizoenskalender' },

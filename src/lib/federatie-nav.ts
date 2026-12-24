@@ -101,7 +101,7 @@ export const FED_NAV: FedNavGroup[] = [
     titel: 'Wedstrijddag',
     items: [
       { key: 'bladen', label: 'Wedstrijdbladen', hint: 'Elk ingediend blad met de PDF; zoeken op ploeg, reeks en status', href: '/wedstrijdbladen', icon: 'bladen', zoek: ['pdf', 'blad', 'uitslag'] },
-      { key: 'scheidsrechters', label: 'Scheidsrechters', hint: 'Per speeldag toewijzen, met automatisch invullen', href: '/beheer/scheidsrechters', icon: 'scheidsrechters', zoek: ['toewijzen', 'fluiten'] },
+      { key: 'scheidsrechters', label: 'Scheidsrechters', hint: 'Verdelen per speelweekend, zien wie kan, en de afspraken per scheidsrechter', href: '/beheer/scheidsrechters', icon: 'scheidsrechters', zoek: ['toewijzen', 'verdelen', 'fluiten', 'beschikbaar', 'fiets', 'vervoer'] },
       { key: 'aantekenaars', label: 'Aantekenaars', hint: 'Wie de wedstrijden aan de tafel mag aantekenen', href: '/beheer/aantekenaars', icon: 'aantekenaars', zoek: ['tafel', 'score'] },
       { key: 'ongevallen', label: 'Blessures & ongevallen', hint: 'Aangiften en getuigschriften van spelers behandelen', href: '/ongevallen', icon: 'ongevallen', zoek: ['blessure', 'ongeval', 'getuigschrift', 'verzekering'] },
     ],

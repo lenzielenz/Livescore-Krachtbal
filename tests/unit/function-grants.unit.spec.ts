@@ -19,6 +19,8 @@ describe('FUNCTIES', () => {
     const migrationValues = [
       'club/voorspel', 'kantine', 'cast', 'club/veldscherm', 'beheer/spelers', 'beheer/training/aanwezigheid',
       'beheer/leden', 'beheer/aantekenaars', 'beheer/planning', 'knipjes', 'bekerfinale',
+      // 20261224_190000_scheidsrechters_beschikbaarheid.ts
+      'beheer/scheidsrechters',
     ]
     expect(FUNCTIES.map((f) => f.value).sort()).toEqual(migrationValues.sort())
   })

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { maakKalender, roundRobin } from '@/lib/kalender-generator'
-import { conflicten, MIN_TUSSENTIJD_MS, vulAutomatisch, type PlanWedstrijd } from '@/lib/scheidsrechter-planning'
+import { beoordeel, conflicten, LEEG_PROFIEL, MIN_TUSSENTIJD_MS, teKort, vulAutomatisch, type PlanWedstrijd } from '@/lib/scheidsrechter-planning'
+import { blokVan, speelWeekends, weekendLabel } from '@/lib/sr-beschikbaarheid'
 
 const paren = (rondes: [number, number][][]) => rondes.flat().map(([a, b]) => `${a}-${b}`)
 
@@ -93,5 +94,65 @@ describe('scheidsrechters plannen', () => {
     // Wedstrijd 2: Anna (club 1) en Cas (club 3) mogen niet, Bert is bezet → leeg.
     expect(plan.find((x) => x.matchId === 2)?.scheidsrechter).toBeNull()
     expect(MIN_TUSSENTIJD_MS).toBeGreaterThan(0)
+  })
+
+  it('houdt rekening met beschikbaarheid, terreinen, clubs, reeksen en het maximum', () => {
+    const fiets = { id: 20, naam: 'Fiets', profiel: { ...LEEG_PROFIEL, vervoer: 'fiets' as const, beperkt: true, terreinen: [1] } }
+    const auto = { id: 21, naam: 'Auto', profiel: { ...LEEG_PROFIEL, nietClubs: [4], reeksen: ['LH'], maxPerDag: 1 } }
+    const kan = { '20|2026-10-25': { voormiddag: 'ja', namiddag: 'ja' }, '21|2026-10-25': { voormiddag: 'nee', namiddag: 'ja' } } as const
+    expect(beoordeel(w(1, 0, [1, 2]), fiets, [], kan).stand).toBe('kan')
+    expect(beoordeel(w(1, 0, [2, 1]), fiets, [], kan)).toEqual({ stand: 'nee', redenen: ['komt met de fiets, terrein te ver'] })
+    expect(beoordeel(w(1, 0, [3, 4]), auto, [], kan).redenen).toEqual(['fluit deze club niet'])
+    expect(beoordeel({ ...w(1, 0, [3, 5]), reeks: 'U12' }, auto, [], kan).redenen).toEqual(['fluit deze reeks niet'])
+    expect(beoordeel(w(1, -4, [3, 5]), auto, [], kan).redenen).toEqual(['gaf door: kan niet'])
+    expect(beoordeel(w(1, 0, [3, 5]), auto, [w(2, 4, [6, 7])], kan).redenen).toEqual(['al 1 op die dag (maximum)'])
+    expect(beoordeel(w(1, 0, [3, 5]), auto, []).stand).toBe('onbekend')
+  })
+
+  it('twee na elkaar op hetzelfde terrein kan, op een ander terrein niet', () => {
+    expect(teKort(w(1, 0, [1, 2]), w(2, 1.25, [1, 3]))).toBe(false)
+    expect(teKort(w(1, 0, [1, 2]), w(2, 1.25, [3, 1]))).toBe(true)
+  })
+
+  it('geeft de wedstrijd met de minste kandidaten voorrang', () => {
+    // Enkel de fietser kan op terrein 1; op terrein 5 kunnen ze allebei.
+    const fiets = { id: 20, naam: 'A', profiel: { ...LEEG_PROFIEL, beperkt: true, terreinen: [1, 5] } }
+    const ander = { id: 21, naam: 'B', profiel: { ...LEEG_PROFIEL, beperkt: true, terreinen: [5] } }
+    const plan = vulAutomatisch([w(1, 0, [5, 6]), w(2, 0, [1, 2])], [fiets, ander])
+    expect(plan.map((x) => x.scheidsrechter)).toEqual([21, 20])
+  })
+
+  it('plant enkel wie ja zei als dat gevraagd wordt, en raakt andere weekends niet aan', () => {
+    const kan = { '11|2026-10-25': { namiddag: 'ja' } } as const
+    const alle = [w(1, 0, [1, 2]), w(2, 0, [3, 4]), w(3, 5, [5, 6])]
+    const gevuld = vulAutomatisch(alle, refs, { beschikbaar: kan, enkelWieKan: true }).filter((x) => x.scheidsrechter != null)
+    expect(gevuld.length).toBeGreaterThan(0)
+    expect(new Set(gevuld.map((x) => x.scheidsrechter))).toEqual(new Set([11]))
+    expect(vulAutomatisch(alle, refs, { enkel: new Set([1]) }).filter((x) => x.scheidsrechter != null).map((x) => x.matchId)).toEqual([1])
+  })
+})
+
+describe('beschikbaarheid per blok', () => {
+  it('legt elke aftrap in het juiste blok, in Belgische tijd', () => {
+    const b = (iso: string) => blokVan(Date.parse(iso))
+    expect(b('2027-01-16T11:59:00Z')).toBe('voormiddag') // za 12:59
+    expect(b('2027-01-16T12:00:00Z')).toBe('namiddag') // za 13:00
+    expect(b('2027-01-16T16:00:00Z')).toBe('avond') // za 17:00
+    expect(b('2027-01-17T17:00:00Z')).toBe('namiddag') // zo 18:00: zondag kent geen avond
+    expect(b('2027-07-10T11:00:00Z')).toBe('namiddag') // zomertijd: 13:00
+  })
+
+  it('zet zaterdag en zondag altijd in beeld, en een midweekwedstrijd bij het volgende weekend', () => {
+    const [week] = speelWeekends([{ dag: '2027-01-13', aftrap: Date.parse('2027-01-13T19:00:00Z') }])
+    expect(week).toEqual({
+      zaterdag: '2027-01-16',
+      dagen: [
+        { dag: '2027-01-13', blokken: ['avond'] },
+        { dag: '2027-01-16', blokken: ['voormiddag', 'namiddag', 'avond'] },
+        { dag: '2027-01-17', blokken: ['voormiddag', 'namiddag'] },
+      ],
+    })
+    expect(weekendLabel('2027-01-16')).toBe('16–17 januari')
+    expect(weekendLabel('2027-07-31')).toBe('31 juli – 1 augustus')
   })
 })

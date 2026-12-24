@@ -157,6 +157,7 @@ import * as migration_20261113_140000_attest_nakijken from './20261113_140000_at
 import * as migration_20261113_200000_facturatie from './20261113_200000_facturatie'
 import * as migration_20261113_230000_ledenfiche_documenten from './20261113_230000_ledenfiche_documenten'
 import * as migration_20261218_080000_beker_wedstrijden from './20261218_080000_beker_wedstrijden'
+import * as migration_20261224_190000_scheidsrechters_beschikbaarheid from './20261224_190000_scheidsrechters_beschikbaarheid'
 
 export const migrations = [
   {
@@ -948,5 +949,10 @@ export const migrations = [
     up: migration_20261218_080000_beker_wedstrijden.up,
     down: migration_20261218_080000_beker_wedstrijden.down,
     name: '20261218_080000_beker_wedstrijden',
+  },
+  {
+    up: migration_20261224_190000_scheidsrechters_beschikbaarheid.up,
+    down: migration_20261224_190000_scheidsrechters_beschikbaarheid.down,
+    name: '20261224_190000_scheidsrechters_beschikbaarheid',
   },
 ];

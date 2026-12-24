@@ -10,10 +10,12 @@ import type { Payload, Where } from 'payload'
 // de per-gebruiker uitzondering toe. Bewust NIET elke tool uit profiles.ts:
 //   - het publieke reglement en de admin-only routes (/admin, /beheer/accounts) horen niet in een
 //     lichte toekenning thuis — die blijven aan de echte rol vast.
-//   - de scheidsrechter-tools (portaal, vergoedingen) ontbreken bewust: die zijn verweven met een
+//   - de eigen tools van een scheidsrechter (portaal, vergoedingen) ontbreken bewust: die zijn verweven met een
 //     gekoppeld officials-dossier (portaal) resp. een IDOR-bescherming op financiële PII
 //     (vergoedingen — enkel de scheidsrechter zélf mag zijn eigen kwitantie ophalen). Een lichte
 //     toekenning zou die controles moeten verzwakken om iets te betekenen; dat is dit niet waard.
+// 'beheer/scheidsrechters' staat er wél bij: wie in het comité de scheidsrechters verdeelt, hoeft daarom
+// nog geen volledige federatierol te hebben (lib/sr-toegang.ts).
 export type FunctieGroep = 'clubs' | 'federatie'
 
 export type FunctieDef = {
@@ -35,6 +37,7 @@ export const FUNCTIES: FunctieDef[] = [
   { value: 'beheer/leden', label: '🩺 Ledenkeuring', groep: 'federatie', clubGebonden: false },
   { value: 'beheer/aantekenaars', label: '✏️ Aantekenaars', groep: 'federatie', clubGebonden: false },
   { value: 'beheer/planning', label: '📅 Seizoensplanning', groep: 'federatie', clubGebonden: false },
+  { value: 'beheer/scheidsrechters', label: '🧑‍⚖️ Scheidsrechters verdelen', groep: 'federatie', clubGebonden: false },
   { value: 'knipjes', label: '✂️ Knipjes', groep: 'federatie', clubGebonden: false },
   { value: 'bekerfinale', label: '🏆 Bekerfinale', groep: 'federatie', clubGebonden: false },
 ]
