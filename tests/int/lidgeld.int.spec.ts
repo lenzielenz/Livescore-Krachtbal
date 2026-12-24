@@ -78,6 +78,11 @@ describe('inschrijven en lidgeld', () => {
     expect(await bankInlezen(payload, id.club, id.staf, csv)).toEqual({ geboekt: 1, al: 1 })
     expect(await bankInlezen(payload, id.club, id.staf, csv)).toEqual({ geboekt: 0, al: 2 })
     expect((await lijst())[0].beeld).toMatchObject({ stand: 'deels', betaald: 50, open: 50, volgende: { nr: 2 } })
+    // Zelfde bedrag, maar overgeschreven ná de handmatige boeking: dat is een nieuwe betaling.
+    await betalingBoeken(payload, id.club, id.staf, { id: l.id, bedrag: 10, bron: 'overschrijving' })
+    const morgen = new Date(Date.now() + 86_400_000 * 2).toISOString().slice(0, 10)
+    expect(await bankInlezen(payload, id.club, id.staf, `Datum;Bedrag;Mededeling;Referentie\n${morgen};10,00;${l.ogm};${S}D`)).toEqual({ geboekt: 1, al: 0 })
+    expect((await lijst())[0].beeld).toMatchObject({ betaald: 70, open: 30 })
   })
 
   it('te laat: één herinnering per schijf, en niets na kwijtschelden', async () => {
