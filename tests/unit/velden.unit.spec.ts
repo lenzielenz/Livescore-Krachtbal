@@ -33,6 +33,11 @@ describe('velden', () => {
     // Iemand anders staat er al tussen; en hoogstens twee per dag.
     expect(langsteReeks([veld[0], { ...veld[1], scheidsrechter: 8 }, veld[2], veld[3]], an, [], heleDag).matchIds).toEqual([3, 4])
     expect(langsteReeks(veld, { ...an, profiel: { ...LEEG_PROFIEL, maxPerDag: 2 } }, [], heleDag).matchIds).toEqual([1, 2])
+    // Hij heeft er al twee: met hoogstens twee na elkaar komt de derde er niet bij, van voren noch van achteren.
+    const zijn = (l: PlanWedstrijd[], ...ids: number[]) => l.map((x) => (ids.includes(x.matchId) ? { ...x, scheidsrechter: 7 } : x))
+    expect(langsteReeks(zijn(veld, 1, 2), an, zijn(veld, 1, 2).slice(0, 2), heleDag, 2).matchIds).toEqual([1, 2])
+    expect(langsteReeks(zijn(veld, 3, 4), an, zijn(veld, 3, 4).slice(2), heleDag, 2).matchIds).toEqual([1])
+    expect(langsteReeks(zijn(veld, 1), an, zijn(veld, 1).slice(0, 1), heleDag, 3).matchIds).toEqual([1, 2, 3])
     // Staat hij die dag elders, dan is er tijd nodig om te rijden.
     expect(langsteReeks(veld, an, [w(9, 0, { clubs: [5, 6], baan: 'x', scheidsrechter: 7 })], heleDag).matchIds).toEqual([3, 4])
     expect(langsteReeks(veld, { ...an, club: 2 }, [], heleDag).matchIds).toEqual([])

@@ -40,9 +40,13 @@ export function langsteReeks(veld: PlanWedstrijd[], r: PlanScheidsrechter, heeft
   const hier = new Set(veld.map((w) => w.matchId))
   const elders = heeft.filter((w) => !hier.has(w.matchId))
   let beste: Reeks = { matchIds: [], kan: 0 }
+  const vanHem = (w: PlanWedstrijd | undefined) => w?.scheidsrechter === r.id
   for (let i = 0; i < veld.length; i++) {
+    // Niet midden in wat hij al heeft beginnen: dan zou hij er samen meer dan `max` na elkaar hebben.
+    if (vanHem(veld[i - 1])) continue
     const reeks: PlanWedstrijd[] = []
     let kan = 0
+    let kort = false
     for (let j = i; j < veld.length && reeks.length < max; j++) {
       const w = veld[j]
       if (w.scheidsrechter != null && w.scheidsrechter !== r.id) break
@@ -50,6 +54,12 @@ export function langsteReeks(veld: PlanWedstrijd[], r: PlanScheidsrechter, heeft
       if (stand === 'nee') break
       if (stand === 'kan') kan += 1
       reeks.push(w)
+    }
+    // Sluit de reeks aan op een volgende die hij al heeft, dan worden het er te veel: laat een gat.
+    while (reeks.length && (reeks.length >= max || kort) && vanHem(veld[i + reeks.length])) {
+      kort = true
+      if (beoordeel(reeks.at(-1)!, r, elders, b).stand === 'kan') kan -= 1
+      reeks.pop()
     }
     if (reeks.length > beste.matchIds.length || (reeks.length === beste.matchIds.length && kan > beste.kan)) beste = { matchIds: reeks.map((w) => w.matchId), kan }
   }

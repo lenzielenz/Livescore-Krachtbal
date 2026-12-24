@@ -2,7 +2,7 @@ import type { Payload, Where } from 'payload'
 
 import { hasRole, userClubId } from './access'
 import { withLock } from './async-mutex'
-import { dateStrBE, formatDateBE } from './datetime'
+import { dateStrBE, formatDateBE, shiftDateStr } from './datetime'
 import { withDbLock } from './db-lock'
 import { bankSleutel, centen, leesBankCsv } from './facturatie'
 import { geldigIban, leesTarieven, LIDGELD_SOORTEN, lidgeldBeeld, lidgeldIdUitOgm, lidgeldOgm, maakSchijven, MAX_SCHIJVEN, soortVoor, type LidgeldBeeld, type Schijf, type Tarieven } from './lidgeld'
@@ -181,8 +181,9 @@ export async function bankInlezen(payload: Payload, club: number, userId: number
         al += 1
         continue
       }
-      // Al met de hand als overschrijving geboekt? Dan is dit dezelfde betaling: koppelen, niet bijtellen.
-      const hand = (await payload.find({ collection: 'lidgeld-betalingen', where: { and: [{ lidgeld: { equals: ids[0] } }, { bron: { equals: 'overschrijving' } }, { bedrag: { equals: r.bedrag } }] }, depth: 0, limit: 1, overrideAccess: true })).docs[0]
+      // Al met de hand als overschrijving geboekt? Dan is dit dezelfde betaling: koppelen, niet bijtellen. De
+      // staf boekt nadat het geld er is: een overschrijving van ná die boeking is een nieuwe (bv. de volgende schijf).
+      const hand = (await payload.find({ collection: 'lidgeld-betalingen', where: { and: [{ lidgeld: { equals: ids[0] } }, { bron: { equals: 'overschrijving' } }, { bedrag: { equals: r.bedrag } }, { datum: { greater_than_equal: r.datum } }, { datum: { less_than_equal: shiftDateStr(r.datum, 30) } }] }, depth: 0, limit: 1, overrideAccess: true })).docs[0]
       if (hand) {
         await payload.update({ collection: 'lidgeld-betalingen', id: hand.id, data: { bron: 'bank', sleutel }, overrideAccess: true })
         al += 1
