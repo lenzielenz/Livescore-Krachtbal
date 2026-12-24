@@ -58,6 +58,18 @@ Afzeggen binnen 48 uur geeft de coach een melding. Twee dagen vooraf krijgt wie 
 herinnering, maar enkel bij ploegen waar al iemand antwoordde. Een reden vragen we bewust niet (vaak medisch).
 Code: `src/lib/wie-komt.ts`.
 
+**Start is een eigen dashboard** (`/hub`). Met *Aanpassen* kiest iedereen zijn tegels uit alles waar hij recht op
+heeft: levende tegels (Kom je?, Ik fluit, Te doen, Aanvragen, wedstrijden…), kanbanborden en elk scherm uit het menu
+als knop. Slepen of met de pijlen van plaats wisselen, klein, breed of vol, en altijd terug naar de standaard. Krijg
+je er later een recht bij, dan komen de tegels daarvan er vanzelf onder; wat je weghaalde, blijft weg. Bewaard per
+gebruiker in `users.dashboard`. Welke tegels er zijn: `src/lib/dashboard.ts`; wat ze tonen:
+`src/app/(frontend)/hub/tegels.tsx`. Een nieuw menu-item is vanzelf ook een tegel.
+
+**Kanbanborden** (`/borden`, of als tegel): een bord voor jezelf, voor de clubstaf of voor de federatie. Typen en
+Enter zet er een kaart op; slepen, of op een gsm de kaart aantikken en de kolom kiezen. Per kaart een datum, een kleur
+en wie het doet (die krijgt een melding). Kolommen zelf te kiezen. Code: `src/lib/borden.ts`. De aanvragen van de
+federatie houden hun eigen bord (`/federatie/aanvragen`).
+
 ## 3. Spelers registreren — club, dan federatie
 
 **Aan de balie** (`/club/nieuwe-leden`): het korte formulier *Nieuwe speler* (naam, geboortedatum, geslacht, ploeg,

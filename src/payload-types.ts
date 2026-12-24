@@ -95,6 +95,8 @@ export interface Config {
     'match-taken': MatchTaken;
     'speler-feedback': SpelerFeedback;
     'club-materiaal': ClubMateriaal;
+    borden: Borden;
+    'bord-kaarten': BordKaarten;
     'club-lidgeld': ClubLidgeld;
     'lid-aanvragen': LidAanvragen;
     lidgelden: Lidgelden;
@@ -184,6 +186,8 @@ export interface Config {
     'match-taken': MatchTakenSelect<false> | MatchTakenSelect<true>;
     'speler-feedback': SpelerFeedbackSelect<false> | SpelerFeedbackSelect<true>;
     'club-materiaal': ClubMateriaalSelect<false> | ClubMateriaalSelect<true>;
+    borden: BordenSelect<false> | BordenSelect<true>;
+    'bord-kaarten': BordKaartenSelect<false> | BordKaartenSelect<true>;
     'club-lidgeld': ClubLidgeldSelect<false> | ClubLidgeldSelect<true>;
     'lid-aanvragen': LidAanvragenSelect<false> | LidAanvragenSelect<true>;
     lidgelden: LidgeldenSelect<false> | LidgeldenSelect<true>;
@@ -484,6 +488,15 @@ export interface User {
    * Eigen keuze: welke clubs, ploegen en losse wedstrijden op het kantinescherm van deze gebruiker komen. De gebruiker stelt dit zelf in via /kantine.
    */
   kantineScherm?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  dashboard?:
     | {
         [k: string]: unknown;
       }
@@ -1866,6 +1879,44 @@ export interface ClubMateriaal {
     | number
     | boolean
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "borden".
+ */
+export interface Borden {
+  id: number;
+  naam: string;
+  soort: 'eigen' | 'club' | 'federatie';
+  user?: (number | null) | User;
+  club?: (number | null) | Club;
+  kolommen:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bord-kaarten".
+ */
+export interface BordKaarten {
+  id: number;
+  bord: number | Borden;
+  kolom: string;
+  volgorde: number;
+  titel: string;
+  wie?: (number | null) | User;
+  tegen?: string | null;
+  kleur?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3540,6 +3591,14 @@ export interface PayloadLockedDocument {
         value: number | ClubMateriaal;
       } | null)
     | ({
+        relationTo: 'borden';
+        value: number | Borden;
+      } | null)
+    | ({
+        relationTo: 'bord-kaarten';
+        value: number | BordKaarten;
+      } | null)
+    | ({
         relationTo: 'club-lidgeld';
         value: number | ClubLidgeld;
       } | null)
@@ -4387,6 +4446,34 @@ export interface ClubMateriaalSelect<T extends boolean = true> {
   naam?: T;
   aantal?: T;
   uit?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "borden_select".
+ */
+export interface BordenSelect<T extends boolean = true> {
+  naam?: T;
+  soort?: T;
+  user?: T;
+  club?: T;
+  kolommen?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bord-kaarten_select".
+ */
+export interface BordKaartenSelect<T extends boolean = true> {
+  bord?: T;
+  kolom?: T;
+  volgorde?: T;
+  titel?: T;
+  wie?: T;
+  tegen?: T;
+  kleur?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -5279,6 +5366,7 @@ export interface UsersSelect<T extends boolean = true> {
   scorecardSkills?: T;
   myTeams?: T;
   kantineScherm?: T;
+  dashboard?: T;
   nutritionProfile?: T;
   nutritionTracker?: T;
   checkins?: T;

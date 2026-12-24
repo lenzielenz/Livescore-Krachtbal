@@ -45,6 +45,7 @@ function jijItems(user: unknown): FedNavItem[] {
     { key: 'profiel', label: 'Mijn profiel', hint: 'Je gegevens, je club en ploeg, meldingen', href: '/profiel', icon: 'profiel', zoek: ['instellingen', 'wachtwoord', 'ploeg'] },
     { key: 'badges', label: 'Badges & paspoort', hint: 'Wat je als supporter verzamelde', href: '/profiel/badges', icon: 'referendum', zoek: ['punten', 'paspoort'], ook: ['/profiel/paspoort', '/profiel/scorecard'] },
   ]
+  uit.push({ key: 'borden', label: 'Borden', hint: 'Taken op een bord: voor jezelf of samen', href: '/borden', icon: 'bord', zoek: ['kanban', 'taken', 'to do', 'lijst'] })
   const speler = idVan(userPlayerId(user))
   if (speler != null) {
     uit.push(

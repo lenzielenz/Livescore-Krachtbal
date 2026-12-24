@@ -45,6 +45,7 @@ export const Users: CollectionConfig = {
     // NULL die matches.analyse_owner_id wél via z'n FK krijgt. Zo blijft het model consistent.
     beforeDelete: [
       async ({ req, id }) => {
+        await req.payload.delete({ collection: 'borden', where: { and: [{ user: { equals: id } }, { soort: { equals: 'eigen' } }] }, overrideAccess: true, req })
         for (const collection of ['clubs', 'teams', 'players'] as const) {
           await req.payload
             .update({ collection, where: { analyseOwner: { equals: id } }, data: { analyseOwner: null }, overrideAccess: true })
@@ -341,6 +342,8 @@ export const Users: CollectionConfig = {
           'Eigen keuze: welke clubs, ploegen en losse wedstrijden op het kantinescherm van deze gebruiker komen. De gebruiker stelt dit zelf in via /kantine.',
       },
     },
+    // De eigen indeling van Start: { tegels: [{ k, g }], ken: string[] } (lib/dashboard.ts). Leeg = standaard.
+    { name: 'dashboard', type: 'json', admin: { hidden: true } },
     {
       // Persoonlijk voedingsprofiel: de gegevens die de gebruiker in de voedingsplanner invult
       // (geslacht, leeftijd, lengte, gewicht, activiteit, doel, tempo, macro-stijl, dieet,

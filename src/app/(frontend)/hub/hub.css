@@ -150,3 +150,68 @@
 .hub-fb li.top { border-left-color: #2fd18b; }
 .hub-fb p { margin: 0 0 3px; font-size: 0.95rem; line-height: 1.4; overflow-wrap: anywhere; }
 .hub-fb small { font-size: 0.78rem; color: var(--dim-strong); }
+
+/* Het dashboard: tegels van 1 vak (s), 2 vakken (m) of de hele rij (l). */
+.db-kop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+.db-kop .page-title { margin: 0; }
+.db-kop > div { display: flex; gap: 8px; }
+.db-knop { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--txt); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+.db-knop.aan { border-color: var(--accent); background: var(--accent); color: #06121f; }
+.db-knop:disabled { opacity: 0.5; cursor: default; }
+.db { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.db-tegel { min-width: 0; }
+.db-tegel.knop { align-self: start; }
+.db-tegel.m { grid-column: span 2; }
+.db-tegel.l { grid-column: 1 / -1; }
+.db-tegel > .hub-sec { margin: 0; }
+.db-tegel > .hub-blok { height: 100%; }
+.db-tegel.knop > a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; min-height: 92px; padding: 12px 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--txt); font-size: 0.86rem; font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.db-tegel.knop.m > a { flex-direction: row; min-height: 64px; }
+.db-tegel.knop > a svg { width: 24px; height: 24px; flex: 0 0 auto; color: var(--accent); }
+.db.bewerk .db-tegel:not(.db-plus) { display: grid; align-content: space-between; gap: 8px; min-height: 104px; padding: 12px; border: 1.5px dashed color-mix(in srgb, var(--accent) 60%, var(--line)); border-radius: 16px; background: var(--panel); cursor: grab; }
+.db-tegel.sleept { opacity: 0.4; }
+.db-naam { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 0.9rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.db-naam svg { width: 18px; height: 18px; flex: 0 0 auto; color: var(--accent); }
+.db-naam small { font-weight: 500; color: var(--dim-strong); }
+.db-acties { display: grid; grid-template-columns: repeat(4, minmax(0, 44px)); gap: 4px; }
+.db-acties button { display: grid; place-items: center; min-height: 40px; padding: 0; border: 0; border-radius: 9px; background: var(--panel-2); color: var(--txt); cursor: pointer; }
+.db-acties button:disabled { opacity: 0.35; cursor: default; }
+.db-acties .weg { color: #ff8f8f; }
+.db-plus { display: grid; place-items: center; align-content: center; gap: 4px; min-height: 104px; border: 1.5px dashed var(--line); border-radius: 16px; background: transparent; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+.db-kaart { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; height: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.db-kaart > h2 { display: flex; align-items: center; gap: 9px; margin: 0 4px 4px; font-size: 1.02rem; }
+.db-kaart > h2 b { margin-left: auto; padding: 1px 10px; border-radius: 99px; background: #f6c544; color: #1d1503; font-size: 0.8rem; }
+.db-kaart > h2 svg { width: 19px; height: 19px; color: var(--accent); }
+.db-rij { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 8px; border-radius: 10px; color: var(--txt); font-size: 0.9rem; font-weight: 600; line-height: 1.3; text-decoration: none; }
+.db-rij > span { min-width: 0; overflow-wrap: anywhere; }
+.db-rij > span small { display: block; color: var(--dim-strong); font-weight: 500; }
+.db-rij > b { flex: 0 0 auto; min-width: 30px; margin-left: auto; padding: 3px 8px; border-radius: 99px; background: var(--panel-2); font-size: 0.8rem; text-align: center; }
+.db-rij > b.rood { background: #ff6b6b; color: #1d0505; }
+.db-rij > b.oranje { background: #f6c544; color: #1d1503; }
+.db-rij > b.groen { background: #2fd18b; color: #04150d; }
+.db-vier { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 8px; }
+.db-vier a { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 74px; border-radius: 12px; background: var(--panel-2); color: var(--txt); text-decoration: none; }
+.db-vier b { font-size: 1.4rem; line-height: 1; }
+.db-vier small { color: var(--dim-strong); font-size: 0.74rem; }
+.db-zoek { width: 100%; min-height: 44px; margin: 12px 0 4px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); color: var(--txt); font: inherit; font-size: 1rem; }
+.db-groep h3 { margin: 14px 0 8px; font-size: 0.86rem; color: var(--dim-strong); }
+.db-groep > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 8px; }
+.db-groep button { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--txt); font: inherit; font-size: 0.87rem; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer; }
+.db-groep button svg { width: 18px; height: 18px; flex: 0 0 auto; color: var(--dim-strong); }
+.db-groep button span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.db-groep button[aria-pressed='true'] { border-color: #2fd18b; background: color-mix(in srgb, #2fd18b 14%, var(--panel)); }
+.db-groep button[aria-pressed='true'] svg { color: #2fd18b; }
+.db-bord { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 13%, var(--panel)); }
+.db-bord > svg { color: var(--accent); flex: 0 0 auto; }
+.db-bord input { flex: 1 1 200px; min-width: 0; }
+.db-bord select { flex: 0 1 auto; }
+.db-bord button { flex: 1 0 auto; }
+.db-bord :is(input, select) { min-height: 44px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); color: var(--txt); font: inherit; font-size: 1rem; }
+.db-bord button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: #06121f; font: inherit; font-weight: 700; cursor: pointer; }
+.db-bord button:disabled { opacity: 0.5; cursor: default; }
+:is(.db, .db-kop, .db-groep, .db-bord) :is(a, button, input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .db-tegel.knop > a:hover, .db-vier a:hover { border-color: var(--accent); background: var(--panel-2); } .db-rij:hover { background: var(--panel-2); } }
+@media (max-width: 760px) {
+  .db { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+@media (max-width: 360px) { .db-acties { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

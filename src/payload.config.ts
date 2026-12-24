@@ -29,6 +29,7 @@ import { Klachten } from './collections/Klachten'
 import { RapportBijlagen, SrRapporten } from './collections/SrRapporten'
 import { ClubLidgeld, LidAanvragen, Lidgelden, LidgeldBetalingen } from './collections/Lidgeld'
 import { MatchKomt } from './collections/MatchKomt'
+import { BordKaarten, Borden } from './collections/Borden'
 import { ClubMateriaal, MatchRitten, MatchTaken, SpelerFeedback, TrainingKomt, TrainingUren } from './collections/Ploegleven'
 import { SrBeschikbaarheid } from './collections/SrBeschikbaarheid'
 import { SrProfielen } from './collections/SrProfielen'
@@ -169,6 +170,8 @@ export default buildConfig({
     MatchTaken,
     SpelerFeedback,
     ClubMateriaal,
+    Borden,
+    BordKaarten,
     ClubLidgeld,
     LidAanvragen,
     Lidgelden,

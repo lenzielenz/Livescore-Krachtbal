@@ -255,6 +255,24 @@ export async function akkoordHerinneringen(payload: Payload, nu: Date = new Date
   return n
 }
 
+/** Mijn komende wedstrijden, kort: voor de tegel op Start. */
+export async function mijnAanduidingen(payload: Payload, officialId: number, nu: Date = new Date()): Promise<{ id: number; wat: string; datum: string; akkoord: boolean }[]> {
+  const res = await payload.find({
+    collection: 'matchsheets',
+    where: { and: [{ assignedReferee: { equals: officialId } }, { 'match.status': { equals: 'scheduled' } }, { 'match.date': { greater_than: nu.toISOString() } }] },
+    select: { match: true, assignedReferee: true, srAkkoordDoor: true, srAkkoordDag: true },
+    depth: 2,
+    limit: 100,
+    overrideAccess: true,
+  })
+  return (res.docs as unknown as Blad[])
+    .flatMap((s) => {
+      const m = s.match && typeof s.match === 'object' ? (s.match as Wedstrijd) : null
+      return m?.date && !m.analyseOnly && !m.isDemo ? [{ id: Number(m.id), wat: wedstrijdNaam(m), datum: String(m.date), akkoord: isAkkoord(s, m.date) }] : []
+    })
+    .sort((a, b) => a.datum.localeCompare(b.datum))
+}
+
 // ── Het portaal ──────────────────────────────────────────────────────────────────────────────────────
 
 export type FluitWedstrijd = {
