@@ -1,6 +1,6 @@
 'use client'
 
-import { Bell, ChevronDown, ChevronRight, Eye, Globe, LogOut, Menu, Search, UserRound, X } from 'lucide-react'
+import { ChevronDown, ChevronRight, Eye, Globe, LogOut, Menu, Search, UserRound, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { Fragment, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -9,6 +9,7 @@ import { actiefItem, type FedNavGroup, groepVan, tellersPerItem } from '@/lib/fe
 import type { BlokSleutel } from '@/lib/platform-nav'
 import { uitloggen, zetKijkmodus } from '@/lib/sessie-client'
 import { KijkmodusBalk } from '@/components/KijkmodusBalk'
+import { Bel } from './Bel'
 import { FedPalette } from './FedPalette'
 import { FedShellProvider } from './context'
 import { FedIcon } from './FedIcon'
@@ -76,7 +77,6 @@ function ShellBinnen({ groepen, blokken, naam, rolLabel, takenUrls, children }: 
   const [menuOpen, setMenuOpen] = useState(false)
   const [paletOpen, setPaletOpen] = useState(false)
   const [stand, setStand] = useState<TakenStand | null>(null)
-  const [ongelezen, setOngelezen] = useState(0)
   // Door de gebruiker (in)geklapte groepen; ontbreekt een groep, dan beslist `standaardOpen`.
   const [klap, setKlap] = useState<Record<string, boolean>>({})
   const gebruikersmenu = useRef<HTMLDetailsElement>(null)
@@ -144,32 +144,6 @@ function ShellBinnen({ groepen, blokken, naam, rolLabel, takenUrls, children }: 
     })
   }, [takenSleutel])
   useEffect(() => laadTaken(), [pad, laadTaken])
-
-  // 🔔 Ongelezen meldingen: dezelfde teller (en dezelfde minuut-cache) als de gewone header.
-  useEffect(() => {
-    const KEY = 'kb-meldingen-telling'
-    try {
-      const c = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as { n: number; t: number } | null
-      if (c && Date.now() - c.t < 60_000) {
-        setOngelezen(c.n)
-        return
-      }
-    } catch {
-      /* geen opslag */
-    }
-    fetch('/api/meldingen?telling=1', { credentials: 'include' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { ongelezen?: number } | null) => {
-        const n = d?.ongelezen ?? 0
-        setOngelezen(n)
-        try {
-          sessionStorage.setItem(KEY, JSON.stringify({ n, t: Date.now() }))
-        } catch {
-          /* idem */
-        }
-      })
-      .catch(() => {})
-  }, [])
 
   // Mobiel menu en gebruikersmenu sluiten bij navigatie.
   useEffect(() => {
@@ -293,10 +267,7 @@ function ShellBinnen({ groepen, blokken, naam, rolLabel, takenUrls, children }: 
                 <span className="fs-open-taken-tekst">open</span>
               </Link>
             )}
-            <Link href="/meldingen" className="fs-icoonknop fs-bel" aria-label={ongelezen ? `${ongelezen} nieuwe meldingen` : 'Meldingen'} title="Meldingen">
-              <Bell className="fs-icon" aria-hidden />
-              {ongelezen > 0 && <span className="fs-bel-n">{ongelezen > 9 ? '9+' : ongelezen}</span>}
-            </Link>
+            <Bel />
 
             <details ref={gebruikersmenu} className="fs-gebruiker">
               <summary>

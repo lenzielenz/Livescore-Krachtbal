@@ -1,16 +1,17 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
-import { brusselsWallUtc, formatDateTimeBE } from '@/lib/datetime'
+import { formatDateTimeBE } from '@/lib/datetime'
 import type { VerplaatsingRij } from '@/lib/verplaatsing'
 
 import './aftrap-verschuiven.css'
 
 const STATUS: Record<string, string> = {
   wacht_tegenpartij: 'Wacht op de tegenpartij',
-  wacht_federatie: 'Beide clubs akkoord — wacht op de federatie',
+  wacht_federatie: 'Wacht op de federatie',
   geweigerd: 'Geweigerd door de tegenpartij',
   goedgekeurd: 'Goedgekeurd',
   afgewezen: 'Afgewezen door de federatie',
@@ -29,9 +30,6 @@ export function Verplaatsing({
   rol: 'aanvrager' | 'tegenpartij' | 'federatie' | 'club'
 }) {
   const router = useRouter()
-  const [open, setOpen] = useState(false)
-  const [wanneer, setWanneer] = useState('')
-  const [reden, setReden] = useState('')
   const [opm, setOpm] = useState('')
   const [bezig, setBezig] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
@@ -44,7 +42,6 @@ export function Verplaatsing({
       const j = (await res.json().catch(() => ({}))) as { error?: string }
       if (!res.ok) throw new Error(j.error ?? 'Mislukt.')
       setMsg({ ok: true, t: ok })
-      setOpen(false)
       router.refresh()
     } catch (e) {
       setMsg({ ok: false, t: e instanceof Error ? e.message : 'Geen verbinding.' })
@@ -67,43 +64,14 @@ export function Verplaatsing({
               {aanvraag.tegenpartijOpmerking ? ` · Tegenpartij: ${aanvraag.tegenpartijOpmerking}` : ''}
               {aanvraag.federatieOpmerking ? ` · Federatie: ${aanvraag.federatieOpmerking}` : ''}
             </p>
-          ) : (
-            <p className="av-sub">Kan deze wedstrijd niet doorgaan op de geplande datum? Stel een nieuwe datum voor: de tegenpartij gaat akkoord, de federatie beslist.</p>
-          )}
+          ) : null}
         </div>
-        {!lopend && rol !== 'federatie' && !open && (
-          <button type="button" className="av-knop" onClick={() => setOpen(true)}>
-            Verplaatsing aanvragen
-          </button>
+        {!lopend && rol !== 'federatie' && (
+          <Link href={`/club/verplaatsen?match=${matchId}`} className="av-knop">
+            Verplaats
+          </Link>
         )}
       </div>
-
-      {open && (
-        <div className="av-form">
-          <label className="av-uur">
-            Nieuwe datum en uur
-            <input type="datetime-local" value={wanneer} onChange={(e) => setWanneer(e.target.value)} />
-          </label>
-          <input className="av-toel" placeholder="Reden (verplicht)" value={reden} maxLength={1000} onChange={(e) => setReden(e.target.value)} />
-          <div className="av-acties">
-            <button
-              type="button"
-              className="av-knop"
-              disabled={bezig || !wanneer || !reden.trim()}
-              onClick={() => {
-                const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(wanneer)
-                if (!m) return
-                void post({ actie: 'aanvragen', voorgesteld: brusselsWallUtc(+m[1], +m[2], +m[3], +m[4], +m[5]).toISOString(), reden }, 'Aangevraagd — de tegenpartij is verwittigd.')
-              }}
-            >
-              Aanvragen
-            </button>
-            <button type="button" className="av-zacht" onClick={() => setOpen(false)}>
-              Annuleren
-            </button>
-          </div>
-        </div>
-      )}
 
       {lopend && aanvraag && (
         <div className="av-form">
@@ -120,6 +88,11 @@ export function Verplaatsing({
                   ✋ Weigeren
                 </button>
               </>
+            )}
+            {rol === 'tegenpartij' && aanvraag.status === 'wacht_federatie' && (
+              <button type="button" className="av-zacht" disabled={bezig || !opm.trim()} onClick={() => void post({ actie: 'bezwaar', id: aanvraag.id, opmerking: opm }, 'Doorgegeven.')}>
+                ✋ Past niet
+              </button>
             )}
             {rol === 'federatie' && (
               <>

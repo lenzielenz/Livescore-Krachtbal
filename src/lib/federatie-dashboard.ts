@@ -150,7 +150,7 @@ export async function federatieTaken(payload: Payload, nu: Date = new Date()): P
       sleutel: 'verplaatsingen',
       icoon: '🔁',
       titel: 'Verplaatsingen te beslissen',
-      uitleg: 'Een club vroeg een andere datum en de tegenpartij ging akkoord.',
+      uitleg: 'Een club vroeg een andere datum.',
       aantal: verplaatsingenOpen.totalDocs,
       dringend: kleur(verplaatsingenOpen.totalDocs, false),
       href: '/beheer/planner',

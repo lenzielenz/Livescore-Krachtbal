@@ -121,10 +121,15 @@ slepen, of aantikken en dan het weekend aantikken (tablet). Dag en uur blijven, 
 mee. Weekends waar het niet kan (ploeg speelt al, terrein niet vrij, geen competitie) worden grijs met de
 reden; botsingen staan rood. Ongedaan maken, en opslaan verwittigt iedereen (clubs, scheidsrechter, spelers).
 
-**Verplaatsingsaanvraag** (wedstrijdpagina): de staf van een club stelt een nieuwe datum voor met een reden;
-de tegenpartij gaat akkoord of weigert; de federatie keurt goed (in de planner of op de wedstrijdpagina) of
-wijst af. Bij goedkeuring krijgt de wedstrijd de nieuwe datum en hoort iedereen het; de scheidsrechter laat
-weten als hij dan niet kan. Code: `src/lib/verplaatsing.ts`.
+**Verplaatsingsaanvraag** (`/club/verplaatsen`, ook via *Verplaats* bij elke wedstrijd): de clubstaf tikt een
+wedstrijd aan, kiest dag, uur en reden, en ziet meteen of er een veld vrij is en of een ploeg die dag al speelt.
+Stelt de **thuisclub** voor, dan gaat het rechtstreeks naar de federatie; de tegenpartij krijgt een melding en kan
+"past niet" laten weten, maar houdt niets tegen. Stelt de **uitclub** voor, dan beslist eerst de thuisclub. De
+federatie keurt goed of wijst af op het bord, in de planner of op de wedstrijdpagina. Bij goedkeuring krijgt de
+wedstrijd de nieuwe datum en hoort iedereen het; op een andere dag begint "Kom je?" opnieuw. Code:
+`src/lib/verplaatsing.ts`.
+
+**De bel** (`components/fed-shell/Bel.tsx`) ververst elke minuut en toont het laatste nieuws in een venster.
 
 - `/beheer/kalender`: snel één reeks: heen en terug, thuis en uit eerlijk verdeeld, vrije data,
   vast thuisuur per ploeg (ook "za 16:00" uit de reeksindeling). Eerst een voorstel, dan aanmaken.

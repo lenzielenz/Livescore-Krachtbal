@@ -79,7 +79,7 @@ export async function aanvragenLijst(payload: Payload, nu: Date = new Date(), da
       bron: 'verplaatsing',
       bronId: Number(v.id),
       titel: wedstrijdLabel(v.match),
-      detail: `${naam(v.aanvrager) || 'Club'} vraagt ${datum(v.voorgesteld)} — ${String(v.reden ?? '')}`,
+      detail: `${naam(v.aanvrager) || 'Club'} vraagt ${datum(v.voorgesteld)} — ${String(v.reden ?? '')}${v.tegenpartijOpmerking ? ` · Tegenpartij: ${String(v.tegenpartijOpmerking)}` : ''}`,
       club: naam(v.aanvrager) || null,
       sinds: String(v.createdAt),
       status: { wacht_tegenpartij: 'Wacht op de tegenpartij', wacht_federatie: 'Aan de federatie', goedgekeurd: 'Goedgekeurd', afgewezen: 'Afgewezen' }[st] ?? st,

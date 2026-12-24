@@ -58,8 +58,11 @@ export async function accountsVanSpeler(payload: Payload, playerId: number): Pro
 
 export { relId }
 
-/** De accounts van de federatie (voor "de federatie moet het weten"). */
+/** De accounts van de federatie (voor "de federatie moet het weten"). Is er nog geen, dan de beheerders. */
 export async function federatieAccounts(payload: Payload): Promise<number[]> {
-  const res = await payload.find({ collection: 'users', where: { roles: { contains: 'federatie' } }, depth: 0, limit: 25, overrideAccess: true })
-  return res.docs.map((u) => Number(u.id))
+  for (const rol of ['federatie', 'admin']) {
+    const res = await payload.find({ collection: 'users', where: { roles: { contains: rol } }, depth: 0, limit: 25, overrideAccess: true })
+    if (res.docs.length) return res.docs.map((u) => Number(u.id))
+  }
+  return []
 }
