@@ -88,4 +88,13 @@ describe('platform: het menu', () => {
     const tel = Object.fromEntries(platformBlokken(alles).map((b) => [b.key, snelItems(b).length]))
     expect(tel).toEqual({ jij: 2, scheidsrechter: 4, club: 4, federatie: 4 })
   })
+
+  it('de federatie met een eigen club ziet geen schermen die enkel voor de staf opengaan', () => {
+    const hrefs = (u: unknown) => platformBlokken(u).flatMap((b) => b.groepen.flatMap((g) => g.items.map((i) => i.href)))
+    for (const h of ['/club/lidgeld', '/club/nieuwe-leden', '/club/verplaatsen']) {
+      expect(hrefs({ id: 1, roles: ['federatie'], club: 3 })).not.toContain(h)
+      expect(hrefs({ id: 1, roles: ['federatie', 'club-medewerker'], club: 3 })).toContain(h)
+      expect(hrefs({ id: 1, roles: ['admin'], club: 3 })).not.toContain(h)
+    }
+  })
 })
