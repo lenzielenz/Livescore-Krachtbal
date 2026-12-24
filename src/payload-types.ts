@@ -2145,8 +2145,6 @@ export interface Matchsheet {
   match: number | Match;
   status: 'concept' | 'vrijgegeven' | 'wedstrijdklaar' | 'bezig' | 'af_te_tekenen' | 'ingediend';
   assignedReferee?: (number | null) | Official;
-  srAkkoordDoor?: number | null;
-  srAkkoordDag?: string | null;
   /**
    * Mag de wedstrijd óók vrijgeven (met dezelfde vrijgavecode) als de toegewezen SR afwezig is.
    */
@@ -4632,8 +4630,6 @@ export interface MatchsheetsSelect<T extends boolean = true> {
   match?: T;
   status?: T;
   assignedReferee?: T;
-  srAkkoordDoor?: T;
-  srAkkoordDag?: T;
   backupReferee?: T;
   geflotenDoor?: T;
   assignedLinesman?: T;

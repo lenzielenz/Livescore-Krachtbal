@@ -14,7 +14,7 @@ import { POST as toewijzingenRoute } from '@/app/api/federatie/toewijzingen/rout
 import { POST as beschikbaarRoute } from '@/app/api/scheidsrechter/beschikbaarheid/route'
 import { POST as wedstrijdRoute } from '@/app/api/scheidsrechter/wedstrijd/[matchId]/route'
 import { dateStrBE, shiftDateStr, zaterdagVan } from '@/lib/datetime'
-import { akkoordHerinneringen, isAkkoord, portaal } from '@/lib/sr-aanduiding'
+import { akkoordHerinneringen, isAkkoord, portaal, srDoen } from '@/lib/sr-aanduiding'
 import config from '@/payload.config'
 
 let payload: Payload
@@ -135,6 +135,8 @@ describe('een aanduiding van begin tot eind', () => {
     await akkoordHerinneringen(payload, nu)
     await akkoordHerinneringen(payload, nu)
     expect(await meldingen('cis', 'Fluit je deze wedstrijd?')).toHaveLength(1)
+    const na = new Date(await datum(id.m1)).getTime() + 60_000
+    for (const actie of ['akkoord', 'kanniet'] as const) expect(await srDoen(payload, wie.users.cis as { id: number }, id.m1, { actie }, na)).toMatchObject({ ok: false, status: 409 })
     await payload.update({ collection: 'matches', id: id.m1, data: { status: 'live' }, overrideAccess: true })
     expect((await doe('cis', id.m1, { action: 'release' })).status).toBe(409)
   })
