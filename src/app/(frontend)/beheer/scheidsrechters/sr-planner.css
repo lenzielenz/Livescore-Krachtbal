@@ -168,7 +168,9 @@ body:has(.srp-bewaar) .toaster { bottom: calc(92px + env(safe-area-inset-bottom)
   .srp-cel { min-width: 34px; }
   .srp-ref { max-width: 100px; padding: 7px 8px; }
   .srp-bewaar { width: calc(100vw - 24px); }
-  .srp-bewaar .primair { flex: 1; padding: 0 10px; }
+  .srp-bewaar { justify-content: space-between; padding-left: 13px; gap: 8px; }
+  .srp-bewaar .srp-knop { padding: 0 11px; font-size: 0.84rem; }
+  .srp-bewaar > span { white-space: nowrap; }
 }
 @media (min-width: 1100px) {
   .srp-werkvlak.open { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }

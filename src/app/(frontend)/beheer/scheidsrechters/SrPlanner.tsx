@@ -191,7 +191,7 @@ export function SrPlanner({ data }: { data: SrData }) {
             Wissen
           </button>
           <button type="button" className="srp-knop primair" disabled={bezig} onClick={bewaar}>
-            {bezig ? 'Bewaren…' : 'Bewaren en verwittigen'}
+            {bezig ? 'Bewaren…' : 'Bewaar en verwittig'}
           </button>
         </div>
       )}
