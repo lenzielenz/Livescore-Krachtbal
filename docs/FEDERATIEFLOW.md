@@ -70,6 +70,18 @@ Enter zet er een kaart op; slepen, of op een gsm de kaart aantikken en de kolom 
 en wie het doet (die krijgt een melding). Kolommen zelf te kiezen. Code: `src/lib/borden.ts`. De aanvragen van de
 federatie houden hun eigen bord (`/federatie/aanvragen`).
 
+**Berichten** (`/berichten`, 💬 bovenaan). Gesprekken die er vanzelf zijn: je ploeg (spelers, coaches en de ouders van
+minderjarigen), je club, de staf, alle clubs, de scheidsrechters, de federatie en *Iedereen* (enkel de federatie
+schrijft). Daarnaast rechtstreeks naar één persoon, een eigen groep, of naar de begeleiding van een andere ploeg (de
+volgende tegenstander staat klaar). Een groen bolletje toont wie online is; met het oogje maak je jezelf onzichtbaar.
+Wie bij een gesprek hoort, volgt uit de rechten van dat moment. Niemand leest mee in een gesprek waar hij niet bij
+hoort, ook de beheerder niet; een bericht melden stuurt de tekst naar de federatie.
+
+**Kinderen**: een minderjarige zit nooit alleen in een persoonlijk gesprek of eigen groep. Zijn ouder zit er altijd
+bij; heeft hij hier geen ouder, dan kan het enkel via het ploeggesprek. Buiten zijn club vindt niemand hem. Losse
+supporters zonder club, ploeg of functie hebben geen berichten. Regels: `src/lib/berichten.ts`. Live via de gedeelde
+SSE-laag (`/api/berichten/stream`): die zegt enkel dát er iets veranderde.
+
 ## 3. Spelers registreren — club, dan federatie
 
 **Aan de balie** (`/club/nieuwe-leden`): het korte formulier *Nieuwe speler* (naam, geboortedatum, geslacht, ploeg,

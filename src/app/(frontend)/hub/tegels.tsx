@@ -15,6 +15,7 @@ import {
 } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
 import { appVoorId, grootteTekst } from '@/lib/app-downloads'
+import { overzicht } from '@/lib/berichten'
 import { laadBord } from '@/lib/borden'
 import { clubTaken } from '@/lib/club-taken'
 import { formatDateBE } from '@/lib/datetime'
@@ -552,12 +553,41 @@ async function bord({ payload, me }: Ctx, id: number) {
   ) : null
 }
 
+async function berichten({ payload, me }: Ctx) {
+  const lijst = (await overzicht(payload, me as { id?: unknown })).filter((g) => g.laatste)
+  const nieuw = lijst.filter((g) => g.nieuw).length
+  return (
+    <section className="db-kaart">
+      <h2>
+        <FedIcon naam="berichten" /> Berichten {nieuw > 0 && <b>{nieuw} nieuw</b>}
+      </h2>
+      {lijst.slice(0, 4).map((g) => (
+        <Link key={g.sleutel} href={`/berichten?g=${encodeURIComponent(g.sleutel)}`} className="db-rij">
+          <span>
+            {g.titel}
+            <small>
+              {g.laatste!.wie}: {g.laatste!.tekst}
+            </small>
+          </span>
+          {g.nieuw && <b className="oranje">●</b>}
+        </Link>
+      ))}
+      {!lijst.length && (
+        <Link href="/berichten" className="db-rij">
+          Schrijf je ploeg of je club
+        </Link>
+      )}
+    </section>
+  )
+}
+
 const LIVE: Record<string, (c: Ctx) => Promise<ReactNode>> = {
   kom: komJe,
   vervoer,
   lidgeld,
   coach,
   fluiten,
+  berichten,
   'doen-club': doenClub,
   'doen-federatie': doenFederatie,
   aanvragen,

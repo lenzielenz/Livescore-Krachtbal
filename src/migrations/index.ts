@@ -164,6 +164,7 @@ import * as migration_20261225_110000_samen_regelen from './20261225_110000_same
 import * as migration_20261225_130000_club_velden from './20261225_130000_club_velden';
 import * as migration_20261225_150000_sr_akkoord from './20261225_150000_sr_akkoord';
 import * as migration_20261225_170000_dashboard from './20261225_170000_dashboard';
+import * as migration_20261225_190000_berichten from './20261225_190000_berichten';
 
 export const migrations = [
   {
@@ -990,5 +991,10 @@ export const migrations = [
     up: migration_20261225_170000_dashboard.up,
     down: migration_20261225_170000_dashboard.down,
     name: '20261225_170000_dashboard',
+  },
+  {
+    up: migration_20261225_190000_berichten.up,
+    down: migration_20261225_190000_berichten.down,
+    name: '20261225_190000_berichten',
   },
 ];

@@ -10,6 +10,7 @@ import type { BlokSleutel } from '@/lib/platform-nav'
 import { uitloggen, zetKijkmodus } from '@/lib/sessie-client'
 import { KijkmodusBalk } from '@/components/KijkmodusBalk'
 import { Bel } from './Bel'
+import { ChatKnop } from './ChatKnop'
 import { FedPalette } from './FedPalette'
 import { FedShellProvider } from './context'
 import { FedIcon } from './FedIcon'
@@ -267,6 +268,7 @@ function ShellBinnen({ groepen, blokken, naam, rolLabel, takenUrls, children }: 
                 <span className="fs-open-taken-tekst">open</span>
               </Link>
             )}
+            <ChatKnop />
             <Bel />
 
             <details ref={gebruikersmenu} className="fs-gebruiker">

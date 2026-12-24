@@ -97,6 +97,10 @@ export interface Config {
     'club-materiaal': ClubMateriaal;
     borden: Borden;
     'bord-kaarten': BordKaarten;
+    chats: Chat;
+    'chat-leden': ChatLeden;
+    'chat-berichten': ChatBerichten;
+    'chat-aanwezig': ChatAanwezig;
     'club-lidgeld': ClubLidgeld;
     'lid-aanvragen': LidAanvragen;
     lidgelden: Lidgelden;
@@ -188,6 +192,10 @@ export interface Config {
     'club-materiaal': ClubMateriaalSelect<false> | ClubMateriaalSelect<true>;
     borden: BordenSelect<false> | BordenSelect<true>;
     'bord-kaarten': BordKaartenSelect<false> | BordKaartenSelect<true>;
+    chats: ChatsSelect<false> | ChatsSelect<true>;
+    'chat-leden': ChatLedenSelect<false> | ChatLedenSelect<true>;
+    'chat-berichten': ChatBerichtenSelect<false> | ChatBerichtenSelect<true>;
+    'chat-aanwezig': ChatAanwezigSelect<false> | ChatAanwezigSelect<true>;
     'club-lidgeld': ClubLidgeldSelect<false> | ClubLidgeldSelect<true>;
     'lid-aanvragen': LidAanvragenSelect<false> | LidAanvragenSelect<true>;
     lidgelden: LidgeldenSelect<false> | LidgeldenSelect<true>;
@@ -1922,6 +1930,61 @@ export interface BordKaarten {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chats".
+ */
+export interface Chat {
+  id: number;
+  sleutel: string;
+  naam?: string | null;
+  ploegA?: number | null;
+  ploegB?: number | null;
+  laatste?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-leden".
+ */
+export interface ChatLeden {
+  id: number;
+  chat: number | Chat;
+  user: number | User;
+  sleutel: string;
+  lid?: boolean | null;
+  gelezen?: number | null;
+  gedempt?: boolean | null;
+  blok?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-berichten".
+ */
+export interface ChatBerichten {
+  id: number;
+  chat: number | Chat;
+  user?: (number | null) | User;
+  tekst?: string | null;
+  weg?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-aanwezig".
+ */
+export interface ChatAanwezig {
+  id: number;
+  user: number | User;
+  op: string;
+  stil?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "club-lidgeld".
  */
 export interface ClubLidgeld {
@@ -3599,6 +3662,22 @@ export interface PayloadLockedDocument {
         value: number | BordKaarten;
       } | null)
     | ({
+        relationTo: 'chats';
+        value: number | Chat;
+      } | null)
+    | ({
+        relationTo: 'chat-leden';
+        value: number | ChatLeden;
+      } | null)
+    | ({
+        relationTo: 'chat-berichten';
+        value: number | ChatBerichten;
+      } | null)
+    | ({
+        relationTo: 'chat-aanwezig';
+        value: number | ChatAanwezig;
+      } | null)
+    | ({
         relationTo: 'club-lidgeld';
         value: number | ClubLidgeld;
       } | null)
@@ -4474,6 +4553,57 @@ export interface BordKaartenSelect<T extends boolean = true> {
   wie?: T;
   tegen?: T;
   kleur?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chats_select".
+ */
+export interface ChatsSelect<T extends boolean = true> {
+  sleutel?: T;
+  naam?: T;
+  ploegA?: T;
+  ploegB?: T;
+  laatste?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-leden_select".
+ */
+export interface ChatLedenSelect<T extends boolean = true> {
+  chat?: T;
+  user?: T;
+  sleutel?: T;
+  lid?: T;
+  gelezen?: T;
+  gedempt?: T;
+  blok?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-berichten_select".
+ */
+export interface ChatBerichtenSelect<T extends boolean = true> {
+  chat?: T;
+  user?: T;
+  tekst?: T;
+  weg?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-aanwezig_select".
+ */
+export interface ChatAanwezigSelect<T extends boolean = true> {
+  user?: T;
+  op?: T;
+  stil?: T;
   updatedAt?: T;
   createdAt?: T;
 }

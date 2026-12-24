@@ -86,7 +86,7 @@ describe('platform: het menu', () => {
 
   it('elke snelkoppeling op de startpagina bestaat ook in het menu', () => {
     const tel = Object.fromEntries(platformBlokken(alles).map((b) => [b.key, snelItems(b).length]))
-    expect(tel).toEqual({ jij: 3, scheidsrechter: 4, club: 4, federatie: 4 })
+    expect(tel).toEqual({ jij: 4, scheidsrechter: 4, club: 4, federatie: 4 })
   })
 
   it('de federatie met een eigen club ziet geen schermen die enkel voor de staf opengaan', () => {

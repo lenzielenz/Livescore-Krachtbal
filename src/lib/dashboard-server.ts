@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import { hasRole, userClubId } from './access'
+import { hoortErbij } from './berichten'
 import { bordSoorten, mijnBorden } from './borden'
 import { catalogus, type TegelKeuze } from './dashboard'
 import type { PlatformBlok } from './platform-nav'
@@ -14,6 +15,7 @@ export async function mijnCatalogus(payload: Payload, user: unknown, blokken: Pl
       ingelogd: user != null,
       speelt: eigenSpelers(user).length > 0,
       clubstaf: hasRole(user as never, 'club-beheerder', 'club-medewerker') && userClubId(user as never) != null,
+      berichten: hoortErbij(user),
       borden,
     }),
     soorten: bordSoorten(user),

@@ -24,6 +24,7 @@ import {
   KeyRound,
   LayoutDashboard,
   type LucideIcon,
+  MessagesSquare,
   Monitor,
   PenLine,
   QrCode,
@@ -51,6 +52,7 @@ import type { FedIcon as FedIconNaam } from '@/lib/federatie-nav'
 const ICONEN: Record<FedIconNaam, LucideIcon> = {
   dashboard: LayoutDashboard,
   bord: SquareKanban,
+  berichten: MessagesSquare,
   kalender: CalendarDays,
   inschrijvingen: ClipboardPen,
   planner: CalendarRange,

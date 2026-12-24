@@ -36,13 +36,13 @@ const ALGEMEEN: [string, string, FedIcon, string][] = [
 ]
 const ALGEMEEN_START = new Set(['kantine', 'pronostiek', 'weekendplan', 'wrapped', 'ideeenbus', 'uitleg'])
 
-export type Wie = { speelt: boolean; ingelogd: boolean; clubstaf: boolean; borden: { id: number; naam: string }[] }
+export type Wie = { speelt: boolean; ingelogd: boolean; clubstaf: boolean; berichten?: boolean; borden: { id: number; naam: string }[] }
 
 /** Alles waaruit deze gebruiker kan kiezen, in de volgorde van de standaard. */
 export function catalogus(blokken: PlatformBlok[], w: Wie): TegelKeuze[] {
   const heeft = (k: string) => blokken.some((b) => b.key === k)
   const uit: TegelKeuze[] = []
-  const live = (aan: boolean, k: string, titel: string, icoon: FedIcon, g: Maat = 'l', standaard = true) => {
+  const live = (aan: boolean | undefined, k: string, titel: string, icoon: FedIcon, g: Maat = 'l', standaard = true) => {
     if (aan) uit.push({ k, titel, icoon, groep: 'Live', maten: ['m', 'l'], g, standaard })
   }
   live(w.speelt, 'kom', 'Kom je?', 'aanwezigheid')
@@ -59,6 +59,7 @@ export function catalogus(blokken: PlatformBlok[], w: Wie): TegelKeuze[] {
   blok('federatie')
   blok('taken')
   live(heeft('federatie'), 'aanvragen', 'Aanvragen', 'bord')
+  live(w.berichten, 'berichten', 'Berichten', 'berichten', 'm')
   for (const b of w.borden) uit.push({ k: `bord-${b.id}`, titel: b.naam, icoon: 'bord', groep: 'Borden', maten: ['m', 'l'], g: 'l', standaard: false })
   live(w.speelt, 'vervoer', 'Vervoer & taken', 'uitleningen')
   live(w.speelt, 'lidgeld', 'Lidgeld', 'geld')

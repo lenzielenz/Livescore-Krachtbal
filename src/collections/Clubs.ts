@@ -63,6 +63,7 @@ export const Clubs: CollectionConfig = {
           .catch(() => ({ docs: [] as { id: number }[] }))
         const teamIds = teamsRes.docs.map((t) => (t as { id: number }).id)
         // Wachtende aanvragen bevatten gegevens van minderjarigen: die blijven nooit achter zonder club.
+        await payload.delete({ collection: 'chats', where: { sleutel: { in: [`club:${id}`, `staf:${id}`] } }, overrideAccess: true, req })
         await payload.delete({ collection: 'borden', where: { club: { equals: id } }, overrideAccess: true, req })
         await payload.delete({ collection: 'lid-aanvragen', where: { club: { equals: id } }, overrideAccess: true, req })
 

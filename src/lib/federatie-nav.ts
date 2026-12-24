@@ -11,6 +11,7 @@ import { verborgenInDemo } from './omgeving'
 export type FedIcon =
   | 'dashboard'
   | 'bord'
+  | 'berichten'
   | 'kalender'
   | 'inschrijvingen'
   | 'planner'
