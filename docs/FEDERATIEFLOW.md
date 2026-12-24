@@ -559,3 +559,16 @@ Details en aannames: [REGELS-CONFORMITEIT.md §6](REGELS-CONFORMITEIT.md).
 - Verandert de club het adres, dan ziet de vorige ouder het dossier niet meer. Een ouder kan zichzelf
   niet aan een kind koppelen: enkel de club (via het adres) of de federatie (`Users.kinderen`).
 - Code: `src/lib/ouders.ts`, `src/lib/medische-kaart.ts` (`keuringInvoeren`), `/api/medische-kaart/keuring`.
+
+## Online inschrijven en lidgeld van de club
+
+- **Lid worden** (`/inschrijven/[club]`, publiek, enkel als de club het openzet): maakt een aanvraag. De clubstaf
+  kiest op `/club/nieuwe-leden` een ploeg en keurt goed; pas dan bestaat het lid, krijgt de ouder een login en
+  staat het lidgeld klaar. Een behandelde of geweigerde aanvraag wordt gewist.
+- **Lidgeld** (`/club/lidgeld`, clubstaf): tarief per leeftijd, 1 tot 6 maandelijkse schijven, de eigen rekening
+  van de club. Zonder geboortedatum telt de categorie van de ploeg. Of iemand betaald heeft, wordt altijd berekend
+  uit de betalingen (`src/lib/lidgeld.ts`), nooit opgeslagen.
+- **Betalen**: lid of ouder ziet op `/hub` het bedrag met betaal-QR en gestructureerde mededeling. Een
+  bankafschrift (CSV) boekt op die mededeling, nooit dubbel. Cash of een overschrijving boekt de staf zelf.
+- **Herinneren**: één keer per schijf na de vervaldag (dagelijkse cron), of met de knop.
+- De federatie ziet het lidgeld van een club niet. Dit staat los van de facturen van de federatie aan de clubs.

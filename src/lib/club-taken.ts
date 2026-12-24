@@ -53,7 +53,7 @@ export const aanTeVullen = (toon: LidToon) => toon === 'todo' || toon === 'fout'
 /** De open taken van de club, enkel wat de club zelf moet doen. Taken zonder werk vallen weg. */
 export async function clubTaken(payload: Payload, clubId: number | string): Promise<ClubTaak[]> {
   const teams = await payload.find({ collection: 'teams', where: { and: [{ club: { equals: clubId } }, competitionWhere()] }, depth: 0, limit: 200, pagination: false, overrideAccess: true })
-  const [toon, blessures, boetes, facturen] = await Promise.all([
+  const [toon, blessures, boetes, facturen, aanvragen] = await Promise.all([
     ledenToonPerPloeg(
       payload,
       teams.docs.map((t) => t.id),
@@ -61,6 +61,7 @@ export async function clubTaken(payload: Payload, clubId: number | string): Prom
     payload.count({ collection: 'accidents', where: { and: [{ club: { equals: clubId } }, { status: { equals: 'gemeld' } }] }, overrideAccess: true }).catch(() => ({ totalDocs: 0 })),
     payload.count({ collection: 'boetes', where: { and: [{ club: { equals: clubId } }, { status: { equals: 'opgelegd' } }] }, overrideAccess: true }).catch(() => ({ totalDocs: 0 })),
     facturenLijst(payload, { and: [{ club: { equals: clubId } }, { status: { equals: 'verstuurd' } }] }).catch(() => []),
+    payload.count({ collection: 'lid-aanvragen', where: { club: { equals: clubId } }, overrideAccess: true }).catch(() => ({ totalDocs: 0 })),
   ])
   const open = facturen.filter((f) => f.beeld.open > 0)
   const vervallen = open.filter((f) => f.beeld.stand === 'vervallen').length
@@ -68,6 +69,7 @@ export async function clubTaken(payload: Payload, clubId: number | string): Prom
 
   const taken: ClubTaak[] = [
     { sleutel: 'leden', href: '/club/leden', aantal: leden, dringend: 'oranje' },
+    { sleutel: 'nieuwe-leden', href: '/club/nieuwe-leden', aantal: aanvragen.totalDocs, dringend: 'oranje' },
     { sleutel: 'blessures', href: '/ongevallen', aantal: blessures.totalDocs, dringend: 'oranje' },
     { sleutel: 'boetes', href: '/club/boetes', aantal: boetes.totalDocs, dringend: 'rood' },
     { sleutel: 'facturen', href: '/club/facturen', aantal: open.length, dringend: vervallen ? 'rood' : 'oranje' },

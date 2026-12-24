@@ -62,6 +62,8 @@ export const Clubs: CollectionConfig = {
           .find({ collection: 'teams', where: { club: { equals: id } }, depth: 0, limit: 1000 })
           .catch(() => ({ docs: [] as { id: number }[] }))
         const teamIds = teamsRes.docs.map((t) => (t as { id: number }).id)
+        // Wachtende aanvragen bevatten gegevens van minderjarigen: die blijven nooit achter zonder club.
+        await payload.delete({ collection: 'lid-aanvragen', where: { club: { equals: id } }, overrideAccess: true, req })
 
         if (teamIds.length) {
           const matchesRes = await payload

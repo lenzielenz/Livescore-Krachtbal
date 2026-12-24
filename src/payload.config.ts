@@ -27,6 +27,7 @@ import { Verplaatsingsaanvragen } from './collections/Verplaatsingsaanvragen'
 import { Dossiers } from './collections/Dossiers'
 import { Klachten } from './collections/Klachten'
 import { RapportBijlagen, SrRapporten } from './collections/SrRapporten'
+import { ClubLidgeld, LidAanvragen, Lidgelden, LidgeldBetalingen } from './collections/Lidgeld'
 import { MatchKomt } from './collections/MatchKomt'
 import { SrBeschikbaarheid } from './collections/SrBeschikbaarheid'
 import { SrProfielen } from './collections/SrProfielen'
@@ -161,6 +162,10 @@ export default buildConfig({
     RapportBijlagen,
     Uitleningen,
     MatchKomt,
+    ClubLidgeld,
+    LidAanvragen,
+    Lidgelden,
+    LidgeldBetalingen,
     SrProfielen,
     SrBeschikbaarheid,
     Dossiers,

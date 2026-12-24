@@ -1,0 +1,95 @@
+'use client'
+
+import { Check, Link2, X } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { useState, useSyncExternalStore } from 'react'
+
+import { QrCode } from '@/components/QrCode'
+import { toast } from '@/components/Toaster'
+import { formatDateBE } from '@/lib/datetime'
+import type { Aanvraag } from '@/lib/lid-aanvraag'
+import { post } from '@/lib/post'
+
+type Rij = Aanvraag & { categorie: string }
+type Ploeg = { id: number; naam: string; categorie: string }
+
+export function NieuweLeden({ clubId, open, ploegen, aanvragen }: { clubId: number; open: boolean; ploegen: Ploeg[]; aanvragen: Rij[] }) {
+  const router = useRouter()
+  const basis = useSyncExternalStore(() => () => {}, () => window.location.origin, () => '')
+  const link = `${basis}/inschrijven/${clubId}`
+  const [keuze, setKeuze] = useState<Record<number, string>>({})
+  const [bezig, setBezig] = useState<number | null>(null)
+  const [weiger, setWeiger] = useState<number | null>(null)
+
+  const deel = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: 'Lid worden', url: link })
+      else {
+        await navigator.clipboard.writeText(link)
+        toast('success', 'Link gekopieerd')
+      }
+    } catch (err) {
+      if ((err as Error).name !== 'AbortError') toast('error', 'Kopiëren lukte niet')
+    }
+  }
+  const beslis = async (a: Rij, teamId: number | null) => {
+    setBezig(a.id)
+    try {
+      const r = await post<{ lidgeld?: boolean }>('/api/club/aanvragen', { id: a.id, teamId })
+      toast('success', teamId == null ? 'Geweigerd' : r.lidgeld ? `${a.voornaam} is lid, lidgeld staat klaar` : `${a.voornaam} is lid`)
+      router.refresh()
+    } catch (err) {
+      toast('error', (err as Error).message)
+    } finally {
+      setBezig(null)
+      setWeiger(null)
+    }
+  }
+
+  return (
+    <div className="lg">
+      {open ? (
+        <section className="lg-deel">
+          {basis && <QrCode value={link} size={120} />}
+          <div>
+            <code>{link.replace(/^https?:\/\//, '')}</code>
+            <button type="button" className="lg-knop hoofd" onClick={deel}><Link2 size={18} aria-hidden /> Deel link</button>
+          </div>
+        </section>
+      ) : (
+        <p className="lg-let">Online inschrijven staat uit. <a href="/club/lidgeld#instellingen">Zet aan</a></p>
+      )}
+      {!aanvragen.length && <p className="empty">Geen aanvragen.</p>}
+      <ul className="lg-lijst">
+        {aanvragen.map((a) => {
+          const passend = ploegen.filter((p) => p.categorie === a.categorie)
+          const gekozen = keuze[a.id] ?? (passend.length === 1 || (a.soortLid === 'lid' && ploegen.length) ? String((passend[0] ?? ploegen[0]).id) : '')
+          return (
+            <li key={a.id} className="lg-kaart">
+              <div className="lg-aanvraag">
+                <h2>{a.voornaam} {a.achternaam} <span className="lg-tag">{a.soortLid === 'lid' ? 'speelt niet' : a.categorie}</span></h2>
+                <p>{formatDateBE(a.birthDate)} · {a.geslacht.toUpperCase()} · {a.adres}</p>
+                <p><a href={`tel:${a.telefoon.replace(/[^\d+]/g, '')}`}>{a.telefoon}</a> · <a href={`mailto:${a.ouderEmail || a.email}`}>{a.ouderEmail || a.email}</a></p>
+              </div>
+              {weiger === a.id ? (
+                <div className="lg-acties">
+                  <button type="button" className="lg-knop nee" disabled={bezig === a.id} onClick={() => beslis(a, null)}>Weiger en wis</button>
+                  <button type="button" className="lg-knop" onClick={() => setWeiger(null)}>Terug</button>
+                </div>
+              ) : (
+                <div className="lg-acties">
+                  <select aria-label={`Ploeg voor ${a.voornaam}`} value={gekozen} onChange={(e) => setKeuze((k) => ({ ...k, [a.id]: e.target.value }))}>
+                    <option value="">Ploeg…</option>
+                    {ploegen.map((p) => <option key={p.id} value={p.id}>{p.naam}</option>)}
+                  </select>
+                  <button type="button" className="lg-knop ja" aria-label={`${a.voornaam} goedkeuren`} disabled={!gekozen || bezig === a.id} onClick={() => beslis(a, Number(gekozen))}><Check size={20} strokeWidth={3} aria-hidden /></button>
+                  <button type="button" className="lg-knop nee" aria-label={`${a.voornaam} weigeren`} disabled={bezig === a.id} onClick={() => setWeiger(a.id)}><X size={20} strokeWidth={3} aria-hidden /></button>
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}

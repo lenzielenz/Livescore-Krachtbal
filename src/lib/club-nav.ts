@@ -56,6 +56,7 @@ export const CLUB_NAV: ClubNavGroup[] = [
     titel: 'Leden & ploegen',
     items: [
       { key: 'leden', label: 'Leden', hint: 'Wie mag spelen: registratie, medische keuring, ledenfiche en export', href: '/club/leden', icon: 'leden', staf: true, zoek: ['spelers', 'registratie', 'keuring', 'medisch', 'attest', 'ledenfiche', 'export', 'ouders'], ook: ['/lid'] },
+      { key: 'nieuwe-leden', label: 'Nieuwe leden', hint: 'Online inschrijven: de link delen en aanvragen goedkeuren', href: '/club/nieuwe-leden', icon: 'qr', staf: true, zoek: ['inschrijven', 'aanvraag', 'lid worden', 'qr'] },
       { key: 'lid-toevoegen', label: 'Lid toevoegen', hint: 'Een nieuwe speler of een gewoon lid inschrijven bij een ploeg', href: '/beheer/spelers', icon: 'lidToevoegen', staf: true, zoek: ['speler toevoegen', 'nieuw lid', 'aansluiten'] },
       { key: 'ploegen', label: 'Ploegen', hint: 'Het ledenbestand per ploeg: wie mag spelen, wie wacht, wat aan te vullen is', href: '/club?tab=leden', icon: 'ploegen', staf: true, zoek: ['ploeg', 'team', 'ledenbestand'] },
       { key: 'staf', label: 'Coaches & trainers', hint: 'Wie welke rol en functie heeft: beheerder, medewerker, coach, trainer, tafel', href: '/beheer/club-team', icon: 'staf', beheerder: true, zoek: ['coach', 'trainer', 'jeugdverantwoordelijke', 'medewerker', 'rollen', 'functies', 'tafel', 'aantekenaar', 'uitnodigen'] },
@@ -79,7 +80,8 @@ export const CLUB_NAV: ClubNavGroup[] = [
     titel: 'Geld',
     items: [
       { key: 'geld', label: 'Wat open staat', hint: 'Te betalen facturen en open boetes in één oogopslag', href: '/club?tab=geld', icon: 'geld', staf: true, zoek: ['betalen', 'open', 'saldo'] },
-      { key: 'facturen', label: 'Facturen', hint: 'Facturen van de federatie: betaal-QR, mededeling, PDF en e-factuur', href: '/club/facturen', icon: 'facturen', staf: true, zoek: ['factuur', 'betaling', 'qr', 'mededeling', 'lidgeld', 'aansluiting', 'peppol'] },
+      { key: 'lidgeld', label: 'Lidgeld', hint: 'Wie betaalde, wie nog niet; tarieven en schijven', href: '/club/lidgeld', icon: 'boetes', staf: true, zoek: ['betaling', 'tarief', 'schijven', 'bankafschrift', 'cash'] },
+      { key: 'facturen', label: 'Facturen', hint: 'Facturen van de federatie: betaal-QR, mededeling, PDF en e-factuur', href: '/club/facturen', icon: 'facturen', staf: true, zoek: ['factuur', 'betaling', 'qr', 'mededeling', 'aansluiting', 'peppol'] },
       { key: 'boetes', label: 'Boetes & SR-kosten', hint: 'Opgelegde boetes en scheidsrechterskosten: betalen of betwisten', href: '/club/boetes', icon: 'boetes', staf: true, zoek: ['boete', 'scheidsrechterskosten', 'betwisten', 'forfait'] },
     ],
   },

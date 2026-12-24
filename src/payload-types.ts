@@ -89,6 +89,10 @@ export interface Config {
     'rapport-bijlagen': RapportBijlagen;
     uitleningen: Uitleningen;
     'match-komt': MatchKomt;
+    'club-lidgeld': ClubLidgeld;
+    'lid-aanvragen': LidAanvragen;
+    lidgelden: Lidgelden;
+    'lidgeld-betalingen': LidgeldBetalingen;
     'sr-profielen': SrProfielen;
     'sr-beschikbaarheid': SrBeschikbaarheid;
     dossiers: Dossier;
@@ -168,6 +172,10 @@ export interface Config {
     'rapport-bijlagen': RapportBijlagenSelect<false> | RapportBijlagenSelect<true>;
     uitleningen: UitleningenSelect<false> | UitleningenSelect<true>;
     'match-komt': MatchKomtSelect<false> | MatchKomtSelect<true>;
+    'club-lidgeld': ClubLidgeldSelect<false> | ClubLidgeldSelect<true>;
+    'lid-aanvragen': LidAanvragenSelect<false> | LidAanvragenSelect<true>;
+    lidgelden: LidgeldenSelect<false> | LidgeldenSelect<true>;
+    'lidgeld-betalingen': LidgeldBetalingenSelect<false> | LidgeldBetalingenSelect<true>;
     'sr-profielen': SrProfielenSelect<false> | SrProfielenSelect<true>;
     'sr-beschikbaarheid': SrBeschikbaarheidSelect<false> | SrBeschikbaarheidSelect<true>;
     dossiers: DossiersSelect<false> | DossiersSelect<true>;
@@ -1732,6 +1740,92 @@ export interface MatchKomt {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "club-lidgeld".
+ */
+export interface ClubLidgeld {
+  id: number;
+  club?: (number | null) | Club;
+  open?: boolean | null;
+  rekeninghouder?: string | null;
+  iban?: string | null;
+  tarieven?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  schijven?: number | null;
+  binnenDagen?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lid-aanvragen".
+ */
+export interface LidAanvragen {
+  id: number;
+  club?: (number | null) | Club;
+  soortLid?: ('speler' | 'lid') | null;
+  voornaam: string;
+  achternaam: string;
+  birthDate: string;
+  geslacht: 'm' | 'v';
+  email?: string | null;
+  ouderEmail?: string | null;
+  telefoon?: string | null;
+  straat?: string | null;
+  postcode?: string | null;
+  gemeente?: string | null;
+  toestemmingFoto?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lidgelden".
+ */
+export interface Lidgelden {
+  id: number;
+  club?: (number | null) | Club;
+  player?: (number | null) | Player;
+  naam: string;
+  seizoen: string;
+  soort?: string | null;
+  schijven:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  kwijt?: boolean | null;
+  sleutel: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lidgeld-betalingen".
+ */
+export interface LidgeldBetalingen {
+  id: number;
+  lidgeld: number | Lidgelden;
+  bedrag: number;
+  datum: string;
+  bron: 'cash' | 'overschrijving' | 'bank';
+  sleutel?: string | null;
+  door?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Bewerken gaat het vlotst via Scheidsrechters verdelen (/beheer/scheidsrechters).
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3290,6 +3384,22 @@ export interface PayloadLockedDocument {
         value: number | MatchKomt;
       } | null)
     | ({
+        relationTo: 'club-lidgeld';
+        value: number | ClubLidgeld;
+      } | null)
+    | ({
+        relationTo: 'lid-aanvragen';
+        value: number | LidAanvragen;
+      } | null)
+    | ({
+        relationTo: 'lidgelden';
+        value: number | Lidgelden;
+      } | null)
+    | ({
+        relationTo: 'lidgeld-betalingen';
+        value: number | LidgeldBetalingen;
+      } | null)
+    | ({
         relationTo: 'sr-profielen';
         value: number | SrProfielen;
       } | null)
@@ -4041,6 +4151,72 @@ export interface MatchKomtSelect<T extends boolean = true> {
   player?: T;
   sleutel?: T;
   antwoord?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "club-lidgeld_select".
+ */
+export interface ClubLidgeldSelect<T extends boolean = true> {
+  club?: T;
+  open?: T;
+  rekeninghouder?: T;
+  iban?: T;
+  tarieven?: T;
+  schijven?: T;
+  binnenDagen?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lid-aanvragen_select".
+ */
+export interface LidAanvragenSelect<T extends boolean = true> {
+  club?: T;
+  soortLid?: T;
+  voornaam?: T;
+  achternaam?: T;
+  birthDate?: T;
+  geslacht?: T;
+  email?: T;
+  ouderEmail?: T;
+  telefoon?: T;
+  straat?: T;
+  postcode?: T;
+  gemeente?: T;
+  toestemmingFoto?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lidgelden_select".
+ */
+export interface LidgeldenSelect<T extends boolean = true> {
+  club?: T;
+  player?: T;
+  naam?: T;
+  seizoen?: T;
+  soort?: T;
+  schijven?: T;
+  kwijt?: T;
+  sleutel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lidgeld-betalingen_select".
+ */
+export interface LidgeldBetalingenSelect<T extends boolean = true> {
+  lidgeld?: T;
+  bedrag?: T;
+  datum?: T;
+  bron?: T;
+  sleutel?: T;
+  door?: T;
   updatedAt?: T;
   createdAt?: T;
 }
