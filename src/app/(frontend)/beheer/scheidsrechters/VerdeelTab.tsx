@@ -1,6 +1,6 @@
 'use client'
 
-import { MapPin, Sparkles, TriangleAlert } from 'lucide-react'
+import { Sparkles, TriangleAlert } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { toast } from '@/components/Toaster'
@@ -36,6 +36,7 @@ export function VerdeelTab({
 }) {
   const [open, setOpen] = useState<number | null>(null)
   const [enkelAandacht, setEnkelAandacht] = useState(false)
+  // Eerst wie 'kan' doorgaf; blijven er gaten, dan neemt de volgende tik ook wie nog niets invulde.
   const [ookOnbekend, setOokOnbekend] = useState(false)
 
   const dagen = useMemo(() => new Set(weekend.dagen.map((d) => d.dag)), [weekend])
@@ -70,8 +71,9 @@ export function VerdeelTab({
     })
     onKies(nieuw)
     const rest = leeg - nieuw.size
-    if (!nieuw.size) toast('info', ookOnbekend ? 'Niemand meer vrij voor de lege plaatsen.' : 'Niemand gaf door dat hij kan. Neem eventueel mee wie nog niets invulde.')
-    else toast('success', `${nieuw.size} voorgesteld${rest ? `, ${rest} blijven leeg` : ''}. Kijk na en bewaar.`)
+    if (rest > 0) setOokOnbekend(true)
+    if (!nieuw.size) toast('info', 'Niemand meer vrij.')
+    else toast('success', `${nieuw.size} ingevuld${rest ? `, ${rest} leeg` : ''}`)
   }
 
   const kies = (w: SrWedstrijd, id: number | null) => {
@@ -89,21 +91,17 @@ export function VerdeelTab({
   return (
     <>
       <div className="srp-balk">
-        <button type="button" className="srp-knop primair" disabled={leeg === 0} onClick={vul}>
-          <Sparkles size={16} aria-hidden /> Vul automatisch
+        <button type="button" className="srp-knop primair" disabled={leeg === 0} onClick={vul} title={ookOnbekend ? 'Ook wie nog niets invulde' : 'Met wie doorgaf dat het past'}>
+          <Sparkles size={16} aria-hidden /> {ookOnbekend && leeg ? 'Vul de rest' : 'Vul in'}
         </button>
-        <label className="srp-vink">
-          <input type="checkbox" checked={ookOnbekend} onChange={(e) => setOokOnbekend(e.target.checked)} />
-          ook wie nog niets invulde
-        </label>
         <button type="button" className={`srp-knop filter${enkelAandacht ? ' aan' : ''}`} aria-pressed={enkelAandacht} onClick={() => setEnkelAandacht((v) => !v)}>
-          Vraagt aandacht ({nAandacht})
+          <TriangleAlert size={16} aria-hidden /> {nAandacht}<span className="srp-verborgen"> vragen aandacht</span>
         </button>
       </div>
 
       <div className={`srp-werkvlak${gekozen ? ' open' : ''}`}>
         <div className="srp-dagen">
-          {enkelAandacht && nAandacht === 0 && <p className="empty">✓ Alles is verdeeld en klopt.</p>}
+          {enkelAandacht && nAandacht === 0 && <p className="empty">✓ Alles in orde</p>}
           {weekend.dagen.map((d) => {
             const vandaag = lijst.filter((w) => w.dag === d.dag && (!enkelAandacht || aandacht(w)))
             if (!vandaag.length) return null
@@ -135,12 +133,6 @@ export function VerdeelTab({
                                 </strong>
                                 <small>
                                   {w.reeksNaam}
-                                  {w.terrein && (
-                                    <>
-                                      {' · '}
-                                      <MapPin size={11} aria-hidden /> {w.terrein}
-                                    </>
-                                  )}
                                 </small>
                               </span>
                               <span className="srp-ref">
@@ -149,7 +141,7 @@ export function VerdeelTab({
                                 ) : (
                                   <>
                                     <b>Kies</b>
-                                    <small className={n === 0 ? 'geen' : ''}>{n === 0 ? 'niemand kan' : `${n} ${n === 1 ? 'kan' : 'kunnen'}`}</small>
+                                    <small className={n === 0 ? 'geen' : ''}>{n === 0 ? 'niemand' : `${n} vrij`}</small>
                                   </>
                                 )}
                               </span>
@@ -239,9 +231,9 @@ function Kandidaten({
           <span className="srp-kandidaat-naam">
             <strong>{k.p.naam}</strong>
             <VervoerIcoon vervoer={k.p.profiel.vervoer} />
-            {k.km != null && <small>± {Math.round(k.km)} km</small>}
+            {k.km != null && <small>{Math.round(k.km)} km</small>}
           </span>
-          <span className="srp-last">{nu ? 'Weghalen' : k.totaal === 0 ? 'nog niets' : `${k.dag} die dag · ${k.totaal} totaal`}</span>
+          <span className="srp-last">{nu ? 'Weghalen' : k.totaal ? `${k.totaal}×` : ''}</span>
           {k.b.redenen.length > 0 && <span className="srp-reden">{k.b.redenen.join(' · ')}</span>}
           {nota && <span className="srp-nota">“{nota}”</span>}
           {k.p.profiel.notitie && <span className="srp-nota">{k.p.profiel.notitie}</span>}
@@ -253,7 +245,7 @@ function Kandidaten({
 
   return (
     <>
-      {personen.length > 8 && <input className="srp-zoek" type="search" placeholder="Zoek op naam" aria-label="Zoek een scheidsrechter" value={zoek} onChange={(e) => setZoek(e.target.value)} />}
+      {personen.length > 8 && <input className="srp-zoek" type="search" placeholder="Zoek" aria-label="Zoek een scheidsrechter" value={zoek} onChange={(e) => setZoek(e.target.value)} />}
       {huidig && (
         <>
           <h3 className="srp-groep">Aangeduid</h3>
@@ -261,17 +253,16 @@ function Kandidaten({
         </>
       )}
       <h3 className="srp-groep kan">Kan ({kan.length})</h3>
-      {kan.length ? <ul className="srp-kandidaten">{kan.map((k) => rij(k))}</ul> : <p className="srp-niemand">Niemand gaf door dat het past.</p>}
+      {kan.length ? <ul className="srp-kandidaten">{kan.map((k) => rij(k))}</ul> : <p className="srp-niemand">Niemand</p>}
       {onbekend.length > 0 && (
         <>
-          <h3 className="srp-groep">Nog niets ingevuld ({onbekend.length})</h3>
+          <h3 className="srp-groep">Niet ingevuld ({onbekend.length})</h3>
           <ul className="srp-kandidaten">{onbekend.map((k) => rij(k))}</ul>
         </>
       )}
       {nee.length > 0 && (
         <details className="srp-nee" open={q !== '' || undefined}>
-          <summary>Kan niet of past niet ({nee.length})</summary>
-          <p className="srp-niemand">Toch kiezen mag. De wedstrijd blijft dan rood staan met de reden erbij.</p>
+          <summary>Past niet ({nee.length})</summary>
           <ul className="srp-kandidaten">{nee.map((k) => rij(k))}</ul>
         </details>
       )}

@@ -1,6 +1,6 @@
 'use client'
 
-import { Bike, Bus, Car, Check, CopyCheck, Users, X } from 'lucide-react'
+import { Bike, Bus, Car, Check, CopyCheck, MessageSquareText, Users, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { toast } from '@/components/Toaster'
@@ -32,9 +32,9 @@ export type BeschikbaarProps = {
 type Dagen = { dag: string; antwoord?: DagAntwoord; opmerking?: string }[]
 
 const VERVOER_TEKST: Record<Vervoer, [typeof Car, string]> = {
-  auto: [Car, 'Met de auto'],
-  fiets: [Bike, 'Met de fiets'],
-  openbaar: [Bus, 'Met het openbaar vervoer'],
+  auto: [Car, 'Auto'],
+  fiets: [Bike, 'Fiets'],
+  openbaar: [Bus, 'Bus of trein'],
   meerijden: [Users, 'Rijdt mee'],
 }
 
@@ -46,6 +46,7 @@ export function Beschikbaarheid({ officialId, weekends, aantal, mijn, begin, opm
   const [stand, setStand] = useState(begin)
   const [nota, setNota] = useState(opmerkingen)
   const [enkelOpen, setEnkelOpen] = useState(false)
+  const [notaOpen, setNotaOpen] = useState<string | null>(null)
   const [status, setStatus] = useState<'rust' | 'bezig' | 'bewaard' | 'fout'>('rust')
   // Wat nog naar de server moet, per dag samengevoegd; één aanvraag tegelijk, zodat snelle tikken
   // elkaar nooit inhalen.
@@ -158,51 +159,45 @@ export function Beschikbaarheid({ officialId, weekends, aantal, mijn, begin, opm
   const zichtbaar = enkelOpen ? weekends.filter((w) => !isKlaar(w)) : weekends
   const [Icoon, vervoerTekst] = afspraken.vervoer ? VERVOER_TEKST[afspraken.vervoer] : [null, '']
   const afspraakDelen = [
-    vervoerTekst && `${vervoerTekst}${afspraken.plaats ? ` vanuit ${afspraken.plaats}` : ''}`,
-    afspraken.terreinen && `fluit in ${afspraken.terreinen.join(', ')}`,
-    afspraken.maxPerDag && `maximaal ${afspraken.maxPerDag} per dag`,
+    afspraken.plaats || vervoerTekst,
+    afspraken.terreinen && `${afspraken.terreinen.length} ${afspraken.terreinen.length === 1 ? 'terrein' : 'terreinen'}`,
+    afspraken.maxPerDag && `max. ${afspraken.maxPerDag} per dag`,
   ].filter(Boolean)
 
   return (
     <section className="bk" aria-label="Mijn beschikbaarheid">
       <header className="bk-kop">
-        <div className="bk-kop-tekst">
-          <h2>Wanneer kan je fluiten?</h2>
-          <p>
-            Tik op een blok: <b className="bk-t-ja">kan</b>, nog eens: <b className="bk-t-nee">kan niet</b>.
-          </p>
-        </div>
+        <h2>Wanneer kan je?</h2>
         <div className="bk-voortgang">
           <strong>
             {klaar}/{weekends.length}
           </strong>
-          <span>weekends ingevuld</span>
           <progress max={weekends.length} value={klaar} aria-label="Weekends ingevuld" />
         </div>
       </header>
 
       {afspraakDelen.length > 0 && (
-        <p className="bk-afspraak">
+        <p className="bk-afspraak" title={afspraken.terreinen?.join(', ')}>
           {Icoon && <Icoon size={18} aria-hidden />}
-          <span>{afspraakDelen.join(' · ')}. Klopt dit niet meer? Laat het weten aan de verantwoordelijke.</span>
+          <span>{afspraakDelen.join(' · ')}</span>
         </p>
       )}
 
       <div className="bk-balk">
         <button type="button" className={`bk-filter${enkelOpen ? ' aan' : ''}`} aria-pressed={enkelOpen} onClick={() => setEnkelOpen((v) => !v)}>
-          Nog in te vullen ({weekends.length - klaar})
+          Open ({weekends.length - klaar})
         </button>
         <span className={`bk-status ${status}`} role="status">
           {status === 'bezig' ? 'Bewaren…' : status === 'bewaard' ? '✓ Bewaard' : ''}
           {status === 'fout' && (
             <button type="button" onClick={() => { setStatus('bezig'); void verstuur() }}>
-              Niet bewaard. Opnieuw proberen
+              Niet bewaard, probeer opnieuw
             </button>
           )}
         </span>
       </div>
 
-      {zichtbaar.length === 0 && <p className="bk-leeg">✓ Alle weekends zijn ingevuld. Bedankt!</p>}
+      {zichtbaar.length === 0 && <p className="bk-leeg">✓ Alles ingevuld</p>}
 
       <div className="bk-lijst">
         {zichtbaar.map((w) => {
@@ -214,11 +209,11 @@ export function Beschikbaarheid({ officialId, weekends, aantal, mijn, begin, opm
             <article key={w.zaterdag} className={`bk-kaart${vol ? ' vol' : ''}`}>
               <div className="bk-kaart-kop">
                 <h3>{weekendLabel(w.zaterdag)}</h3>
-                {vol ? <span className="bk-klaar"><Check size={14} aria-hidden /> ingevuld</span> : null}
+                {vol ? <Check size={18} className="bk-klaar" aria-label="ingevuld" /> : null}
               </div>
               {w.dagen.map((d) => (
                 <div key={d.dag} className="bk-dag">
-                  <span className="bk-dagnaam">{formatDateBE(`${d.dag}T12:00:00Z`, { weekday: 'long' })}</span>
+                  <span className="bk-dagnaam">{formatDateBE(`${d.dag}T12:00:00Z`, { weekday: 'short' })}</span>
                   <div className="bk-tegels">
                     {BLOKKEN.filter((b) => d.blokken.includes(b)).map((b) => {
                       const a = antwoord(d.dag, b)
@@ -227,7 +222,7 @@ export function Beschikbaarheid({ officialId, weekends, aantal, mijn, begin, opm
                         <button
                           key={b}
                           type="button"
-                          className={`bk-tegel ${a ?? 'open'}`}
+                          className={`bk-tegel ${a ?? 'open'}${n ? '' : ' stil'}`}
                           aria-label={`${formatDateBE(`${d.dag}T12:00:00Z`, { weekday: 'long', day: 'numeric', month: 'long' })}, ${b}: ${a === 'ja' ? 'kan' : a === 'nee' ? 'kan niet' : 'nog niet ingevuld'}`}
                           onClick={() => zet([{ dag: d.dag, antwoord: { [b]: volgende(a) } }])}
                         >
@@ -236,7 +231,6 @@ export function Beschikbaarheid({ officialId, weekends, aantal, mijn, begin, opm
                           </span>
                           <span className="bk-blok">{b}</span>
                           <small>{blokUren(d.dag, b)}</small>
-                          <small className="bk-aantal">{n ? `${n} ${n === 1 ? 'wedstrijd' : 'wedstrijden'}` : 'geen wedstrijd'}</small>
                         </button>
                       )
                     })}
@@ -245,24 +239,28 @@ export function Beschikbaarheid({ officialId, weekends, aantal, mijn, begin, opm
               ))}
               {eigen.map((m) => (
                 <p key={m.matchId} className={`bk-eigen${antwoord(m.dag, m.blok) === 'nee' ? ' botst' : ''}`}>
-                  Jij fluit: {formatDateBE(`${m.dag}T12:00:00Z`, { weekday: 'short' })} {m.tekst}
+                  {formatDateBE(`${m.dag}T12:00:00Z`, { weekday: 'short' })} {m.tekst}
                 </p>
               ))}
               <div className="bk-snel">
                 <button type="button" onClick={() => vul(w.dagen, 'ja', false)}>
-                  <Check size={15} aria-hidden /> Alles kan
+                  <Check size={15} aria-hidden /> Alles
                 </button>
                 <button type="button" onClick={() => vul(w.dagen, 'nee', true)} disabled={vol}>
-                  <X size={15} aria-hidden /> {iets ? 'Rest kan niet' : 'Kan niet'}
+                  <X size={15} aria-hidden /> {iets ? 'Rest niet' : 'Niet'}
                 </button>
                 <button type="button" onClick={() => neemOver(w)} disabled={!iets} title="Zet hetzelfde in de volgende weekends die nog leeg zijn">
-                  <CopyCheck size={15} aria-hidden /> Neem over
+                  <CopyCheck size={15} aria-hidden /> Herhaal
+                </button>
+                <button type="button" aria-label="Opmerking" title="Opmerking" onClick={() => setNotaOpen(w.zaterdag)}>
+                  <MessageSquareText size={16} aria-hidden />
                 </button>
               </div>
-              <input
+              {(nota[dagSleutel(officialId, notaDag)] || notaOpen === w.zaterdag) && <input
+                autoFocus={notaOpen === w.zaterdag}
                 className="bk-nota"
                 aria-label={`Opmerking voor ${weekendLabel(w.zaterdag)}`}
-                placeholder="Opmerking, bv. zaterdag pas vanaf 10 u"
+                placeholder="Bv. pas vanaf 10 u"
                 maxLength={200}
                 value={nota[dagSleutel(officialId, notaDag)] ?? ''}
                 onChange={(e) => {
@@ -270,7 +268,7 @@ export function Beschikbaarheid({ officialId, weekends, aantal, mijn, begin, opm
                   setNota((s) => ({ ...s, [dagSleutel(officialId, notaDag)]: v }))
                   inWacht([{ dag: notaDag, opmerking: v }])
                 }}
-              />
+              />}
             </article>
           )
         })}

@@ -44,13 +44,13 @@ export function isDag(v: unknown): v is string {
 }
 
 /** "16–17 januari", of "30 januari – 1 februari" over de maandgrens heen. */
-export function weekendLabel(zaterdag: string): string {
+export function weekendLabel(zaterdag: string, maand: 'long' | 'short' = 'long'): string {
   const zondag = shiftDateStr(zaterdag, 1)
   const d = (s: string, o: Intl.DateTimeFormatOptions) => formatDateBE(`${s}T12:00:00Z`, o)
   if (zaterdag.slice(0, 7) === zondag.slice(0, 7)) {
-    return `${d(zaterdag, { day: 'numeric' })}–${d(zondag, { day: 'numeric', month: 'long' })}`
+    return `${d(zaterdag, { day: 'numeric' })}–${d(zondag, { day: 'numeric', month: maand })}`
   }
-  return `${d(zaterdag, { day: 'numeric', month: 'long' })} – ${d(zondag, { day: 'numeric', month: 'long' })}`
+  return `${d(zaterdag, { day: 'numeric', month: maand })} – ${d(zondag, { day: 'numeric', month: maand })}`
 }
 
 export type SpeelDag = { dag: string; blokken: Blok[] }

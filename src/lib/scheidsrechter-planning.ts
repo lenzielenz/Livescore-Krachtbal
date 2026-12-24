@@ -78,14 +78,14 @@ export type Beoordeling = {
 function vasteRedenen(w: PlanWedstrijd, r: PlanScheidsrechter, b?: Beschikbaarheid): string[] {
   const uit: string[] = []
   const p = r.profiel
-  if (antwoordVoor(b, r.id, w) === 'nee') uit.push('gaf door: kan niet')
-  if (r.club != null && w.clubs.includes(r.club)) uit.push('fluit bij de eigen club')
+  if (antwoordVoor(b, r.id, w) === 'nee') uit.push('kan niet')
+  if (r.club != null && w.clubs.includes(r.club)) uit.push('eigen club')
   if (p) {
-    if (p.nietClubs.some((c) => w.clubs.includes(c))) uit.push('fluit deze club niet')
+    if (p.nietClubs.some((c) => w.clubs.includes(c))) uit.push('niet bij deze club')
     if (p.beperkt && (w.clubs[0] == null || !p.terreinen.includes(w.clubs[0]))) {
-      uit.push(p.vervoer === 'fiets' ? 'komt met de fiets, terrein te ver' : 'fluit niet op dit terrein')
+      uit.push(p.vervoer === 'fiets' ? 'te ver met de fiets' : 'niet op dit terrein')
     }
-    if (p.reeksen.length > 0 && w.reeks && !p.reeksen.includes(w.reeks)) uit.push('fluit deze reeks niet')
+    if (p.reeksen.length > 0 && w.reeks && !p.reeksen.includes(w.reeks)) uit.push('niet deze reeks')
   }
   return uit
 }
@@ -94,9 +94,9 @@ function vasteRedenen(w: PlanWedstrijd, r: PlanScheidsrechter, b?: Beschikbaarhe
 export function beoordeel(w: PlanWedstrijd, r: PlanScheidsrechter, andere: PlanWedstrijd[], b?: Beschikbaarheid): Beoordeling {
   const redenen = vasteRedenen(w, r, b)
   const rest = andere.filter((x) => x.matchId !== w.matchId)
-  if (rest.some((x) => teKort(x, w))) redenen.push('te kort bij een andere wedstrijd')
+  if (rest.some((x) => teKort(x, w))) redenen.push('te kort op elkaar')
   const max = r.profiel?.maxPerDag
-  if (max != null && rest.filter((x) => x.dag === w.dag).length >= max) redenen.push(`al ${max} op die dag (maximum)`)
+  if (max != null && rest.filter((x) => x.dag === w.dag).length >= max) redenen.push(`max. ${max} per dag`)
   if (redenen.length) return { stand: 'nee', redenen }
   return { stand: antwoordVoor(b, r.id, w) === 'ja' ? 'kan' : 'onbekend', redenen }
 }
@@ -122,7 +122,7 @@ export function conflicten(wedstrijden: PlanWedstrijd[], refs: PlanScheidsrechte
     const r = refVan.get(id)
     for (const w of lijst) {
       if (r) for (const reden of beoordeel(w, r, lijst, b).redenen) uit.push({ matchId: w.matchId, reden })
-      else if (lijst.some((x) => x !== w && teKort(x, w))) uit.push({ matchId: w.matchId, reden: 'te kort bij een andere wedstrijd' })
+      else if (lijst.some((x) => x !== w && teKort(x, w))) uit.push({ matchId: w.matchId, reden: 'te kort op elkaar' })
     }
   }
   return uit

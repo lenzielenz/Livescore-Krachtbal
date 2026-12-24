@@ -46,7 +46,7 @@ export function ProfielenTab({
   return (
     <>
       <div className="srp-balk">
-        <input className="srp-zoek" type="search" placeholder="Zoek op naam of plaats" aria-label="Zoek een scheidsrechter" value={zoek} onChange={(e) => setZoek(e.target.value)} />
+        <input className="srp-zoek" type="search" placeholder="Zoek" aria-label="Zoek een scheidsrechter" value={zoek} onChange={(e) => setZoek(e.target.value)} />
         <button type="button" className={`srp-knop filter${enkelAfspraak ? ' aan' : ''}`} aria-pressed={enkelAfspraak} onClick={() => setEnkelAfspraak((v) => !v)}>
           Met afspraken ({personen.filter((p) => heeftAfspraak(p.profiel)).length})
         </button>
@@ -64,11 +64,11 @@ export function ProfielenTab({
                   </span>
                   <span className="srp-persoon-sub">
                     <VervoerIcoon vervoer={f.vervoer} />
-                    {[f.plaats || (f.vervoer ? VERVOER_INFO[f.vervoer].label : null), p.clubNaam && `lid van ${p.clubNaam}`, `${aantal.get(p.id) ?? 0} gepland`, !p.heeftLogin && 'geen login'].filter(Boolean).join(' · ')}
+                    {[f.plaats || (f.vervoer ? VERVOER_INFO[f.vervoer].label : null), p.clubNaam, aantal.get(p.id) ? `${aantal.get(p.id)}×` : null, !p.heeftLogin && 'geen login'].filter(Boolean).join(' · ')}
                   </span>
-                  {f.beperkt && <span className="srp-merk">Enkel in: {namen(f.terreinen)}</span>}
-                  {f.nietClubs.length > 0 && <span className="srp-merk nee">Niet bij: {namen(f.nietClubs)}</span>}
-                  {f.reeksen.length > 0 && <span className="srp-merk">Reeksen: {f.reeksen.join(', ')}</span>}
+                  {f.beperkt && <span className="srp-merk">{namen(f.terreinen)}</span>}
+                  {f.nietClubs.length > 0 && <span className="srp-merk nee">Niet: {namen(f.nietClubs)}</span>}
+                  {f.reeksen.length > 0 && <span className="srp-merk">{f.reeksen.join(', ')}</span>}
                   {f.maxPerDag != null && <span className="srp-merk">Max. {f.maxPerDag} per dag</span>}
                   {f.notitie && <span className="srp-persoon-nota">{f.notitie}</span>}
                 </button>
@@ -78,7 +78,7 @@ export function ProfielenTab({
           {zichtbaar.length === 0 && <li className="empty">Niemand gevonden.</li>}
         </ul>
         {gekozen && (
-          <Paneel key={gekozen.id} titel={gekozen.naam} sub={gekozen.clubNaam ? `Lid van ${gekozen.clubNaam}, fluit daar nooit` : undefined} onSluit={() => setOpen(null)}>
+          <Paneel key={gekozen.id} titel={gekozen.naam} sub={gekozen.clubNaam ? gekozen.clubNaam : undefined} onSluit={() => setOpen(null)}>
             <ProfielFormulier
               persoon={gekozen}
               clubs={clubs}
@@ -137,7 +137,7 @@ function ProfielFormulier({ persoon, clubs, onBewaard }: { persoon: SrPersoon; c
       })
       const d = (await res.json().catch(() => ({}))) as { error?: string; profiel?: SrProfiel }
       if (!res.ok || !d.profiel) return toast('error', d.error ?? 'Bewaren mislukt.')
-      toast('success', `Afspraken met ${persoon.naam} bewaard.`)
+      toast('success', 'Bewaard')
       onBewaard(d.profiel)
     } catch {
       toast('error', 'Geen verbinding. Nog niet bewaard.')
@@ -154,7 +154,7 @@ function ProfielFormulier({ persoon, clubs, onBewaard }: { persoon: SrPersoon; c
   return (
     <form className="srp-form" onSubmit={bewaar}>
       <fieldset>
-        <legend>Hoe komt {persoon.naam.split(' ')[0]}?</legend>
+        <legend>Vervoer</legend>
         <div className="srp-keuze vier">
           {VERVOER.map((v) => {
             const { Icoon, label } = VERVOER_INFO[v]
@@ -168,7 +168,7 @@ function ProfielFormulier({ persoon, clubs, onBewaard }: { persoon: SrPersoon; c
       </fieldset>
 
       <label className="srp-veld">
-        Vertrekt vanuit
+        Vertrekplaats
         <input
           list="srp-plaatsen"
           value={f.plaats}
@@ -191,13 +191,13 @@ function ProfielFormulier({ persoon, clubs, onBewaard }: { persoon: SrPersoon; c
       </label>
 
       <fieldset>
-        <legend>Waar mag je hem of haar zetten?</legend>
+        <legend>Waar</legend>
         <div className="srp-keuze twee">
           <button type="button" aria-pressed={!f.beperkt} className={!f.beperkt ? 'aan' : ''} onClick={() => zet({ beperkt: false })}>
             Overal
           </button>
           <button type="button" aria-pressed={f.beperkt} className={f.beperkt ? 'aan' : ''} onClick={() => zet({ beperkt: true })}>
-            Enkel bij bepaalde clubs
+            Gekozen clubs
           </button>
         </div>
         {f.beperkt && (
@@ -213,10 +213,6 @@ function ProfielFormulier({ persoon, clubs, onBewaard }: { persoon: SrPersoon; c
                 </button>
               </div>
             )}
-            <p className="srp-hint">
-              {f.terreinen.length} gekozen. Het gaat om het terrein van de thuisclub.
-              {f.lat != null ? ' Afstanden zijn in vogelvlucht, van centrum tot centrum.' : ' Vul een vertrekplaats in om de afstanden te zien.'}
-            </p>
             <div className="srp-chips">
               {opAfstand.map((c) => (
                 <button key={c.id} type="button" aria-pressed={f.terreinen.includes(c.id)} className={f.terreinen.includes(c.id) ? 'aan' : ''} onClick={() => zet({ terreinen: wissel(f.terreinen, c.id) })}>
@@ -229,19 +225,18 @@ function ProfielFormulier({ persoon, clubs, onBewaard }: { persoon: SrPersoon; c
       </fieldset>
 
       <fieldset>
-        <legend>Hoeveel wedstrijden per dag?</legend>
+        <legend>Maximum per dag</legend>
         <div className="srp-keuze vier">
           {[1, 2, 3, null].map((n) => (
             <button key={String(n)} type="button" aria-pressed={f.maxPerDag === n} className={f.maxPerDag === n ? 'aan' : ''} onClick={() => zet({ maxPerDag: n })}>
-              {n == null ? 'Geen limiet' : n === 1 ? '1' : `max. ${n}`}
+              {n ?? 'Vrij'}
             </button>
           ))}
         </div>
       </fieldset>
 
       <details className="srp-meer" open={f.nietClubs.length > 0 || undefined}>
-        <summary>Fluit deze clubs niet {f.nietClubs.length > 0 && `(${f.nietClubs.length})`}</summary>
-        <p className="srp-hint">Thuis en uit, bv. omdat zoon of dochter er speelt.</p>
+        <summary>Niet bij deze clubs {f.nietClubs.length > 0 && `(${f.nietClubs.length})`}</summary>
         <div className="srp-chips nee">
           {clubs.map((c) => (
             <button key={c.id} type="button" aria-pressed={f.nietClubs.includes(c.id)} className={f.nietClubs.includes(c.id) ? 'aan' : ''} onClick={() => zet({ nietClubs: wissel(f.nietClubs, c.id) })}>
@@ -252,8 +247,7 @@ function ProfielFormulier({ persoon, clubs, onBewaard }: { persoon: SrPersoon; c
       </details>
 
       <details className="srp-meer" open={f.reeksen.length > 0 || undefined}>
-        <summary>Enkel bepaalde reeksen {f.reeksen.length > 0 && `(${f.reeksen.length})`}</summary>
-        <p className="srp-hint">Niets gekozen = alle reeksen.</p>
+        <summary>Enkel deze reeksen {f.reeksen.length > 0 && `(${f.reeksen.length})`}</summary>
         <div className="srp-chips">
           {COMPETITIE_REEKSEN.map((r) => (
             <button key={r.value} type="button" aria-pressed={f.reeksen.includes(r.value)} className={f.reeksen.includes(r.value) ? 'aan' : ''} onClick={() => zet({ reeksen: wissel(f.reeksen, r.value) })}>
@@ -264,13 +258,13 @@ function ProfielFormulier({ persoon, clubs, onBewaard }: { persoon: SrPersoon; c
       </details>
 
       <label className="srp-veld">
-        Notitie, enkel voor jou en de federatie
-        <textarea rows={3} maxLength={1000} value={f.notitie} onChange={(e) => zet({ notitie: e.target.value })} placeholder="Bv. liefst niet twee weekends na elkaar" />
+        Interne notitie
+        <textarea rows={2} maxLength={1000} value={f.notitie} onChange={(e) => zet({ notitie: e.target.value })} />
       </label>
 
       <div className="srp-form-voet">
         <button type="submit" className="srp-knop primair" disabled={bezig}>
-          {bezig ? 'Bewaren…' : 'Afspraken bewaren'}
+          {bezig ? 'Bewaren…' : 'Bewaren'}
         </button>
       </div>
     </form>
