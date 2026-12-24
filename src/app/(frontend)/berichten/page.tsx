@@ -16,14 +16,15 @@ export default async function BerichtenPage() {
   const user = await getAuthUser()
   if (!user) redirect('/inloggen?next=/berichten')
   const payload = await getPayloadClient()
-  const [gesprekken, ik] = await Promise.all([
+  const [gesprekken, ik, mag] = await Promise.all([
     overzicht(payload, user),
     payload.find({ collection: 'chat-aanwezig', where: { user: { equals: user.id } }, depth: 0, limit: 1, overrideAccess: true }),
+    hoortErbij(payload, user),
   ])
   return (
     <>
       <SiteHeader />
-      {hoortErbij(user) ? (
+      {mag ? (
         <Suspense>
           <Berichten mij={Number(user.id)} begin={gesprekken} stilBegin={Boolean(ik.docs[0]?.stil)} />
         </Suspense>

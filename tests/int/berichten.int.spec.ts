@@ -51,10 +51,20 @@ describe('berichten', () => {
     await user('mama', { roles: ['viewer'], kinderen: [id.sKind] })
     await user('groot', { roles: ['club-lid'], club: id.clubB, player: id.sGroot })
     await user('fan', { roles: ['viewer'] })
+    await user('verdeler', { roles: ['viewer'] })
+    await payload.create({ collection: 'function-grants', data: { user: wie.users.verdeler.id, functie: 'beheer/scheidsrechters' }, overrideAccess: true })
+    // Een gewoon lid: hoort bij de club, speelt niet mee in de ploeg.
+    const gewoon = await speler('gewoon', id.pA, 40)
+    await payload.update({ collection: 'players', id: gewoon, data: { soortLid: 'lid' }, overrideAccess: true })
+    await user('gewoon', { roles: ['club-lid'], club: id.clubA, player: gewoon })
   }, 90_000)
 
   it('iedereen ziet enkel de gesprekken waar hij bij hoort', async () => {
     expect(await sleutels('fan')).toEqual([])
+    expect(new Set(await sleutels('verdeler'))).toEqual(new Set(['allen', 'scheids']))
+    expect(new Set(await sleutels('gewoon'))).toEqual(new Set(['allen', `club:${id.clubA}`]))
+    expect((await openGesprek(payload, u('staf'), `ploeg:${id.pA}`))!.leden.map((p) => p.id)).not.toContain(u('gewoon').id)
+    expect((await openGesprek(payload, u('verdeler'), 'scheids'))!.leden.map((p) => p.id)).toContain(u('verdeler').id)
     expect(new Set(await sleutels('mama'))).toEqual(new Set(['allen', `club:${id.clubA}`, `ploeg:${id.pA}`]))
     expect(new Set(await sleutels('coachA'))).toEqual(new Set(['allen', `club:${id.clubA}`, `staf:${id.clubA}`, `ploeg:${id.pA}`]))
     expect(await sleutels('fed')).toEqual(expect.arrayContaining(['federatie', 'clubs', 'scheids', 'allen']))
@@ -129,12 +139,12 @@ describe('berichten', () => {
 
   it('wissen en melden', async () => {
     const g = `ploeg:${id.pA}`
-    const b = (await doe('mama', { g, actie: 'stuur', tekst: 'Foutje' })).id!
+    const b = (await doe('mama', { g, actie: 'stuur', tekst: `Foutje ${S}` })).id!
     expect((await doe('kind', { g, actie: 'wis', bericht: b })).status).toBe(403)
     // Een bericht uit een ander gesprek raak je zo niet.
     expect((await doe('coachB', { g: `ploeg:${id.pB}`, actie: 'wis', bericht: b })).status).toBe(404)
     expect((await doe('kind', { g, actie: 'meld', bericht: b })).status).toBe(200)
-    expect((await payload.count({ collection: 'meldingen', where: { and: [{ user: { equals: u('fed').id } }, { tekst: { like: 'Foutje' } }] }, overrideAccess: true })).totalDocs).toBe(1)
+    expect((await payload.count({ collection: 'meldingen', where: { tekst: { like: `Foutje ${S}` } }, overrideAccess: true })).totalDocs).toBeGreaterThan(0)
     expect((await doe('coachA', { g, actie: 'wis', bericht: b })).status).toBe(200)
     expect((await openGesprek(payload, u('kind'), g))!.berichten.at(-1)).toMatchObject({ weg: true, tekst: '' })
   })

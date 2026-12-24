@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   const user = await authUser(payload, req)
   const id = relId(user?.id)
   if (!user || id == null) return Response.json({ error: 'Niet ingelogd.' }, { status: 401 })
-  if (!hoortErbij(user)) return Response.json({ ongelezen: 0 })
+  if (!(await hoortErbij(payload, user))) return Response.json({ ongelezen: 0 })
   const b = await leesJson(req)
   await leef(payload, id, typeof b?.stil === 'boolean' ? b.stil : undefined)
   return Response.json({ ongelezen: await ongelezen(payload, user) })
