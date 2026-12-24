@@ -94,7 +94,7 @@ describe('platform: het menu', () => {
     for (const h of ['/club/lidgeld', '/club/nieuwe-leden', '/club/verplaatsen']) {
       expect(hrefs({ id: 1, roles: ['federatie'], club: 3 })).not.toContain(h)
       expect(hrefs({ id: 1, roles: ['federatie', 'club-medewerker'], club: 3 })).toContain(h)
-      expect(hrefs({ id: 1, roles: ['admin'], club: 3 })).toContain(h)
+      expect(hrefs({ id: 1, roles: ['admin'], club: 3 })).not.toContain(h)
     }
   })
 })
