@@ -88,6 +88,7 @@ export interface Config {
     'sr-rapporten': SrRapporten;
     'rapport-bijlagen': RapportBijlagen;
     uitleningen: Uitleningen;
+    'match-komt': MatchKomt;
     'sr-profielen': SrProfielen;
     'sr-beschikbaarheid': SrBeschikbaarheid;
     dossiers: Dossier;
@@ -166,6 +167,7 @@ export interface Config {
     'sr-rapporten': SrRapportenSelect<false> | SrRapportenSelect<true>;
     'rapport-bijlagen': RapportBijlagenSelect<false> | RapportBijlagenSelect<true>;
     uitleningen: UitleningenSelect<false> | UitleningenSelect<true>;
+    'match-komt': MatchKomtSelect<false> | MatchKomtSelect<true>;
     'sr-profielen': SrProfielenSelect<false> | SrProfielenSelect<true>;
     'sr-beschikbaarheid': SrBeschikbaarheidSelect<false> | SrBeschikbaarheidSelect<true>;
     dossiers: DossiersSelect<false> | DossiersSelect<true>;
@@ -1713,6 +1715,19 @@ export interface Uitleningen {
   behandeldDoor?: (number | null) | User;
   behandeldOp?: string | null;
   toelichting?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-komt".
+ */
+export interface MatchKomt {
+  id: number;
+  match: number | Match;
+  player: number | Player;
+  sleutel: string;
+  antwoord: 'ja' | 'nee';
   updatedAt: string;
   createdAt: string;
 }
@@ -3271,6 +3286,10 @@ export interface PayloadLockedDocument {
         value: number | Uitleningen;
       } | null)
     | ({
+        relationTo: 'match-komt';
+        value: number | MatchKomt;
+      } | null)
+    | ({
         relationTo: 'sr-profielen';
         value: number | SrProfielen;
       } | null)
@@ -4010,6 +4029,18 @@ export interface UitleningenSelect<T extends boolean = true> {
   behandeldDoor?: T;
   behandeldOp?: T;
   toelichting?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-komt_select".
+ */
+export interface MatchKomtSelect<T extends boolean = true> {
+  match?: T;
+  player?: T;
+  sleutel?: T;
+  antwoord?: T;
   updatedAt?: T;
   createdAt?: T;
 }

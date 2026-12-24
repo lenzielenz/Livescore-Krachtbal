@@ -27,6 +27,7 @@ import { Verplaatsingsaanvragen } from './collections/Verplaatsingsaanvragen'
 import { Dossiers } from './collections/Dossiers'
 import { Klachten } from './collections/Klachten'
 import { RapportBijlagen, SrRapporten } from './collections/SrRapporten'
+import { MatchKomt } from './collections/MatchKomt'
 import { SrBeschikbaarheid } from './collections/SrBeschikbaarheid'
 import { SrProfielen } from './collections/SrProfielen'
 import { Uitleningen } from './collections/Uitleningen'
@@ -159,6 +160,7 @@ export default buildConfig({
     SrRapporten,
     RapportBijlagen,
     Uitleningen,
+    MatchKomt,
     SrProfielen,
     SrBeschikbaarheid,
     Dossiers,

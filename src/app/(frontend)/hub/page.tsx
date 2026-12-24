@@ -7,10 +7,12 @@ import { competitionWhere } from '@/lib/analyse-access'
 import { appVoorId, grootteTekst } from '@/lib/app-downloads'
 import { buildMatchState, clubLogoFit, clubLogoUrl } from '@/lib/match-engine'
 import { getPayloadClient } from '@/lib/payload-client'
+import { mijnVragen } from '@/lib/wie-komt'
 import { snelItems } from '@/lib/platform-nav'
 import { mijnPlatform } from '@/lib/platform-server'
 import { reeksNaam, type Reeks } from '@/lib/reeksen'
 import { TeamLogo } from '@/components/TeamLogo'
+import { KomJe } from './KomJe'
 import { HubWedstrijd, type HubWedstrijdInfo } from './HubWedstrijd'
 import './hub.css'
 
@@ -83,6 +85,7 @@ async function nextLastForTeamIds(
 export default async function HubPage() {
   const { user: me, blokken } = await mijnPlatform()
   const payload = await getPayloadClient()
+  const vragen = me ? await mijnVragen(payload, me).catch(() => []) : []
   const clubId = userClubId(me)
   // Account gekoppeld aan een speler-dossier? Dan tonen we de eigen ontwikkeling.
   const myPlayerId = userPlayerId(me)
@@ -151,6 +154,8 @@ export default async function HubPage() {
       <SiteHeader />
       <div className="site hub">
         <h1 className="page-title">🏠 <span className="brand">Mijn Krachtbal</span></h1>
+
+        {vragen.length > 0 && <KomJe vragen={vragen} />}
 
         {/* Jouw blokken: dezelfde als in de zijbalk (lib/platform-nav.ts). Krijg je er rechten bij, dan
             komt er een blok bij. Een gewone supporter heeft er geen en begint meteen bij zijn club. */}

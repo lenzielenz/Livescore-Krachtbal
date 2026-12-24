@@ -50,6 +50,14 @@ In het blok *Mijn club* volgt wie wat ziet de tabel hierboven: een coach ziet ge
 de beheerder ziet *Coaches & trainers*. Naast Leden, Blessures, Boetes en Facturen staat hoeveel er te doen
 is (`/api/club/taken`, enkel voor de staf).
 
+### Kom je?
+
+Spelers en ouders tikken op hun startpagina per komende wedstrijd (3 weken) aan of ze komen. Coach, trainer en
+clubstaf zien op `/club/wie-komt` per wedstrijd wie er is, kunnen zelf invullen en met één knop herinneren.
+Afzeggen binnen 48 uur geeft de coach een melding. Twee dagen vooraf krijgt wie nog niet antwoordde vanzelf één
+herinnering, maar enkel bij ploegen waar al iemand antwoordde. Een reden vragen we bewust niet (vaak medisch).
+Code: `src/lib/wie-komt.ts`.
+
 ## 3. Spelers registreren — club, dan federatie
 
 1. Club, `/club/leden`: naam, voornaam, geboortedatum, geslacht, speler of gewoon lid, datum van de

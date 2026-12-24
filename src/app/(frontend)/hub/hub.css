@@ -112,3 +112,16 @@
   .hub-app { grid-template-columns: auto 1fr auto; }
   .hub-app-knoppen { grid-column: auto; justify-content: flex-end; }
 }
+
+/* Kom je? */
+.kj { --ja: #2fd18b; --nee: #ff6b6b; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.kj li { display: grid; grid-template-columns: 62px minmax(0, 1fr) 46px 46px; gap: 8px; align-items: center; padding: 9px 10px 9px 13px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.kj li.open { border-color: #f6c544; }
+.kj-wanneer { display: grid; font-size: 0.76rem; color: var(--dim-strong); }
+.kj-wanneer strong { font-size: 0.98rem; color: var(--txt); font-variant-numeric: tabular-nums; }
+.kj-wat { font-size: 0.88rem; line-height: 1.3; overflow-wrap: anywhere; }
+.kj-wat b { display: block; }
+.kj button { display: grid; place-items: center; height: 46px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--dim-strong); cursor: pointer; touch-action: manipulation; }
+.kj button.ja[aria-pressed='true'] { border-color: var(--ja); background: var(--ja); color: #04150d; }
+.kj button.nee[aria-pressed='true'] { border-color: var(--nee); background: var(--nee); color: #1d0505; }
+.kj button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

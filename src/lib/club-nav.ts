@@ -46,6 +46,7 @@ export const CLUB_NAV: ClubNavGroup[] = [
     titel: 'Wedstrijden',
     items: [
       { key: 'wedstrijden', label: 'Komende wedstrijden', hint: 'Alle wedstrijden per speelweekend: opstelling zetten, aantekenen, coach claimen', href: '/club?tab=wedstrijden', icon: 'wedstrijden', zoek: ['opstelling', 'aantekenen', 'kalender', 'coach', 'speelweekend'], ook: ['/opstelling'] },
+      { key: 'wie-komt', label: 'Wie komt?', hint: 'Per wedstrijd zien wie er is, en herinneren', href: '/club/wie-komt', icon: 'aanwezigheid', zoek: ['aanwezig', 'afwezig', 'beschikbaar', 'selectie', 'opkomst'] },
       { key: 'bladen', label: 'Wedstrijdbladen', hint: 'Elk blad van de club met de PDF; klacht indienen', href: '/wedstrijdbladen', icon: 'bladen', zoek: ['pdf', 'blad', 'uitslag', 'klacht'] },
       { key: 'inschrijving', label: 'Inschrijving seizoen', hint: 'Ploegen inschrijven voor het nieuwe seizoen, met voorkeuren voor de kalender', href: '/club/inschrijving', icon: 'inschrijvingen', staf: true, zoek: ['ploeg inschrijven', 'voorkeur', 'nieuw seizoen'] },
     ],

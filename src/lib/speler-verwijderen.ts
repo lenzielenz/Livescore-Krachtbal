@@ -42,6 +42,7 @@ const BLOKKEERT: Blokkade[] = [
 const GAAT_MEE: { collection: CollectionSlug; veld: string }[] = [
   { collection: 'trainingmetingen', veld: 'speler' },
   { collection: 'match-mvp-votes', veld: 'player' },
+  { collection: 'match-komt', veld: 'player' },
 ]
 
 /** Het aantal, in woorden die kloppen: "1 worp" en "4 worpen". */
