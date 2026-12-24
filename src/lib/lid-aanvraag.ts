@@ -61,7 +61,7 @@ export async function aanvraagIndienen(payload: Payload, club: number, v: Record
   if (!r.ok) return r
   // Twee keer exact hetzelfde verstuurd: één aanvraag. Met andere gegevens komt er een tweede bij: iedereen
   // kan dit formulier invullen, dus een nieuwe versie overschrijft nooit wat er al ligt.
-  const zelfde: Where = { and: [{ club: { equals: club } }, ...(['voornaam', 'achternaam', 'birthDate', 'email', 'ouderEmail', 'telefoon'] as const).map((k) => ({ [k]: { equals: r.data[k] } }))] }
+  const zelfde: Where = { and: [{ club: { equals: club } }, ...Object.entries(r.data).map(([k, waarde]) => ({ [k]: { equals: waarde } }))] }
   const [al, wachtend] = await Promise.all([
     payload.count({ collection: 'lid-aanvragen', where: zelfde, overrideAccess: true }),
     payload.count({ collection: 'lid-aanvragen', where: { club: { equals: club } }, overrideAccess: true }),
