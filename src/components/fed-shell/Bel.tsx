@@ -75,9 +75,10 @@ export function Bel() {
       const res = await fetch('/api/meldingen', { credentials: 'include' })
       if (!res.ok) throw new Error()
       const d = (await res.json()) as { meldingen?: Melding[] }
-      const alle = d.meldingen ?? []
-      setLijst(alle.slice(0, 12))
-      const nieuw = alle.filter((m) => !m.gelezen).map((m) => m.id)
+      // Enkel wat hier echt te zien is, telt als gelezen.
+      const getoond = (d.meldingen ?? []).slice(0, 12)
+      setLijst(getoond)
+      const nieuw = getoond.filter((m) => !m.gelezen).map((m) => m.id)
       if (nieuw.length) {
         await fetch('/api/meldingen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ gelezen: nieuw }) })
         tel()
