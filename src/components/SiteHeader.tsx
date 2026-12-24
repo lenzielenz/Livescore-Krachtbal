@@ -160,7 +160,7 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
                           🔐 Inloggen
                         </Link>
                         <Link href="/registreren" className="sh-more-item" onClick={() => setOpen(false)}>
-                          📝 Nog geen account? Registreer
+                          📝 Registreren
                         </Link>
                       </>
                     )}

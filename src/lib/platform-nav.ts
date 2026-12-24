@@ -20,8 +20,6 @@ export type BlokSleutel = 'jij' | 'scheidsrechter' | 'club' | 'taken' | 'federat
 export type PlatformBlok = {
   key: BlokSleutel
   titel: string
-  /** Eén zin voor op de startpagina. */
-  uitleg: string
   /** Waar "open" naartoe gaat. */
   href: string
   groepen: FedNavGroup[]
@@ -89,13 +87,13 @@ export function platformBlokken(user: unknown, functies: string[] = []): Platfor
   if (!user) return []
   const fed = isFederationLevel(user)
   const uit: PlatformBlok[] = [
-    { key: 'jij', titel: 'Voor jou', uitleg: 'Je profiel en alles wat aan jou hangt.', href: '/profiel', groepen: [{ key: 'jij', titel: 'Voor jou', items: jijItems(user) }] },
+    { key: 'jij', titel: 'Voor jou', href: '/profiel', groepen: [{ key: 'jij', titel: 'Voor jou', items: jijItems(user) }] },
   ]
   if (fluitZelf(user)) {
     uit.push({
       key: 'scheidsrechter',
       titel: 'Scheidsrechter',
-      uitleg: 'Je wedstrijden, wanneer je kan fluiten en je vergoeding.',
+     
       href: '/scheidsrechter/portaal',
       groepen: [{ key: 'scheidsrechter', titel: 'Scheidsrechter', items: SCHEIDSRECHTER }],
     })
@@ -111,14 +109,14 @@ export function platformBlokken(user: unknown, functies: string[] = []): Platfor
     const groepen = clubNavVoor(rechten)
       .map((g) => ({ ...g, key: `club-${g.key}`, items: g.items.filter((i) => !inFed.has(i.href)).map((i) => ({ ...i, key: `club-${i.key}` })) }))
       .filter((g) => g.items.length > 0)
-    uit.push({ key: 'club', titel: 'Mijn club', uitleg: rechten.staf ? 'Leden, ploegen, wedstrijden en geld van je club.' : 'De wedstrijden en trainingen van je ploegen.', href: '/club', groepen })
+    uit.push({ key: 'club', titel: 'Mijn club', href: '/club', groepen })
   }
 
   if (!fed && functies.length) {
     const taken = taakItems(functies, new Set(uit.flatMap((b) => b.groepen.flatMap((g) => g.items.map((i) => i.href)))))
-    if (taken.length) uit.push({ key: 'taken', titel: 'Jouw taken', uitleg: 'Wat de federatie jou toevertrouwde.', href: taken[0]!.href, groepen: [{ key: 'taken', titel: 'Jouw taken', items: taken }] })
+    if (taken.length) uit.push({ key: 'taken', titel: 'Jouw taken', href: taken[0]!.href, groepen: [{ key: 'taken', titel: 'Jouw taken', items: taken }] })
   }
-  if (fed) uit.push({ key: 'federatie', titel: 'Federatie', uitleg: 'Competitie, wedstrijddag, clubs en leden, tucht en geld.', href: '/federatie', groepen: fedGroepen })
+  if (fed) uit.push({ key: 'federatie', titel: 'Federatie', href: '/federatie', groepen: fedGroepen })
   return uit
 }
 

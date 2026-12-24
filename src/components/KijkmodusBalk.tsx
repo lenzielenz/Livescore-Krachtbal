@@ -21,9 +21,9 @@ export function KijkmodusBalk() {
   if (!useKijkmodus()) return null
   return (
     <div className="sh-kijkmodus" role="status">
-      <span className="sh-kijkmodus-txt">👁 Je bekijkt de site als supporter — zo ziet een vers lid ze.</span>
+      <span className="sh-kijkmodus-txt">👁 Je kijkt als supporter</span>
       <button type="button" className="sh-kijkmodus-btn" onClick={() => zetKijkmodus(false)}>
-        Terug naar beheer
+        Terug
       </button>
     </div>
   )

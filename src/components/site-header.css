@@ -272,7 +272,7 @@
   right: 0;
   bottom: 0;
   /* Net boven de installatiebalk (z-index 60, zelfde onderrand): anders bedekt die de knop
-     "Terug naar beheer". Niets anders zit tussen 60 en 70. */
+     "Terug". Niets anders zit tussen 60 en 70. */
   z-index: 61;
   display: flex;
   align-items: center;

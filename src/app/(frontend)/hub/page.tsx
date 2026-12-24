@@ -156,7 +156,6 @@ export default async function HubPage() {
             komt er een blok bij. Een gewone supporter heeft er geen en begint meteen bij zijn club. */}
         {blokken.length > 1 && (
           <section className="hub-sec">
-            <h2 className="hub-h2">Jouw blokken</h2>
             <div className="hub-blokken">
               {blokken
                 .filter((b) => b.key !== 'jij')
@@ -164,7 +163,6 @@ export default async function HubPage() {
                   <div key={b.key} className={`hub-blok ${b.key}`}>
                     <Link href={b.href} className="hub-blok-kop">
                       <strong>{b.titel}</strong>
-                      <span>{b.uitleg}</span>
                     </Link>
                     <ul>
                       {snelItems(b).map((i) => (
@@ -223,13 +221,13 @@ export default async function HubPage() {
                 <Link key={c.id} href={`/clubs/${c.id}`} className="hub-tile">🛡️<span>{c.name}</span></Link>
               ))}
             </div>
-            <p className="hub-empty">Geen eigen club? Pas je gevolgde clubs aan op <Link href="/profiel">je profiel</Link>.</p>
+            <p className="hub-empty"><Link href="/profiel">Aanpassen →</Link></p>
           </section>
         ) : (
           <section className="hub-sec">
             <h2 className="hub-h2">Mijn wedstrijden</h2>
             <p className="hub-empty">
-              {me ? <>Stel je club in — of volg er een paar zonder lid te zijn — op <Link href="/profiel">je profiel</Link>.</> : <><Link href="/inloggen">Log in</Link> en kies je club om alles op maat te zien.</>}
+              {me ? <Link href="/profiel">Kies je club →</Link> : <Link href="/inloggen">Inloggen →</Link>}
             </p>
           </section>
         )}
@@ -243,16 +241,15 @@ export default async function HubPage() {
               <span className="hub-app-icoon" aria-hidden>📱</span>
               <div className="hub-app-tekst">
                 <strong>{tafelApp.naam}</strong>
-                <span>Wedstrijd kiezen, klok starten en de score, kruisjes en time-outs live invullen. Werkt ook bij slecht bereik.</span>
                 <small>
                   Android · versie {tafelApp.versie} · {grootteTekst(tafelApp.grootte)}
                 </small>
               </div>
               <div className="hub-app-knoppen">
                 <a className="hub-app-download" href={`/api/app/${tafelApp.id}`} download={tafelApp.bestand}>
-                  ⬇ Download de app
+                  ⬇ Download
                 </a>
-                <Link href="/app" className="hub-app-uitleg">Zo installeer je ze →</Link>
+                <Link href="/app" className="hub-app-uitleg">Hulp</Link>
               </div>
             </div>
           </section>
