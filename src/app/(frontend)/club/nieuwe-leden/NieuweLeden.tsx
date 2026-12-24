@@ -7,13 +7,16 @@ import { useState, useSyncExternalStore } from 'react'
 import { QrCode } from '@/components/QrCode'
 import { toast } from '@/components/Toaster'
 import { formatDateBE } from '@/lib/datetime'
+import type { NieuweSpeler } from '@/lib/intake-server'
 import type { Aanvraag } from '@/lib/lid-aanvraag'
 import { post } from '@/lib/post'
+import { Balie } from './Balie'
+import { Weg } from './Weg'
 
 type Rij = Aanvraag & { categorie: string }
-type Ploeg = { id: number; naam: string; categorie: string }
+export type Ploeg = { id: number; naam: string; categorie: string }
 
-export function NieuweLeden({ clubId, open, ploegen, aanvragen }: { clubId: number; open: boolean; ploegen: Ploeg[]; aanvragen: Rij[] }) {
+export function NieuweLeden({ clubId, open, startJaar, spelers, ploegen, aanvragen }: { clubId: number; open: boolean; startJaar: number; spelers: NieuweSpeler[]; ploegen: Ploeg[]; aanvragen: Rij[] }) {
   const router = useRouter()
   const basis = useSyncExternalStore(() => () => {}, () => window.location.origin, () => '')
   const link = `${basis}/inschrijven/${clubId}`
@@ -48,18 +51,8 @@ export function NieuweLeden({ clubId, open, ploegen, aanvragen }: { clubId: numb
 
   return (
     <div className="lg">
-      {open ? (
-        <section className="lg-deel">
-          {basis && <QrCode value={link} size={120} />}
-          <div>
-            <code>{link.replace(/^https?:\/\//, '')}</code>
-            <button type="button" className="lg-knop hoofd" onClick={deel}><Link2 size={18} aria-hidden /> Deel link</button>
-          </div>
-        </section>
-      ) : (
-        <p className="lg-let">Online inschrijven staat uit. <a href="/club/lidgeld#instellingen">Zet aan</a></p>
-      )}
-      {!aanvragen.length && <p className="empty">Geen aanvragen.</p>}
+      <Balie ploegen={ploegen} startJaar={startJaar} />
+      {aanvragen.length > 0 && <h2 className="lg-h">Online aangemeld</h2>}
       <ul className="lg-lijst">
         {aanvragen.map((a) => {
           const passend = ploegen.filter((p) => p.categorie === a.categorie)
@@ -90,6 +83,18 @@ export function NieuweLeden({ clubId, open, ploegen, aanvragen }: { clubId: numb
           )
         })}
       </ul>
+      <Weg spelers={spelers} ploegen={ploegen} />
+      {open ? (
+        <section className="lg-deel">
+          {basis && <QrCode value={link} size={120} />}
+          <div>
+            <code>{link.replace(/^https?:\/\//, '')}</code>
+            <button type="button" className="lg-knop hoofd" onClick={deel}><Link2 size={18} aria-hidden /> Deel link</button>
+          </div>
+        </section>
+      ) : (
+        <p className="lg-let">Online inschrijven staat uit. <a href="/club/lidgeld#instellingen">Zet aan</a></p>
+      )}
     </div>
   )
 }

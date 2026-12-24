@@ -60,6 +60,12 @@ Code: `src/lib/wie-komt.ts`.
 
 ## 3. Spelers registreren — club, dan federatie
 
+**Aan de balie** (`/club/nieuwe-leden`): het korte formulier *Nieuwe speler* (naam, geboortedatum, geslacht, ploeg,
+e-mail) en meteen daarna het doktersdocument om door te sturen of af te drukken. Op hetzelfde scherm staat elke
+nieuwe speler met zijn vier stappen: gegevens, dokter, federatie, speelt. Is het attest goedgekeurd en alles
+volledig, dan gaat de registratie **vanzelf** naar de federatie. Lidgeld en de login voor de ouder komen er ook
+vanzelf bij. Code: `src/lib/intake.ts`, `src/lib/intake-server.ts`. Of in detail:
+
 1. Club, `/club/leden`: naam, voornaam, geboortedatum, geslacht, speler of gewoon lid, datum van de
    medische keuring, doktersattest (PDF of foto).
 2. De club vinkt aan wie klaar is en dient in. Achter elke naam staat de stand: ✅ mag spelen,
