@@ -123,7 +123,7 @@ export default async function ScheidsrechtersPage() {
       <SiteHeader active="federatie" />
       <div className="site site-breed">
         <div className="sr-kop">
-          <h1 className="page-title">Scheidsrechters verdelen</h1>
+          <h1 className="page-title">Scheidsrechters</h1>
           {isFederationLevel(me) && <ScheidsrechterKnop />}
         </div>
         {personen.length === 0 ? (

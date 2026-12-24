@@ -15,8 +15,8 @@ import { VerdeelTab } from './VerdeelTab'
 type Tab = 'verdelen' | 'beschikbaar' | 'scheidsrechters'
 const TABS: [Tab, string][] = [
   ['verdelen', 'Verdelen'],
-  ['beschikbaar', 'Beschikbaarheid'],
-  ['scheidsrechters', 'Scheidsrechters'],
+  ['beschikbaar', 'Wie kan'],
+  ['scheidsrechters', 'Personen'],
 ]
 
 export function SrPlanner({ data }: { data: SrData }) {
@@ -87,7 +87,7 @@ export function SrPlanner({ data }: { data: SrData }) {
       })
       const d = (await res.json().catch(() => ({}))) as { error?: string; gewijzigd?: number }
       if (!res.ok) return toast('error', d.error ?? 'Bewaren mislukt.')
-      toast('success', `${d.gewijzigd ?? 0} bewaard. De scheidsrechters zijn verwittigd.`)
+      toast('success', `${d.gewijzigd ?? 0} bewaard en verwittigd.`)
       router.refresh()
     } catch {
       toast('error', 'Geen verbinding. Nog niet bewaard.')
@@ -144,8 +144,8 @@ export function SrPlanner({ data }: { data: SrData }) {
                   e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
                 }}
               >
-                <strong>{weekendLabel(w.zaterdag)}</strong>
-                <span>{t.totaal ? `${t.vol} van ${t.totaal}` : 'geen wedstrijden'}</span>
+                <strong>{weekendLabel(w.zaterdag, 'short')}</strong>
+                <span>{t.totaal ? `${t.vol}/${t.totaal}` : '–'}</span>
                 <progress max={Math.max(1, t.totaal)} value={t.vol} aria-hidden />
               </button>
             )
@@ -191,7 +191,7 @@ export function SrPlanner({ data }: { data: SrData }) {
             Wissen
           </button>
           <button type="button" className="srp-knop primair" disabled={bezig} onClick={bewaar}>
-            {bezig ? 'Bewaren…' : 'Bewaar en verwittig'}
+            {bezig ? 'Bewaren…' : 'Bewaren'}
           </button>
         </div>
       )}

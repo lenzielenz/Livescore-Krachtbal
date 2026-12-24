@@ -64,12 +64,12 @@ export function BeschikbaarTab({
   return (
     <>
       <div className="srp-balk">
-        <input className="srp-zoek" type="search" placeholder="Zoek op naam" aria-label="Zoek een scheidsrechter" value={zoek} onChange={(e) => setZoek(e.target.value)} />
+        <input className="srp-zoek" type="search" placeholder="Zoek" aria-label="Zoek een scheidsrechter" value={zoek} onChange={(e) => setZoek(e.target.value)} />
         <button type="button" className={`srp-knop filter${enkelOpen ? ' aan' : ''}`} aria-pressed={enkelOpen} onClick={() => setEnkelOpen((v) => !v)}>
-          Nog niets ingevuld ({niets.length})
+          Open ({niets.length})
         </button>
-        <button type="button" className="srp-knop" disabled={bezig || teVerwittigen.length === 0} onClick={herinner}>
-          <BellRing size={16} aria-hidden /> Herinner {teVerwittigen.length}
+        <button type="button" className="srp-knop" disabled={bezig || teVerwittigen.length === 0} onClick={herinner} title="Herinner wie nog niets invulde">
+          <BellRing size={16} aria-hidden /> {teVerwittigen.length}<span className="srp-verborgen"> herinneren</span>
         </button>
       </div>
 
@@ -95,11 +95,8 @@ export function BeschikbaarTab({
                   <th key={`${k.dag}${k.blok}`} scope="col" className={k.eerste ? 'eerste' : ''}>
                     <span className="lang">{k.blok}</span>
                     <span className="kort">{BLOK_KORT[k.blok]}</span>
-                    <small className="lang">{blokUren(k.dag, k.blok)}</small>
-                    <em title={`${kan} kunnen, ${nodig} wedstrijden`}>
-                      <b>{kan}</b>
-                      <span className="lang"> kunnen</span> / {nodig}
-                      <span className="lang"> wedstr.</span>
+                    <em title={`${kan} kunnen, ${nodig} wedstrijden (${blokUren(k.dag, k.blok)})`}>
+                      <b className={kan < nodig ? 'krap' : ''}>{kan}</b>/{nodig}
                     </em>
                   </th>
                 )
@@ -144,11 +141,8 @@ export function BeschikbaarTab({
             })}
           </tbody>
         </table>
-        {zichtbaar.length === 0 && <p className="empty">{enkelOpen && !q ? '✓ Iedereen vulde dit weekend in.' : 'Niemand gevonden.'}</p>}
+        {zichtbaar.length === 0 && <p className="empty">{enkelOpen && !q ? '✓ Iedereen vulde in' : 'Niemand gevonden.'}</p>}
       </div>
-      <p className="srp-uitleg">
-        Belt iemand door? Tik op een vakje: kan, kan niet, leeg. Het is meteen bewaard. <b>2×</b> betekent dat die persoon in dat blok al twee wedstrijden heeft.
-      </p>
     </>
   )
 }

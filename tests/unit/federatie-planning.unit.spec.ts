@@ -76,7 +76,7 @@ describe('scheidsrechters plannen', () => {
 
   it('meldt dubbel geboekt en fluiten bij de eigen club', () => {
     const c = conflicten([w(1, 0, [1, 2], 10), w(2, 1, [3, 4], 11), w(3, 2, [5, 6], 11)], refs)
-    expect(c.find((x) => x.matchId === 1)?.reden).toBe('fluit bij de eigen club')
+    expect(c.find((x) => x.matchId === 1)?.reden).toBe('eigen club')
     expect(c.filter((x) => x.matchId === 2 || x.matchId === 3).length).toBe(2)
   })
 
@@ -101,11 +101,11 @@ describe('scheidsrechters plannen', () => {
     const auto = { id: 21, naam: 'Auto', profiel: { ...LEEG_PROFIEL, nietClubs: [4], reeksen: ['LH'], maxPerDag: 1 } }
     const kan = { '20|2026-10-25': { voormiddag: 'ja', namiddag: 'ja' }, '21|2026-10-25': { voormiddag: 'nee', namiddag: 'ja' } } as const
     expect(beoordeel(w(1, 0, [1, 2]), fiets, [], kan).stand).toBe('kan')
-    expect(beoordeel(w(1, 0, [2, 1]), fiets, [], kan)).toEqual({ stand: 'nee', redenen: ['komt met de fiets, terrein te ver'] })
-    expect(beoordeel(w(1, 0, [3, 4]), auto, [], kan).redenen).toEqual(['fluit deze club niet'])
-    expect(beoordeel({ ...w(1, 0, [3, 5]), reeks: 'U12' }, auto, [], kan).redenen).toEqual(['fluit deze reeks niet'])
-    expect(beoordeel(w(1, -4, [3, 5]), auto, [], kan).redenen).toEqual(['gaf door: kan niet'])
-    expect(beoordeel(w(1, 0, [3, 5]), auto, [w(2, 4, [6, 7])], kan).redenen).toEqual(['al 1 op die dag (maximum)'])
+    expect(beoordeel(w(1, 0, [2, 1]), fiets, [], kan)).toEqual({ stand: 'nee', redenen: ['te ver met de fiets'] })
+    expect(beoordeel(w(1, 0, [3, 4]), auto, [], kan).redenen).toEqual(['niet bij deze club'])
+    expect(beoordeel({ ...w(1, 0, [3, 5]), reeks: 'U12' }, auto, [], kan).redenen).toEqual(['niet deze reeks'])
+    expect(beoordeel(w(1, -4, [3, 5]), auto, [], kan).redenen).toEqual(['kan niet'])
+    expect(beoordeel(w(1, 0, [3, 5]), auto, [w(2, 4, [6, 7])], kan).redenen).toEqual(['max. 1 per dag'])
     expect(beoordeel(w(1, 0, [3, 5]), auto, []).stand).toBe('onbekend')
   })
 

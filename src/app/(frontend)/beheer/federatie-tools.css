@@ -110,3 +110,4 @@
 /* Scheidsrechters: titel en "toevoegen" naast elkaar. */
 .sr-kop { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .sr-kop .page-title { margin-bottom: 0; }
+@media (max-width: 640px) { .sr-kop { flex-wrap: nowrap; } .sr-knop-tekst { display: none; } }
