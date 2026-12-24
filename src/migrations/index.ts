@@ -166,6 +166,7 @@ import * as migration_20261225_150000_sr_akkoord from './20261225_150000_sr_akko
 import * as migration_20261225_170000_dashboard from './20261225_170000_dashboard';
 import * as migration_20261225_190000_berichten from './20261225_190000_berichten';
 import * as migration_20261225_210000_inschrijven_compleet from './20261225_210000_inschrijven_compleet';
+import * as migration_20261225_230000_berichten_plus from './20261225_230000_berichten_plus';
 
 export const migrations = [
   {
@@ -1002,5 +1003,10 @@ export const migrations = [
     up: migration_20261225_210000_inschrijven_compleet.up,
     down: migration_20261225_210000_inschrijven_compleet.down,
     name: '20261225_210000_inschrijven_compleet',
+  },
+  {
+    up: migration_20261225_230000_berichten_plus.up,
+    down: migration_20261225_230000_berichten_plus.down,
+    name: '20261225_230000_berichten_plus',
   },
 ];

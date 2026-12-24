@@ -3,8 +3,12 @@ import type { Payload, Where } from 'payload'
 import { hasRole, isFederationLevel, userClubId, userPlayerId } from './access'
 import { withLock } from './async-mutex'
 import { clubFunctiesVan, functieTeamIds } from './club-functies'
+import { EMOJI } from './bericht-emoji'
+import { fotoBewaren, fotoLezen, fotoWissen } from './bericht-foto'
+import { dateStrBE } from './datetime'
 import { withDbLock } from './db-lock'
-import { clubStaf, federatieAccounts, meld, relId } from './meldingen'
+import { HELPT, leesHelpt, type Helpt } from './helpen'
+import { clubStaf, federatieAccounts, meld, meldEenmalig, relId } from './meldingen'
 import { kinderIds } from './ouders'
 import { sendPushToUsers } from './push'
 import { reeksNaam } from './reeksen'
@@ -22,6 +26,7 @@ import { eigenSpelers, komende, ploegenVan } from './wie-komt'
 //   staf:3            de staf, coaches en trainers van een club
 //   ploeg:12          spelers, coaches en de ouders van de minderjarige spelers
 //   tussen:12-40      de begeleiding van twee ploegen
+//   helpt:3:bar       wie in een club aan de bar (of iets anders) wil helpen, en de staf
 //   direct:5-9        twee personen
 //   groep:…           een eigen groep
 // Bij alles behalve direct en groep volgt wie erbij hoort uit de rechten van nu: wie van ploeg verandert of
@@ -35,10 +40,23 @@ export type Fout = { ok: false; status: number; error: string }
 const fout = (status: number, error: string): Fout => ({ ok: false, status, error })
 type Ik = { id?: unknown }
 
-export type Soort = 'allen' | 'federatie' | 'clubs' | 'scheids' | 'club' | 'staf' | 'ploeg' | 'tussen' | 'direct' | 'groep'
+export type Soort = 'allen' | 'federatie' | 'clubs' | 'scheids' | 'club' | 'staf' | 'ploeg' | 'tussen' | 'helpt' | 'direct' | 'groep'
 export type Persoon = { id: number; naam: string; rol: string; online: boolean; kind: boolean }
 export type Gesprek = { sleutel: string; soort: Soort; titel: string; laatste: { tekst: string; wie: string; op: string } | null; nieuw: boolean; gedempt: boolean; online: boolean }
-export type Bericht = { id: number; wie: number | null; naam: string; tekst: string; op: string; weg: boolean }
+export type Bericht = {
+  id: number
+  wie: number | null
+  naam: string
+  tekst: string
+  op: string
+  weg: boolean
+  belangrijk: boolean
+  /** Bij een belangrijk bericht: tikte ik al "Gelezen"? */
+  gelezen: boolean
+  foto: boolean
+  emoji: { e: string; n: number; ik: boolean }[]
+  poll: { opties: { tekst: string; n: number }[]; mijn: number | null } | null
+}
 
 export const soortVan = (sleutel: string): Soort => sleutel.split(':')[0] as Soort
 const PERSOONLIJK = new Set<Soort>(['direct', 'groep'])
@@ -148,6 +166,9 @@ const reeksOf = (t: Ploeg) => (t.reeks ? reeksNaam(t.reeks) : String(t.name ?? '
 const ploegenMetId = async (payload: Payload, ids: number[]) =>
   ids.length ? ((await payload.find({ collection: 'teams', where: { id: { in: ids } }, select: { name: true, club: true, reeks: true }, depth: 0, limit: ids.length, pagination: false, overrideAccess: true })).docs as unknown as Ploeg[]) : []
 
+const helpers = async (payload: Payload, club: number) =>
+  (await payload.find({ collection: 'players', where: { and: [{ 'team.club': { equals: club } }, { helpt: { exists: true } }, { actief: { not_equals: false } }] }, select: { helpt: true }, depth: 0, limit: 2000, pagination: false, overrideAccess: true })).docs
+
 type Wereld = { kanalen: Map<string, Kanaal>; leidt: Ploeg[] }
 
 async function wereld(payload: Payload, ik: unknown): Promise<Wereld> {
@@ -161,7 +182,7 @@ async function wereld(payload: Payload, ik: unknown): Promise<Wereld> {
     fed ? true : magScheidsrechtersVerdelen(payload, ik),
     // De federatie leidt volgens de rechten elke ploeg van haar club; hier telt enkel wie er echt bij hoort.
     staf || leidtIets(ik) ? ploegenVan(payload, ik) : [],
-    eigen.length ? payload.find({ collection: 'players', where: { and: [{ id: { in: eigen } }, { actief: { not_equals: false } }] }, select: { team: true, soortLid: true }, depth: 0, limit: 50, overrideAccess: true }).then((r) => r.docs) : [],
+    eigen.length ? payload.find({ collection: 'players', where: { and: [{ id: { in: eigen } }, { actief: { not_equals: false } }] }, select: { team: true, soortLid: true, helpt: true }, depth: 0, limit: 50, overrideAccess: true }).then((r) => r.docs) : [],
   ])
   const speelt = spelers.filter((p) => p.soortLid !== 'lid').map((p) => relId(p.team)).filter((x): x is number => x != null)
   const vanLeden = await ploegenMetId(payload, [...new Set(spelers.map((p) => relId(p.team)).filter((x): x is number => x != null))])
@@ -179,13 +200,22 @@ async function wereld(payload: Payload, ik: unknown): Promise<Wereld> {
     zet(`club:${c}`, clubNaam.get(c) ?? 'Mijn club', { schrijven: hier, baas: c === mijnClub && staf })
     if (hier) zet(`staf:${c}`, `Staf ${clubNaam.get(c) ?? ''}`.trim(), { baas: staf })
   }
+  // De helpers van een club: elk soort hulp waarvoor zich iemand opgaf, is een gesprek.
+  const hulp = new Map<number, Set<Helpt>>()
+  const noteer = (c: number | null, h: unknown) => {
+    if (c != null) hulp.set(c, new Set([...(hulp.get(c) ?? []), ...leesHelpt(h)]))
+  }
+  const clubVanPloeg = new Map(vanLeden.map((t) => [Number(t.id), relId(t.club)]))
+  for (const p of spelers) noteer(clubVanPloeg.get(relId(p.team) ?? -1) ?? null, p.helpt)
+  if (staf) for (const p of await helpers(payload, mijnClub!)) noteer(mijnClub, p.helpt)
+  for (const [c, soorten] of hulp) for (const h of soorten) zet(`helpt:${c}:${h}`, `Helpers ${HELPT[h].toLowerCase()}`, { baas: staf && c === mijnClub })
   const mijn = functieTeamIds(ik)
   for (const t of geleid as Ploeg[]) zet(`ploeg:${t.id}`, reeksOf(t), { baas: true, mee: !mijn.has(String(t.id)) && !speelt.includes(Number(t.id)) })
   for (const t of erbij) zet(`ploeg:${t.id}`, reeksOf(t))
   return { kanalen, leidt: geleid as Ploeg[] }
 }
 
-type Doc = { id: number; sleutel: string; naam?: string | null; ploegA?: number | null; ploegB?: number | null; laatste?: number | null; updatedAt: string }
+type Doc = { id: number; sleutel: string; naam?: string | null; ploegA?: number | null; ploegB?: number | null; laatste?: number | null; enkelLezen?: boolean | null; updatedAt: string }
 type Rij = { id: number; chat: unknown; user: unknown; lid?: boolean | null; gelezen?: number | null; gedempt?: boolean | null; blok?: boolean | null }
 
 const docVan = async (payload: Payload, sleutel: string) => ((await payload.find({ collection: 'chats', where: { sleutel: { equals: sleutel } }, depth: 0, limit: 1, overrideAccess: true })).docs[0] as unknown as Doc | undefined) ?? null
@@ -235,7 +265,8 @@ async function mijnGesprek(payload: Payload, ik: Ik, sleutel: string): Promise<{
     return { kanaal: { titel: p.map((x) => namen.get(x) ?? 'Ploeg').join(' ↔ '), schrijven: true, baas: false, mee: false }, doc, rij }
   }
   const kanaal = w.kanalen.get(sleutel)
-  return kanaal ? { kanaal, doc, rij } : null
+  if (!kanaal) return null
+  return { kanaal: doc?.enkelLezen && !kanaal.baas ? { ...kanaal, schrijven: false } : kanaal, doc, rij }
 }
 
 // ── Wie hoort bij een gesprek? ───────────────────────────────────────────────────────────────────────
@@ -286,6 +317,11 @@ async function leden(payload: Payload, sleutel: string, doc: Doc | null): Promis
       for (const u of kijkers) mee.add(u.id)
       return { mensen: [...kern, ...kijkers], mee }
     }
+    case 'helpt': {
+      const soortHulp = sleutel.split(':')[2] as Helpt
+      const wieHelpt = (await helpers(payload, id)).filter((p) => leesHelpt(p.helpt).includes(soortHulp)).map((p) => Number(p.id))
+      return van({ or: [{ and: [{ club: { equals: id } }, { or: STAFROL }] }, ...(wieHelpt.length ? [{ player: { in: wieHelpt } }, { kinderen: { in: wieHelpt } }] : [])] })
+    }
     case 'tussen': {
       const p = tussenPloegen(sleutel)
       return van(idIn(p ? [...(await begeleiding(payload, p[0])), ...(await begeleiding(payload, p[1]))] : []))
@@ -313,7 +349,11 @@ async function metOuders(payload: Payload, groep: Mens[]): Promise<{ ok: true; e
 
 // ── Lezen ────────────────────────────────────────────────────────────────────────────────────────────
 
-const kortTekst = (b: { tekst?: string | null; weg?: boolean | null }) => (b.weg ? 'Bericht verwijderd' : String(b.tekst ?? '').replace(/\s+/g, ' ').slice(0, 90))
+const kortTekst = (b: { tekst?: string | null; weg?: boolean | null; foto?: string | null; poll?: unknown }) => {
+  if (b.weg) return 'Bericht verwijderd'
+  const t = String(b.tekst ?? '').replace(/\s+/g, ' ').slice(0, 90)
+  return b.poll ? `📊 ${t}` : b.foto ? `📷 ${t || 'Foto'}` : t
+}
 
 export async function overzicht(payload: Payload, ik: Ik): Promise<Gesprek[]> {
   const mij = relId(ik.id)
@@ -375,7 +415,7 @@ export async function overzicht(payload: Payload, ik: Ik): Promise<Gesprek[]> {
 /** Hoeveel gesprekken hebben iets nieuws? Voor het bolletje bovenaan. */
 export const ongelezen = async (payload: Payload, ik: Ik) => (await overzicht(payload, ik)).filter((g) => g.nieuw).length
 
-export type GesprekOpen = { sleutel: string; soort: Soort; titel: string; schrijven: boolean; baas: boolean; gedempt: boolean; blok: boolean; aantal: number; leden: Persoon[]; berichten: Bericht[]; meer: boolean }
+export type GesprekOpen = { sleutel: string; soort: Soort; titel: string; schrijven: boolean; /** Op enkel lezen gezet door wie het gesprek leidt. */ slot: boolean; baas: boolean; gedempt: boolean; blok: boolean; aantal: number; leden: Persoon[]; berichten: Bericht[]; meer: boolean }
 const PAGINA = 40
 
 export async function openGesprek(payload: Payload, ik: Ik, sleutel: string, voor?: number | null): Promise<GesprekOpen | null> {
@@ -391,6 +431,7 @@ export async function openGesprek(payload: Payload, ik: Ik, sleutel: string, voo
   // Wie intussen vertrok uit het gesprek, houdt zijn naam bij zijn oude berichten.
   const mist = [...new Set(res.map((b) => relId(b.user)).filter((x): x is number => x != null && !namen.has(x)))]
   if (mist.length) for (const u of (await payload.find({ collection: 'users', where: { id: { in: mist } }, select: { name: true }, depth: 0, limit: mist.length, overrideAccess: true })).docs) namen.set(Number(u.id), naamVan(u))
+  const reacties = await reactiesVan(payload, res.map((b) => Number(b.id)))
   const soort = soortVan(sleutel)
   // In een groot gesprek zie je hoeveel mensen er zijn, niet wie: anders leest elk lid de hele ledenlijst.
   const metNamen = soort !== 'allen' && !(soort === 'club' && !g.kanaal.schrijven)
@@ -400,6 +441,7 @@ export async function openGesprek(payload: Payload, ik: Ik, sleutel: string, voo
     soort,
     titel: g.kanaal.titel || anderen.map(naamVan).join(', ') || 'Gesprek',
     schrijven: g.kanaal.schrijven,
+    slot: Boolean(g.doc?.enkelLezen),
     baas: g.kanaal.baas,
     gedempt: Boolean(g.rij?.gedempt),
     blok: Boolean(g.rij?.blok),
@@ -408,9 +450,78 @@ export async function openGesprek(payload: Payload, ik: Ik, sleutel: string, voo
     berichten: res
       .slice(0, PAGINA)
       .reverse()
-      .map((b) => ({ id: Number(b.id), wie: relId(b.user), naam: namen.get(relId(b.user) ?? -1) ?? 'Vertrokken', tekst: b.weg ? '' : String(b.tekst ?? ''), op: String(b.createdAt), weg: Boolean(b.weg) })),
+      .map((b) => {
+        const hier = b.weg ? [] : reacties.filter((r) => relId(r.bericht) === Number(b.id))
+        const mijn = (s: string) => hier.find((r) => r.soort === s && relId(r.user) === mij)?.waarde ?? null
+        const opties = b.weg ? [] : leesOpties(b.poll)
+        const stem = mijn('stem')
+        return {
+          id: Number(b.id),
+          wie: relId(b.user),
+          naam: namen.get(relId(b.user) ?? -1) ?? 'Vertrokken',
+          tekst: b.weg ? '' : String(b.tekst ?? ''),
+          op: String(b.createdAt),
+          weg: Boolean(b.weg),
+          belangrijk: Boolean(b.belangrijk) && !b.weg,
+          gelezen: relId(b.user) === mij || mijn('gelezen') != null,
+          foto: Boolean(b.foto) && !b.weg,
+          emoji: EMOJI.map((e) => ({ e, n: hier.filter((r) => r.soort === 'emoji' && r.waarde === e).length, ik: mijn('emoji') === e })).filter((x) => x.n),
+          poll: opties.length ? { opties: opties.map((tekst, i) => ({ tekst, n: hier.filter((r) => r.soort === 'stem' && r.waarde === String(i)).length })), mijn: stem == null ? null : Number(stem) } : null,
+        }
+      }),
     meer: res.length > PAGINA,
   }
+}
+
+type Reactie = { bericht: unknown; user: unknown; soort: string; waarde?: string | null }
+const reactiesVan = async (payload: Payload, ids: number[]): Promise<Reactie[]> =>
+  ids.length ? (await payload.find({ collection: 'chat-reacties', where: { bericht: { in: ids } }, depth: 0, limit: 50000, pagination: false, overrideAccess: true })).docs : []
+const leesOpties = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.map((x) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim().slice(0, 80) : '')).filter(Boolean))].slice(0, 8) : [])
+
+/** Wie las dit bericht? Voor wie het schreef en wie het gesprek leidt. Bij een belangrijk bericht telt enkel wie
+ *  zelf "Gelezen" tikte; anders wie het gesprek sindsdien opende. */
+export async function wieLas(payload: Payload, ik: Ik, sleutel: string, id: number): Promise<{ gelezen: Persoon[]; niet: Persoon[]; kanHerinneren: boolean } | null> {
+  const x = await bericht(payload, ik, sleutel, id)
+  if (!x || x.b.weg || (relId(x.b.user) !== relId(ik.id) && !x.g.kanaal.baas)) return null
+  const [wie, rijen, reacties, online] = await Promise.all([leden(payload, sleutel, x.doc), rijenVan(payload, { chat: { equals: x.doc.id } }), reactiesVan(payload, [id]), wieOnline(payload)])
+  const las = new Set(x.b.belangrijk ? reacties.filter((r) => r.soort === 'gelezen').map((r) => relId(r.user)) : rijen.filter((r) => (r.gelezen ?? 0) >= id).map((r) => relId(r.user)))
+  const hier = wie.mensen.filter((u) => u.id !== relId(x.b.user) && !wie.mee.has(u.id)).map((u) => ({ id: u.id, naam: naamVan(u), rol: rol(u), online: online.has(u.id), kind: u.kind }))
+  return { gelezen: hier.filter((u) => las.has(u.id)), niet: hier.filter((u) => !las.has(u.id)), kanHerinneren: x.g.kanaal.baas }
+}
+
+/** Wie het nog niet las, krijgt hoogstens één herinnering per dag. */
+export async function herinnerLezers(payload: Payload, ik: Ik, sleutel: string, id: number): Promise<{ ok: true; verwittigd: number } | Fout> {
+  const [w, x] = await Promise.all([wieLas(payload, ik, sleutel, id), bericht(payload, ik, sleutel, id)])
+  if (!w || !x) return fout(404, 'Dit bericht is er niet meer.')
+  if (!w.kanHerinneren) return fout(403, 'Enkel wie het gesprek leidt, stuurt een herinnering.')
+  if (!w.niet.length) return { ok: true, verwittigd: 0 }
+  const n = await meldEenmalig(payload, w.niet.map((u) => u.id), { titel: `📌 Nog te lezen: ${x.g.kanaal.titel}`, tekst: kortTekst(x.b), url: `/berichten?g=${encodeURIComponent(sleutel)}`, sleutel: `chat-lees|${id}|${dateStrBE()}` })
+  return n ? { ok: true, verwittigd: n } : fout(409, 'Vandaag ging er al een herinnering uit.')
+}
+
+export type Belangrijk = { id: number; sleutel: string; titel: string; wie: string; tekst: string; op: string }
+
+/** Belangrijke berichten van de laatste dertig dagen die ik nog niet bevestigde: bovenaan op Start. */
+export async function belangrijkVoorMij(payload: Payload, ik: Ik, nu = Date.now()): Promise<Belangrijk[]> {
+  const mij = relId(ik.id)
+  if (mij == null) return []
+  const w = await wereld(payload, ik)
+  const sleutels = [...w.kanalen].filter(([, k]) => !k.mee).map(([s]) => s)
+  if (!sleutels.length) return []
+  const res = await payload.find({ collection: 'chat-berichten', where: { and: [{ belangrijk: { equals: true } }, { weg: { not_equals: true } }, { user: { not_equals: mij } }, { createdAt: { greater_than: new Date(nu - 30 * 86_400_000).toISOString() } }, { 'chat.sleutel': { in: sleutels } }] }, sort: '-id', depth: 1, limit: 30, overrideAccess: true })
+  const al = new Set((await reactiesVan(payload, res.docs.map((b) => Number(b.id)))).filter((r) => r.soort === 'gelezen' && relId(r.user) === mij).map((r) => relId(r.bericht)))
+  return res.docs
+    .filter((b) => !al.has(Number(b.id)))
+    .map((b) => {
+      const sleutel = String((b.chat as { sleutel?: unknown }).sleutel)
+      return { id: Number(b.id), sleutel, titel: w.kanalen.get(sleutel)!.titel, wie: naamVan(b.user as unknown as U | null), tekst: String(b.tekst ?? ''), op: String(b.createdAt) }
+    })
+}
+
+/** De foto bij een bericht, enkel voor wie bij het gesprek hoort. */
+export async function fotoVan(payload: Payload, ik: Ik, sleutel: string, id: number): Promise<Buffer | null> {
+  const x = await bericht(payload, ik, sleutel, id)
+  return x && !x.b.weg ? fotoLezen(x.b.foto) : null
 }
 
 /** Voor de live stream: verandert er iets in het gesprek, dan verandert dit. Zonder rechten: null. */
@@ -495,14 +606,19 @@ export async function startTussen(payload: Payload, ik: Ik, ander: number): Prom
   return { ok: true, sleutel }
 }
 
-export async function stuur(payload: Payload, ik: Ik, sleutel: string, ruw: string): Promise<{ ok: true; id: number } | Fout> {
+export type Extra = { belangrijk?: boolean; poll?: unknown; foto?: ArrayBuffer | null }
+
+export async function stuur(payload: Payload, ik: Ik, sleutel: string, ruw: string, extra: Extra = {}): Promise<{ ok: true; id: number } | Fout> {
   const mij = relId(ik.id)
   const tekst = ruw.replace(/\r\n/g, '\n').trim()
-  if (!tekst || mij == null) return fout(400, 'Typ eerst een bericht.')
+  if ((!tekst && !extra.foto) || mij == null) return fout(400, 'Typ eerst een bericht.')
   if (tekst.length > MAX_TEKST) return fout(400, `Dat is te lang (max ${MAX_TEKST} tekens).`)
   const g = await mijnGesprek(payload, ik, sleutel)
   if (!g) return fout(404, 'Dit gesprek bestaat niet meer.')
   if (!g.kanaal.schrijven) return fout(403, 'Hier kan je enkel lezen.')
+  const opties = leesOpties(extra.poll)
+  if (extra.poll !== undefined && opties.length < 2) return fout(400, 'Geef minstens twee keuzes.')
+  if (extra.belangrijk && !g.kanaal.baas) return fout(403, 'Enkel wie het gesprek leidt, stuurt iets belangrijks.')
   if (!rateLimit(`chat:${mij}`, 30, 60_000)) return fout(429, 'Even rustig: je stuurde net veel berichten.')
   const doc = g.doc ?? (await zorgDoc(payload, sleutel))
   const soort = soortVan(sleutel)
@@ -514,24 +630,31 @@ export async function stuur(payload: Payload, ik: Ik, sleutel: string, ruw: stri
     if (!ouders.ok) return ouders
     for (const o of ouders.erbij) await zetRij(payload, doc.id, o, { lid: true })
   }
+  const foto = extra.foto ? await fotoBewaren(extra.foto) : null
+  if (extra.foto && !foto) return fout(400, 'Die foto kunnen we niet openen.')
   const id = await withLock(`chat:${doc.id}`, () =>
     withDbLock(payload, 'chat', doc.id, async () => {
-      const b = await payload.create({ collection: 'chat-berichten', data: { chat: doc.id, user: mij, tekst }, depth: 0, overrideAccess: true })
+      const b = await payload.create({ collection: 'chat-berichten', data: { chat: doc.id, user: mij, tekst, belangrijk: extra.belangrijk === true, poll: opties.length ? opties : null, foto }, depth: 0, overrideAccess: true })
       await payload.update({ collection: 'chats', id: doc.id, data: { laatste: Number(b.id) }, depth: 0, overrideAccess: true })
       return Number(b.id)
     }),
   )
   await zetRij(payload, doc.id, mij, { gelezen: id })
-  void verwittig(payload, mij, sleutel, doc, g.kanaal.titel, tekst).catch(() => null)
+  void verwittig(payload, mij, sleutel, doc, g.kanaal.titel, tekst || '📷 Foto', extra.belangrijk === true).catch(() => null)
   return { ok: true, id }
 }
 
 /** Een push naar wie erbij hoort, niet dempte en niet enkel meekijkt. */
-async function verwittig(payload: Payload, van: number, sleutel: string, doc: Doc, titel: string, tekst: string) {
+async function verwittig(payload: Payload, van: number, sleutel: string, doc: Doc, titel: string, tekst: string, belangrijk: boolean) {
   const [wie, rijen] = await Promise.all([leden(payload, sleutel, doc), rijenVan(payload, { chat: { equals: doc.id } })])
   const stil = new Set(rijen.filter((r) => r.gedempt || r.blok).map((r) => relId(r.user)))
   const naar = wie.mensen.map((u) => u.id).filter((u) => u !== van && !stil.has(u) && !wie.mee.has(u))
   const naam = naamVan(wie.mensen.find((u) => u.id === van))
+  if (belangrijk) {
+    // Ook in de bel, en ook bij wie het gesprek dempte.
+    await meld(payload, wie.mensen.map((u) => u.id).filter((u) => u !== van && !wie.mee.has(u)), { titel: `❗ ${titel || naam}`, tekst: tekst.slice(0, 300), url: `/berichten?g=${encodeURIComponent(sleutel)}` })
+    return
+  }
   await sendPushToUsers(payload, naar, { title: soortVan(sleutel) === 'direct' || !titel ? naam : `${naam} · ${titel}`, body: tekst.slice(0, 160), url: `/berichten?g=${encodeURIComponent(sleutel)}`, tag: `chat-${doc.id}` })
 }
 
@@ -575,9 +698,49 @@ export async function wis(payload: Payload, ik: Ik, sleutel: string, id: number)
   const x = await bericht(payload, ik, sleutel, id)
   if (!x) return fout(404, 'Dit bericht is er niet meer.')
   if (relId(x.b.user) !== relId(ik.id) && !x.g.kanaal.baas) return fout(403, 'Je kan enkel je eigen bericht weghalen.')
-  await payload.update({ collection: 'chat-berichten', id, data: { tekst: '', weg: true }, depth: 0, overrideAccess: true })
+  await fotoWissen(x.b.foto)
+  await payload.update({ collection: 'chat-berichten', id, data: { tekst: '', weg: true, foto: null, poll: null }, depth: 0, overrideAccess: true })
   // Raakt updatedAt van het gesprek: zo ziet iedereen die het open heeft het meteen.
   await payload.update({ collection: 'chats', id: x.doc.id, data: { sleutel }, depth: 0, overrideAccess: true })
+  return { ok: true }
+}
+
+/** Een emoji, een stem of "gelezen". Dezelfde emoji of stem nog eens = weg. */
+export async function reageer(payload: Payload, ik: Ik, sleutel: string, id: number, soort: 'emoji' | 'stem' | 'gelezen', waarde: unknown): Promise<{ ok: true } | Fout> {
+  const x = await bericht(payload, ik, sleutel, id)
+  const mij = relId(ik.id)
+  if (!x || x.b.weg || mij == null) return fout(404, 'Dit bericht is er niet meer.')
+  if (soort === 'emoji' && !(EMOJI as readonly unknown[]).includes(waarde)) return fout(400, 'Kies een andere emoji.')
+  if (soort === 'stem' && !(Number.isInteger(waarde) && (waarde as number) >= 0 && (waarde as number) < leesOpties(x.b.poll).length)) return fout(400, 'Die keuze bestaat niet.')
+  if (soort === 'gelezen' && !x.b.belangrijk) return fout(400, 'Dit bericht vraagt geen bevestiging.')
+  if (!rateLimit(`chat-reactie:${mij}`, 60, 60_000)) return fout(429, 'Even rustig.')
+  const nieuw = soort === 'gelezen' ? 'ja' : String(waarde)
+  const uniek = `${id}|${mij}|${soort}`
+  const where: Where = { sleutel: { equals: uniek } }
+  const zet = async () => (await payload.update({ collection: 'chat-reacties', where, data: { waarde: nieuw }, depth: 0, overrideAccess: true })).docs.length > 0
+  const al = (await payload.find({ collection: 'chat-reacties', where, depth: 0, limit: 1, overrideAccess: true })).docs[0]
+  if (al?.waarde === nieuw) {
+    if (soort === 'gelezen') return { ok: true }
+    await payload.delete({ collection: 'chat-reacties', where, overrideAccess: true })
+  } else if (al) await zet()
+  else {
+    try {
+      await payload.create({ collection: 'chat-reacties', data: { bericht: id, user: mij, soort, waarde: nieuw, sleutel: uniek }, depth: 0, overrideAccess: true })
+    } catch (err) {
+      if (!(await zet())) throw err
+    }
+  }
+  await payload.update({ collection: 'chats', id: x.doc.id, data: { sleutel }, depth: 0, overrideAccess: true })
+  return { ok: true }
+}
+
+/** Enkel wie het gesprek leidt schrijft nog, of weer iedereen. */
+export async function enkelLezen(payload: Payload, ik: Ik, sleutel: string, aan: boolean): Promise<{ ok: true } | Fout> {
+  const g = await mijnGesprek(payload, ik, sleutel)
+  if (!g) return fout(404, 'Dit gesprek bestaat niet meer.')
+  if (!g.kanaal.baas) return fout(403, 'Enkel wie het gesprek leidt, kan dit.')
+  const doc = g.doc ?? (await zorgDoc(payload, sleutel))
+  await payload.update({ collection: 'chats', id: doc.id, data: { enkelLezen: aan }, depth: 0, overrideAccess: true })
   return { ok: true }
 }
 

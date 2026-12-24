@@ -82,6 +82,18 @@ bij; heeft hij hier geen ouder, dan kan het enkel via het ploeggesprek. Buiten z
 supporters zonder club, ploeg of functie hebben geen berichten. Regels: `src/lib/berichten.ts`. Live via de gedeelde
 SSE-laag (`/api/berichten/stream`): die zegt enkel dát er iets veranderde.
 
+Wie een gesprek leidt (coach, clubstaf, federatie), kan meer:
+
+- **Belangrijk** (`+` in het gesprek): rood kader, melding in de bel ook bij wie dempte, en bovenaan Start tot je
+  "Gelezen" tikt. Openen alleen telt niet.
+- **Wie las het?** Tik op een bericht; dat ziet ook wie het schreef. De rest krijgt hoogstens één herinnering per dag.
+- **Enkel lezen** (ℹ️ in het gesprek): enkel de leiding schrijft, iedereen kan nog reageren en stemmen.
+
+Iedereen kan een **foto** of **poll** sturen en met een **emoji** reageren. Foto's worden verkleind, verliezen hun
+verborgen gegevens (plaats, tijd) en hebben geen publieke link (`/api/berichten/foto` kijkt na of je bij het gesprek
+hoort). **Helpers**: wie op zijn inschrijving aanduidt dat hij bv. aan de bar wil helpen, zit vanzelf in dat gesprek met
+de clubstaf.
+
 ## 3. Spelers registreren — club, dan federatie
 
 **Aan de balie** (`/club/nieuwe-leden`): het korte formulier *Nieuwe speler* (naam, geboortedatum, geslacht, ploeg,

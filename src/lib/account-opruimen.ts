@@ -14,6 +14,9 @@ const PERSOONLIJK: { collection: string; veld: string }[] = [
   { collection: 'push-subscriptions', veld: 'user' },
   { collection: 'match-mvp-votes', veld: 'user' },
   { collection: 'function-grants', veld: 'user' },
+  // Een rit zonder chauffeur is geen rit (de taken herstellen zichzelf, zie lib/samen.ts).
+  { collection: 'match-ritten', veld: 'user' },
+  { collection: 'chat-reacties', veld: 'user' },
   { collection: 'chat-berichten', veld: 'user' },
   { collection: 'chat-leden', veld: 'user' },
   { collection: 'chat-aanwezig', veld: 'user' },

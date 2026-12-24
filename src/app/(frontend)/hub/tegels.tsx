@@ -15,7 +15,7 @@ import {
 } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
 import { appVoorId, grootteTekst } from '@/lib/app-downloads'
-import { overzicht } from '@/lib/berichten'
+import { belangrijkVoorMij, overzicht } from '@/lib/berichten'
 import { laadBord } from '@/lib/borden'
 import { clubTaken } from '@/lib/club-taken'
 import { formatDateBE } from '@/lib/datetime'
@@ -32,6 +32,7 @@ import { mijnAanduidingen } from '@/lib/sr-aanduiding'
 import { mijnTrainingen } from '@/lib/training-komt'
 import { eigenSpelers, komtSleutel, mijnVragen } from '@/lib/wie-komt'
 import { mijnVerlengingen } from '@/lib/verlengen'
+import { Belangrijk } from './Belangrijk'
 import { Blijf } from './Blijf'
 import { HubWedstrijd, type HubWedstrijdInfo } from './HubWedstrijd'
 import { KomJe, type Vraag } from './KomJe'
@@ -588,7 +589,13 @@ async function blijf({ payload, me }: Ctx) {
   return lijst.length ? <Blijf lijst={lijst} /> : null
 }
 
+async function belangrijk({ payload, me }: Ctx) {
+  const lijst = await belangrijkVoorMij(payload, me as { id?: unknown })
+  return lijst.length ? <Belangrijk lijst={lijst} /> : null
+}
+
 const LIVE: Record<string, (c: Ctx) => Promise<ReactNode>> = {
+  belangrijk,
   blijf,
   kom: komJe,
   vervoer,

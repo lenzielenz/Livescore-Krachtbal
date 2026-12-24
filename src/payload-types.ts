@@ -100,6 +100,7 @@ export interface Config {
     chats: Chat;
     'chat-leden': ChatLeden;
     'chat-berichten': ChatBerichten;
+    'chat-reacties': ChatReacty;
     'chat-aanwezig': ChatAanwezig;
     'club-lidgeld': ClubLidgeld;
     'lid-aanvragen': LidAanvragen;
@@ -196,6 +197,7 @@ export interface Config {
     chats: ChatsSelect<false> | ChatsSelect<true>;
     'chat-leden': ChatLedenSelect<false> | ChatLedenSelect<true>;
     'chat-berichten': ChatBerichtenSelect<false> | ChatBerichtenSelect<true>;
+    'chat-reacties': ChatReactiesSelect<false> | ChatReactiesSelect<true>;
     'chat-aanwezig': ChatAanwezigSelect<false> | ChatAanwezigSelect<true>;
     'club-lidgeld': ClubLidgeldSelect<false> | ClubLidgeldSelect<true>;
     'lid-aanvragen': LidAanvragenSelect<false> | LidAanvragenSelect<true>;
@@ -1951,6 +1953,7 @@ export interface Chat {
   ploegA?: number | null;
   ploegB?: number | null;
   laatste?: number | null;
+  enkelLezen?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1980,6 +1983,31 @@ export interface ChatBerichten {
   user?: (number | null) | User;
   tekst?: string | null;
   weg?: boolean | null;
+  belangrijk?: boolean | null;
+  poll?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  foto?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-reacties".
+ */
+export interface ChatReacty {
+  id: number;
+  bericht: number | ChatBerichten;
+  user: number | User;
+  soort: 'emoji' | 'stem' | 'gelezen';
+  waarde?: string | null;
+  sleutel: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -3732,6 +3760,10 @@ export interface PayloadLockedDocument {
         value: number | ChatBerichten;
       } | null)
     | ({
+        relationTo: 'chat-reacties';
+        value: number | ChatReacty;
+      } | null)
+    | ({
         relationTo: 'chat-aanwezig';
         value: number | ChatAanwezig;
       } | null)
@@ -4630,6 +4662,7 @@ export interface ChatsSelect<T extends boolean = true> {
   ploegA?: T;
   ploegB?: T;
   laatste?: T;
+  enkelLezen?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4657,6 +4690,22 @@ export interface ChatBerichtenSelect<T extends boolean = true> {
   user?: T;
   tekst?: T;
   weg?: T;
+  belangrijk?: T;
+  poll?: T;
+  foto?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-reacties_select".
+ */
+export interface ChatReactiesSelect<T extends boolean = true> {
+  bericht?: T;
+  user?: T;
+  soort?: T;
+  waarde?: T;
+  sleutel?: T;
   updatedAt?: T;
   createdAt?: T;
 }

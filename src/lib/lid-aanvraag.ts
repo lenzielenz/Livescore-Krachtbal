@@ -128,7 +128,7 @@ async function verwerk(payload: Payload, club: number, id: number, teamId: numbe
   await payload.update({
     collection: 'players',
     id: lid.id,
-    data: { straat: a.straat, postcode: a.postcode, gemeente: a.gemeente, telefoon: a.telefoon, toestemmingFoto: a.toestemmingFoto === true, toestemmingOp: a.createdAt, noodcontactNaam: a.ouderNaam || null, noodcontactTelefoon: a.ouderTelefoon || null, helpt: leesHelpt(a.helpt), helptNota: a.opmerking || null },
+    data: { straat: a.straat, postcode: a.postcode, gemeente: a.gemeente, telefoon: a.telefoon, toestemmingFoto: a.toestemmingFoto === true, toestemmingOp: a.createdAt, noodcontactNaam: a.ouderNaam || null, noodcontactTelefoon: a.ouderTelefoon || null, helpt: leesHelpt(a.helpt).length ? leesHelpt(a.helpt) : null, helptNota: a.opmerking || null },
     overrideAccess: true,
   })
   await payload.delete({ collection: 'lid-aanvragen', id, overrideAccess: true })

@@ -1,16 +1,17 @@
 'use client'
 
-import { ArrowLeft, ArrowLeftRight, Ban, Bell, BellOff, Building2, Eye, EyeOff, Flag, Info, LogOut, Megaphone, PenLine, Search, SendHorizontal, Shield, Shirt, Trash2, UserRound, Users, Volleyball, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, Ban, Bell, BellOff, BellRing, Building2, ChartBarBig, Check, CheckCheck, CircleAlert, Eye, EyeOff, Flag, HandHelping, Image as Foto, Info, Lock, LockOpen, LogOut, Megaphone, PenLine, Plus, Search, SendHorizontal, Shield, Shirt, Trash2, UserRound, Users, Volleyball, X, type LucideIcon } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { toast } from '@/components/Toaster'
+import { EMOJI } from '@/lib/bericht-emoji'
 import type { Bericht, Gesprek, GesprekOpen, Persoon, Soort, Vondst } from '@/lib/berichten'
 import { dateStrBE, formatDateBE, formatTimeBE } from '@/lib/datetime'
 import { post } from '@/lib/post'
 
-const ICOON: Record<Soort, LucideIcon> = { allen: Megaphone, federatie: Building2, clubs: Building2, scheids: Volleyball, club: Shield, staf: Shield, ploeg: Shirt, tussen: ArrowLeftRight, direct: UserRound, groep: Users }
+const ICOON: Record<Soort, LucideIcon> = { allen: Megaphone, federatie: Building2, clubs: Building2, scheids: Volleyball, club: Shield, staf: Shield, ploeg: Shirt, tussen: ArrowLeftRight, helpt: HandHelping, direct: UserRound, groep: Users }
 const URL = '/api/berichten'
 
 async function haal<T>(url: string): Promise<T> {
@@ -164,6 +165,17 @@ function Venster({ mij, sleutel, onTerug, onAnders }: { mij: number; sleutel: st
   const [bezig, setBezig] = useState(false)
   const [info, setInfo] = useState(false)
   const [kies, setKies] = useState<Bericht | null>(null)
+  const [extra, setExtra] = useState(false)
+  const [belangrijk, setBelangrijk] = useState(false)
+  // null = geen poll; anders de keuzes, met altijd één leeg vak om verder te typen.
+  const [poll, setPoll] = useState<string[] | null>(null)
+  const [foto, setFoto] = useState<{ bestand: File; url: string } | null>(null)
+  const kiesFoto = useRef<HTMLInputElement>(null)
+  const zetFoto = (f: File | null) => {
+    if (foto) window.URL.revokeObjectURL(foto.url)
+    setFoto(f ? { bestand: f, url: window.URL.createObjectURL(f) } : null)
+    setExtra(false)
+  }
   const rol = useRef<HTMLDivElement>(null)
   const onderaan = useRef(true)
   const behoud = useRef<number | null>(null)
@@ -220,6 +232,14 @@ function Venster({ mij, sleutel, onTerug, onAnders }: { mij: number; sleutel: st
     } else if (onderaan.current) e.scrollTop = e.scrollHeight
   }, [g?.berichten])
 
+  // Een foto die later binnenkomt, duwt de rest omhoog: onderaan blijven.
+  const naarOnder = () => {
+    if (onderaan.current && rol.current) rol.current.scrollTop = rol.current.scrollHeight
+  }
+
+  // Wordt het invoervak hoger, dan blijft het laatste bericht zichtbaar.
+  useEffect(naarOnder, [extra, poll, foto, belangrijk])
+
   const ouder = async () => {
     if (!g?.berichten.length) return
     try {
@@ -232,11 +252,22 @@ function Venster({ mij, sleutel, onTerug, onAnders }: { mij: number; sleutel: st
   }
   const stuur = async () => {
     const t = tekst.trim()
-    if (!t || bezig) return
+    if ((!t && !foto) || bezig) return
     setBezig(true)
     try {
-      await post(URL, { g: sleutel, actie: 'stuur', tekst: t })
+      if (foto) {
+        const f = new FormData()
+        f.set('g', sleutel)
+        f.set('tekst', t)
+        f.set('foto', await verklein(foto.bestand))
+        const res = await fetch(URL, { method: 'POST', credentials: 'include', body: f })
+        if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? 'Versturen lukte niet')
+        zetFoto(null)
+      } else await post(URL, { g: sleutel, actie: 'stuur', tekst: t, belangrijk, ...(poll ? { poll: poll.filter((x) => x.trim()) } : {}) })
       setTekst('')
+      setPoll(null)
+      setBelangrijk(false)
+      setExtra(false)
       onderaan.current = true
       await laad()
     } catch (err) {
@@ -245,10 +276,10 @@ function Venster({ mij, sleutel, onTerug, onAnders }: { mij: number; sleutel: st
       setBezig(false)
     }
   }
-  const doe = async (body: object, klaar: string) => {
+  const doe = async (body: object, klaar?: string) => {
     try {
       await post(URL, { g: sleutel, ...body })
-      toast('success', klaar)
+      if (klaar) toast('success', klaar)
       setKies(null)
       await laad()
       return true
@@ -323,12 +354,30 @@ function Venster({ mij, sleutel, onTerug, onAnders }: { mij: number; sleutel: st
             {bs.map((b, i) => {
               const zelfde = bs[i - 1]?.wie === b.wie && new Date(b.op).getTime() - new Date(bs[i - 1].op).getTime() < 5 * 60_000
               return (
-                <article key={b.id} className={`bm-b${b.wie === mij ? ' ik' : ''}${zelfde ? ' vervolg' : ''}${b.weg ? ' weg' : ''}`}>
+                <article key={b.id} className={`bm-b${b.wie === mij ? ' ik' : ''}${zelfde ? ' vervolg' : ''}${b.weg ? ' weg' : ''}${b.belangrijk ? ' belangrijk' : ''}`}>
                   {!zelfde && b.wie !== mij && !(persoonlijk && g!.aantal === 2) && <strong>{b.naam}</strong>}
                   <button type="button" className="bm-bol" disabled={b.weg} onClick={() => setKies(b)}>
+                    {b.belangrijk && <em><CircleAlert size={15} aria-hidden /> Belangrijk</em>}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {b.foto && <img src={`${URL}/foto?g=${encodeURIComponent(sleutel)}&id=${b.id}`} alt={b.tekst || `Foto van ${b.naam}`} loading="lazy" onLoad={naarOnder} />}
                     {b.weg ? 'Bericht verwijderd' : b.tekst}
                     <time dateTime={b.op}>{formatTimeBE(b.op)}</time>
                   </button>
+                  {b.poll && <Stemmen poll={b.poll} onStem={(i) => void doe({ actie: 'stem', bericht: b.id, waarde: i })} />}
+                  {b.belangrijk && !b.gelezen && (
+                    <button type="button" className="bm-las" onClick={() => void doe({ actie: 'las', bericht: b.id })}>
+                      <Check size={18} strokeWidth={3} aria-hidden /> Gelezen
+                    </button>
+                  )}
+                  {b.emoji.length > 0 && (
+                    <div className="bm-emoji">
+                      {b.emoji.map((x) => (
+                        <button key={x.e} type="button" aria-pressed={x.ik} aria-label={`${x.e} ${x.n}`} onClick={() => void doe({ actie: 'emoji', bericht: b.id, waarde: x.e })}>
+                          {x.e} {x.n}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </article>
               )
             })}
@@ -338,7 +387,7 @@ function Venster({ mij, sleutel, onTerug, onAnders }: { mij: number; sleutel: st
       {g?.blok ? (
         <p className="bm-lees">Geblokkeerd. <button type="button" onClick={() => void doe({ actie: 'blok', aan: false }, 'Niet meer geblokkeerd')}>Ongedaan maken</button></p>
       ) : g && !g.schrijven ? (
-        <p className="bm-lees">Hier kan je enkel lezen</p>
+        <p className="bm-lees"><Lock size={15} aria-hidden /> Enkel lezen en reageren</p>
       ) : (
         <form
           className="bm-schrijf"
@@ -347,8 +396,49 @@ function Venster({ mij, sleutel, onTerug, onAnders }: { mij: number; sleutel: st
             void stuur()
           }}
         >
-          <textarea rows={1} value={tekst} maxLength={2000} placeholder="Bericht" aria-label="Bericht" onChange={(e) => setTekst(e.target.value)} onKeyDown={toets} />
-          <button type="submit" aria-label="Verstuur" disabled={bezig || !tekst.trim()}>
+ {(foto || poll || belangrijk) && (
+            <div className="bm-extra">
+              {belangrijk && <span className="rood"><CircleAlert size={16} aria-hidden /> Belangrijk <button type="button" aria-label="Niet belangrijk" onClick={() => setBelangrijk(false)}><X size={15} aria-hidden /></button></span>}
+              {foto && (
+                <span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={foto.url} alt="Gekozen foto" />
+                  <button type="button" aria-label="Foto weghalen" onClick={() => zetFoto(null)}><X size={15} aria-hidden /></button>
+                </span>
+              )}
+              {poll && (
+                <div className="bm-pollmaak">
+                  {poll.map((o, i) => (
+                    <input
+                      key={i}
+                      value={o}
+                      maxLength={80}
+                      placeholder={`Keuze ${i + 1}`}
+                      aria-label={`Keuze ${i + 1}`}
+                      onChange={(e) => {
+                        const n = poll.map((x, j) => (j === i ? e.target.value : x))
+                        setPoll(n.at(-1)?.trim() && n.length < 8 ? [...n, ''] : n)
+                      }}
+                    />
+                  ))}
+                  <button type="button" onClick={() => setPoll(null)}><X size={15} aria-hidden /> Geen poll</button>
+                </div>
+              )}
+            </div>
+          )}
+          {extra && (
+            <div className="bm-meer" role="group" aria-label="Toevoegen">
+              <button type="button" onClick={() => { setPoll(null); setBelangrijk(false); kiesFoto.current?.click() }}><Foto size={20} aria-hidden /> Foto</button>
+              <button type="button" onClick={() => { zetFoto(null); setPoll(['', '']); }}><ChartBarBig size={20} aria-hidden /> Poll</button>
+              {g?.baas && <button type="button" onClick={() => { zetFoto(null); setBelangrijk(true) }}><CircleAlert size={20} aria-hidden /> Belangrijk</button>}
+            </div>
+          )}
+          <input ref={kiesFoto} type="file" accept="image/*" hidden aria-label="Kies een foto" onChange={(e) => { zetFoto(e.target.files?.[0] ?? null); e.target.value = '' }} />
+          <button type="button" className="bm-meerknop" aria-expanded={extra} aria-label="Foto, poll of belangrijk" onClick={() => setExtra((x) => !x)}>
+            <Plus size={22} aria-hidden />
+          </button>
+          <textarea rows={1} value={tekst} maxLength={2000} placeholder={poll ? 'Je vraag' : 'Bericht'} aria-label="Bericht" onChange={(e) => setTekst(e.target.value)} onKeyDown={toets} />
+          <button type="submit" aria-label="Verstuur" disabled={bezig || (!tekst.trim() && !foto)}>
             <SendHorizontal size={20} aria-hidden />
           </button>
         </form>
@@ -356,7 +446,13 @@ function Venster({ mij, sleutel, onTerug, onAnders }: { mij: number; sleutel: st
 
       {kies && g && (
         <FedDialoog titel="Bericht" onClose={() => setKies(null)}>
-          <p className="bm-citaat">{kies.tekst}</p>
+          <div className="bm-kiesemoji" role="group" aria-label="Reageer">
+            {EMOJI.map((e) => (
+              <button key={e} type="button" aria-label={e} aria-pressed={kies.emoji.some((x) => x.e === e && x.ik)} onClick={() => void doe({ actie: 'emoji', bericht: kies.id, waarde: e })}>{e}</button>
+            ))}
+          </div>
+          {kies.tekst && <p className="bm-citaat">{kies.tekst}</p>}
+          {(kies.wie === mij || g.baas) && <Lezers sleutel={sleutel} bericht={kies} />}
           <div className="bm-acties">
             <button
               type="button"
@@ -388,6 +484,11 @@ function Venster({ mij, sleutel, onTerug, onAnders }: { mij: number; sleutel: st
             <button type="button" onClick={() => void doe({ actie: 'demp', aan: !g.gedempt }, g.gedempt ? 'Meldingen aan' : 'Gedempt')}>
               {g.gedempt ? <Bell size={17} aria-hidden /> : <BellOff size={17} aria-hidden />} {g.gedempt ? 'Meldingen aan' : 'Demp'}
             </button>
+            {g.baas && g.soort !== 'allen' && g.soort !== 'club' && (
+              <button type="button" onClick={() => void doe({ actie: 'slot', aan: !g.slot }, g.slot ? 'Iedereen kan schrijven' : 'Enkel de leiding schrijft')}>
+                {g.slot ? <LockOpen size={17} aria-hidden /> : <Lock size={17} aria-hidden />} {g.slot ? 'Iedereen schrijft' : 'Enkel lezen'}
+              </button>
+            )}
             {g.soort === 'direct' && !g.blok && (
               <button type="button" className="rood" onClick={() => void doe({ actie: 'blok', aan: true }, 'Geblokkeerd').then((ok) => ok && setInfo(false))}>
                 <Ban size={17} aria-hidden /> Blokkeer
@@ -417,6 +518,75 @@ function Venster({ mij, sleutel, onTerug, onAnders }: { mij: number; sleutel: st
         </FedDialoog>
       )}
     </section>
+  )
+}
+
+/** Een foto van 5 MB hoeft niet door de lucht: eerst verkleinen. Lukt dat niet, dan gaat het origineel. */
+async function verklein(f: File): Promise<File> {
+  try {
+    const beeld = await createImageBitmap(f)
+    const s = Math.min(1, 1600 / Math.max(beeld.width, beeld.height))
+    const doek = document.createElement('canvas')
+    doek.width = Math.round(beeld.width * s)
+    doek.height = Math.round(beeld.height * s)
+    doek.getContext('2d')!.drawImage(beeld, 0, 0, doek.width, doek.height)
+    const b = await new Promise<Blob | null>((ok) => doek.toBlob(ok, 'image/jpeg', 0.85))
+    return b && b.size < f.size ? new File([b], 'foto.jpg', { type: 'image/jpeg' }) : f
+  } catch {
+    return f
+  }
+}
+
+function Stemmen({ poll, onStem }: { poll: NonNullable<Bericht['poll']>; onStem: (i: number) => void }) {
+  const totaal = poll.opties.reduce((n, o) => n + o.n, 0)
+  return (
+    <ul className="bm-poll">
+      {poll.opties.map((o, i) => {
+        const deel = totaal ? Math.round((o.n / totaal) * 100) : 0
+        return (
+          <li key={o.tekst}>
+            <button type="button" aria-pressed={poll.mijn === i} aria-label={`${o.tekst}: ${o.n} van ${totaal}`} onClick={() => onStem(i)} style={{ '--deel': `${deel}%` } as CSSProperties}>
+              <span>{o.tekst}</span>
+              <b>{o.n}</b>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/** Wie las het, wie nog niet. */
+function Lezers({ sleutel, bericht }: { sleutel: string; bericht: Bericht }) {
+  const [d, setD] = useState<{ gelezen: Persoon[]; niet: Persoon[]; kanHerinneren: boolean } | null>(null)
+  const [verwittigd, setVerwittigd] = useState(false)
+  useEffect(() => {
+    let weg = false
+    haal<NonNullable<typeof d>>(`${URL}?g=${encodeURIComponent(sleutel)}&las=${bericht.id}`).then((x) => !weg && setD(x)).catch(() => {})
+    return () => {
+      weg = true
+    }
+  }, [sleutel, bericht.id])
+  if (!d) return null
+  const herinner = () =>
+    post<{ verwittigd: number }>(URL, { g: sleutel, actie: 'herinner', bericht: bericht.id })
+      .then((r) => {
+        setVerwittigd(true)
+        toast('success', `${r.verwittigd} herinnerd`)
+      })
+      .catch((err: Error) => toast('error', err.message))
+  const namen = (l: Persoon[]) => l.map((p) => p.naam).join(', ')
+  return (
+    <div className="bm-lezers">
+      <details>
+        <summary><CheckCheck size={17} aria-hidden /> Gelezen <b>{d.gelezen.length}/{d.gelezen.length + d.niet.length}</b></summary>
+        {d.gelezen.length > 0 && <p>{namen(d.gelezen)}</p>}
+        {d.niet.length > 0 && <p className="niet">Nog niet: {namen(d.niet)}</p>}
+      </details>
+      {d.kanHerinneren && d.niet.length > 0 && (
+        <button type="button" disabled={verwittigd} onClick={() => void herinner()}><BellRing size={16} aria-hidden /> Herinner {d.niet.length}</button>
+      )}
+    </div>
   )
 }
 

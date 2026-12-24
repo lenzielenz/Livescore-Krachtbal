@@ -114,6 +114,9 @@ describe('samen regelen', () => {
     expect(r.filter((x) => x.ok)).toHaveLength(1)
     expect((await samenVoor(payload, u.opa))[0].taken[0].wie).toHaveLength(1)
     expect(await doe('papa', { actie: 'taakweg', taakId: t.id })).toMatchObject({ ok: false, status: 403 })
+    // Wie zijn account wist, houdt de taak niet bezet.
+    await payload.update({ collection: 'match-taken', id: t.id, data: { wie: [99999999] }, overrideAccess: true })
+    expect(await doe('opa', { actie: 'neem', taakId: t.id })).toEqual({ ok: true })
   })
 
   it('feedback: enkel de speler, zijn ouder en de coach', async () => {

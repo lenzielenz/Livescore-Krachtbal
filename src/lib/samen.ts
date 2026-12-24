@@ -154,7 +154,10 @@ export async function samenDoen(payload: Payload, user: unknown, matchId: number
       await payload.delete({ collection: 'match-taken', id: taak.id, overrideAccess: true })
       return { ok: true }
     }
-    const wie = ids(taak.wie).filter((x) => x !== mij)
+    // Een gewist account houdt geen plaats bezet.
+    const anderen = ids(taak.wie).filter((x) => x !== mij)
+    const bestaan = anderen.length ? (await payload.find({ collection: 'users', where: { id: { in: anderen } }, select: { name: true }, depth: 0, limit: anderen.length, overrideAccess: true })).docs.map((x) => Number(x.id)) : []
+    const wie = anderen.filter((x) => bestaan.includes(x))
     if (a.actie === 'neem') {
       if (wie.length >= taak.aantal) return fout(409, 'Er is al genoeg volk.')
       wie.push(mij)

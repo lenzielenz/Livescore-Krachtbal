@@ -144,7 +144,7 @@ export async function antwoorden(payload: Payload, user: unknown, playerId: numb
   // Enkel wat meegestuurd is, en nooit een ingevuld gegeven leegmaken.
   const f = ficheUit(Object.fromEntries(['telefoon', 'straat', 'postcode', 'gemeente'].filter((k) => typeof v[k] === 'string' && v[k] !== '').map((k) => [k, v[k]])))
   if (!f.ok) return fout(400, f.error)
-  const data = { ...f.fiche, ...('helpt' in v ? { helpt: leesHelpt(v.helpt), helptNota: leesNota(v.nota) } : {}) }
+  const data = { ...f.fiche, ...('helpt' in v ? { helpt: leesHelpt(v.helpt).length ? leesHelpt(v.helpt) : null, helptNota: leesNota(v.nota) } : {}) }
   if (Object.keys(data).length) await payload.update({ collection: 'players', id: playerId, data, depth: 0, overrideAccess: true })
 
   const sleutel = `${vraag.seizoen}|${playerId}`
