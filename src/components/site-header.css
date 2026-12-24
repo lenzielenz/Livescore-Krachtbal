@@ -175,8 +175,8 @@
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 4px;
-  padding: 11px 14px;
-  font-size: 0.98rem;
+  padding: 15px 16px;
+  font-size: 1.05rem;
   font-weight: 900;
   color: #06140d;
   background: var(--grad-accent);

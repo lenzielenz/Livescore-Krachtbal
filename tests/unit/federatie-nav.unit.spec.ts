@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { FED_NAV, actiefItem, groepVan, inShell, navVoor, tellersPerItem, zoekItems } from '@/lib/federatie-nav'
+import { FED_NAV, actiefItem, groepVan, navVoor, tellersPerItem, zoekItems } from '@/lib/federatie-nav'
 import { PROFILES } from '@/lib/profiles'
 
 const alleItems = FED_NAV.flatMap((g) => g.items)
@@ -138,21 +138,6 @@ describe('federatie-nav: het zoekpalet (Ctrl+K)', () => {
   })
 })
 
-describe('federatie-nav: clubluiken onder /beheer krijgen geen zijbalk', () => {
-  it('coach- en clubpagina’s blijven buiten de shell', () => {
-    expect(inShell('/beheer/training')).toBe(false)
-    expect(inShell('/beheer/training/plan')).toBe(false)
-    expect(inShell('/beheer/club-team')).toBe(false)
-    expect(inShell('/beheer/spelers')).toBe(false)
-  })
-
-  it('federatiepagina’s staan wel in de shell', () => {
-    for (const p of ['/federatie', '/beheer/boetes', '/beheer/leden', '/wedstrijdbladen', '/beheer/trainingsdag-niet']) {
-      expect(inShell(p), p).toBe(true)
-    }
-  })
-})
-
 describe('federatie-nav: elk luik met de shell-poort heeft ook een laadskelet', () => {
   // Zonder loading.tsx binnen het luik toont een harde laadbeurt de oude header-layout (het skelet van de
   // hele site) tot álles klaar is, waarna de zijbalk er plots inspringt. Met een skelet binnen het luik
@@ -167,7 +152,7 @@ describe('federatie-nav: elk luik met de shell-poort heeft ook een laadskelet', 
   })
 
   // De zes luiken van de federatie, plus die van het clubplatform (club, lid, opstelling) en meldingen.
-  const LUIKEN = ['beheer', 'bekerfinale', 'club', 'federatie', 'knipjes', 'lid', 'meldingen', 'ongevallen', 'opstelling', 'wedstrijdbladen']
+  const LUIKEN = ['beheer', 'bekerfinale', 'club', 'federatie', 'hub', 'knipjes', 'lid', 'meldingen', 'ongevallen', 'ontwikkeling', 'opstelling', 'profiel', 'vergoedingen', 'wedstrijdbladen']
 
   it('vindt de luiken van de federatie en de club', () => {
     expect(luiken.sort()).toEqual(LUIKEN)

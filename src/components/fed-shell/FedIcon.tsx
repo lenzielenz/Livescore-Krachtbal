@@ -20,11 +20,13 @@ import {
   FileUp,
   Handshake,
   HeartPulse,
+  House,
   KeyRound,
   LayoutDashboard,
   type LucideIcon,
   Monitor,
   PenLine,
+  QrCode,
   Receipt,
   Scale,
   Scissors,
@@ -38,7 +40,9 @@ import {
   UserCheck,
   UserCog,
   UserPlus,
+  UserRound,
   Users,
+  Volleyball,
   Wallet,
 } from 'lucide-react'
 
@@ -87,6 +91,10 @@ const ICONEN: Record<FedIconNaam, LucideIcon> = {
   tv: Cast,
   pronostiek: Sparkles,
   instagram: Camera,
+  start: House,
+  profiel: UserRound,
+  fluiten: Volleyball,
+  qr: QrCode,
 }
 
 export function FedIcon({ naam, className = 'fs-icon' }: { naam: FedIconNaam; className?: string }) {

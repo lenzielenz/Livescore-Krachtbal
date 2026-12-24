@@ -51,6 +51,11 @@ export type FedIcon =
   | 'tv'
   | 'pronostiek'
   | 'instagram'
+  // Voor iedereen en voor de scheidsrechter (lib/platform-nav.ts).
+  | 'start'
+  | 'profiel'
+  | 'fluiten'
+  | 'qr'
 
 export type FedNavItem = {
   /** Stabiele sleutel (ook voor testen en voor het onthouden van ingeklapte groepen). */
@@ -72,14 +77,16 @@ export type FedNavGroup = {
   key: string
   titel: string
   items: FedNavItem[]
+  /** Het blok waar deze groep in staat (lib/platform-nav.ts); de eerste groep draagt de bloktitel. */
+  blok?: { key: string; titel: string; eerste: boolean }
 }
 
 export const FED_NAV: FedNavGroup[] = [
   {
-    key: 'overzicht',
+    key: 'fed-overzicht',
     titel: 'Overzicht',
     items: [
-      { key: 'dashboard', label: 'Dashboard', hint: 'Wat vandaag aandacht vraagt', href: '/federatie', icon: 'dashboard', zoek: ['start', 'overzicht'] },
+      { key: 'dashboard', label: 'Overzicht federatie', hint: 'Wat vandaag aandacht vraagt', href: '/federatie', icon: 'dashboard', zoek: ['start', 'dashboard'] },
       { key: 'aanvragen', label: 'Aanvragen & taken', hint: 'Alles wat binnenkomt op één bord: oppakken, doorgeven, afhandelen', href: '/federatie/aanvragen', icon: 'bord', zoek: ['bord', 'kanban', 'taken', 'dossiers', 'opvolgen', 'doorgeven', 'toewijzen'] },
     ],
   },
@@ -147,14 +154,6 @@ export const FED_NAV: FedNavGroup[] = [
     ],
   },
 ]
-
-/** Paden waar de shell zich terugtrekt: dit zijn luiken van een coach of club, ook al staan ze onder /beheer. */
-const BUITEN_SHELL = ['/beheer/training', '/beheer/club-team', '/beheer/spelers']
-
-/** Hoort deze pagina in het federatieplatform, of is het een ander luik dat toevallig onder /beheer staat? */
-export function inShell(pad: string): boolean {
-  return !BUITEN_SHELL.some((p) => pad === p || pad.startsWith(`${p}/`))
-}
 
 /** De zijbalk voor deze gebruiker: admin-items enkel voor admins, demo-verborgen luiken weg, lege groepen weg. */
 export function navVoor({ isAdmin }: { isAdmin: boolean }): FedNavGroup[] {

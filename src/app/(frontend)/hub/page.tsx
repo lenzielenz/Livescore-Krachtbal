@@ -1,13 +1,14 @@
 import Link from 'next/link'
 
+import { FedIcon } from '@/components/fed-shell/FedIcon'
 import { SiteHeader } from '@/components/SiteHeader'
-import { hasRole, isClubStaff, isFederationLevel, userClubId, userFollowedClubIds, userPlayerId, userTeamId, userTeamIds } from '@/lib/access'
+import { isClubStaff, isFederationLevel, userClubId, userFollowedClubIds, userPlayerId, userTeamId, userTeamIds } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
-import { getAuthUser } from '@/lib/auth-user'
 import { appVoorId, grootteTekst } from '@/lib/app-downloads'
 import { buildMatchState, clubLogoFit, clubLogoUrl } from '@/lib/match-engine'
 import { getPayloadClient } from '@/lib/payload-client'
-import { getProfile } from '@/lib/profiles'
+import { snelItems } from '@/lib/platform-nav'
+import { mijnPlatform } from '@/lib/platform-server'
 import { reeksNaam, type Reeks } from '@/lib/reeksen'
 import { TeamLogo } from '@/components/TeamLogo'
 import { HubWedstrijd, type HubWedstrijdInfo } from './HubWedstrijd'
@@ -80,16 +81,12 @@ async function nextLastForTeamIds(
 }
 
 export default async function HubPage() {
-  const me = await getAuthUser()
+  const { user: me, blokken } = await mijnPlatform()
   const payload = await getPayloadClient()
   const clubId = userClubId(me)
   // Account gekoppeld aan een speler-dossier? Dan tonen we de eigen ontwikkeling.
   const myPlayerId = userPlayerId(me)
-  // Rol-gebonden werkschermen (los van "Mijn club" hieronder, dat elk clublid al ziet): een
-  // scheidsrechter of federatielid heeft hier geen club nodig om toch meteen bij zijn eigen
-  // portaal te raken.
   const isStaff = isClubStaff(me)
-  const isReferee = hasRole(me, 'scheidsrechter')
   const isFed = isFederationLevel(me)
 
   // Mijn club: naam + volgende wedstrijd + laatste uitslag. Koos je in je profiel één ploeg (of als
@@ -155,19 +152,47 @@ export default async function HubPage() {
       <div className="site hub">
         <h1 className="page-title">🏠 <span className="brand">Mijn Krachtbal</span></h1>
 
+        {/* Jouw blokken: dezelfde als in de zijbalk (lib/platform-nav.ts). Krijg je er rechten bij, dan
+            komt er een blok bij. Een gewone supporter heeft er geen en begint meteen bij zijn club. */}
+        {blokken.length > 1 && (
+          <section className="hub-sec">
+            <h2 className="hub-h2">Jouw blokken</h2>
+            <div className="hub-blokken">
+              {blokken
+                .filter((b) => b.key !== 'jij')
+                .map((b) => (
+                  <div key={b.key} className={`hub-blok ${b.key}`}>
+                    <Link href={b.href} className="hub-blok-kop">
+                      <strong>{b.titel}</strong>
+                      <span>{b.uitleg}</span>
+                    </Link>
+                    <ul>
+                      {snelItems(b).map((i) => (
+                        <li key={i.key}>
+                          <Link href={i.href} title={i.hint}>
+                            <FedIcon naam={i.icon} /> {i.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+            </div>
+          </section>
+        )}
+
         {/* Mijn club — gepersonaliseerd naar de ploeg(en) uit je profiel (zie /profiel "Mijn functie"
             / "Mijn ploeg(en)"); zonder gekozen ploeg valt dit terug op de club-brede wedstrijden. Elke
             rij springt bij een klik meteen naar de live wedstrijdpagina (/match/[id]). */}
         {club ? (
           <section className="hub-sec">
-            <h2 className="hub-h2">Mijn club</h2>
+            <h2 className="hub-h2">Mijn wedstrijden</h2>
             <div className="hub-club">
               <div className="hub-club-head">
                 <Link href={`/clubs/${club.id}`} className="hub-club-name">
                   <TeamLogo name={club.name} logoUrl={club.logoUrl} logoFit={club.logoFit} size={28} />
                   <span>{club.name}</span>
                 </Link>
-                {isStaff && <Link href="/club" className="hub-club-manage">Clubbeheer</Link>}
               </div>
               {selectedTeams.length > 0 ? (
                 selectedTeams.map((t) => (
@@ -202,7 +227,7 @@ export default async function HubPage() {
           </section>
         ) : (
           <section className="hub-sec">
-            <h2 className="hub-h2">Mijn club</h2>
+            <h2 className="hub-h2">Mijn wedstrijden</h2>
             <p className="hub-empty">
               {me ? <>Stel je club in — of volg er een paar zonder lid te zijn — op <Link href="/profiel">je profiel</Link>.</> : <><Link href="/inloggen">Log in</Link> en kies je club om alles op maat te zien.</>}
             </p>
@@ -248,31 +273,6 @@ export default async function HubPage() {
             <Link href="/uitleg" className="hub-tile">🎓<span>Zo werkt het</span></Link>
           </div>
         </section>
-
-        {/* Beheer — rol-gebonden werkschermen. Club-staf heeft al "Clubbeheer" hierboven bij "Mijn
-            club"; scheidsrechter/federatie hebben geen eigen club nodig om hier meteen bij hun
-            portaal te raken (voorheen enkel bereikbaar via het "Meer"-menu). */}
-        {(isReferee || isFed) && (
-          <section className="hub-sec">
-            <h2 className="hub-h2">Beheer</h2>
-            <div className="hub-role-grid">
-              {isReferee && (
-                <Link href={getProfile('scheidsrechters').hubHref} className="hub-role-card">
-                  <span className="hub-role-badge" aria-hidden>{getProfile('scheidsrechters').badge}</span>
-                  <span className="hub-role-title">{getProfile('scheidsrechters').title}</span>
-                  <span className="hub-role-intro">{getProfile('scheidsrechters').intro}</span>
-                </Link>
-              )}
-              {isFed && (
-                <Link href={getProfile('federatie').hubHref} className="hub-role-card">
-                  <span className="hub-role-badge" aria-hidden>{getProfile('federatie').badge}</span>
-                  <span className="hub-role-title">{getProfile('federatie').title}</span>
-                  <span className="hub-role-intro">{getProfile('federatie').intro}</span>
-                </Link>
-              )}
-            </div>
-          </section>
-        )}
 
         {/* Mijn ontwikkeling — enkel als het account aan een speler gekoppeld is. */}
         {myPlayerId != null && (

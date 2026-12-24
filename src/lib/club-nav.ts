@@ -11,7 +11,7 @@ import { verborgenInDemo } from './omgeving'
 //   clubbeheerder   alles, ook coaches & trainers aanstellen
 //   clubmedewerker  alles behalve de rollen en functies
 //   coach, trainer, jeugdverantwoordelijke   wedstrijden, training en de clubpagina's voor iedereen
-// Een gewoon lid of een speler krijgt geen werkplatform: die ziet de site zoals ze is.
+// Een gewoon lid of een speler krijgt dit blok niet. Het hele menu, met de andere blokken: lib/platform-nav.ts.
 
 export type ClubRechten = {
   /** Clubbeheerder: rollen en functies toekennen. */
@@ -38,7 +38,7 @@ export const CLUB_NAV: ClubNavGroup[] = [
     key: 'overzicht',
     titel: 'Overzicht',
     items: [
-      { key: 'dashboard', label: 'Overzicht', hint: 'Wat er te doen is en de wedstrijden van dit en volgend weekend', href: '/club', icon: 'dashboard', zoek: ['start', 'dashboard', 'te doen', 'dit weekend'] },
+      { key: 'dashboard', label: 'Overzicht club', hint: 'Wat er te doen is en de wedstrijden van dit en volgend weekend', href: '/club', icon: 'dashboard', zoek: ['start', 'dashboard', 'te doen', 'dit weekend'] },
     ],
   },
   {
@@ -104,7 +104,12 @@ const PLOEGFUNCTIES = new Set(['coach', 'trainer', 'jeugdverantwoordelijke'])
  * of speler, of federatie (die heeft haar eigen platform). Federatie gaat altijd voor.
  */
 export function clubShellRechten(user: unknown): ClubRechten | null {
-  if (!user || isFederationLevel(user) || userClubId(user) == null) return null
+  return isFederationLevel(user) ? null : clubRechtenVan(user)
+}
+
+/** Welke clubrechten geven iemands rol en functies in zijn club? */
+export function clubRechtenVan(user: unknown): ClubRechten | null {
+  if (!user || userClubId(user) == null) return null
   const beheerder = hasRole(user, 'club-beheerder')
   const staf = beheerder || hasRole(user, 'club-medewerker')
   const ploegfunctie = clubFunctiesVan(user).some((f) => PLOEGFUNCTIES.has(f))

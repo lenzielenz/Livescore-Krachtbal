@@ -173,7 +173,7 @@ export default async function RefereePortaalPage({ searchParams }: { searchParam
             starten. Je aanduidingen en je vergoedingen blijven gewoon hier staan.
           </p>
         )}
-        <nav className="ctabs" aria-label="Onderdelen van het portaal">
+        <nav className="ctabs sr-tabs" aria-label="Onderdelen van het portaal">
           {tabs.map((t) => (
             <Link key={t} href={t === 'mijn' ? '/scheidsrechter/portaal' : `/scheidsrechter/portaal?tab=${t}`} className={`ctab${t === tab ? ' actief' : ''}`} aria-current={t === tab ? 'page' : undefined}>
               <span className="ctab-icoon" aria-hidden>

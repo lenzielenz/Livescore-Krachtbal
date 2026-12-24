@@ -93,3 +93,6 @@
 .rm-later { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
 .rm-later > summary { cursor: pointer; font-weight: 700; color: var(--dim); }
 .rm-later[open] > summary { margin-bottom: 10px; }
+
+/* Vijf tabbladen op een gsm: iets kleiner, anders raken de woorden elkaar. */
+@media (max-width: 640px) { .sr-tabs .ctab { font-size: 0.65rem; padding: 6px 0; } }

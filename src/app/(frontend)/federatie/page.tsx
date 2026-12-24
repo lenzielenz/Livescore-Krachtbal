@@ -96,7 +96,7 @@ export default async function FederatiePage() {
       <SiteHeader active="federatie" />
       <div className="site site-breed fd">
         <header className="fd-hoofd">
-          <h1 className="page-title">Dashboard</h1>
+          <h1 className="page-title">Overzicht federatie</h1>
           <p className="page-sub">{formatDateBE(nu, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         </header>
 

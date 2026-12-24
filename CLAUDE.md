@@ -95,11 +95,10 @@ Aantekenaar tikt worp  →  match-engine (mutatie, atomair + lock)
   per-IP-cap, rate-limiting en `SSE_HEADERS` (incl. `X-Accel-Buffering: no`).
 - **`src/lib/db-lock.ts`** — Postgres advisory lock per wedstrijd (cross-instance),
   bovenop een in-process mutex. No-op op SQLite.
-- **`src/components/fed-shell/`** + **`src/lib/federatie-nav.ts`** — het werkplatform voor federatie/admin
-  (zijbalk, topbalk, Ctrl+K). Een nieuwe federatietool? Voeg ze toe aan `FED_NAV`; zie
-  `docs/FEDERATIEFLOW.md` §6. Dezelfde shell is het **clubplatform** voor clubstaf, coaches en
-  trainers: een nieuw clubscherm hoort in `CLUB_NAV` (`src/lib/club-nav.ts`, FEDERATIEFLOW §2).
-  Andere rollen zien de pagina's ongewijzigd.
+- **`src/components/fed-shell/`** + **`src/lib/platform-nav.ts`** — Mijn Krachtbal: één platform (zijbalk,
+  topbalk, Ctrl+K) voor iedereen die inlogt. Het menu bestaat uit blokken per recht; een blok komt er
+  onder bij, de rest blijft staan. Een nieuwe federatietool hoort in `FED_NAV` (`src/lib/federatie-nav.ts`),
+  een clubscherm in `CLUB_NAV` (`src/lib/club-nav.ts`). Zie `docs/FEDERATIEFLOW.md` §2 en §6.
 - **`src/collections/*.ts`** — 24 Payload-collections (datamodel). Globals:
   `src/globals/{Season,Settings}.ts`.
 - **Live-endpoints**: `src/app/api/match/[id]/{action,state,stream,react}/route.ts`.

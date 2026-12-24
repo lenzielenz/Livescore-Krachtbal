@@ -26,23 +26,29 @@ federatie- of adminaccount, of een account van een andere club, wordt nooit over
 Eén bron: `src/lib/club-functies.ts`. De functie die iemand zelf op zijn profiel kiest, geeft
 nergens rechten.
 
-### Het clubplatform (zijbalk)
+### Eén platform: Mijn Krachtbal
 
-Wie clubstaf is (beheerder of medewerker) of een ploegfunctie heeft (coach, trainer,
-jeugdverantwoordelijke), werkt in hetzelfde werkplatform als de federatie (§6): een vaste zijbalk
-links met de clubnaam bovenaan, een topbalk met kruimel, zoeken (**Ctrl+K**), meldingen en
-het accountmenu. De groepen: **Wedstrijden** (komende wedstrijden, bladen, inschrijving),
-**Leden & ploegen** (leden, lid toevoegen, ploegen, coaches & trainers, uitleningen, blessures),
-**Training**, **Geld** (wat open staat, facturen, boetes & SR-kosten) en **Club & supporters**
-(statistieken, schermen, pronostiek, Instagram, referendum). Naast Leden, Blessures, Boetes en
-Facturen staat hoeveel er te doen is (`/api/club/taken`, enkel voor de staf).
+Er is één login. Wie ingelogd is, komt in **Mijn Krachtbal** (`/hub`): voor iedereen hetzelfde venster met
+een zijbalk links, een topbalk met zoeken (**Ctrl+K**), meldingen en het accountmenu. Je rechten bepalen
+welke **blokken** in het menu staan. Krijgt iemand er een recht bij, dan komt er onderaan een blok bij; wat
+hij al had, blijft op zijn plaats.
 
-Wie wat ziet, volgt de tabel hierboven: een coach ziet geen leden en geen geld, enkel de beheerder
-ziet *Coaches & trainers*. Een gewoon lid of speler krijgt geen zijbalk. Binnen het platform
-trekken de tabbalk en de tegels van "Mijn club" zich terug (de zijbalk heeft ze al); daarbuiten
-blijven ze. Code: `src/lib/club-nav.ts` (`CLUB_NAV` = enige bron, de test bewaakt dat elke tegel
-erin staat), `src/lib/club-taken.ts`, poort `components/fed-shell/FedShellGate.tsx` in de layouts
-van `club`, `lid`, `opstelling`, `meldingen` en de federatieluiken.
+| Blok | Voor wie |
+|---|---|
+| Voor jou | iedereen: profiel, badges, eigen ledenfiche, ontwikkeling, fiches van je kinderen |
+| Scheidsrechter | rol scheidsrechter of een gekoppeld dossier |
+| Mijn club | clubstaf, coach, trainer, jeugdverantwoordelijke; ook de federatie met een eigen club |
+| Jouw taken | losse functies uit `/beheer/rechten`, bv. *Scheidsrechters verdelen* |
+| Federatie | federatie en admin (§6) |
+
+De blokken komen uit `src/lib/platform-nav.ts`, de inhoud ervan uit `src/lib/club-nav.ts` (`CLUB_NAV`) en
+`src/lib/federatie-nav.ts` (`FED_NAV`). Een nieuw scherm hoort in een van die lijsten. Poort:
+`components/fed-shell/FedShellGate.tsx` in de layout van het luik. Het menu toont enkel ingangen: elke pagina
+en route controleert zelf de rechten.
+
+In het blok *Mijn club* volgt wie wat ziet de tabel hierboven: een coach ziet geen leden en geen geld, enkel
+de beheerder ziet *Coaches & trainers*. Naast Leden, Blessures, Boetes en Facturen staat hoeveel er te doen
+is (`/api/club/taken`, enkel voor de staf).
 
 ## 3. Spelers registreren — club, dan federatie
 
