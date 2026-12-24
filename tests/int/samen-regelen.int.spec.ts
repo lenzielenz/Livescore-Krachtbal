@@ -54,6 +54,8 @@ describe('samen regelen', () => {
 
   it('kom je naar de training: ouder antwoordt, coach ziet het, een ander kan niets', async () => {
     const nieuw = { teamId: id.team, weekdag, datum: null, uur: '18:00', plaats: 'Sporthal' }
+    // 31 februari bestaat niet.
+    expect((await urenToevoegen(payload, u.coach, { ...nieuw, datum: `${new Date().getFullYear() + 1}-02-31` })).ok).toBe(false)
     for (const wie of [u.mama, u.vreemd, u.eerste]) expect(await urenToevoegen(payload, wie, nieuw)).toMatchObject({ ok: false, status: 403 })
     expect(await urenToevoegen(payload, u.coach, { ...nieuw, uur: '25:00' })).toMatchObject({ ok: false, status: 400 })
     expect(await urenToevoegen(payload, u.coach, nieuw)).toEqual({ ok: true })

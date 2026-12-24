@@ -4,6 +4,7 @@ import { brusselsWallUtc, dateStrBE, formatDateTimeBE, shiftDateStr } from './da
 import { accountsVanSpeler, meld, relId } from './meldingen'
 import { eigenSpelers, ploegenVan, spelersVan, type Komt, type SpelerKomt, type Uitkomst } from './wie-komt'
 import { reeksNaam } from './reeksen'
+import { isDag } from './sr-beschikbaarheid'
 
 // "Kom je?" voor trainingen. Een club zet haar vaste uren één keer; de trainingen zelf worden daaruit
 // berekend en nergens bewaard. Enkel de antwoorden zijn rijen, met de datum erbij.
@@ -16,7 +17,6 @@ export type MijnTraining = { urenId: number; datum: string; playerId: number; sp
 export const TRAINING_DAGEN = { speler: 7, coach: 14 }
 
 const UUR = /^([01]\d|2[0-3]):[0-5]\d$/
-const DATUM = /^\d{4}-\d{2}-\d{2}$/
 const fout = (status: number, error: string): Uitkomst => ({ ok: false, status, error })
 const sleutelVan = (urenId: number, datum: string, playerId: number) => `${urenId}|${datum}|${playerId}`
 
@@ -108,7 +108,7 @@ export async function antwoordTraining(payload: Payload, user: unknown, urenId: 
   const team = relId(speler?.team)
   if (!speler || team == null || !(eigenSpelers(user).includes(playerId) || (await leidtPloeg(payload, user, team)))) return fout(403, 'Je kan enkel voor jezelf, je kind of je ploeg antwoorden.')
   const u = (await urenVan(payload, [team])).find((x) => x.id === urenId)
-  if (!u || !DATUM.test(datum) || !opDag(u, datum) || datum > shiftDateStr(dateStrBE(nu), TRAINING_DAGEN.coach)) return fout(404, 'Die training bestaat niet.')
+  if (!u || !isDag(datum) || !opDag(u, datum) || datum > shiftDateStr(dateStrBE(nu), TRAINING_DAGEN.coach)) return fout(404, 'Die training bestaat niet.')
   if (u.afgelast.includes(datum)) return fout(409, 'Deze training gaat niet door.')
   if (aanvang(datum, u.uur) <= nu) return fout(409, 'Deze training is al begonnen.')
   const sleutel = sleutelVan(urenId, datum, playerId)
@@ -145,7 +145,7 @@ export async function urenToevoegen(payload: Payload, user: unknown, v: { teamId
   const datum = v.datum ? String(v.datum) : null
   const weekdag = datum || v.weekdag == null || v.weekdag === '' ? null : Number(v.weekdag)
   if (!UUR.test(uur)) return fout(400, 'Kies een uur.')
-  if (datum ? !DATUM.test(datum) || datum < dateStrBE() : !Number.isInteger(weekdag) || weekdag! < 0 || weekdag! > 6) return fout(400, 'Kies een dag.')
+  if (datum ? !isDag(datum) || datum < dateStrBE() : !Number.isInteger(weekdag) || weekdag! < 0 || weekdag! > 6) return fout(400, 'Kies een dag.')
   const al = (await urenVan(payload, [v.teamId])).some((u) => u.uur === uur && u.weekdag === weekdag && u.datum === datum)
   if (!al) await payload.create({ collection: 'training-uren', data: { team: v.teamId, weekdag, datum, uur, plaats: String(v.plaats ?? '').trim().slice(0, 80) }, overrideAccess: true })
   return { ok: true }
@@ -167,7 +167,7 @@ export async function urenVerwijderen(payload: Payload, user: unknown, id: numbe
 /** Eén training aflassen of toch laten doorgaan. Bij aflassen krijgt de hele ploeg een melding. */
 export async function trainingAfgelasten(payload: Payload, user: unknown, id: number, datum: string, weg: boolean): Promise<Uitkomst> {
   const u = await eigenUur(payload, user, id)
-  if (!u || !DATUM.test(datum) || !opDag(u, datum)) return fout(404, 'Die training bestaat niet.')
+  if (!u || !isDag(datum) || !opDag(u, datum)) return fout(404, 'Die training bestaat niet.')
   if (u.afgelast.includes(datum) === weg) return { ok: true }
   await payload.update({ collection: 'training-uren', id, data: { afgelast: [...u.afgelast.filter((d) => d !== datum && d >= dateStrBE()), ...(weg ? [datum] : [])] }, overrideAccess: true })
   const m = { titel: weg ? '✕ Training gaat niet door' : '✓ Training gaat toch door', tekst: formatDateTimeBE(aanvang(datum, u.uur)), url: '/hub' }
