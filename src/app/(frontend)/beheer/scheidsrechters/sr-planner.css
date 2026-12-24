@@ -172,6 +172,9 @@ body:has(.srp-bewaar) .toaster { bottom: calc(92px + env(safe-area-inset-bottom)
   .srp-bewaar .srp-knop { padding: 0 11px; font-size: 0.84rem; }
   .srp-bewaar > span { white-space: nowrap; }
 }
+@media (max-width: 400px) {
+  .srp-bewaar .woord { display: none; }
+}
 @media (min-width: 1100px) {
   .srp-werkvlak.open { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
   .srp-waas { display: none; }
