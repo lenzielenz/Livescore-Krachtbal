@@ -4,8 +4,9 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { toast } from '@/components/Toaster'
+import { VeldenKiezer } from '@/components/VeldenKiezer'
 
-export type ClubRij = { id: number; naam: string; plaats: string; ploegen: number; beheerders: string[] }
+export type ClubRij = { id: number; naam: string; plaats: string; ploegen: number; velden: number; beheerders: string[] }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
@@ -134,6 +135,7 @@ export function ClubsBeheer({ clubs }: { clubs: ClubRij[] }) {
                 {c.ploegen} ploeg{c.ploegen === 1 ? '' : 'en'} · {c.beheerders.length ? `beheerd door ${c.beheerders.join(', ')}` : 'nog geen clubbeheerder'}
               </small>
             </div>
+            <VeldenKiezer clubId={c.id} velden={c.velden} naam={c.naam} />
             <button type="button" className="ft-btn" onClick={() => setOpen(open === c.id ? null : c.id)}>
               {open === c.id ? 'Sluiten' : '✉️ Beheerder uitnodigen'}
             </button>

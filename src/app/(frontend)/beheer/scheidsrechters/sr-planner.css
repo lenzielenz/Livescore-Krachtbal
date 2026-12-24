@@ -180,3 +180,28 @@ body:has(.srp-bewaar) .toaster { bottom: calc(92px + env(safe-area-inset-bottom)
 @media (prefers-reduced-motion: reduce) {
   .srp-paneel { animation: none; }
 }
+
+/* ── Per terrein, met de velden naast elkaar ── */
+.srp-na { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px 0 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
+.srp-na select { min-height: 42px; border: 0; background: transparent; color: var(--txt); font: inherit; font-size: 0.88rem; font-weight: 600; }
+.srp-na select option { background: var(--panel); }
+.srp-terrein { display: grid; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 18px; background: color-mix(in srgb, var(--panel) 55%, transparent); }
+.srp-terrein > header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.srp-terrein h3 { margin: 0; min-width: 0; font-size: 1rem; }
+.srp-terrein h3 small { display: block; font-size: 0.78rem; font-weight: 500; color: var(--dim-strong); }
+.srp-velden { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; align-items: start; }
+.srp-velden > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; min-width: 0; }
+.srp-veldkop { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 11px; background: color-mix(in srgb, var(--accent) 13%, var(--panel)); text-align: left; }
+.srp-veldkop.aan { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 28%, var(--panel)); }
+.srp-veldkop span { margin-left: auto; font-size: 0.84rem; font-weight: 700; color: var(--open); font-variant-numeric: tabular-nums; }
+.srp-veldkop span.vol { color: var(--ja); }
+.srp-veldkop svg { color: var(--accent); }
+.srp-reeks-uren { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.srp-reeks-uren li { padding: 6px 10px; border-radius: 9px; background: color-mix(in srgb, var(--ja) 16%, var(--bg-2)); font-size: 0.8rem; }
+.srp-reeks-uren li.leeg { background: transparent; box-shadow: inset 0 0 0 1px var(--open); }
+.srp-aantal { font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.srp-kandidaat.kan .srp-aantal { color: var(--ja); }
+.srp-strook { grid-column: 1 / -1; display: flex; gap: 4px; margin-top: 3px; }
+.srp-strook i { flex: 1 1 0; min-width: 0; padding: 3px 0; border-radius: 6px; background: var(--panel-2); font-size: 0.7rem; font-style: normal; text-align: center; color: var(--dim); font-variant-numeric: tabular-nums; }
+.srp-strook i.kan { background: var(--ja); color: #04150d; font-weight: 700; }
+.srp-strook i.onbekend { background: color-mix(in srgb, var(--open) 35%, var(--panel)); color: var(--txt); font-weight: 700; }

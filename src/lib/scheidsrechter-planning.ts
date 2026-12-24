@@ -14,6 +14,8 @@ export type PlanWedstrijd = {
   clubs: (number | null)[]
   reeks?: string
   scheidsrechter: number | null
+  /** Zelfde sleutel = zelfde dag, terrein en veld (lib/velden.ts). */
+  baan?: string
 }
 
 export const VERVOER = ['auto', 'fiets', 'openbaar', 'meerijden'] as const
@@ -134,18 +136,34 @@ export type VulOpties = {
   enkelWieKan?: boolean
   /** Enkel deze wedstrijden vullen; de andere tellen wel mee voor de belasting en de tussentijd. */
   enkel?: Set<number>
+  /** Laat iemand bij voorkeur tot zoveel wedstrijden na elkaar op hetzelfde veld blijven. */
+  naElkaar?: number
 }
 
 /**
  * Vul de wedstrijden zonder scheidsrechter. Telkens eerst de wedstrijd met de minste kandidaten — anders
  * is de enige die daar met de fiets raakt al elders ingepland. Bij gelijke keuze: wie zelf 'kan'
- * doorgaf, dan wie het minst fluit, dan wie maar op een paar terreinen kan. Bestaande toewijzingen
+ * doorgaf, dan wie al op dat veld staat (tot `naElkaar`), dan wie het minst fluit, dan wie maar op een paar terreinen kan. Bestaande toewijzingen
  * blijven staan. Wie niet te vullen is, blijft leeg (de verantwoordelijke ziet dat).
  */
 export function vulAutomatisch(wedstrijden: PlanWedstrijd[], refs: PlanScheidsrechter[], opties: VulOpties = {}): PlanWedstrijd[] {
-  const { beschikbaar, enkelWieKan = false, enkel } = opties
+  const { beschikbaar, enkelWieKan = false, enkel, naElkaar } = opties
   const bezig = perScheidsrechter(wedstrijden)
   const gekozen = new Map<number, number>()
+  const banen = new Map<string, PlanWedstrijd[]>()
+  for (const w of wedstrijden) if (w.baan) banen.set(w.baan, [...(banen.get(w.baan) ?? []), w])
+  for (const l of banen.values()) l.sort((a, b) => a.aftrap - b.aftrap || a.matchId - b.matchId)
+  /** 1 = sluit aan op zijn vorige of volgende op dit veld, −1 = dan worden het er te veel na elkaar. */
+  const sluitAan = (w: PlanWedstrijd, r: PlanScheidsrechter): number => {
+    const l = naElkaar && w.baan ? banen.get(w.baan)! : null
+    if (!l) return 0
+    const heeft = (x: PlanWedstrijd | undefined) => x != null && (gekozen.get(x.matchId) ?? x.scheidsrechter) === r.id
+    const i = l.findIndex((x) => x.matchId === w.matchId)
+    let n = 0
+    for (let j = i - 1; heeft(l[j]); j--) n += 1
+    for (let j = i + 1; heeft(l[j]); j++) n += 1
+    return n === 0 ? 0 : n < naElkaar! ? 1 : -1
+  }
   const open = wedstrijden
     .filter((w) => w.scheidsrechter == null && (!enkel || enkel.has(w.matchId)))
     .sort((a, b) => a.aftrap - b.aftrap || a.matchId - b.matchId)
@@ -169,6 +187,7 @@ export function vulAutomatisch(wedstrijden: PlanWedstrijd[], refs: PlanScheidsre
     const keuze = kandidaten.sort(
       (a, b) =>
         Number(b.kan) - Number(a.kan) ||
+        sluitAan(w, b.r) - sluitAan(w, a.r) ||
         last(a.r) - last(b.r) ||
         Number(b.r.profiel?.beperkt ?? false) - Number(a.r.profiel?.beperkt ?? false) ||
         a.r.naam.localeCompare(b.r.naam),

@@ -11,6 +11,7 @@ import { LEEG_PROFIEL } from '@/lib/scheidsrechter-planning'
 import { speelWeekends } from '@/lib/sr-beschikbaarheid'
 import { laadBeschikbaarheid, laadProfielen } from '@/lib/sr-beschikbaarheid-server'
 import { magScheidsrechtersVerdelen } from '@/lib/sr-toegang'
+import { aantalVelden, verdeelVelden } from '@/lib/velden'
 import { FederatieAlleen } from '../FederatieAlleen'
 import { ScheidsrechterKnop } from './ScheidsrechterKnop'
 import { SrPlanner } from './SrPlanner'
@@ -58,7 +59,7 @@ export default async function ScheidsrechtersPage() {
     payload.find({
       collection: 'clubs',
       where: { analyseOnly: { not_equals: true } },
-      select: { name: true, plaats: true, lat: true, lng: true },
+      select: { name: true, plaats: true, lat: true, lng: true, velden: true },
       sort: 'name',
       depth: 0,
       limit: 1000,
@@ -82,10 +83,10 @@ export default async function ScheidsrechtersPage() {
     : { docs: [] }
   const refVan = new Map(sheets.docs.map((s) => [relId(s.match), relId(s.assignedReferee)]))
 
-  const clubs: SrClub[] = clubsRes.docs.map((c) => ({ id: Number(c.id), naam: String(c.name ?? ''), plaats: String(c.plaats ?? ''), lat: c.lat ?? null, lng: c.lng ?? null }))
+  const clubs: SrClub[] = clubsRes.docs.map((c) => ({ id: Number(c.id), naam: String(c.name ?? ''), plaats: String(c.plaats ?? ''), lat: c.lat ?? null, lng: c.lng ?? null, velden: aantalVelden(c.velden) }))
   const clubVan = new Map(clubs.map((c) => [c.id, c]))
   const team = (v: unknown) => (v && typeof v === 'object' ? (v as { name?: unknown; club?: unknown }) : null)
-  const wedstrijden: SrWedstrijd[] = matches.docs.map((m) => {
+  const zonderVeld = matches.docs.map((m) => {
     const thuis = team(m.homeTeam)
     const uit = team(m.awayTeam)
     const at = new Date(String(m.date))
@@ -103,6 +104,14 @@ export default async function ScheidsrechtersPage() {
       clubs: [relId(thuis?.club), relId(uit?.club)],
       scheidsrechter: refVan.get(Number(m.id)) ?? null,
     }
+  })
+  // Per terrein en dag: op welk veld valt elke wedstrijd?
+  const perTerrein = new Map<string, typeof zonderVeld>()
+  for (const w of zonderVeld) perTerrein.set(`${w.dag}|${w.clubs[0]}`, [...(perTerrein.get(`${w.dag}|${w.clubs[0]}`) ?? []), w])
+  const veldVan = new Map([...perTerrein.values()].flatMap((l) => [...verdeelVelden(l, clubVan.get(l[0].clubs[0] ?? -1)?.velden ?? 1)]))
+  const wedstrijden: SrWedstrijd[] = zonderVeld.map((w) => {
+    const v = veldVan.get(w.matchId)!
+    return { ...w, ...v, baan: `${w.dag}|${w.clubs[0]}|${v.veld}` }
   })
   const personen: SrPersoon[] = officials.docs.map((o) => {
     const user = o.user && typeof o.user === 'object' ? (o.user as { club?: unknown }) : null

@@ -5,6 +5,7 @@ import { useState } from 'react'
 
 import { toast } from '@/components/Toaster'
 import { formatDateBE, formatDateTimeBE } from '@/lib/datetime'
+import { MAX_VELDEN } from '@/lib/velden'
 
 type Ploeg = { team?: number | null; naam: string; reeks: string; thuisdag?: 'za' | 'zo' | null; thuisUur?: string | null; koppelMet?: string | null; opmerking?: string | null }
 type Onb = { weekend: string; reden?: string | null; hard?: boolean }
@@ -134,7 +135,7 @@ export function InschrijvingFormulier({
         <div className="ins-veld">
           Aantal velden (wedstrijden tegelijk)
           <div className="ins-toggle" role="group" aria-label="Aantal velden">
-            {[1, 2, 3].map((n) => (
+            {Array.from({ length: MAX_VELDEN }, (_, i) => i + 1).map((n) => (
               <button key={n} type="button" disabled={!open} className={v.aantalVelden === n ? 'aan' : ''} onClick={() => setV({ ...v, aantalVelden: n })}>
                 {n}
               </button>

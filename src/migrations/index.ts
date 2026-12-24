@@ -161,6 +161,7 @@ import * as migration_20261224_190000_scheidsrechters_beschikbaarheid from './20
 import * as migration_20261224_210000_wie_komt from './20261224_210000_wie_komt'
 import * as migration_20261225_090000_lidgeld from './20261225_090000_lidgeld';
 import * as migration_20261225_110000_samen_regelen from './20261225_110000_samen_regelen';
+import * as migration_20261225_130000_club_velden from './20261225_130000_club_velden';
 
 export const migrations = [
   {
@@ -972,5 +973,10 @@ export const migrations = [
     up: migration_20261225_110000_samen_regelen.up,
     down: migration_20261225_110000_samen_regelen.down,
     name: '20261225_110000_samen_regelen',
+  },
+  {
+    up: migration_20261225_130000_club_velden.up,
+    down: migration_20261225_130000_club_velden.down,
+    name: '20261225_130000_club_velden',
   },
 ];

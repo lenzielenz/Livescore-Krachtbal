@@ -1,12 +1,14 @@
 'use client'
 
-import { Sparkles, TriangleAlert } from 'lucide-react'
+import { ListOrdered, MapPin, Sparkles, TriangleAlert, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { toast } from '@/components/Toaster'
+import { VeldenKiezer } from '@/components/VeldenKiezer'
 import { formatDateBE } from '@/lib/datetime'
 import { beoordeel, vulAutomatisch, type Beoordeling, type Beschikbaarheid, type PlanWedstrijd } from '@/lib/scheidsrechter-planning'
 import { afstandKm, blokVan, dagSleutel, type SpeelWeekend } from '@/lib/sr-beschikbaarheid'
+import { langsteReeks } from '@/lib/velden'
 import { Paneel } from './Paneel'
 import type { SrClub, SrPersoon, SrWedstrijd } from './typen'
 import { VervoerIcoon } from './Vervoer'
@@ -35,6 +37,10 @@ export function VerdeelTab({
   onKies: (wijziging: Map<number, number | null>) => void
 }) {
   const [open, setOpen] = useState<number | null>(null)
+  // Een heel veld openen: iemand meteen voor een reeks na elkaar aanduiden.
+  const [baan, setBaan] = useState<string | null>(null)
+  const [perVeld, setPerVeld] = useState(true)
+  const [naElkaar, setNaElkaar] = useState(3)
   const [enkelAandacht, setEnkelAandacht] = useState(false)
   // Eerst wie 'kan' doorgaf; blijven er gaten, dan neemt de volgende tik ook wie nog niets invulde.
   const [ookOnbekend, setOokOnbekend] = useState(false)
@@ -63,6 +69,7 @@ export function VerdeelTab({
     const plan = vulAutomatisch(wedstrijden, personen, {
       beschikbaar: antwoorden,
       enkelWieKan: !ookOnbekend,
+      naElkaar,
       enkel: new Set(lijst.map((w) => w.matchId)),
     })
     const nieuw = new Map<number, number | null>()
@@ -86,6 +93,72 @@ export function VerdeelTab({
     } else setOpen(null)
   }
 
+  const kaart = (w: SrWedstrijd, inVeld = false) => {
+    const fout = [...(fouten.get(w.matchId) ?? []), ...(inVeld && w.dubbel ? ['geen veld vrij'] : [])]
+    const n = kunnen.get(w.matchId) ?? 0
+    return (
+      <button
+        key={w.matchId}
+        type="button"
+        className={`srp-wedstrijd${w.scheidsrechter == null ? ' leeg' : ''}${fout.length ? ' fout' : ''}${gewijzigd.has(w.matchId) ? ' nieuw' : ''}${open === w.matchId ? ' aan' : ''}`}
+        aria-expanded={open === w.matchId}
+        onClick={() => { setBaan(null); setOpen((o) => (o === w.matchId ? null : w.matchId)) }}
+      >
+        <span className="srp-uur">{w.uur}</span>
+        <span className="srp-wie">
+          <strong>{w.thuis} <i>–</i> {w.uit}</strong>
+          <small>{w.reeksNaam}</small>
+        </span>
+        <span className="srp-ref">
+          {w.scheidsrechter != null ? (
+            <b>{naam.get(w.scheidsrechter) ?? 'Onbekend'}</b>
+          ) : (
+            <>
+              <b>Kies</b>
+              <small className={n === 0 ? 'geen' : ''}>{n === 0 ? 'niemand' : `${n} vrij`}</small>
+            </>
+          )}
+        </span>
+        {fout.length > 0 && <span className="srp-fout"><TriangleAlert size={14} aria-hidden /> {fout.join(' · ')}</span>}
+      </button>
+    )
+  }
+
+  /** De terreinen van één dag, elk met zijn velden naast elkaar. */
+  const terreinen = (vandaag: SrWedstrijd[]) => {
+    const per = new Map<number | null, SrWedstrijd[]>()
+    for (const w of vandaag) per.set(w.clubs[0], [...(per.get(w.clubs[0]) ?? []), w])
+    return [...per.entries()].map(([id, ws]) => {
+      const c = id != null ? clubVan.get(id) : undefined
+      const velden = [...new Set(ws.map((w) => w.veld))].sort((a, b) => a - b)
+      return (
+        <article key={String(id)} className="srp-terrein">
+          <header>
+            <h3>{c?.naam ?? 'Terrein onbekend'}{c?.plaats && !c.naam.includes(c.plaats) && <small>{c.plaats}</small>}</h3>
+            {c && <VeldenKiezer clubId={c.id} velden={c.velden} naam={c.naam} />}
+          </header>
+          <div className="srp-velden">
+            {velden.map((v) => {
+              const hier = ws.filter((w) => w.veld === v).sort((a, b) => a.aftrap - b.aftrap)
+              const vol = hier.filter((w) => w.scheidsrechter != null).length
+              return (
+                <section key={v}>
+                  <button type="button" className={`srp-veldkop${baan === hier[0].baan ? ' aan' : ''}`} aria-expanded={baan === hier[0].baan} onClick={() => { setOpen(null); setBaan((b) => (b === hier[0].baan ? null : hier[0].baan)) }}>
+                    <b>Veld {v}</b>
+                    <span className={vol === hier.length ? 'vol' : ''}>{vol}/{hier.length}</span>
+                    <Users size={17} aria-hidden />
+                  </button>
+                  {hier.map((w) => kaart(w, true))}
+                </section>
+              )
+            })}
+          </div>
+        </article>
+      )
+    })
+  }
+  const veldLijst = baan ? lijst.filter((w) => w.baan === baan).sort((a, b) => a.aftrap - b.aftrap) : []
+
   if (!lijst.length) return <p className="empty">Geen wedstrijden in dit weekend.</p>
 
   return (
@@ -94,12 +167,21 @@ export function VerdeelTab({
         <button type="button" className="srp-knop primair" disabled={leeg === 0} onClick={vul} title={ookOnbekend ? 'Ook wie nog niets invulde' : 'Met wie doorgaf dat het past'}>
           <Sparkles size={16} aria-hidden /> {ookOnbekend && leeg ? 'Vul de rest' : 'Vul in'}
         </button>
+        <label className="srp-na" title="Hoeveel wedstrijden na elkaar op hetzelfde veld">
+          <Users size={16} aria-hidden /> <span className="srp-verborgen">Na elkaar</span>
+          <select aria-label="Wedstrijden na elkaar op hetzelfde veld" value={naElkaar} onChange={(e) => setNaElkaar(Number(e.target.value))}>
+            {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>max. {n} na elkaar</option>)}
+          </select>
+        </label>
+        <button type="button" className="srp-knop" aria-label={perVeld ? 'Toon per uur' : 'Toon per veld'} title={perVeld ? 'Toon per uur' : 'Toon per veld'} onClick={() => setPerVeld((v) => !v)}>
+          {perVeld ? <ListOrdered size={18} aria-hidden /> : <MapPin size={18} aria-hidden />}
+        </button>
         <button type="button" className={`srp-knop filter${enkelAandacht ? ' aan' : ''}`} aria-pressed={enkelAandacht} onClick={() => setEnkelAandacht((v) => !v)}>
           <TriangleAlert size={16} aria-hidden /> {nAandacht}<span className="srp-verborgen"> vragen aandacht</span>
         </button>
       </div>
 
-      <div className={`srp-werkvlak${gekozen ? ' open' : ''}`}>
+      <div className={`srp-werkvlak${gekozen || veldLijst.length ? ' open' : ''}`}>
         <div className="srp-dagen">
           {enkelAandacht && nAandacht === 0 && <p className="empty">✓ Alles in orde</p>}
           {weekend.dagen.map((d) => {
@@ -108,51 +190,14 @@ export function VerdeelTab({
             return (
               <section key={d.dag} className="srp-dag">
                 <h2>{formatDateBE(`${d.dag}T12:00:00Z`, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
-                {d.blokken.map((b) => {
+                {perVeld ? terreinen(vandaag) : d.blokken.map((b) => {
                   const w2 = vandaag.filter((w) => blokVan(w.aftrap) === b)
                   if (!w2.length) return null
                   return (
                     <div key={b} className="srp-blok">
                       <h3>{b}</h3>
                       <div className="srp-kaarten">
-                        {w2.map((w) => {
-                          const fout = fouten.get(w.matchId)
-                          const n = kunnen.get(w.matchId) ?? 0
-                          return (
-                            <button
-                              key={w.matchId}
-                              type="button"
-                              className={`srp-wedstrijd${w.scheidsrechter == null ? ' leeg' : ''}${fout ? ' fout' : ''}${gewijzigd.has(w.matchId) ? ' nieuw' : ''}${open === w.matchId ? ' aan' : ''}`}
-                              aria-expanded={open === w.matchId}
-                              onClick={() => setOpen((o) => (o === w.matchId ? null : w.matchId))}
-                            >
-                              <span className="srp-uur">{w.uur}</span>
-                              <span className="srp-wie">
-                                <strong>
-                                  {w.thuis} <i>–</i> {w.uit}
-                                </strong>
-                                <small>
-                                  {w.reeksNaam}
-                                </small>
-                              </span>
-                              <span className="srp-ref">
-                                {w.scheidsrechter != null ? (
-                                  <b>{naam.get(w.scheidsrechter) ?? 'Onbekend'}</b>
-                                ) : (
-                                  <>
-                                    <b>Kies</b>
-                                    <small className={n === 0 ? 'geen' : ''}>{n === 0 ? 'niemand' : `${n} vrij`}</small>
-                                  </>
-                                )}
-                              </span>
-                              {fout && (
-                                <span className="srp-fout">
-                                  <TriangleAlert size={14} aria-hidden /> {fout.join(' · ')}
-                                </span>
-                              )}
-                            </button>
-                          )
-                        })}
+                        {w2.map((w) => kaart(w))}
                       </div>
                     </div>
                   )
@@ -181,7 +226,92 @@ export function VerdeelTab({
             />
           </Paneel>
         )}
+        {!gekozen && veldLijst.length > 0 && (
+          <Paneel
+            key={baan}
+            titel={`${clubVan.get(veldLijst[0].clubs[0] ?? -1)?.naam ?? 'Terrein'} · veld ${veldLijst[0].veld}`}
+            sub={`${formatDateBE(`${veldLijst[0].dag}T12:00:00Z`, { weekday: 'long' })} ${veldLijst[0].uur}–${veldLijst.at(-1)!.uur}`}
+            onSluit={() => setBaan(null)}
+          >
+            <VeldKandidaten
+              veld={veldLijst}
+              personen={personen}
+              van={van}
+              antwoorden={antwoorden}
+              max={naElkaar}
+              terrein={clubVan.get(veldLijst[0].clubs[0] ?? -1) ?? null}
+              onKies={onKies}
+            />
+          </Paneel>
+        )}
       </div>
+    </>
+  )
+}
+
+/** Wie kan dit veld nemen, en hoeveel wedstrijden na elkaar? Eén tik duidt hem voor die reeks aan. */
+function VeldKandidaten({
+  veld,
+  personen,
+  van,
+  antwoorden,
+  max,
+  terrein,
+  onKies,
+}: {
+  veld: SrWedstrijd[]
+  personen: SrPersoon[]
+  van: Map<number, PlanWedstrijd[]>
+  antwoorden: Beschikbaarheid
+  max: number
+  terrein: SrClub | null
+  onKies: (wijziging: Map<number, number | null>) => void
+}) {
+  const leeg = veld.some((w) => w.scheidsrechter == null)
+  const rijen = personen
+    .map((p) => ({ p, r: langsteReeks(veld, p, van.get(p.id) ?? [], antwoorden, max), km: afstandKm(p.profiel, terrein) }))
+    // Enkel wie er iets bij krijgt: een reeks die hij al helemaal heeft, helpt niet.
+    .filter((x) => x.r.matchIds.some((id) => veld.find((w) => w.matchId === id)?.scheidsrechter == null))
+    .sort((a, b) => b.r.kan - a.r.kan || b.r.matchIds.length - a.r.matchIds.length || (a.km ?? 999) - (b.km ?? 999) || a.p.naam.localeCompare(b.p.naam))
+  return (
+    <>
+      <ol className="srp-reeks-uren">
+        {veld.map((w) => (
+          <li key={w.matchId} className={w.scheidsrechter == null ? 'leeg' : ''}>
+            <b>{w.uur}</b> {w.scheidsrechter != null ? (personen.find((p) => p.id === w.scheidsrechter)?.naam ?? 'Onbekend') : 'open'}
+          </li>
+        ))}
+      </ol>
+      {!leeg ? (
+        <p className="srp-niemand">✓ Vol</p>
+      ) : !rijen.length ? (
+        <p className="srp-niemand">Niemand</p>
+      ) : (
+        <ul className="srp-kandidaten">
+          {rijen.map(({ p, r, km }) => {
+            const n = r.matchIds.length
+            return (
+              <li key={p.id}>
+                <button type="button" className={`srp-kandidaat ${r.kan === n ? 'kan' : 'onbekend'}`} aria-label={`${p.naam}: ${n} na elkaar${r.kan < n ? `, ${n - r.kan} niet bevestigd` : ''}`} onClick={() => onKies(new Map(r.matchIds.map((id) => [id, p.id])))}>
+                  <span className="srp-kandidaat-naam">
+                    <strong>{p.naam}</strong>
+                    <VervoerIcoon vervoer={p.profiel.vervoer} />
+                    {km != null && <small>{Math.round(km)} km</small>}
+                  </span>
+                  <span className="srp-aantal">{n}×</span>
+                  <span className="srp-strook" aria-hidden>
+                    {veld.map((w) => {
+                      const mee = r.matchIds.includes(w.matchId)
+                      const a = mee ? beoordeel(w, p, [], antwoorden).stand : null
+                      return <i key={w.matchId} className={a ?? ''}>{w.uur}</i>
+                    })}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </>
   )
 }

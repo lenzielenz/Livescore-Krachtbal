@@ -101,7 +101,7 @@ export const Inschrijvingen: CollectionConfig = {
         { name: 'opmerking', label: 'Opmerking', type: 'text' },
       ],
     },
-    { name: 'aantalVelden', label: 'Aantal velden', type: 'number', defaultValue: 1, min: 1, max: 4 },
+    { name: 'aantalVelden', label: 'Aantal velden', type: 'number', defaultValue: 1, min: 1, max: 6 },
     {
       name: 'onbeschikbaar',
       label: 'Terrein niet vrij',

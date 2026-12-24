@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import type { Payload } from 'payload'
 
+import { VeldenKiezer } from '@/components/VeldenKiezer'
+import { aantalVelden } from '@/lib/velden'
 import { SiteHeader } from '@/components/SiteHeader'
 import { hasRole, isFederationLevel, userClubId } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
@@ -256,6 +258,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
     const volgorde = [...weekends.keys()].sort((a, b) => (a === 'live' ? -1 : b === 'live' ? 1 : a.localeCompare(b)))
     return (
       <Shell tabs={tabBalk}>
+        {clubStaf && <p><VeldenKiezer clubId={Number(clubId)} velden={aantalVelden(club?.velden)} /></p>}
         <MyTeamsPicker teams={allTeams} initial={myTeams} />
         {focusBalk}
         {visibleRows.length === 0 ? (

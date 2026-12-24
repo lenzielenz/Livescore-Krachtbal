@@ -236,6 +236,7 @@ export const Clubs: CollectionConfig = {
             { name: 'lng', label: 'Lengtegraad (optioneel)', type: 'number' },
           ],
         },
+        { name: 'velden', label: 'Aantal velden', type: 'number', defaultValue: 1, min: 1, max: 6 },
         {
           type: 'row',
           fields: [

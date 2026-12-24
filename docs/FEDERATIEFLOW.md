@@ -586,3 +586,11 @@ Details en aannames: [REGELS-CONFORMITEIT.md §6](REGELS-CONFORMITEIT.md).
   ploeg leidt. Andere spelers en de federatie niet. Code: `src/lib/feedback.ts`.
 - **Materiaal** (`/club/materiaal`): wat er is, wat vrij is en wie wat meekreeg. Code: `src/lib/materiaal.ts`.
 
+## Velden per club
+
+Het aantal velden (1 tot 6) staat bij de club en nergens anders. De club zet het bij *Komende wedstrijden* of in de
+seizoensinschrijving; de federatie bij *Clubs & logins* of in de verdeling van de scheidsrechters. De kalenderplanner
+en de scheidsrechtersverdeling lezen dezelfde waarde. Op `/beheer/scheidsrechters` staan de wedstrijden per terrein
+en per veld; tik op een veld om te zien wie hoeveel wedstrijden na elkaar kan nemen. Welke wedstrijd op welk veld
+valt, wordt berekend uit de aftrapuren (minstens 75 minuten ertussen) en niet bewaard. Code: `src/lib/velden.ts`.
+

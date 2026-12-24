@@ -3,6 +3,7 @@ import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
 import { relId } from '@/lib/federatie-api'
 import { getPayloadClient } from '@/lib/payload-client'
+import { aantalVelden } from '@/lib/velden'
 import { FederatieAlleen } from '../FederatieAlleen'
 import { ClubsBeheer, type ClubRij } from './ClubsBeheer'
 import '../federatie-tools.css'
@@ -36,6 +37,7 @@ export default async function ClubsPage() {
     naam: String(c.name ?? ''),
     plaats: String(c.plaats ?? ''),
     ploegen: ploegen.get(Number(c.id)) ?? 0,
+    velden: aantalVelden(c.velden),
     beheerders: perClub.get(Number(c.id)) ?? [],
   }))
 

@@ -330,6 +330,7 @@ export interface Club {
    */
   lat?: number | null;
   lng?: number | null;
+  velden?: number | null;
   telefoon?: string | null;
   website?: string | null;
   secretarisNaam?: string | null;
@@ -3817,6 +3818,7 @@ export interface ClubsSelect<T extends boolean = true> {
   plaats?: T;
   lat?: T;
   lng?: T;
+  velden?: T;
   telefoon?: T;
   website?: T;
   secretarisNaam?: T;
