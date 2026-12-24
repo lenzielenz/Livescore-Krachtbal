@@ -8,6 +8,7 @@ import { instellingen, lidgeldMaken, type Fout } from './lidgeld-server'
 import { clubStaf, meldEenmalig, relId } from './meldingen'
 import { geldigEmail, leeftijd } from './registratie'
 import { lidOpslaan } from './registratie-server'
+import { isDag } from './sr-beschikbaarheid'
 
 // Online lid worden (/inschrijven/[club]): iemand vult zelf zijn gegevens in, de club kiest een ploeg en
 // keurt goed. Pas dan bestaat het lid. De aanvraag zelf verdwijnt zodra ze behandeld is: wat nodig is staat
@@ -35,7 +36,8 @@ export function leesAanvraag(v: Record<string, unknown>, nu = new Date()): { ok:
   const achternaam = kort(v.achternaam, 60)
   if (!voornaam || !achternaam) return fout(400, 'Vul voornaam en naam in.')
   const birthDate = kort(v.birthDate, 10)
-  const jaar = /^\d{4}-\d{2}-\d{2}$/.test(birthDate) ? leeftijd(birthDate, nu) : null
+  // 31 februari bestaat niet: zonder deze controle schuift de rekenmachine ze stil door naar maart.
+  const jaar = isDag(birthDate) ? leeftijd(birthDate, nu) : null
   if (jaar == null || jaar < 3 || jaar > 100 || birthDate >= dateStrBE(nu)) return fout(400, 'Controleer de geboortedatum.')
   if (v.geslacht !== 'm' && v.geslacht !== 'v') return fout(400, 'Kies m of v.')
   const email = kort(v.email, 120).toLowerCase()
