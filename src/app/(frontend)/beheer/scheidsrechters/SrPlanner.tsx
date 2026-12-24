@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { toast } from '@/components/Toaster'
 import { zaterdagVan } from '@/lib/datetime'
+import { laatsteWint } from '@/lib/laatste-wint'
 import { conflicten, type SrProfiel } from '@/lib/scheidsrechter-planning'
 import { dagSleutel, weekendLabel, type Antwoord, type Blok } from '@/lib/sr-beschikbaarheid'
 import { BeschikbaarTab } from './BeschikbaarTab'
@@ -97,23 +98,33 @@ export function SrPlanner({ data }: { data: SrData }) {
   }
 
   // De verantwoordelijke vult in voor wie belt of geen login heeft: meteen bewaard.
-  const zetAntwoord = async (officialId: number, dag: string, blok: Blok, a: Antwoord | null) => {
-    const k = dagSleutel(officialId, dag)
-    const vorig = antwoorden[k]?.[blok] ?? null
-    const zet = (v: Antwoord | null) => setEigenAntwoord((s) => ({ ...s, [k]: { ...s[k], [blok]: v } }))
-    zet(a)
-    try {
-      const res = await fetch('/api/scheidsrechter/beschikbaarheid', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ officialId, dagen: [{ dag, [blok]: a }] }),
-      })
-      if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error)
-    } catch (err) {
-      zet(vorig)
-      toast('error', (err as Error).message || 'Bewaren mislukt.')
-    }
+  const toon = (sleutel: string, a: Antwoord | null) => {
+    const [officialId, dag, blok] = sleutel.split('|') as [string, string, Blok]
+    const k = dagSleutel(Number(officialId), dag)
+    setEigenAntwoord((s) => ({ ...s, [k]: { ...s[k], [blok]: a } }))
+  }
+  const [bewaarAntwoord] = useState(() =>
+    laatsteWint<Antwoord | null>(
+      async (sleutel, a) => {
+        const [officialId, dag, blok] = sleutel.split('|')
+        const res = await fetch('/api/scheidsrechter/beschikbaarheid', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ officialId: Number(officialId), dagen: [{ dag, [blok]: a }] }),
+        })
+        if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error)
+      },
+      (sleutel, bewaard, fout) => {
+        toon(sleutel, bewaard)
+        toast('error', fout.message || 'Bewaren mislukt.')
+      },
+    ),
+  )
+  const zetAntwoord = (officialId: number, dag: string, blok: Blok, a: Antwoord | null) => {
+    const sleutel = `${dagSleutel(officialId, dag)}|${blok}`
+    void bewaarAntwoord(sleutel, a, antwoorden[dagSleutel(officialId, dag)]?.[blok] ?? null)
+    toon(sleutel, a)
   }
 
   const weekend = data.weekends.find((w) => w.zaterdag === zaterdag) ?? data.weekends[0]
