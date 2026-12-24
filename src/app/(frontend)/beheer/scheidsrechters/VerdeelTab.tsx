@@ -350,6 +350,7 @@ function Kandidaten({
 }) {
   const [zoek, setZoek] = useState('')
   const [bezig, vraag] = useActie('/api/federatie/sr-rondvraag')
+  const [nu] = useState(() => Date.now())
   const q = zoek.trim().toLowerCase()
   const alle: Kandidaat[] = personen
     .map((p) => {
@@ -390,7 +391,7 @@ function Kandidaten({
   return (
     <>
       {personen.length > 8 && <input className="srp-zoek" type="search" placeholder="Zoek" aria-label="Zoek een scheidsrechter" value={zoek} onChange={(e) => setZoek(e.target.value)} />}
-      {w.scheidsrechter == null && !nieuw && kan.length + onbekend.length > 0 && (
+      {w.scheidsrechter == null && !nieuw && w.aftrap > nu && kan.length + onbekend.length > 0 && (
         <button type="button" className="srp-knop srp-rondvraag" disabled={bezig} onClick={() => void vraag({ matchId: w.matchId }, 'Vraag verstuurd. Wie eerst is, heeft ze.')}>
           <Hand size={16} aria-hidden /> Vraag het rond
         </button>

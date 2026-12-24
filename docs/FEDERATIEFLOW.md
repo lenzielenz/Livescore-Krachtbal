@@ -150,7 +150,13 @@ wedstrijd de nieuwe datum en hoort iedereen het; op een andere dag begint "Kom j
   op hetzelfde terrein kan vanaf 75 minuten, anders 3 uur. "Vul automatisch" begint bij de wedstrijd met
   de minste kandidaten en verdeelt eerlijk. De afspraken staan bewust niet op het (publieke) officialdossier
   maar in `sr-profielen`. Code: `src/lib/scheidsrechter-planning.ts`, `src/lib/sr-beschikbaarheid.ts`.
-  Elke scheidsrechter krijgt een melding (🔔 en push),
+  Bij elke wedstrijd staat of de scheidsrechter **bevestigde**. *Vraag het rond* stuurt een open wedstrijd naar
+  iedereen die ze kan fluiten; wie eerst is, heeft ze.
+- **Na de aanduiding** (`/scheidsrechter/portaal`): de scheidsrechter tikt *Ik fluit*, *Kan niet* (de wedstrijd
+  komt vrij en de verantwoordelijke hoort het) of geeft ze door aan iemand die kan. Verhuist de wedstrijd naar een
+  andere dag, dan vraagt ze vanzelf opnieuw een akkoord. Wie vijf dagen vooraf niet bevestigde, krijgt één
+  herinnering. Bij de vrije wedstrijden staat eerst wat bij hem past. Regels: `src/lib/sr-aanduiding.ts`.
+  Elke scheidsrechter krijgt één melding (🔔 en push) met al zijn nieuwe wedstrijden,
   en wie een wedstrijd kwijtraakt aan een collega ook — anders rijdt hij voor niets naar het terrein.
   Een nieuwe scheidsrechter voeg je toe met **Snel doen → Scheidsrechter toevoegen** (met e-mailadres
   meteen een login en een uitnodigingslink).
