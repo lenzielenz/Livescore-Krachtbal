@@ -365,7 +365,8 @@ describe('de keten van de federatie: van eerste lid tot boete en document', () =
     expect((await payload.findByID({ collection: 'klachten', id: uitA!, depth: 0, overrideAccess: true })).status).toBe('afgewezen')
 
     // Het derde voorbehoud blijft liggen: na de termijn vervalt het en volgt het voorstel van 75 euro.
-    await boeteVoorstellen(payload, 120, Date.now() + 10 * DAG)
+    // In werkdagen gerekend: rond Kerstmis en Nieuwjaar duren 5 werkdagen langer dan 10 kalenderdagen.
+    await boeteVoorstellen(payload, 120, werkdagenNa(new Date(), 6).getTime())
     expect((await payload.findByID({ collection: 'klachten', id: uitB!, depth: 0, overrideAccess: true })).status).toBe('vervallen')
     const kosten = (await mijnBoetes(ids.m1)).filter((b) => soortVan(b) === ids.vbSoort)
     expect(kosten.map((b) => [Number(b.club), b.bedrag, b.status])).toEqual([[ids.clubUit, 75, 'voorstel']])
