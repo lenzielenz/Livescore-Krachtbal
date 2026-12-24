@@ -8,6 +8,7 @@ import { relId } from './meldingen'
 import { geldigEmail, leeftijd } from './registratie'
 import { emailVanaf, ledenIndienen, lidOpslaan, registratieInput } from './registratie-server'
 import { huidigSeizoen } from './uitlening'
+import { isDag } from './sr-beschikbaarheid'
 
 // Een nieuwe speler aan de balie: één kort formulier, en alles wat daarop volgt gaat vanzelf (lidgeld,
 // login voor de ouder, na het attest indienen bij de federatie).
@@ -17,7 +18,7 @@ const fout = (status: number, error: string): Fout => ({ ok: false, status, erro
 
 export async function intake(payload: Payload, club: number, v: Record<string, unknown>): Promise<{ ok: true; id: number; lidgeld: boolean } | Fout> {
   const t = (k: string) => String(v[k] ?? '').trim()
-  const jaar = leeftijd(t('birthDate'))
+  const jaar = isDag(t('birthDate')) ? leeftijd(t('birthDate')) : null
   if (jaar == null || jaar < 3 || jaar > 100) return fout(400, 'Controleer de geboortedatum.')
   if (jaar < 18 && !geldigEmail(t('ouderEmail'))) return fout(400, 'Vul het e-mailadres van een ouder in.')
   if (t('telefoon') && !geldigeTelefoon(t('telefoon'))) return fout(400, 'Dat telefoonnummer klopt niet.')
