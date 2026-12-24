@@ -83,7 +83,7 @@ export function eigenSpelers(user: unknown): number[] {
 export async function mijnVragen(payload: Payload, user: unknown, nu = Date.now(), max = 6): Promise<MijnKomt[]> {
   const ids = eigenSpelers(user)
   if (!ids.length) return []
-  const spelers = await payload.find({ collection: 'players', where: { and: [{ id: { in: ids } }, { actief: { not_equals: false } }] }, select: { name: true, voornaam: true, team: true }, depth: 0, limit: 20, overrideAccess: true })
+  const spelers = await payload.find({ collection: 'players', where: { and: [{ id: { in: ids } }, { actief: { not_equals: false } }, { soortLid: { not_equals: 'lid' } }] }, select: { name: true, voornaam: true, team: true }, depth: 0, limit: 20, overrideAccess: true })
   const teams = [...new Set(spelers.docs.map((p) => relId(p.team)).filter((x): x is number => x != null))]
   const [wedstrijden, al] = await Promise.all([komende(payload, teams, nu), antwoorden(payload, { player: { in: ids } })])
   const uit: MijnKomt[] = []
