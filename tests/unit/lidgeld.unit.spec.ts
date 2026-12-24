@@ -55,6 +55,6 @@ describe('online lid worden', () => {
     expect(leesAanvraag({ ...goed, birthDate: '1990-01-01', ouderEmail: '', email: 'n@test.be' }, nu)).toMatchObject({ ok: true })
   })
   it('weigert onzin', () => {
-    for (const x of [{ akkoord: 'ja' }, { birthDate: '2030-01-01' }, { birthDate: 'x' }, { postcode: '99' }, { telefoon: '1' }, { geslacht: 'x' }, { voornaam: '' }]) expect(leesAanvraag({ ...goed, ...x }, nu).ok).toBe(false)
+    for (const x of [{ akkoord: 'ja' }, { birthDate: '2030-01-01' }, { birthDate: 'x' }, { birthDate: '2016-02-31' }, { birthDate: '2016-13-01' }, { postcode: '99' }, { telefoon: '1' }, { geslacht: 'x' }, { voornaam: '' }]) expect(leesAanvraag({ ...goed, ...x }, nu).ok).toBe(false)
   })
 })
