@@ -1,7 +1,9 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { SiteHeader } from '@/components/SiteHeader'
 import { TeamLogo } from '@/components/TeamLogo'
+import { formatDateBE } from '@/lib/datetime'
 import { LIDGELD_SOORTEN, SOORT_LABEL } from '@/lib/lidgeld'
 import { instellingen } from '@/lib/lidgeld-server'
 import { clubLogoFit, clubLogoUrl } from '@/lib/match-engine'
@@ -30,6 +32,9 @@ export default async function InschrijvenPage({ params }: { params: Promise<{ cl
           <TeamLogo name={String(club.name)} logoUrl={clubLogoUrl({ club })} logoFit={clubLogoFit({ club })} size={56} />
           <h1>Lid worden van {String(club.name)}</h1>
         </header>
+        <Link href="/hub" className="lw-al">
+          Al lid? <span>Bevestig hier →</span>
+        </Link>
         {!inst.open ? (
           <p className="empty">Online inschrijven staat hier niet open.</p>
         ) : (
@@ -42,6 +47,9 @@ export default async function InschrijvenPage({ params }: { params: Promise<{ cl
                   </li>
                 ))}
               </ul>
+            )}
+            {inst.toeslagen.length > 0 && (
+              <p className="lw-let">{inst.toeslagen.map((t) => `Na ${formatDateBE(`${t.na}T12:00:00Z`, { day: 'numeric', month: 'long' })}: + ${formatEuro(t.bedrag)}`).join(' · ')}</p>
             )}
             <InschrijfFormulier clubId={id} />
           </>

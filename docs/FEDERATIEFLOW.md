@@ -614,6 +614,16 @@ Details en aannames: [REGELS-CONFORMITEIT.md §6](REGELS-CONFORMITEIT.md).
 - **Herinneren**: één keer per schijf na de vervaldag (dagelijkse cron), of met de knop.
 - De federatie ziet het lidgeld van een club niet. Dit staat los van de facturen van de federatie aan de clubs.
 
+- **Het formulier** vraagt ook de ouder (naam, telefoon, e-mail, eventueel een tweede), waar iemand wil **helpen** en
+  een opmerking. De categorie volgt uit de geboortedatum.
+- **Toeslag bij laat betalen** (hoogstens twee data): enkel voor wie op die dag een vervallen bedrag open had staan. Wie
+  op schema betaalt of pas later lid werd, betaalt niets extra. De data liggen vast zodra het lidgeld klaarstaat.
+  Een apart tarief geldt voor jeugdspelers die hier op **uitleenbasis** spelen.
+- **Bestaande leden: "Blijf je?"** (`/club/verlengen`). De club stelt de vraag voor een seizoen, tot een datum. Lid of
+  ouder tikt ja of nee op Start, kijkt zijn gegevens na en zegt waar hij wil helpen. De club ziet wie blijft, wie stopt
+  en wie nog niets zei, en vult in voor wie belt. Vijf dagen vooraf gaat er één herinnering uit. Wie stopt, krijgt geen
+  lidgeld. Code: `src/lib/verlengen.ts`.
+
 ## Wat een ploeg onderling regelt
 
 - **Trainingen in "Kom je?"**: de coach zet vaste uren (of één losse training) op `/club/wie-komt`. De trainingen

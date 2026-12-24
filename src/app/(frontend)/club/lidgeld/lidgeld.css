@@ -113,3 +113,4 @@
 .nl-af ul { margin: 0; padding: 0 16px 10px; list-style: none; }
 .nl-af li { padding: 9px 0; border-top: 1px solid var(--line); }
 .nl-af small { color: var(--dim-strong); }
+.lg-toeslag > div { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }

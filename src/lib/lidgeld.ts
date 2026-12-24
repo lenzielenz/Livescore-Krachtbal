@@ -6,16 +6,19 @@ import { centen, euro, ogmCijfers, ogmOpmaken } from './facturatie'
 // Zelfde kernregel als bij die facturen: een betaling is een feit, en of een lid betaald heeft wordt altijd
 // berekend uit de betalingen — nooit opgeslagen. Puur: geen databank.
 
-export const LIDGELD_SOORTEN = [...AGE_CATEGORIES, 'lid'] as const
+export const LIDGELD_SOORTEN = [...AGE_CATEGORIES, 'lid', 'uitleen'] as const
 export type LidgeldSoort = (typeof LIDGELD_SOORTEN)[number]
 export type Tarieven = Partial<Record<LidgeldSoort, number>>
-export const SOORT_LABEL = (s: string): string => (s === 'senioren' ? 'Senioren' : s === 'lid' ? 'Lid (speelt niet)' : s)
+export const SOORT_LABEL = (s: string): string => (s === 'senioren' ? 'Senioren' : s === 'lid' ? 'Lid (speelt niet)' : s === 'uitleen' ? 'Speler op uitleenbasis' : s)
 
 export const MAX_SCHIJVEN = 6
 
 export type Schijf = { bedrag: number; vervaldag: string }
+/** Wie op dag `na` te laat is, betaalt `bedrag` extra. */
+export type Toeslag = { na: string; bedrag: number }
+export const MAX_TOESLAGEN = 2
 export type Stand = 'betaald' | 'open' | 'deels' | 'laat' | 'kwijt'
-export type LidgeldBeeld = { stand: Stand; totaal: number; betaald: number; open: number; volgende: (Schijf & { nr: number; open: number }) | null }
+export type LidgeldBeeld = { stand: Stand; totaal: number; /** Waarvan toeslag omdat het te laat was. */ toeslag: number; betaald: number; open: number; volgende: (Schijf & { nr: number; open: number }) | null }
 
 /** Welk tarief geldt voor dit lid? Een niet-spelend lid heeft zijn eigen tarief. */
 export function soortVoor(birthDate: string | Date | null | undefined, soortLid: string | null | undefined, startJaar: number): LidgeldSoort | null {
@@ -49,9 +52,34 @@ export function maakSchijven(bedrag: number, aantal: number, binnenDagen: number
   return Array.from({ length: n }, (_, i) => ({ bedrag: euro(Math.floor(c / n) + (i < c % n ? 1 : 0)), vervaldag: plusMaanden(eerste, i) }))
 }
 
-export function lidgeldBeeld(schijven: Schijf[], betalingen: number[], kwijt: boolean, vandaag = dateStrBE()): LidgeldBeeld {
+/** Geldige toeslagen, op datum. */
+export function leesToeslagen(v: unknown): Toeslag[] {
+  if (!Array.isArray(v)) return []
+  return (v as Record<string, unknown>[])
+    .map((x) => ({ na: typeof x?.na === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.na) ? x.na : '', bedrag: euro(centen(Number(x?.bedrag) || 0)) }))
+    .filter((x) => x.na && x.bedrag > 0 && x.bedrag <= 500)
+    .sort((a, b) => a.na.localeCompare(b.na))
+    .slice(0, MAX_TOESLAGEN)
+}
+
+/** Welke toeslagen gelden er? Enkel wie op die dag een vervallen schijf open had staan: wie in schijven betaalt en
+ *  op tijd is, of pas later lid werd, betaalt niets extra. */
+function geldigeToeslagen(schijven: Schijf[], betalingen: { bedrag: number; datum: string }[], toeslagen: Toeslag[], vandaag: string): Schijf[] {
+  const uit: Schijf[] = []
+  for (const t of toeslagen) {
+    if (vandaag <= t.na) break
+    const nodig = [...schijven.filter((s) => s.vervaldag <= t.na), ...uit].reduce((n, s) => n + centen(s.bedrag), 0)
+    const binnen = betalingen.filter((b) => b.datum <= t.na).reduce((n, b) => n + centen(b.bedrag), 0)
+    if (binnen < nodig) uit.push({ bedrag: t.bedrag, vervaldag: t.na })
+  }
+  return uit
+}
+
+export function lidgeldBeeld(gewoon: Schijf[], betalingen: { bedrag: number; datum: string }[], kwijt: boolean, vandaag = dateStrBE(), toeslagen: Toeslag[] = []): LidgeldBeeld {
+  const extra = geldigeToeslagen(gewoon, betalingen, toeslagen, vandaag)
+  const schijven = [...gewoon, ...extra]
   const totaal = schijven.reduce((t, s) => t + centen(s.bedrag), 0)
-  const betaald = betalingen.reduce((t, b) => t + centen(b), 0)
+  const betaald = betalingen.reduce((t, b) => t + centen(b.bedrag), 0)
   const open = kwijt ? 0 : Math.max(0, totaal - betaald)
   let volgende: LidgeldBeeld['volgende'] = null
   let gedekt = betaald
@@ -66,7 +94,7 @@ export function lidgeldBeeld(schijven: Schijf[], betalingen: number[], kwijt: bo
   }
   if (open === 0) volgende = null
   const stand: Stand = kwijt ? 'kwijt' : open === 0 ? 'betaald' : volgende && volgende.vervaldag < vandaag ? 'laat' : betaald > 0 ? 'deels' : 'open'
-  return { stand, totaal: euro(totaal), betaald: euro(betaald), open: euro(open), volgende }
+  return { stand, totaal: euro(totaal), toeslag: euro(extra.reduce((t, s) => t + centen(s.bedrag), 0)), betaald: euro(betaald), open: euro(open), volgende }
 }
 
 // De gestructureerde mededeling volgt uit het nummer van het lidgeld: 9 + negen cijfers. De 9 houdt ze uit

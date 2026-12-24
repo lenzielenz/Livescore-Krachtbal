@@ -91,7 +91,7 @@ describe('platform: het menu', () => {
 
   it('de federatie met een eigen club ziet geen schermen die enkel voor de staf opengaan', () => {
     const hrefs = (u: unknown) => platformBlokken(u).flatMap((b) => b.groepen.flatMap((g) => g.items.map((i) => i.href)))
-    for (const h of ['/club/lidgeld', '/club/nieuwe-leden', '/club/verplaatsen']) {
+    for (const h of ['/club/lidgeld', '/club/verlengen', '/club/nieuwe-leden', '/club/verplaatsen']) {
       expect(hrefs({ id: 1, roles: ['federatie'], club: 3 })).not.toContain(h)
       expect(hrefs({ id: 1, roles: ['federatie', 'club-medewerker'], club: 3 })).toContain(h)
       expect(hrefs({ id: 1, roles: ['admin'], club: 3 })).not.toContain(h)

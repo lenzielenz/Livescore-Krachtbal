@@ -31,6 +31,8 @@ import { samenVoor } from '@/lib/samen'
 import { mijnAanduidingen } from '@/lib/sr-aanduiding'
 import { mijnTrainingen } from '@/lib/training-komt'
 import { eigenSpelers, komtSleutel, mijnVragen } from '@/lib/wie-komt'
+import { mijnVerlengingen } from '@/lib/verlengen'
+import { Blijf } from './Blijf'
 import { HubWedstrijd, type HubWedstrijdInfo } from './HubWedstrijd'
 import { KomJe, type Vraag } from './KomJe'
 import { Lidgeld } from './Lidgeld'
@@ -581,7 +583,13 @@ async function berichten({ payload, me }: Ctx) {
   )
 }
 
+async function blijf({ payload, me }: Ctx) {
+  const lijst = await mijnVerlengingen(payload, me)
+  return lijst.length ? <Blijf lijst={lijst} /> : null
+}
+
 const LIVE: Record<string, (c: Ctx) => Promise<ReactNode>> = {
+  blijf,
   kom: komJe,
   vervoer,
   lidgeld,

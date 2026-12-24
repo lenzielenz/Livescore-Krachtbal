@@ -7,6 +7,7 @@ import { useState, useSyncExternalStore } from 'react'
 import { QrCode } from '@/components/QrCode'
 import { toast } from '@/components/Toaster'
 import { formatDateBE } from '@/lib/datetime'
+import { HELPT } from '@/lib/helpen'
 import type { NieuweSpeler } from '@/lib/intake-server'
 import type { Aanvraag } from '@/lib/lid-aanvraag'
 import { post } from '@/lib/post'
@@ -63,6 +64,8 @@ export function NieuweLeden({ clubId, open, startJaar, spelers, ploegen, aanvrag
                 <h2>{a.voornaam} {a.achternaam} <span className="lg-tag">{a.soortLid === 'lid' ? 'speelt niet' : a.categorie}</span></h2>
                 <p>{formatDateBE(a.birthDate)} · {a.geslacht.toUpperCase()} · {a.adres}</p>
                 <p><a href={`tel:${a.telefoon.replace(/[^\d+]/g, '')}`}>{a.telefoon}</a> · <a href={`mailto:${a.ouderEmail || a.email}`}>{a.ouderEmail || a.email}</a></p>
+                {a.ouderNaam && <p>Ouder: {a.ouderNaam} · <a href={`tel:${a.ouderTelefoon.replace(/[^\d+]/g, '')}`}>{a.ouderTelefoon}</a></p>}
+                {(a.helpt.length > 0 || a.opmerking) && <p>🙋 {[a.helpt.map((h) => HELPT[h]).join(', '), a.opmerking].filter(Boolean).join(' · ')}</p>}
               </div>
               {weiger === a.id ? (
                 <div className="lg-acties">

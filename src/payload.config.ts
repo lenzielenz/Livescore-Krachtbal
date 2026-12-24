@@ -27,7 +27,7 @@ import { Verplaatsingsaanvragen } from './collections/Verplaatsingsaanvragen'
 import { Dossiers } from './collections/Dossiers'
 import { Klachten } from './collections/Klachten'
 import { RapportBijlagen, SrRapporten } from './collections/SrRapporten'
-import { ClubLidgeld, LidAanvragen, Lidgelden, LidgeldBetalingen } from './collections/Lidgeld'
+import { ClubLidgeld, LidAanvragen, LidVerlengingen, Lidgelden, LidgeldBetalingen } from './collections/Lidgeld'
 import { MatchKomt } from './collections/MatchKomt'
 import { ChatAanwezig, ChatBerichten, ChatLeden, Chats } from './collections/Berichten'
 import { BordKaarten, Borden } from './collections/Borden'
@@ -179,6 +179,7 @@ export default buildConfig({
     ChatAanwezig,
     ClubLidgeld,
     LidAanvragen,
+    LidVerlengingen,
     Lidgelden,
     LidgeldBetalingen,
     SrProfielen,

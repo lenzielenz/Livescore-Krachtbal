@@ -3,7 +3,8 @@ import type { Payload, Where } from 'payload'
 import { withLock } from './async-mutex'
 import { dateStrBE } from './datetime'
 import { withDbLock } from './db-lock'
-import { ficheUit } from './ledenfiche'
+import { leesHelpt, leesNota, type Helpt } from './helpen'
+import { ficheUit, geldigeTelefoon } from './ledenfiche'
 import { instellingen, lidgeldMaken, type Fout } from './lidgeld-server'
 import { clubStaf, meldEenmalig, relId } from './meldingen'
 import { geldigEmail, leeftijd } from './registratie'
@@ -25,6 +26,11 @@ export type Aanvraag = {
   ouderEmail: string
   telefoon: string
   adres: string
+  ouderNaam: string
+  ouderTelefoon: string
+  ouder2Email: string
+  helpt: Helpt[]
+  opmerking: string
 }
 
 const fout = (status: number, error: string): Fout => ({ ok: false, status, error })
@@ -44,16 +50,21 @@ export function leesAanvraag(v: Record<string, unknown>, nu = new Date()): { ok:
   const ouderEmail = kort(v.ouderEmail, 120).toLowerCase()
   if (email && !geldigEmail(email)) return fout(400, 'Dat e-mailadres klopt niet.')
   if (ouderEmail && !geldigEmail(ouderEmail)) return fout(400, 'Het e-mailadres van de ouder klopt niet.')
+  const ouder2Email = kort(v.ouder2Email, 120).toLowerCase()
+  if (ouder2Email && !geldigEmail(ouder2Email)) return fout(400, 'Het e-mailadres van de tweede ouder klopt niet.')
+  const ouderTelefoon = kort(v.ouderTelefoon, 25)
+  if (ouderTelefoon && !geldigeTelefoon(ouderTelefoon)) return fout(400, 'Het telefoonnummer van de ouder klopt niet.')
+  if (jaar < 18 && (!kort(v.ouderNaam) || !ouderTelefoon)) return fout(400, 'Vul naam en telefoon van een ouder in.')
   if (jaar < 18 && !ouderEmail) return fout(400, 'Vul het e-mailadres van een ouder in.')
   if (jaar >= 18 && !email) return fout(400, 'Vul je e-mailadres in.')
-  const f = ficheUit({ telefoon: kort(v.telefoon, 25), straat: kort(v.straat, 100), postcode: kort(v.postcode, 10), gemeente: kort(v.gemeente, 60) })
+  const f = ficheUit({ telefoon: kort(v.telefoon, 25) || ouderTelefoon, straat: kort(v.straat, 100), postcode: kort(v.postcode, 10), gemeente: kort(v.gemeente, 60) })
   if (!f.ok) return fout(400, f.error)
   const { telefoon, straat, postcode, gemeente } = f.fiche
   if (!telefoon || !straat || !postcode || !gemeente) return fout(400, 'Vul adres en telefoon in.')
   if (v.akkoord !== true) return fout(400, 'Vink aan dat de club je gegevens mag gebruiken.')
   return {
     ok: true,
-    data: { soortLid: v.soortLid === 'lid' ? 'lid' : 'speler', voornaam, achternaam, birthDate, geslacht: v.geslacht, email, ouderEmail, telefoon, straat, postcode, gemeente, toestemmingFoto: v.toestemmingFoto === true },
+    data: { soortLid: v.soortLid === 'lid' ? 'lid' : 'speler', voornaam, achternaam, birthDate, geslacht: v.geslacht, email, ouderEmail, telefoon, straat, postcode, gemeente, toestemmingFoto: v.toestemmingFoto === true, ouderNaam: jaar < 18 ? kort(v.ouderNaam) : '', ouderTelefoon: jaar < 18 ? ouderTelefoon : '', ouder2Email: jaar < 18 ? ouder2Email : '', helpt: leesHelpt(v.helpt), opmerking: leesNota(v.opmerking) },
   }
 }
 
@@ -63,7 +74,7 @@ export async function aanvraagIndienen(payload: Payload, club: number, v: Record
   if (!r.ok) return r
   // Twee keer exact hetzelfde verstuurd: één aanvraag. Met andere gegevens komt er een tweede bij: iedereen
   // kan dit formulier invullen, dus een nieuwe versie overschrijft nooit wat er al ligt.
-  const zelfde: Where = { and: [{ club: { equals: club } }, ...Object.entries(r.data).map(([k, waarde]) => ({ [k]: { equals: waarde } }))] }
+  const zelfde: Where = { and: [{ club: { equals: club } }, ...Object.entries(r.data).filter(([k]) => k !== 'helpt').map(([k, waarde]) => ({ [k]: { equals: waarde } }))] }
   const [al, wachtend] = await Promise.all([
     payload.count({ collection: 'lid-aanvragen', where: zelfde, overrideAccess: true }),
     payload.count({ collection: 'lid-aanvragen', where: { club: { equals: club } }, overrideAccess: true }),
@@ -87,6 +98,11 @@ export async function aanvragenVan(payload: Payload, club: number): Promise<Aanv
     email: d.email ?? '',
     ouderEmail: d.ouderEmail ?? '',
     telefoon: d.telefoon ?? '',
+    ouderNaam: d.ouderNaam ?? '',
+    ouderTelefoon: d.ouderTelefoon ?? '',
+    ouder2Email: d.ouder2Email ?? '',
+    helpt: leesHelpt(d.helpt),
+    opmerking: d.opmerking ?? '',
     adres: [d.straat, [d.postcode, d.gemeente].filter(Boolean).join(' ')].filter(Boolean).join(', '),
   }))
 }
@@ -107,12 +123,12 @@ async function verwerk(payload: Payload, club: number, id: number, teamId: numbe
     await payload.delete({ collection: 'lid-aanvragen', id, overrideAccess: true })
     return { ok: true }
   }
-  const lid = await lidOpslaan(payload, club, { teamId, voornaam: a.voornaam, achternaam: a.achternaam, birthDate: a.birthDate, geslacht: a.geslacht, email: a.email, ouderEmail: a.ouderEmail, soortLid: a.soortLid ?? 'speler' })
+  const lid = await lidOpslaan(payload, club, { teamId, voornaam: a.voornaam, achternaam: a.achternaam, birthDate: a.birthDate, geslacht: a.geslacht, email: a.email, ouderEmail: a.ouderEmail, ouder2Email: a.ouder2Email, soortLid: a.soortLid ?? 'speler' })
   if (!lid.ok) return lid
   await payload.update({
     collection: 'players',
     id: lid.id,
-    data: { straat: a.straat, postcode: a.postcode, gemeente: a.gemeente, telefoon: a.telefoon, toestemmingFoto: a.toestemmingFoto === true, toestemmingOp: a.createdAt },
+    data: { straat: a.straat, postcode: a.postcode, gemeente: a.gemeente, telefoon: a.telefoon, toestemmingFoto: a.toestemmingFoto === true, toestemmingOp: a.createdAt, noodcontactNaam: a.ouderNaam || null, noodcontactTelefoon: a.ouderTelefoon || null, helpt: leesHelpt(a.helpt), helptNota: a.opmerking || null },
     overrideAccess: true,
   })
   await payload.delete({ collection: 'lid-aanvragen', id, overrideAccess: true })

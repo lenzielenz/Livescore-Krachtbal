@@ -6,7 +6,7 @@
 .lw-tarieven li { padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); }
 .lw-tarieven b { color: var(--txt); }
 .lw-form { position: relative; display: grid; gap: 14px; }
-.lw-form > label:not(.lw-vink), .lw-rij > label { display: grid; gap: 5px; min-width: 0; font-size: 0.88rem; font-weight: 600; color: var(--dim-strong); }
+.lw-form > label:not(.lw-vink), :is(.lw-rij, .lw-ouder) > label, .lw-help { display: grid; gap: 5px; min-width: 0; font-size: 0.88rem; font-weight: 600; color: var(--dim-strong); }
 .lw-form small { font-weight: 400; }
 .lw-form input:not([type='radio'], [type='checkbox']) { width: 100%; min-width: 0; min-height: 48px; padding: 0 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--txt); font: inherit; font-size: 1rem; }
 .lw-form input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -27,3 +27,9 @@
 .lw-klaar svg { color: #2fd18b; }
 .lw-klaar h2, .lw-klaar p { margin: 0; }
 .lw-klaar .lw-knop { margin-top: 12px; }
+.lw-ouder { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 14px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 16px; }
+.lw-ouder legend { padding: 0 8px; font-weight: 800; }
+.lw-help { gap: 9px; }
+.lw-al { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; margin: 0 0 16px; padding: 0 16px; border-radius: 14px; background: color-mix(in srgb, #2fd18b 16%, var(--panel)); color: var(--txt); font-weight: 700; text-decoration: none; }
+.lw-al span { color: #2fd18b; }
+.lw-let { margin: -6px 0 16px; font-size: 0.84rem; color: var(--dim-strong); }

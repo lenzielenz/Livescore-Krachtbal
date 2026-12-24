@@ -5,7 +5,7 @@ import { withLock } from './async-mutex'
 import { dateStrBE, formatDateBE, shiftDateStr } from './datetime'
 import { withDbLock } from './db-lock'
 import { bankSleutel, centen, leesBankCsv } from './facturatie'
-import { geldigIban, leesTarieven, LIDGELD_SOORTEN, lidgeldBeeld, lidgeldIdUitOgm, lidgeldOgm, maakSchijven, MAX_SCHIJVEN, soortVoor, type LidgeldBeeld, type Schijf, type Tarieven } from './lidgeld'
+import { geldigIban, leesTarieven, LIDGELD_SOORTEN, lidgeldBeeld, lidgeldIdUitOgm, lidgeldOgm, maakSchijven, MAX_SCHIJVEN, soortVoor, type LidgeldBeeld, type Schijf, type Tarieven, leesToeslagen, type Toeslag } from './lidgeld'
 import { accountsVanSpeler, meld, meldEenmalig, relId } from './meldingen'
 import { huidigSeizoen } from './uitlening'
 import { formatEuro } from './vergoeding'
@@ -24,7 +24,7 @@ export function stafClub(user: unknown): number | null {
   return hasRole(user, 'club-beheerder', 'club-medewerker') ? relId(userClubId(user)) : null
 }
 
-export type Instellingen = { open: boolean; rekeninghouder: string; iban: string; tarieven: Tarieven; schijven: number; binnenDagen: number }
+export type Instellingen = { open: boolean; rekeninghouder: string; iban: string; tarieven: Tarieven; schijven: number; binnenDagen: number; toeslagen: Toeslag[] }
 
 export async function instellingen(payload: Payload, club: number): Promise<Instellingen> {
   const d = (await payload.find({ collection: 'club-lidgeld', where: { club: { equals: club } }, depth: 0, limit: 1, overrideAccess: true })).docs[0]
@@ -35,6 +35,7 @@ export async function instellingen(payload: Payload, club: number): Promise<Inst
     tarieven: leesTarieven(d?.tarieven),
     schijven: d?.schijven ?? 1,
     binnenDagen: d?.binnenDagen ?? 14,
+    toeslagen: leesToeslagen(d?.toeslagen),
   }
 }
 
@@ -45,7 +46,7 @@ export async function instellingenBewaren(payload: Payload, club: number, v: Rec
   const binnenDagen = Number(v.binnenDagen)
   if (!Number.isInteger(schijven) || schijven < 1 || schijven > MAX_SCHIJVEN) return fout(400, `Kies 1 tot ${MAX_SCHIJVEN} schijven.`)
   if (!Number.isInteger(binnenDagen) || binnenDagen < 1 || binnenDagen > 120) return fout(400, 'Betalen binnen 1 tot 120 dagen.')
-  const data = { club, open: v.open === true, rekeninghouder: String(v.rekeninghouder ?? '').trim().slice(0, 70), iban, tarieven: leesTarieven(v.tarieven), schijven, binnenDagen }
+  const data = { club, open: v.open === true, rekeninghouder: String(v.rekeninghouder ?? '').trim().slice(0, 70), iban, tarieven: leesTarieven(v.tarieven), schijven, binnenDagen, toeslagen: leesToeslagen(v.toeslagen) }
   await opBeurt(payload, club, async () => {
     const al = (await payload.find({ collection: 'club-lidgeld', where: { club: { equals: club } }, depth: 0, limit: 1, overrideAccess: true })).docs[0]
     if (al) await payload.update({ collection: 'club-lidgeld', id: al.id, data, overrideAccess: true })
@@ -76,7 +77,7 @@ async function rijen(payload: Payload, where: Where): Promise<(LidgeldRij & { cl
       soort: d.soort ?? '',
       seizoen: d.seizoen,
       ogm: lidgeldOgm(Number(d.id)),
-      beeld: lidgeldBeeld(d.schijven as Schijf[], betalingen.map((b) => b.bedrag), d.kwijt === true, vandaag),
+      beeld: lidgeldBeeld(d.schijven as Schijf[], betalingen, d.kwijt === true, vandaag, leesToeslagen(d.toeslagen)),
       betalingen,
     }
   })
@@ -102,13 +103,24 @@ export async function lidgeldMaken(payload: Payload, club: number, spelers?: num
     pagination: false,
     overrideAccess: true,
   })
+  // Wie liet weten dat hij stopt, krijgt geen lidgeld meer.
+  const stopt = new Set((await payload.find({ collection: 'lid-verlengingen', where: { and: [{ seizoen: { equals: seizoen } }, { antwoord: { equals: 'nee' } }] }, select: { player: true }, depth: 0, limit: 20000, pagination: false, overrideAccess: true })).docs.map((d) => relId(d.player)))
+  // Jeugdspelers die hier op uitleenbasis spelen, blijven lid van hun eigen club: enkel als de club er een tarief voor heeft.
+  const geleend = spelers || !inst.tarieven.uitleen ? [] : (await payload.find({ collection: 'uitleningen', where: { and: [{ naarClub: { equals: club } }, { seizoen: { equals: seizoen } }, { status: { equals: 'bevestigd' } }] }, depth: 0, limit: 500, pagination: false, overrideAccess: true })).docs
   const nieuw: number[] = []
   const zonderTarief: string[] = []
   await opBeurt(payload, club, async () => {
     const al = new Set((await payload.find({ collection: 'lidgelden', where: { and: [{ club: { equals: club } }, { seizoen: { equals: seizoen } }] }, select: { sleutel: true }, depth: 0, limit: 5000, pagination: false, overrideAccess: true })).docs.map((d) => d.sleutel))
+    const basis = { club, seizoen, kwijt: false, toeslagen: inst.toeslagen.filter((t) => t.na > dateStrBE()) }
+    for (const u of geleend) {
+      const sleutel = `${seizoen}|${relId(u.speler)}|uitleen`
+      if (al.has(sleutel)) continue
+      await payload.create({ collection: 'lidgelden', data: { ...basis, player: relId(u.speler), naam: u.spelerNaam, soort: 'uitleen', schijven: maakSchijven(inst.tarieven.uitleen!, inst.schijven, inst.binnenDagen, dateStrBE()), sleutel }, overrideAccess: true })
+      nieuw.push(relId(u.speler)!)
+    }
     for (const p of leden.docs) {
       const sleutel = `${seizoen}|${p.id}`
-      if (al.has(sleutel)) continue
+      if (al.has(sleutel) || stopt.has(Number(p.id))) continue
       // Zonder geboortedatum telt de categorie van zijn ploeg.
       const soort = soortVoor(p.birthDate, p.soortLid, startJaar) ?? LIDGELD_SOORTEN.find((s) => s === categorie.get(relId(p.team) ?? -1)) ?? null
       const bedrag = soort ? inst.tarieven[soort] : undefined
@@ -118,7 +130,7 @@ export async function lidgeldMaken(payload: Payload, club: number, spelers?: num
       }
       await payload.create({
         collection: 'lidgelden',
-        data: { club, player: p.id, naam: String(p.name ?? ''), seizoen, soort, schijven: maakSchijven(bedrag, inst.schijven, inst.binnenDagen, dateStrBE()), kwijt: false, sleutel },
+        data: { ...basis, player: p.id, naam: String(p.name ?? ''), soort, schijven: maakSchijven(bedrag, inst.schijven, inst.binnenDagen, dateStrBE()), sleutel },
         overrideAccess: true,
       })
       nieuw.push(Number(p.id))

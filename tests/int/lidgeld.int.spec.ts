@@ -13,7 +13,7 @@ let payload: Payload
 let seizoen = ''
 const id: Record<string, number> = {}
 const vandaag = new Date().toISOString().slice(0, 10)
-const form = { voornaam: 'Noor', achternaam: `Maes${S}`, birthDate: `${new Date().getFullYear() - 10}-05-01`, geslacht: 'v', ouderEmail: `ouder-${S}@test.be`, telefoon: '0470123456', straat: 'Dorp 1', postcode: '8490', gemeente: 'Jabbeke', akkoord: true, toestemmingFoto: true }
+const form = { voornaam: 'Noor', achternaam: `Maes${S}`, birthDate: `${new Date().getFullYear() - 10}-05-01`, geslacht: 'v', ouderEmail: `ouder-${S}@test.be`, ouderNaam: 'Mia Maes', ouderTelefoon: '0470123456', helpt: ['bar'], opmerking: 'Enkel zondag', telefoon: '', straat: 'Dorp 1', postcode: '8490', gemeente: 'Jabbeke', akkoord: true, toestemmingFoto: true }
 const lijst = () => clubLidgelden(payload, id.club, seizoen)
 
 describe('inschrijven en lidgeld', () => {

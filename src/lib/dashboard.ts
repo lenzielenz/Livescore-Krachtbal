@@ -45,6 +45,7 @@ export function catalogus(blokken: PlatformBlok[], w: Wie): TegelKeuze[] {
   const live = (aan: boolean | undefined, k: string, titel: string, icoon: FedIcon, g: Maat = 'l', standaard = true) => {
     if (aan) uit.push({ k, titel, icoon, groep: 'Live', maten: ['m', 'l'], g, standaard })
   }
+  live(w.speelt, 'blijf', 'Blijf je?', 'leden')
   live(w.speelt, 'kom', 'Kom je?', 'aanwezigheid')
   // Wat moet gebeuren staat naast de snelle ingangen van datzelfde blok: twee tegels van een halve rij.
   const blok = (key: string) => {

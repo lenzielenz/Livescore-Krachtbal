@@ -32,6 +32,7 @@ export async function Lidgeld({ lijst }: { lijst: MijnLidgeld[] }) {
                 <dt>Rekening</dt><dd>{ibanTekst(l.iban)}</dd>
                 <dt>Naam</dt><dd>{l.rekeninghouder}</dd>
                 <dt>Mededeling</dt><dd>{l.ogm}</dd>
+                {l.beeld.toeslag > 0 && (<><dt>Toeslag, te laat</dt><dd>{formatEuro(l.beeld.toeslag)}</dd></>)}
                 {l.beeld.open !== l.bedrag && (<><dt>Nog open</dt><dd>{formatEuro(l.beeld.open)}</dd></>)}
               </dl>
             </div>

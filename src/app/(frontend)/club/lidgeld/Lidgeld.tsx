@@ -6,7 +6,7 @@ import { type FormEvent, useRef, useState } from 'react'
 
 import { toast } from '@/components/Toaster'
 import { formatDateBE } from '@/lib/datetime'
-import { ibanTekst, LIDGELD_SOORTEN, MAX_SCHIJVEN, SOORT_LABEL, type Stand } from '@/lib/lidgeld'
+import { ibanTekst, LIDGELD_SOORTEN, MAX_SCHIJVEN, MAX_TOESLAGEN, SOORT_LABEL, type Stand } from '@/lib/lidgeld'
 import type { Instellingen, LidgeldRij } from '@/lib/lidgeld-server'
 import { post } from '@/lib/post'
 import { formatEuro } from '@/lib/vergoeding'
@@ -80,7 +80,7 @@ export function Lidgeld({ rijen, inst }: { rijen: LidgeldRij[]; inst: Instelling
         {lijst.map((r) => (
           <li key={r.id} className={`lg-kaart ${r.beeld.stand}`}>
             <button type="button" className="lg-rij" aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)}>
-              <span><strong>{r.naam}</strong><small>{SOORT_LABEL(r.soort)}{r.beeld.volgende ? ` · ${dag(r.beeld.volgende.vervaldag)}` : ''}</small></span>
+              <span><strong>{r.naam}</strong><small>{SOORT_LABEL(r.soort)}{r.beeld.volgende ? ` · ${dag(r.beeld.volgende.vervaldag)}` : ''}{r.beeld.toeslag ? ` · + ${formatEuro(r.beeld.toeslag)} toeslag` : ''}</small></span>
               <span className="lg-bedrag"><b>{formatEuro(r.beeld.open || r.beeld.totaal)}</b><small>{WOORD[r.beeld.stand]}</small></span>
             </button>
             {open === r.id && <Detail key={r.beeld.betaald} r={r} inst={inst} bezig={bezig} doe={doe} />}
@@ -147,7 +147,7 @@ function Instel({ inst, bezig, doe }: { inst: Instellingen; bezig: boolean; doe:
     const f = new FormData(e.currentTarget)
     const getal = (k: string) => Number(String(f.get(k) ?? '').replace(',', '.'))
     void doe(
-      { actie: 'instellingen', open: f.has('open'), rekeninghouder: f.get('rekeninghouder'), iban: f.get('iban'), schijven: getal('schijven'), binnenDagen: getal('binnenDagen'), tarieven: Object.fromEntries(LIDGELD_SOORTEN.map((s) => [s, getal(`t_${s}`)])) },
+      { actie: 'instellingen', open: f.has('open'), rekeninghouder: f.get('rekeninghouder'), iban: f.get('iban'), schijven: getal('schijven'), binnenDagen: getal('binnenDagen'), toeslagen: Array.from({ length: MAX_TOESLAGEN }, (_, i) => ({ na: f.get(`na_${i}`), bedrag: getal(`toe_${i}`) })), tarieven: Object.fromEntries(LIDGELD_SOORTEN.map((s) => [s, getal(`t_${s}`)])) },
       () => 'Bewaard',
     )
   }
@@ -162,6 +162,15 @@ function Instel({ inst, bezig, doe }: { inst: Instellingen; bezig: boolean; doe:
       <fieldset className="lg-tarieven">
         <legend>Lidgeld per seizoen (€)</legend>
         {LIDGELD_SOORTEN.map((s) => <label key={s}>{SOORT_LABEL(s)}<input name={`t_${s}`} inputMode="decimal" defaultValue={inst.tarieven[s] ?? ''} /></label>)}
+      </fieldset>
+      <fieldset className="lg-tarieven lg-toeslag">
+        <legend>Extra bij laat betalen (€)</legend>
+        {Array.from({ length: MAX_TOESLAGEN }, (_, i) => (
+          <div key={i}>
+            <label>Na<input name={`na_${i}`} type="date" defaultValue={inst.toeslagen[i]?.na ?? ''} /></label>
+            <label>Erbij<input name={`toe_${i}`} inputMode="decimal" defaultValue={inst.toeslagen[i]?.bedrag ?? ''} /></label>
+          </div>
+        ))}
       </fieldset>
       <label className="lg-schakel"><input type="checkbox" name="open" defaultChecked={inst.open} /> Online inschrijven aan</label>
       <button className="lg-knop hoofd" disabled={bezig}>Bewaar</button>

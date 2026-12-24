@@ -103,6 +103,7 @@ export interface Config {
     'chat-aanwezig': ChatAanwezig;
     'club-lidgeld': ClubLidgeld;
     'lid-aanvragen': LidAanvragen;
+    'lid-verlengingen': LidVerlengingen;
     lidgelden: Lidgelden;
     'lidgeld-betalingen': LidgeldBetalingen;
     'sr-profielen': SrProfielen;
@@ -198,6 +199,7 @@ export interface Config {
     'chat-aanwezig': ChatAanwezigSelect<false> | ChatAanwezigSelect<true>;
     'club-lidgeld': ClubLidgeldSelect<false> | ClubLidgeldSelect<true>;
     'lid-aanvragen': LidAanvragenSelect<false> | LidAanvragenSelect<true>;
+    'lid-verlengingen': LidVerlengingenSelect<false> | LidVerlengingenSelect<true>;
     lidgelden: LidgeldenSelect<false> | LidgeldenSelect<true>;
     'lidgeld-betalingen': LidgeldBetalingenSelect<false> | LidgeldBetalingenSelect<true>;
     'sr-profielen': SrProfielenSelect<false> | SrProfielenSelect<true>;
@@ -762,6 +764,16 @@ export interface Player {
   toestemmingFoto?: boolean | null;
   toestemmingNieuws?: boolean | null;
   toestemmingOp?: string | null;
+  helpt?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  helptNota?: string | null;
   lidSinds?: string | null;
   ficheBijgewerktOp?: string | null;
   /**
@@ -2004,6 +2016,17 @@ export interface ClubLidgeld {
     | null;
   schijven?: number | null;
   binnenDagen?: number | null;
+  toeslagen?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  verlengSeizoen?: string | null;
+  verlengTegen?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2026,6 +2049,32 @@ export interface LidAanvragen {
   postcode?: string | null;
   gemeente?: string | null;
   toestemmingFoto?: boolean | null;
+  ouderNaam?: string | null;
+  ouderTelefoon?: string | null;
+  ouder2Email?: string | null;
+  helpt?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  opmerking?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lid-verlengingen".
+ */
+export interface LidVerlengingen {
+  id: number;
+  player: number | Player;
+  seizoen: string;
+  antwoord: 'ja' | 'nee';
+  sleutel: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -2041,6 +2090,15 @@ export interface Lidgelden {
   seizoen: string;
   soort?: string | null;
   schijven:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  toeslagen?:
     | {
         [k: string]: unknown;
       }
@@ -3686,6 +3744,10 @@ export interface PayloadLockedDocument {
         value: number | LidAanvragen;
       } | null)
     | ({
+        relationTo: 'lid-verlengingen';
+        value: number | LidVerlengingen;
+      } | null)
+    | ({
         relationTo: 'lidgelden';
         value: number | Lidgelden;
       } | null)
@@ -4025,6 +4087,8 @@ export interface PlayersSelect<T extends boolean = true> {
   toestemmingFoto?: T;
   toestemmingNieuws?: T;
   toestemmingOp?: T;
+  helpt?: T;
+  helptNota?: T;
   lidSinds?: T;
   ficheBijgewerktOp?: T;
   ouder2Email?: T;
@@ -4619,6 +4683,9 @@ export interface ClubLidgeldSelect<T extends boolean = true> {
   tarieven?: T;
   schijven?: T;
   binnenDagen?: T;
+  toeslagen?: T;
+  verlengSeizoen?: T;
+  verlengTegen?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4640,6 +4707,23 @@ export interface LidAanvragenSelect<T extends boolean = true> {
   postcode?: T;
   gemeente?: T;
   toestemmingFoto?: T;
+  ouderNaam?: T;
+  ouderTelefoon?: T;
+  ouder2Email?: T;
+  helpt?: T;
+  opmerking?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lid-verlengingen_select".
+ */
+export interface LidVerlengingenSelect<T extends boolean = true> {
+  player?: T;
+  seizoen?: T;
+  antwoord?: T;
+  sleutel?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4654,6 +4738,7 @@ export interface LidgeldenSelect<T extends boolean = true> {
   seizoen?: T;
   soort?: T;
   schijven?: T;
+  toeslagen?: T;
   kwijt?: T;
   sleutel?: T;
   updatedAt?: T;

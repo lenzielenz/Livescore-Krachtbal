@@ -61,6 +61,7 @@ export const CLUB_NAV: ClubNavGroup[] = [
     titel: 'Leden & ploegen',
     items: [
       { key: 'leden', label: 'Leden', hint: 'Wie mag spelen: registratie, medische keuring, ledenfiche en export', href: '/club/leden', icon: 'leden', staf: true, zoek: ['spelers', 'registratie', 'keuring', 'medisch', 'attest', 'ledenfiche', 'export', 'ouders'], ook: ['/lid'] },
+      { key: 'verlengen', label: 'Wie blijft?', hint: 'Bestaande leden bevestigen met één tik; wie wil helpen', href: '/club/verlengen', icon: 'aanwezigheid', staf: true, prive: true, zoek: ['verlengen', 'herinschrijven', 'volgend seizoen', 'vrijwilliger', 'helper', 'inschrijving'] },
       { key: 'nieuwe-leden', label: 'Nieuwe speler', hint: 'Inschrijven, doktersattest en waar elke nieuwe speler zit; ook online aanvragen', href: '/club/nieuwe-leden', icon: 'lidToevoegen', staf: true, prive: true, zoek: ['inschrijven', 'aanvraag', 'lid worden', 'qr', 'nieuw lid', 'nieuwe leden', 'dokter', 'attest'] },
       { key: 'lid-toevoegen', label: 'Lijst invoeren', hint: 'Veel spelers in één keer toevoegen aan een ploeg', href: '/beheer/spelers', icon: 'import', staf: true, zoek: ['speler toevoegen', 'nieuw lid', 'aansluiten'] },
       { key: 'ploegen', label: 'Ploegen', hint: 'Het ledenbestand per ploeg: wie mag spelen, wie wacht, wat aan te vullen is', href: '/club?tab=leden', icon: 'ploegen', staf: true, zoek: ['ploeg', 'team', 'ledenbestand'] },
