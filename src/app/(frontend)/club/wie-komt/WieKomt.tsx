@@ -5,6 +5,8 @@ import { useState } from 'react'
 
 import { toast } from '@/components/Toaster'
 import { formatDateBE, formatTimeBE } from '@/lib/datetime'
+import { laatsteWint } from '@/lib/laatste-wint'
+import { stuurKomt } from '@/lib/wie-komt-client'
 import type { Komt, WedstrijdKomt } from '@/lib/wie-komt'
 
 const volgende = (a: Komt | null): Komt | null => (a == null ? 'ja' : a === 'ja' ? 'nee' : null)
@@ -17,30 +19,31 @@ export function WieKomt({ lijst }: { lijst: WedstrijdKomt[] }) {
   const [eigen, setEigen] = useState<Record<string, Komt | null>>({})
   const [gevraagd, setGevraagd] = useState<Set<string>>(new Set())
 
-  const stuur = (url: string, body: unknown) =>
-    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(body) }).then(async (r) => {
-      const d = (await r.json().catch(() => ({}))) as { error?: string; verwittigd?: number }
-      if (!r.ok) throw new Error(d.error ?? 'Mislukt')
-      return d
-    })
-
-  const zet = async (matchId: number, playerId: number, vorig: Komt | null) => {
+  const [bewaar] = useState(() =>
+    laatsteWint<Komt | null>(stuurKomt, (k, bewaard, fout) => {
+      setEigen((s) => ({ ...s, [k]: bewaard }))
+      toast('error', fout instanceof TypeError ? 'Geen verbinding' : fout.message)
+    }),
+  )
+  const zet = (matchId: number, playerId: number, vorig: Komt | null) => {
     const k = `${matchId}|${playerId}`
     const a = volgende(vorig)
     setEigen((s) => ({ ...s, [k]: a }))
-    try {
-      await stuur('/api/wie-komt', { matchId, playerId, antwoord: a })
-    } catch (err) {
-      setEigen((s) => ({ ...s, [k]: vorig }))
-      toast('error', (err as Error).message)
-    }
+    void bewaar(k, a, vorig)
   }
 
   const vraag = async (w: WedstrijdKomt) => {
     const k = `${w.matchId}|${w.teamId}`
     setGevraagd((s) => new Set(s).add(k))
     try {
-      const d = await stuur('/api/wie-komt/herinnering', { matchId: w.matchId, teamId: w.teamId })
+      const res = await fetch('/api/wie-komt/herinnering', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ matchId: w.matchId, teamId: w.teamId }),
+      })
+      const d = (await res.json().catch(() => ({}))) as { error?: string; verwittigd?: number }
+      if (!res.ok) throw new Error(d.error ?? 'Mislukt')
       toast(d.verwittigd ? 'success' : 'info', d.verwittigd ? `${d.verwittigd} herinnerd` : 'Niemand met een login')
     } catch (err) {
       setGevraagd((s) => new Set([...s].filter((x) => x !== k)))

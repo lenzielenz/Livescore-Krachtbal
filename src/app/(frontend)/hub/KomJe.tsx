@@ -5,6 +5,8 @@ import { useState } from 'react'
 
 import { toast } from '@/components/Toaster'
 import { formatDateBE, formatTimeBE } from '@/lib/datetime'
+import { laatsteWint } from '@/lib/laatste-wint'
+import { stuurKomt } from '@/lib/wie-komt-client'
 import type { Komt, MijnKomt } from '@/lib/wie-komt'
 
 /** De komende wedstrijden van mezelf en mijn kinderen: komen of niet, met één tik. */
@@ -12,23 +14,18 @@ export function KomJe({ vragen }: { vragen: MijnKomt[] }) {
   const [eigen, setEigen] = useState<Record<string, Komt | null>>({})
   const meerdere = new Set(vragen.map((v) => v.playerId)).size > 1
 
-  const zet = async (v: MijnKomt, a: Komt) => {
+  const [bewaar] = useState(() =>
+    laatsteWint<Komt | null>(stuurKomt, (k, bewaard, fout) => {
+      setEigen((s) => ({ ...s, [k]: bewaard }))
+      toast('error', fout instanceof TypeError ? 'Geen verbinding' : fout.message)
+    }),
+  )
+  const zet = (v: MijnKomt, a: Komt) => {
     const k = `${v.matchId}|${v.playerId}`
     const vorig = k in eigen ? eigen[k] : v.antwoord
     const nieuw = vorig === a ? null : a
     setEigen((s) => ({ ...s, [k]: nieuw }))
-    try {
-      const res = await fetch('/api/wie-komt', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ matchId: v.matchId, playerId: v.playerId, antwoord: nieuw }),
-      })
-      if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? 'Niet bewaard')
-    } catch (err) {
-      setEigen((s) => ({ ...s, [k]: vorig }))
-      toast('error', err instanceof TypeError ? 'Geen verbinding' : (err as Error).message)
-    }
+    void bewaar(k, nieuw, vorig)
   }
 
   return (
