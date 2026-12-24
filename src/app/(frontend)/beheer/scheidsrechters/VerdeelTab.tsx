@@ -1,9 +1,10 @@
 'use client'
 
-import { ListOrdered, MapPin, Sparkles, TriangleAlert, Users } from 'lucide-react'
+import { CheckCheck, Clock, Hand, ListOrdered, MapPin, Sparkles, TriangleAlert, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { toast } from '@/components/Toaster'
+import { useActie } from '@/components/use-actie'
 import { VeldenKiezer } from '@/components/VeldenKiezer'
 import { formatDateBE } from '@/lib/datetime'
 import { beoordeel, vulAutomatisch, type Beoordeling, type Beschikbaarheid, type PlanWedstrijd } from '@/lib/scheidsrechter-planning'
@@ -111,7 +112,15 @@ export function VerdeelTab({
         </span>
         <span className="srp-ref">
           {w.scheidsrechter != null ? (
-            <b>{naam.get(w.scheidsrechter) ?? 'Onbekend'}</b>
+            <>
+              <b>{naam.get(w.scheidsrechter) ?? 'Onbekend'}</b>
+              {/* Net hier gekozen: dan is er nog niets gevraagd. */}
+              {!gewijzigd.has(w.matchId) && (
+                <small className={w.akkoord ? 'ok' : 'wacht'}>
+                  {w.akkoord ? <CheckCheck size={13} aria-hidden /> : <Clock size={13} aria-hidden />} {w.akkoord ? 'bevestigd' : 'wacht'}
+                </small>
+              )}
+            </>
           ) : (
             <>
               <b>Kies</b>
@@ -222,6 +231,7 @@ export function VerdeelTab({
               opmerkingen={opmerkingen}
               weekend={weekend}
               terrein={clubVan.get(gekozen.clubs[0] ?? -1) ?? null}
+              nieuw={gewijzigd.has(gekozen.matchId)}
               onKies={(id) => kies(gekozen, id)}
             />
           </Paneel>
@@ -324,6 +334,7 @@ function Kandidaten({
   opmerkingen,
   weekend,
   terrein,
+  nieuw,
   onKies,
 }: {
   w: SrWedstrijd
@@ -333,9 +344,12 @@ function Kandidaten({
   opmerkingen: Record<string, string | undefined>
   weekend: SpeelWeekend
   terrein: SrClub | null
+  /** Hier nog niet bewaard: dan kan er ook nog niets gevraagd worden. */
+  nieuw: boolean
   onKies: (id: number | null) => void
 }) {
   const [zoek, setZoek] = useState('')
+  const [bezig, vraag] = useActie('/api/federatie/sr-rondvraag')
   const q = zoek.trim().toLowerCase()
   const alle: Kandidaat[] = personen
     .map((p) => {
@@ -376,6 +390,11 @@ function Kandidaten({
   return (
     <>
       {personen.length > 8 && <input className="srp-zoek" type="search" placeholder="Zoek" aria-label="Zoek een scheidsrechter" value={zoek} onChange={(e) => setZoek(e.target.value)} />}
+      {w.scheidsrechter == null && !nieuw && kan.length + onbekend.length > 0 && (
+        <button type="button" className="srp-knop srp-rondvraag" disabled={bezig} onClick={() => void vraag({ matchId: w.matchId }, 'Vraag verstuurd. Wie eerst is, heeft ze.')}>
+          <Hand size={16} aria-hidden /> Vraag het rond
+        </button>
+      )}
       {huidig && (
         <>
           <h3 className="srp-groep">Aangeduid</h3>

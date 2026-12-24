@@ -1,49 +1,3 @@
-/* Wedstrijdenlijst in het scheidsrechtersportaal. */
-.rm { margin-bottom: 20px; }
-.rm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.rm-filters { display: flex; gap: 6px; }
-.rm-filter {
-  padding: 5px 11px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--dim);
-  border-radius: 999px;
-  font-size: 0.78rem;
-  cursor: pointer;
-}
-.rm-filter.on { background: var(--accent); border-color: var(--accent); color: #06140d; font-weight: 700; }
-
-/* Keuzemenu's om op reeks en club te filteren. */
-.rm-selects { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.rm-fsel { width: auto; flex: 1 1 170px; max-width: 280px; padding: 7px 9px; font-size: 0.84rem; }
-
-.rm-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.rm-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 11px 13px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-}
-.rm-row.live { border-left: 3px solid var(--pop, #ef476f); }
-.rm-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 240px; }
-.rm-teams { font-weight: 800; font-size: 0.96rem; color: var(--txt); }
-.rm-vs { color: var(--dim); font-weight: 600; }
-.rm-meta { font-size: 0.76rem; color: var(--dim); }
-.rm-status.live { color: var(--pop, #ef476f); font-weight: 800; }
-.rm-ref { font-size: 0.82rem; font-weight: 700; color: var(--txt); }
-.rm-ref.free { color: #e0a33d; }
-
-.rm-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.rm-btn { padding: 7px 12px; font-size: 0.82rem; }
-.rm-handoff { display: inline-flex; align-items: center; gap: 8px; }
-.rm-select { padding: 6px 8px; font-size: 0.82rem; }
-.rm-release { font-size: 0.78rem; }
-
 /* ── High-end behandeling van het scheidsrechtersportaal (gescoped op .ref-portal) ── */
 .ref-portal .wb-card {
   background:
@@ -52,25 +6,6 @@
   border-color: color-mix(in srgb, #fff 8%, var(--line));
   box-shadow: var(--card-shadow, 0 10px 30px rgba(0, 0, 0, 0.3)), inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
-/* Wedstrijdrijen: glas + diepte + zachte hover-lift; live met gloeiende rand. */
-.ref-portal .rm-row {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 45%),
-    var(--panel-grad, var(--panel));
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
-  border-radius: 13px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 16px -10px rgba(0, 0, 0, 0.5);
-  transition: transform 0.14s ease, border-color 0.14s ease;
-}
-.ref-portal .rm-row:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
-.ref-portal .rm-row.live { border-left: 4px solid var(--pop, #ef476f); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 22px -8px color-mix(in srgb, var(--pop) 55%, transparent); }
-/* Filterpillen premium. */
-.ref-portal .rm-filter {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 86%, #fff 14%), var(--panel));
-  border-color: color-mix(in srgb, #fff 8%, var(--line));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-.ref-portal .rm-filter.on { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 90%, #fff 10%), var(--accent)); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--accent) 55%, transparent); }
 /* Knoppen met diepte. */
 .ref-portal .wb-btn {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.3);
@@ -87,12 +22,6 @@
   border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
   box-shadow: var(--card-shadow, 0 10px 30px rgba(0, 0, 0, 0.3)), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
-
-/* "Mijn wedstrijden": kopjes per moment, "later" ingeklapt. */
-.rm-groep { margin: 16px 0 8px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--dim); }
-.rm-later { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
-.rm-later > summary { cursor: pointer; font-weight: 700; color: var(--dim); }
-.rm-later[open] > summary { margin-bottom: 10px; }
 
 /* Vijf tabbladen op een gsm: iets kleiner, anders raken de woorden elkaar. */
 @media (max-width: 640px) { .sr-tabs .ctab { font-size: 0.65rem; padding: 6px 0; } }

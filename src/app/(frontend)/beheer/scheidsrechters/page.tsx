@@ -9,6 +9,7 @@ import { getPayloadClient } from '@/lib/payload-client'
 import { reeksNaam } from '@/lib/reeksen'
 import { LEEG_PROFIEL } from '@/lib/scheidsrechter-planning'
 import { speelWeekends } from '@/lib/sr-beschikbaarheid'
+import { isAkkoord } from '@/lib/sr-aanduiding'
 import { laadBeschikbaarheid, laadProfielen } from '@/lib/sr-beschikbaarheid-server'
 import { magScheidsrechtersVerdelen } from '@/lib/sr-toegang'
 import { aantalVelden, verdeelVelden } from '@/lib/velden'
@@ -74,14 +75,14 @@ export default async function ScheidsrechtersPage() {
     ? await payload.find({
         collection: 'matchsheets',
         where: { and: [{ match: { in: ids } }, { assignedReferee: { exists: true } }] },
-        select: { match: true, assignedReferee: true },
+        select: { match: true, assignedReferee: true, srAkkoordDoor: true, srAkkoordDag: true },
         depth: 0,
         limit: ids.length,
         pagination: false,
         overrideAccess: true,
       })
     : { docs: [] }
-  const refVan = new Map(sheets.docs.map((s) => [relId(s.match), relId(s.assignedReferee)]))
+  const bladVan = new Map(sheets.docs.map((s) => [relId(s.match), s]))
 
   const clubs: SrClub[] = clubsRes.docs.map((c) => ({ id: Number(c.id), naam: String(c.name ?? ''), plaats: String(c.plaats ?? ''), lat: c.lat ?? null, lng: c.lng ?? null, velden: aantalVelden(c.velden) }))
   const clubVan = new Map(clubs.map((c) => [c.id, c]))
@@ -90,6 +91,7 @@ export default async function ScheidsrechtersPage() {
     const thuis = team(m.homeTeam)
     const uit = team(m.awayTeam)
     const at = new Date(String(m.date))
+    const blad = bladVan.get(Number(m.id))
     const club = clubVan.get(relId(thuis?.club) ?? -1)
     return {
       matchId: Number(m.id),
@@ -102,7 +104,8 @@ export default async function ScheidsrechtersPage() {
       reeksNaam: reeksNaam(m.reeks),
       terrein: club?.plaats || club?.naam || '',
       clubs: [relId(thuis?.club), relId(uit?.club)],
-      scheidsrechter: refVan.get(Number(m.id)) ?? null,
+      scheidsrechter: relId(blad?.assignedReferee),
+      akkoord: blad ? isAkkoord(blad, m.date) : false,
     }
   })
   // Per terrein en dag: op welk veld valt elke wedstrijd?

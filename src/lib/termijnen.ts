@@ -12,6 +12,7 @@ import { vervallenFacturen } from './facturatie-server'
 import { lidmaatschappenBijwerken } from './lidmaatschap'
 import { formatEuro } from './vergoeding'
 import { lidgeldHerinneringen } from './lidgeld-server'
+import { akkoordHerinneringen } from './sr-aanduiding'
 import { komtHerinneringen } from './wie-komt'
 
 // De dagelijkse ronde langs de termijnen van het reglement (aangeroepen door /api/cron/recap, elke
@@ -50,10 +51,10 @@ export function werkdagenTussen(van: Date, tot: Date): number {
   return n
 }
 
-export type TermijnRonde = { boetes: number; voorbehoud: number; ongeval: number; rapport: number; uitlening: number; keuring: number; facturen: number; komt: number; lidgeld: number }
+export type TermijnRonde = { boetes: number; voorbehoud: number; ongeval: number; rapport: number; uitlening: number; keuring: number; facturen: number; komt: number; lidgeld: number; akkoord: number }
 
 export async function dagelijkseTermijnen(payload: Payload, nu: Date = new Date()): Promise<TermijnRonde> {
-  const uit: TermijnRonde = { boetes: 0, voorbehoud: 0, ongeval: 0, rapport: 0, uitlening: 0, keuring: 0, facturen: 0, komt: 0, lidgeld: 0 }
+  const uit: TermijnRonde = { boetes: 0, voorbehoud: 0, ongeval: 0, rapport: 0, uitlening: 0, keuring: 0, facturen: 0, komt: 0, lidgeld: 0, akkoord: 0 }
   const vandaag = dateStrBE(nu)
 
   uit.boetes = await boeteVoorstellen(payload, 120, nu.getTime()).catch(() => 0)
@@ -150,6 +151,7 @@ export async function dagelijkseTermijnen(payload: Payload, nu: Date = new Date(
   uit.keuring = await keuringHerinneringen(payload, nu)
   uit.facturen = await factuurHerinneringen(payload, nu).catch(() => 0)
   uit.komt = await komtHerinneringen(payload, nu).catch(() => 0)
+  uit.akkoord = await akkoordHerinneringen(payload, nu).catch(() => 0)
   uit.lidgeld = await lidgeldHerinneringen(payload, nu).catch(() => 0)
   // Wie vandaag aangesloten is, in de lidmaatschappen (verzekerdenlijst) van dit seizoen.
   await lidmaatschappenBijwerken(payload, nu).catch(() => null)

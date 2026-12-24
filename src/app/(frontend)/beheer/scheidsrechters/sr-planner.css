@@ -205,3 +205,7 @@ body:has(.srp-bewaar) .toaster { bottom: calc(92px + env(safe-area-inset-bottom)
 .srp-strook i { flex: 1 1 0; min-width: 0; padding: 3px 0; border-radius: 6px; background: var(--panel-2); font-size: 0.7rem; font-style: normal; text-align: center; color: var(--dim); font-variant-numeric: tabular-nums; }
 .srp-strook i.kan { background: var(--ja); color: #04150d; font-weight: 700; }
 .srp-strook i.onbekend { background: color-mix(in srgb, var(--open) 35%, var(--panel)); color: var(--txt); font-weight: 700; }
+.srp-ref small.ok, .srp-ref small.wacht { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+.srp-ref small.ok { color: var(--ja); }
+.srp-ref small.wacht { color: var(--open); }
+.srp-rondvraag { width: 100%; justify-content: center; margin-bottom: 10px; }
