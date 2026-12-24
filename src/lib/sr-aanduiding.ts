@@ -129,7 +129,9 @@ export async function srDoen(payload: Payload, user: { id?: unknown }, matchId: 
   if (mij == null && (!fed || a.actie === 'nemen' || a.actie === 'akkoord')) return fout(400, 'Je account is nog niet gekoppeld aan een scheidsrechtersdossier.')
   const m = await laadWedstrijd(payload, matchId)
   if (!m || m.analyseOnly) return fout(404, 'Wedstrijd niet gevonden.')
-  if (m.status !== 'scheduled') return fout(409, 'Deze wedstrijd is al begonnen of gespeeld.')
+  // Na de aftrap ligt het vast, ook als nog niemand de wedstrijd startte. De federatie kan het nog rechtzetten.
+  const voorbij = !(new Date(String(m.date)).getTime() > nu)
+  if (m.status !== 'scheduled' || (voorbij && !fed)) return fout(409, 'Deze wedstrijd is al begonnen of gespeeld.')
 
   return opBeurt(payload, matchId, async () => {
     const blad = (await getOrCreateMatchSheet(payload, matchId)) as unknown as Blad
@@ -140,7 +142,6 @@ export async function srDoen(payload: Payload, user: { id?: unknown }, matchId: 
     if (a.actie === 'nemen') {
       if (vanMij) return { ok: true }
       if (ref != null) return fout(409, 'Een andere scheidsrechter was je net voor.')
-      if (!(new Date(String(m.date)).getTime() > nu)) return fout(409, 'Deze wedstrijd is al voorbij.')
       const p = await personeelVoor(payload, m)
       // Zei hij eerder "kan niet", dan telt dat hier niet: door ze te nemen, zegt hij dat hij wél kan.
       const redenen = redenenTegen(m, mij!, p).filter((r) => r !== 'kan niet')
