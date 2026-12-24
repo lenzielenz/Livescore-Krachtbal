@@ -33,7 +33,7 @@ export type Reeks = {
 }
 
 /**
- * De langste reeks na elkaar die iemand op dit veld kan fluiten (hoogstens `max`). Een wedstrijd die al
+ * De langste reeks na elkaar die iemand op dit veld nog kan nemen (hoogstens `max`), met minstens één open wedstrijd. Een wedstrijd die al
  * iemand anders heeft, breekt de reeks; die van hemzelf telt mee. `heeft`: al zijn wedstrijden.
  */
 export function langsteReeks(veld: PlanWedstrijd[], r: PlanScheidsrechter, heeft: PlanWedstrijd[], b?: Beschikbaarheid, max = Infinity): Reeks {
@@ -61,6 +61,8 @@ export function langsteReeks(veld: PlanWedstrijd[], r: PlanScheidsrechter, heeft
       if (beoordeel(reeks.at(-1)!, r, elders, b).stand === 'kan') kan -= 1
       reeks.pop()
     }
+    // Een reeks die hij al helemaal heeft, levert niets op.
+    if (!reeks.some((w) => w.scheidsrechter == null)) continue
     if (reeks.length > beste.matchIds.length || (reeks.length === beste.matchIds.length && kan > beste.kan)) beste = { matchIds: reeks.map((w) => w.matchId), kan }
   }
   return beste
