@@ -20,6 +20,8 @@ export type ClubRechten = {
   staf: boolean
   /** Het trainingsluik (canTraining). */
   training: boolean
+  /** De federatie die in haar eigen club meekijkt, zonder zelf in de staf te zitten. */
+  federatie?: boolean
 }
 
 type ClubNavItem = FedNavItem & {
@@ -29,6 +31,8 @@ type ClubNavItem = FedNavItem & {
   beheerder?: boolean
   /** Enkel wie het trainingsluik mag zien. */
   training?: boolean
+  /** Van de club alleen (geld, nieuwe leden): ook de federatie ziet dit niet, tenzij ze in de staf zit. */
+  prive?: boolean
 }
 
 type ClubNavGroup = { key: string; titel: string; items: ClubNavItem[] }
@@ -46,7 +50,7 @@ export const CLUB_NAV: ClubNavGroup[] = [
     titel: 'Wedstrijden',
     items: [
       { key: 'wedstrijden', label: 'Komende wedstrijden', hint: 'Alle wedstrijden per speelweekend: opstelling zetten, aantekenen, coach claimen', href: '/club?tab=wedstrijden', icon: 'wedstrijden', zoek: ['opstelling', 'aantekenen', 'kalender', 'coach', 'speelweekend'], ook: ['/opstelling'] },
-      { key: 'verplaatsen', label: 'Wedstrijd verplaatsen', hint: 'Een nieuw moment voorstellen en zien wat de federatie beslist', href: '/club/verplaatsen', icon: 'verplaatsen', staf: true, zoek: ['verplaatsing', 'uitstellen', 'andere datum', 'zondag', 'aanvraag'] },
+      { key: 'verplaatsen', label: 'Wedstrijd verplaatsen', hint: 'Een nieuw moment voorstellen en zien wat de federatie beslist', href: '/club/verplaatsen', icon: 'verplaatsen', staf: true, prive: true, zoek: ['verplaatsing', 'uitstellen', 'andere datum', 'zondag', 'aanvraag'] },
       { key: 'wie-komt', label: 'Wie komt?', hint: 'Per wedstrijd en training zien wie er is; trainingsuren, vervoer en taken', href: '/club/wie-komt', icon: 'aanwezigheid', zoek: ['aanwezig', 'afwezig', 'beschikbaar', 'selectie', 'opkomst', 'trainingsuren', 'carpool', 'vervoer', 'taken'] },
       { key: 'bladen', label: 'Wedstrijdbladen', hint: 'Elk blad van de club met de PDF; klacht indienen', href: '/wedstrijdbladen', icon: 'bladen', zoek: ['pdf', 'blad', 'uitslag', 'klacht'] },
       { key: 'inschrijving', label: 'Inschrijving seizoen', hint: 'Ploegen inschrijven voor het nieuwe seizoen, met voorkeuren voor de kalender', href: '/club/inschrijving', icon: 'inschrijvingen', staf: true, zoek: ['ploeg inschrijven', 'voorkeur', 'nieuw seizoen'] },
@@ -57,7 +61,7 @@ export const CLUB_NAV: ClubNavGroup[] = [
     titel: 'Leden & ploegen',
     items: [
       { key: 'leden', label: 'Leden', hint: 'Wie mag spelen: registratie, medische keuring, ledenfiche en export', href: '/club/leden', icon: 'leden', staf: true, zoek: ['spelers', 'registratie', 'keuring', 'medisch', 'attest', 'ledenfiche', 'export', 'ouders'], ook: ['/lid'] },
-      { key: 'nieuwe-leden', label: 'Nieuwe speler', hint: 'Inschrijven, doktersattest en waar elke nieuwe speler zit; ook online aanvragen', href: '/club/nieuwe-leden', icon: 'lidToevoegen', staf: true, zoek: ['inschrijven', 'aanvraag', 'lid worden', 'qr', 'nieuw lid', 'nieuwe leden', 'dokter', 'attest'] },
+      { key: 'nieuwe-leden', label: 'Nieuwe speler', hint: 'Inschrijven, doktersattest en waar elke nieuwe speler zit; ook online aanvragen', href: '/club/nieuwe-leden', icon: 'lidToevoegen', staf: true, prive: true, zoek: ['inschrijven', 'aanvraag', 'lid worden', 'qr', 'nieuw lid', 'nieuwe leden', 'dokter', 'attest'] },
       { key: 'lid-toevoegen', label: 'Lijst invoeren', hint: 'Veel spelers in één keer toevoegen aan een ploeg', href: '/beheer/spelers', icon: 'import', staf: true, zoek: ['speler toevoegen', 'nieuw lid', 'aansluiten'] },
       { key: 'ploegen', label: 'Ploegen', hint: 'Het ledenbestand per ploeg: wie mag spelen, wie wacht, wat aan te vullen is', href: '/club?tab=leden', icon: 'ploegen', staf: true, zoek: ['ploeg', 'team', 'ledenbestand'] },
       { key: 'staf', label: 'Coaches & trainers', hint: 'Wie welke rol en functie heeft: beheerder, medewerker, coach, trainer, tafel', href: '/beheer/club-team', icon: 'staf', beheerder: true, zoek: ['coach', 'trainer', 'jeugdverantwoordelijke', 'medewerker', 'rollen', 'functies', 'tafel', 'aantekenaar', 'uitnodigen'] },
@@ -82,7 +86,7 @@ export const CLUB_NAV: ClubNavGroup[] = [
     titel: 'Geld',
     items: [
       { key: 'geld', label: 'Wat open staat', hint: 'Te betalen facturen en open boetes in één oogopslag', href: '/club?tab=geld', icon: 'geld', staf: true, zoek: ['betalen', 'open', 'saldo'] },
-      { key: 'lidgeld', label: 'Lidgeld', hint: 'Wie betaalde, wie nog niet; tarieven en schijven', href: '/club/lidgeld', icon: 'boetes', staf: true, zoek: ['betaling', 'tarief', 'schijven', 'bankafschrift', 'cash'] },
+      { key: 'lidgeld', label: 'Lidgeld', hint: 'Wie betaalde, wie nog niet; tarieven en schijven', href: '/club/lidgeld', icon: 'boetes', staf: true, prive: true, zoek: ['betaling', 'tarief', 'schijven', 'bankafschrift', 'cash'] },
       { key: 'facturen', label: 'Facturen', hint: 'Facturen van de federatie: betaal-QR, mededeling, PDF en e-factuur', href: '/club/facturen', icon: 'facturen', staf: true, zoek: ['factuur', 'betaling', 'qr', 'mededeling', 'aansluiting', 'peppol'] },
       { key: 'boetes', label: 'Boetes & SR-kosten', hint: 'Opgelegde boetes en scheidsrechterskosten: betalen of betwisten', href: '/club/boetes', icon: 'boetes', staf: true, zoek: ['boete', 'scheidsrechterskosten', 'betwisten', 'forfait'] },
     ],
@@ -140,7 +144,7 @@ export function clubNavVoor(r: ClubRechten): FedNavGroup[] {
     key: g.key,
     titel: g.titel,
     items: g.items
-      .filter((i) => (!i.staf || r.staf) && (!i.beheerder || r.beheerder) && (!i.training || r.training) && !verborgenInDemo(i.href))
-      .map(({ staf: _s, beheerder: _b, training: _t, ...item }) => item),
+      .filter((i) => (!i.staf || r.staf) && (!i.beheerder || r.beheerder) && (!i.training || r.training) && (!i.prive || !r.federatie) && !verborgenInDemo(i.href))
+      .map(({ staf: _s, beheerder: _b, training: _t, prive: _p, ...item }) => item),
   })).filter((g) => g.items.length > 0)
 }
