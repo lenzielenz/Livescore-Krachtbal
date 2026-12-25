@@ -8,6 +8,7 @@ import { buildMatchState } from '@/lib/match-engine'
 import { getMatchReadiness } from '@/lib/matchsheet-data'
 import { getPayloadClient } from '@/lib/payload-client'
 import { isSupportersMode } from '@/lib/score-mode'
+import { testRecht } from '@/lib/testspelers-server'
 import { formatDateBE } from '@/lib/datetime'
 
 export const dynamic = 'force-dynamic'
@@ -35,6 +36,7 @@ export default async function ScorekeeperHub() {
   const supportersMode = await isSupportersMode(payload)
   const user = (await getAuthUser()) as unknown as AuthedUser | null
   const userId = user ? Number(user.id) : null
+  const magTesten = (await testRecht(payload, user)) != null
   const federatie = isFederationLevel(user)
   const matches = await payload.find({
     collection: 'matches',
@@ -92,6 +94,18 @@ export default async function ScorekeeperHub() {
           ? 'Log in om de wedstrijden te zien die jij mag aantekenen.'
           : 'Kies een wedstrijd om te starten of bij te werken. Open dit scherm op een tablet bij het veld.'}
       </p>
+
+      {/* prefetch uit: elk bezoek aan /demo maakt een verse testwedstrijd. */}
+      {magTesten && (
+        <Link href="/demo" prefetch={false} className="mh-test">
+          <span aria-hidden>🧪</span>
+          <span>
+            <b>Testwedstrijd</b>
+            <small>Vijf testspelers per ploeg. Telt nergens mee.</small>
+          </span>
+          <span aria-hidden>▶</span>
+        </Link>
+      )}
 
       <Section title="Live — nu aan het aantekenen" rows={live} empty="Geen lopende wedstrijden." />
       {/* In supportersmodus valt er niets klaar te zetten: tik en begin. */}

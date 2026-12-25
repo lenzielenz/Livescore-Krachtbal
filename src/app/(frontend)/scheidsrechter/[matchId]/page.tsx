@@ -20,6 +20,7 @@ import { getAuthUser } from '@/lib/auth-user'
 import { getPayloadClient } from '@/lib/payload-client'
 import { vereisteOfficialsTekst } from '@/lib/reeksen'
 import { isSupportersMode } from '@/lib/score-mode'
+import { deelnameRijen, deelnameVoorstel, wieSpeelde } from '@/lib/deelname'
 import { DeelnameBevestigen, type DeelnameKant } from './DeelnameBevestigen'
 import { Afgelasten } from './Afgelasten'
 import { RapportPaneel } from './RapportPaneel'
@@ -36,7 +37,7 @@ export const dynamic = 'force-dynamic'
 
 // De wedstrijdpagina van de scheidsrechter, in drie tabbladen volgens de wedstrijddag (in plaats van alles onder
 // elkaar): VÓÓR (spelers controleren, materiële keuring, officials, vrijgeven, afgelasten, aftrap, forfait),
-// TIJDENS (naar het aantekenen, voorbehoud en uitsluiting, blessure, noodblad) en NA (wie speelde, eindstand,
+// TIJDENS (naar het aantekenen, voorbehoud en uitsluiting, blessure, noodblad) en NA (aftekenen,
 // scheidsrechtersrapport, vergoeding). Het tabblad dat bij de stand van de wedstrijd hoort, opent vanzelf; bovenaan
 // staat telkens wat nog moet.
 type Fase = 'voor' | 'tijdens' | 'na'
@@ -152,16 +153,18 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
   const backupRefereeName = backupRef && typeof backupRef === 'object' ? (backupRef.name ?? null) : null
 
   const deelnameKanten: DeelnameKant[] = [
-    { side: 'home', teamNaam: liveState?.teams.home.name ?? 'Thuis', spelers: deelnameSpelers(sheet?.homeLineup as DeelnameRij[]) },
-    { side: 'away', teamNaam: liveState?.teams.away.name ?? 'Uit', spelers: deelnameSpelers(sheet?.awayLineup as DeelnameRij[]) },
+    { side: 'home', teamNaam: liveState?.teams.home.name ?? 'Thuis', spelers: deelnameRijen(sheet?.homeLineup), voorstel: [] },
+    { side: 'away', teamNaam: liveState?.teams.away.name ?? 'Uit', spelers: deelnameRijen(sheet?.awayLineup), voorstel: [] },
   ]
+  const speelde = await wieSpeelde(payload, matchId, sheet)
+  for (const k of deelnameKanten) k.voorstel = deelnameVoorstel(speelde[k.side], k.spelers)
 
   const releaseAt = new Date(new Date(match.date as string).getTime() - releaseMinutes * 60_000)
 
   // Welk tabblad opent: wat de scheidsrechter vroeg, anders volgens de stand van de wedstrijd.
   const status = String(liveState?.match.status ?? match.status ?? 'scheduled')
   const fase: Fase = faseVraag === 'voor' || faseVraag === 'tijdens' || faseVraag === 'na' ? faseVraag : status === 'finished' ? 'na' : status === 'live' ? 'tijdens' : 'voor'
-  const blad = (sheet ?? {}) as { keuringBevestigd?: boolean; wedstrijdstart?: { akkoord?: boolean }; wedstrijdeinde?: { akkoord?: boolean }; scheidsrechter?: { akkoord?: boolean }; status?: string }
+  const blad = (sheet ?? {}) as { keuringBevestigd?: boolean; wedstrijdstart?: { akkoord?: boolean }; scheidsrechter?: { akkoord?: boolean }; status?: string }
   const nietGecontroleerd = [...controle.home, ...controle.away].filter((r) => !r.gecontroleerd || r.blokkade).length
   // Per fase: wat moet er nog (een bolletje met een getal op het tabblad) — of klaar (✓).
   const teDoen: Record<Fase, string[]> = {
@@ -173,7 +176,7 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
     tijdens: status === 'live' ? ['de wedstrijd loopt: aantekenen'] : [],
     na:
       status === 'finished'
-        ? [...(blad.wedstrijdeinde?.akkoord ? [] : ['eindstand bevestigen']), ...(blad.status === 'ingediend' ? [] : ['aftekenen en indienen'])]
+        ? blad.status === 'ingediend' ? [] : ['aftekenen']
         : [],
   }
   const klaar: Record<Fase, boolean> = {
@@ -209,13 +212,7 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
           initialForfaitUitslag={(sheet?.forfait as { uitslag?: string } | undefined)?.uitslag ?? 'geen'}
           initialStartAkkoord={Boolean((sheet?.wedstrijdstart as { akkoord?: boolean } | undefined)?.akkoord)}
           initialStartNaam={(sheet?.wedstrijdstart as { naam?: string } | undefined)?.naam ?? ''}
-          initialEindeAkkoord={Boolean((sheet?.wedstrijdeinde as { akkoord?: boolean } | undefined)?.akkoord)}
-          initialEindeNaam={(sheet?.wedstrijdeinde as { naam?: string } | undefined)?.naam ?? ''}
           matchFinished={liveState?.match.status === 'finished'}
-          homeScore={liveState?.score.home ?? 0}
-          awayScore={liveState?.score.away ?? 0}
-          homeTeam={liveState?.teams.home.name ?? 'Thuis'}
-          awayTeam={liveState?.teams.away.name ?? 'Uit'}
           spelersNietInOrde={[...controle.home, ...controle.away].filter((r) => !r.gecontroleerd || r.blokkade).length}
           lineupReady={{
             homeOk: countLineup(sheet?.homeLineup) >= SELECTIE_MIN,
@@ -372,7 +369,7 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
       )}
 
       {fase === 'na' && liveState?.match.status === 'finished' && (isFederation || hasRole(user, 'scheidsrechter')) && (
-        <DeelnameBevestigen matchId={matchId} kanten={deelnameKanten} vergrendeld={sheet?.status === 'ingediend'} />
+        <DeelnameBevestigen matchId={matchId} kanten={deelnameKanten} bekend={speelde.bekend} vergrendeld={sheet?.status === 'ingediend'} />
       )}
 
       {fase === 'tijdens' && liveState && liveState.match.status !== 'finished' && (
@@ -397,16 +394,4 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
       </div>
     </>
   )
-}
-
-type DeelnameRij = { player?: { id?: number; name?: string } | number; rugnummer?: number | null; deelgenomen?: boolean | null }
-function deelnameSpelers(rows: DeelnameRij[] | undefined): DeelnameKant['spelers'] {
-  return (rows ?? [])
-    .map((r) => ({
-      id: typeof r.player === 'object' ? Number(r.player?.id) : Number(r.player),
-      naam: typeof r.player === 'object' ? (r.player?.name ?? '—') : `#${r.player}`,
-      rugnummer: r.rugnummer ?? null,
-      deelgenomen: Boolean(r.deelgenomen),
-    }))
-    .filter((s) => Number.isFinite(s.id))
 }

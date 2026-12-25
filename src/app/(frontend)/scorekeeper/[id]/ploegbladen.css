@@ -1,0 +1,67 @@
+/* Bladen onderaan het aantekenscherm (Ploegbladen.tsx): grote vlakken, binnen duimbereik. */
+.pb { width: 100%; max-width: 540px; max-height: 92dvh; margin: auto auto 0; padding: 0; overflow: visible; border: 0; background: transparent; color: var(--txt); }
+.pb::backdrop { background: rgb(0 0 0 / 0.62); }
+.pb[open] { animation: pb-op 0.18s ease-out; }
+@keyframes pb-op { from { transform: translateY(48px); opacity: 0.4; } }
+.pb-in { box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); border-top: 5px solid var(--pb); border-radius: 24px 24px 0 0; background: var(--panel); }
+.pb header { display: flex; align-items: center; gap: 12px; }
+.pb h2 { flex: 1; min-width: 0; margin: 0; font-size: 1.32rem; line-height: 1.15; }
+.pb h2 small { display: block; margin-top: 3px; color: var(--dim-strong); font-family: inherit; font-size: 0.86rem; font-weight: 600; }
+.pb-rond { display: grid; place-items: center; flex: 0 0 auto; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--panel-2); color: var(--txt); cursor: pointer; }
+.pb-rond.vol { background: var(--accent); color: #06121f; }
+.pb-kop { margin: 2px 0 -4px; color: var(--dim-strong); font-size: 0.86rem; font-weight: 700; }
+.pb-groot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pb-rij { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; border-radius: 18px; }
+.pb-rij.gras { margin: 0 -6px; padding: 6px; background: repeating-linear-gradient(90deg, #17684d 0 25%, #135a43 25% 50%); }
+.pb-tegel { position: relative; display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 98px; padding: 9px 4px; border: 3px solid transparent; border-radius: 16px; background: var(--panel-2); color: var(--txt); font: inherit; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; }
+.pb-tegel:active { transform: scale(0.96); }
+.pb-tegel b { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: #fff; color: #10151c; font-size: 1.45rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.pb-tegel span { max-width: 100%; overflow: hidden; font-size: 0.94rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.pb-tegel i, .pb-knop i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #f6c544; color: #1d1503; font-size: 0.8rem; font-style: normal; font-weight: 900; }
+.pb-tegel i { position: absolute; top: 7px; left: calc(50% + 15px); }
+.pb-rij.gras .pb-tegel { background: rgb(0 0 0 / 0.28); color: #fff; }
+.pb-groot .pb-tegel { min-height: 116px; background: linear-gradient(160deg, #1f7d5b, #135a43); color: #fff; }
+.pb-groot .pb-tegel b { width: 60px; height: 60px; font-size: 1.75rem; }
+.pb-groot .pb-tegel span { font-size: 1.06rem; }
+.pb-groot .pb-tegel i { left: calc(50% + 20px); }
+.pb-tegel[aria-pressed='true'] { border-color: #f6c544; background: #f6c54433; }
+.pb-rij.wacht .pb-tegel { border-color: #ffffff8c; animation: pb-puls 1.1s ease-in-out infinite alternate; }
+@keyframes pb-puls { to { border-color: #ffffff33; } }
+.pb-tegel.plus { border: 3px dashed var(--line); background: transparent; }
+.pb-tegel.plus b { background: var(--panel-2); color: var(--txt); }
+.pb-leeg { grid-column: 1 / -1; margin: 10px 0; color: var(--dim-strong); }
+.pb-voet { display: flex; gap: 8px; }
+.pb-knop { display: flex; flex: 1; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 0 14px; border: 1px solid var(--line); border-radius: 15px; background: transparent; color: var(--txt); font: inherit; font-weight: 700; cursor: pointer; }
+.pb-knop.vol { min-height: 56px; border-color: transparent; background: #2fd18b; color: #04150d; font-size: 1.08rem; font-weight: 800; }
+.pb-lijst { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pb-lijst li, .pb-erbij { display: flex; align-items: center; gap: 8px; }
+.pb input { flex: 1; min-width: 0; height: 50px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--txt); font: inherit; font-size: 1.06rem; font-weight: 700; }
+.pb input.nr { flex: 0 0 62px; padding: 0 4px; font-size: 1.2rem; font-weight: 900; text-align: center; }
+.pb-erbij { margin-top: 2px; padding-top: 12px; border-top: 1px solid var(--line); }
+.pb-erbij input { border-color: var(--accent); }
+.pb-waar { flex: 0 0 46px; color: var(--dim-strong); font-size: 0.82rem; font-weight: 700; text-align: center; }
+@media (min-width: 700px) {
+  .pb { margin: auto; }
+  .pb-in { border-radius: 24px; }
+}
+@media (max-height: 620px) {
+  .pb-groot { grid-template-columns: repeat(4, 1fr); }
+  .pb-groot .pb-tegel { min-height: 98px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb[open], .pb-rij.wacht .pb-tegel { animation: none; }
+}
+
+/* Op de ploegkaart: wie er staat, en één tik om te wisselen. */
+.ssk-veld { display: grid; gap: 7px; width: 100%; margin-top: 8px; padding: 9px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel-2); color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+.ssk-veld > span { display: flex; justify-content: center; gap: 5px; }
+.ssk-veld i { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #10151c; font-size: 0.95rem; font-style: normal; font-weight: 900; }
+.ssk-veld i.c { box-shadow: 0 0 0 3px #f6c544; }
+.ssk-veld strong { font-size: 0.98rem; }
+.ssk-spelers { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 44px; margin-top: 7px; border: 1px dashed var(--line); border-radius: 14px; background: transparent; color: inherit; font: inherit; font-size: 0.94rem; font-weight: 700; cursor: pointer; }
+
+/* Net gewisseld: even ongedaan maken. */
+.ssk-terug { position: fixed; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); left: 12px; z-index: 45; display: flex; align-items: center; gap: 12px; max-width: 516px; margin: 0 auto; padding: 8px 8px 8px 18px; border: 1px solid var(--line); border-radius: 18px; background: #1b2230; box-shadow: 0 12px 34px #000a; font-weight: 700; }
+.ssk-terug span { flex: 1; min-width: 0; }
+.ssk-terug button { min-height: 46px; padding: 0 18px; border: 0; border-radius: 13px; background: #f6c544; color: #1d1503; font: inherit; font-weight: 800; cursor: pointer; }
+.ssk-aftekenen { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; margin: 14px 0 10px; border-radius: 18px; background: #2fd18b; color: #04150d; font-size: 1.14rem; font-weight: 800; text-decoration: none; }

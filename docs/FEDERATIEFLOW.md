@@ -58,6 +58,23 @@ Afzeggen binnen 48 uur geeft de coach een melding. Twee dagen vooraf krijgt wie 
 herinnering, maar enkel bij ploegen waar al iemand antwoordde. Een reden vragen we bewust niet (vaak medisch).
 Code: `src/lib/wie-komt.ts`.
 
+### Spelers verdelen, coach en opstelling
+
+1. **De club verdeelt** op `/club/ploegen` haar spelers over de ploegen: aantikken en een ploeg kiezen, of slepen op de
+   pc. Wie te oud, te jong of met een doktersverbod is, kan er niet naartoe; dames of heren is enkel een opmerking. Na
+   een nieuw seizoen zet *Zet juist* wie niet meer past in zijn nieuwe ploeg. Bewaren is alles of niets. Een bezet
+   rugnummer wordt het laagste vrije. Coach, speler en ouders krijgen elk één bericht.
+2. **Bij elke ploeg een coach**: enkel de clubbeheerder kiest hem, daar of op *Coaches & trainers*. De
+   jeugdverantwoordelijke verdeelt enkel tussen de jeugdploegen; een coach ziet er zijn eigen ploeg.
+3. **De coach maakt zijn opstelling** op `/opstelling/[id]`: vier op het veld, vier op de bank, met wie al zei dat hij
+   komt. Alles wordt vanzelf bewaard. Met *Klaar* horen de spelers (of hun ouders) dat ze spelen; wie er daarna uit valt,
+   hoort dat ook. Verhuist iemand naar een andere ploeg, dan valt hij uit een opstelling die nog niet vrijgegeven is.
+4. **De wedstrijd start ermee**: de eerste vier staan op het veld van het aantekenscherm. Onder de opstelling staat wat
+   nog ontbreekt (thuis, uit, scheidsrechter); is alles er, dan staat er *Start de wedstrijd* voor wie mag aantekenen.
+
+Een coach zonder opstelling voor vandaag of morgen krijgt één herinnering (dagelijkse taak). Code:
+`src/lib/ploegen-verdelen.ts` (regels), `ploegen-verdelen-server.ts` en `opstelling.ts`.
+
 **Start is een eigen dashboard** (`/hub`). Met *Aanpassen* kiest iedereen zijn tegels uit alles waar hij recht op
 heeft: levende tegels (Kom je?, Ik fluit, Te doen, Aanvragen, wedstrijden…), kanbanborden en elk scherm uit het menu
 als knop. Slepen of met de pijlen van plaats wisselen, klein, breed of vol, en altijd terug naar de standaard. Krijg
@@ -204,8 +221,10 @@ Elke stap bewaakt de volgende; het wedstrijdblad volgt de wedstrijd vanzelf
 (`src/lib/blad-status.ts`: vrijgegeven → *wedstrijdklaar*, gestart → *bezig*, afgelopen → *af te tekenen*).
 
 1. **Selectie — coach** (`/opstelling/[id]`, of via "Mijn club": een coach ziet er zijn eigen ploegen).
-   - Hij vinkt spelers aan (⭐ favorieten bovenaan, spelers uit een lagere ploeg met hun knipjes),
-     past zo nodig het **rugnummer op dit blad** aan en duidt de **kapitein (C)** aan.
+   - Hij tikt spelers aan (vaste ploeg bovenaan, spelers uit een lagere ploeg met hun knipjes): de eerste vier staan
+     op het veld, de rest op de bank. Tik er een aan voor het **rugnummer op dit blad** en de **kapitein (C)**, of
+     om te wisselen van plaats.
+   - Hij ziet enkel zijn eigen kant; van de tegenstander enkel of die klaar is.
    - De server aanvaardt enkel spelers van die ploeg (of een lagere ploeg van de club) die mogen spelen.
    - Tot de scheidsrechter vrijgeeft, kan de coach wijzigen. Daarna ligt de selectie vast; een speler die
      laat toekomt, zet de scheidsrechter er nog bij.
@@ -220,16 +239,28 @@ Elke stap bewaakt de volgende; het wedstrijdblad volgt de wedstrijd vanzelf
    Enkel de toegewezen (of backup-)scheidsrechter kan iets aan déze wedstrijd doen.
 3. **Aantekenen — tafel** (`/scorekeeper/[id]`): kiest uit de selectie van de coach, met de rugnummers
    van het blad. Starten kan pas na de vrijgave (en niet als de wedstrijd afgelast is).
+   - **Wisselen**: tik op het veld van een ploeg en dan twee spelers, in welke volgorde ook. Scoort iemand van de bank,
+     dan vraagt het scherm voor wie hij erin kwam: wissel en doelpunt in één keer. Gaat de kapitein eruit, dan volgt
+     meteen wie het wordt.
+   - **Ongedaan** staat onderaan. Binnen de 20 seconden verdwijnt de wissel ook van het blad.
 4. **Blessure** — op elk moment: 🚑 in het aantekenscherm, op de scheidsrechterspagina of bij het
    aftekenen. De scheidsrechter, de tafel, of de coach/club van die ploeg kiest de speler en omschrijft
    kort; het moment (helft, klok, stand) komt er vanzelf bij. Zie *Blessures* hieronder.
-5. **Aftekenen** (`/aftekenen/[id]`), pas na het eindsignaal: beide kapiteins en de scheidsrechter. De
-   kapiteins tekenen op het toestel van de scheidsrechter (of met hun eigen login, of via clubstaf/coach);
-   hun naam komt uit de opstelling. Een handtekening is definitief. Tekent de backup-scheidsrechter
-   (de toegewezen was er niet), dan staat zíjn naam op het blad en krijgt hij de vergoeding.
-6. **Wie speelde** — de scheidsrechter bevestigt het. Dat telt voor vastspelen en het referendum.
-7. **Indienen** — de scheidsrechter: kan pas als de wedstrijd afgelopen is, alle drie getekend hebben,
-   de officials volledig zijn en "wie speelde" bevestigd is. Daarna is het blad onwijzigbaar. Na de laatste
+5. **Aftekenen** (`/aftekenen/[id]`), pas na het eindsignaal. De scheidsrechter doet alles op dit ene scherm; de groene
+   knop brengt hem telkens naar de volgende stap:
+   - **Officials** — enkel de namen die nog ontbreken.
+   - **Tekenen** — beide kapiteins op zijn toestel (of met hun eigen login, of via clubstaf/coach), dan hijzelf. Elk
+     scherm biedt enkel de handtekeningen aan die daar gezet mogen worden (`magTekenenVoor`). De naam van de kapitein
+     komt uit de opstelling. Met zijn handtekening bevestigt de scheidsrechter ook de eindstand. Een handtekening is
+     definitief. Tekent de backup-scheidsrechter (de toegewezen was er niet), dan staat zíjn naam op het blad en krijgt
+     hij de vergoeding.
+   - **Wie speelde** is geen stap: het volgt uit het veld, de wissels en de doelpunten (`src/lib/deelname.ts`) en komt bij
+     het indienen vast op het blad, want het telt voor vastspelen en het referendum. Vergat de tafel een wissel, dan
+     verbetert de scheidsrechter het bij *Kijk het blad na*. Enkel als de wedstrijd op papier eindigde, duidt hij het aan.
+6. **Toch nog niet gedaan?** Zolang het blad niet ingediend is, kan de wedstrijd weer open. Alles wat na het eindsignaal
+   gezet werd (handtekeningen, verbeteringen aan wie speelde) begint dan opnieuw: het gold voor een andere stand.
+7. **Indienen** — kan pas als de wedstrijd afgelopen is, alle drie getekend hebben,
+   en de officials volledig zijn. Daarna liggen het blad en de uitslag vast. Na de laatste
    handtekening dient het systeem zelf in.
 8. **Iedereen krijgt het blad** (vroeger: de bezoekende kapitein een exemplaar, de thuisploeg een, de
    scheidsrechter het blad voor de federatie — RCVK item 23). De PDF wordt bewaard bij het blad
@@ -347,6 +378,11 @@ met een opmerking; de cijfers staan in de statistieken (per maand, categorie en 
 horen **binnen de acht dagen** na het ongeval bij de federatie (RCVK item 41); op dag 6 krijgen de speler (of
 ouder) en de club een herinnering. Op het bord staat die
 termijn bij het dossier zolang de speler de documenten nog moet bezorgen.
+
+**Wie ziet de aangifte?** De federatie, de scheidsrechter (of zijn vervanger) van die wedstrijd, wie ze doorgaf, de
+clubstaf van de speler, en de speler of zijn ouder. Een andere scheidsrechter niet. De opmerkingen op het openbare
+wedstrijdblad (`/match/[id]/sheet`), in de pdf en bij het aftekenen staan er enkel voor wie bij de wedstrijd hoort, want
+er staan kwetsuren met naam in.
 Code: `src/lib/blessure.ts`, `src/lib/ongeval-dossier.ts`.
 
 ### Boetes en scheidsrechterskosten

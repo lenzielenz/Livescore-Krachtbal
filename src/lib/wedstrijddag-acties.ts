@@ -31,9 +31,9 @@ export function clubActies(opts: {
     return zonder.includes('bekijk') ? zonder : [...zonder, 'bekijk']
   }
 
-  // Supportersmodus: geen opstelling om in te vullen en geen scheidsrechter om op te wachten.
-  // Thuis én uit begin je meteen; "Bekijk" blijft ernaast voor wie enkel wil volgen.
-  if (opts.supportersMode) return zonderDubbel(['aantekenen', 'bekijk'])
+  // Supportersmodus: niets om op te wachten. Thuis én uit begin je meteen; "Bekijk" blijft ernaast voor wie enkel
+  // wil volgen. Een opstelling hoeft niet, maar de coach mag ze vooraf klaarzetten: dan start de wedstrijd ermee.
+  if (opts.supportersMode) return zonderDubbel(opts.live ? ['aantekenen', 'bekijk'] : ['aantekenen', 'opstelling', 'bekijk'])
 
   // Federatiemodus: aantekenen kan zodra de scheidsrechter het blad opende. Een wedstrijd die al
   // LOOPT is altijd open — de aantekentafel moet er terug in kunnen na een refresh of vanaf een
@@ -47,11 +47,9 @@ export function clubActies(opts: {
 
 /** Welke actie krijgt de nadruk (btn-primary)? De rest staat als ghost ernaast. */
 export function primaireActie(acties: WedstrijdActie[]): WedstrijdActie | null {
-  // Zolang er een opstelling in te vullen is, is dát het werk. Valt ze weg (supportersmodus), dan
-  // is aantekenen de hoofdzaak.
-  if (acties.includes('opstelling')) return 'opstelling'
-  if (acties.includes('aantekenen')) return 'aantekenen'
-  return acties[0] ?? null
+  // Zolang er een opstelling in te vullen is, is dát het werk. In supportersmodus staat aantekenen
+  // vooraan: daar is dat de hoofdzaak en de opstelling een extra.
+  return acties.find((a) => a === 'opstelling' || a === 'aantekenen') ?? acties[0] ?? null
 }
 
 /**

@@ -21,6 +21,8 @@ describe('FUNCTIES', () => {
       'beheer/leden', 'beheer/aantekenaars', 'beheer/planning', 'knipjes', 'bekerfinale',
       // 20261224_190000_scheidsrechters_beschikbaarheid.ts
       'beheer/scheidsrechters',
+      // 20261227_090000_testspelers.ts
+      'testspelers',
     ]
     expect(FUNCTIES.map((f) => f.value).sort()).toEqual(migrationValues.sort())
   })

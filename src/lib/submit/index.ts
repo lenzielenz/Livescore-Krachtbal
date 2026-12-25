@@ -6,6 +6,7 @@ import { regelReeks } from '../beker'
 import type { Payload } from 'payload'
 
 import type { User } from '@/payload-types'
+import { deelnameOmTeBewaren, metDeelname, wieSpeelde } from '../deelname'
 import { buildMatchSheet } from '../match-engine'
 import { KEURING_ITEMS } from '../keuring'
 import { MATCHSHEET_STATUS_OPTIONS } from '../matchsheet-workflow'
@@ -121,6 +122,8 @@ export async function buildMatchSheetPdfData(
     ff === 'thuis' ? `${built.teams.home.name} niet opgedaagd` : ff === 'uit' ? `${built.teams.away.name} niet opgedaagd` : ff === 'dubbel' ? 'beide ploegen niet opgedaagd' : undefined
   const nvt = (afwezig: boolean) => (afwezig ? { nvt: 'Niet van toepassing (forfait)' } : {})
   const aangeduid = sheet?.assignedReferee && typeof sheet.assignedReferee === 'object' ? String((sheet.assignedReferee as { name?: unknown }).name ?? '') : ''
+  // Vóór het indienen is wie speelde nog afgeleid; het afgedrukte blad toont het al.
+  const speelde = ff === 'geen' && status !== 'ingediend' ? await wieSpeelde(payload, matchId, sheet) : null
   const eind = (sheet?.wedstrijdeinde ?? {}) as { akkoord?: boolean; naam?: string; tijdstip?: string }
   return {
     titel: String(sheet?.titel ?? built.match.title ?? `Wedstrijd ${matchId}`),
@@ -141,8 +144,8 @@ export async function buildMatchSheetPdfData(
     substitutions: built.substitutions.map((s) => ({ half: s.half, gameClock: s.gameClock, side: s.side, wissel: s.wissel })),
     homeTeam: built.teams.home.name,
     awayTeam: built.teams.away.name,
-    homeLineup: lineupRows(sheet?.homeLineup, relId(match?.homeCaptain)),
-    awayLineup: lineupRows(sheet?.awayLineup, relId(match?.awayCaptain)),
+    homeLineup: lineupRows(speelde ? metDeelname(sheet?.homeLineup, speelde.home) : sheet?.homeLineup, relId(match?.homeCaptain)),
+    awayLineup: lineupRows(speelde ? metDeelname(sheet?.awayLineup, speelde.away) : sheet?.awayLineup, relId(match?.awayCaptain)),
     officials: OFFICIAL_FUNCTIE_KEYS.map((key) => ({ label: OFFICIAL_LABELS[key], naam: officials[key] ?? '' })),
     keuring: KEURING_ITEMS.map((k) => ({ label: k.label, waarde: keuring[k.name] ?? 'ok' })),
     uitsluitingen: ((sheet?.uitsluitingen ?? []) as { naam?: string; reden?: string }[]).map((u) => `${u.naam ?? '—'} — ${u.reden ?? ''}`),
@@ -158,10 +161,10 @@ export async function buildMatchSheetPdfData(
 }
 
 /** Genereert (regenereert) de wedstrijdblad-PDF op aanvraag — voor archief/her-export. */
-export async function renderMatchSheetPdf(payload: Payload, matchId: number | string): Promise<Uint8Array | null> {
+export async function renderMatchSheetPdf(payload: Payload, matchId: number | string, metOpmerkingen: boolean): Promise<Uint8Array | null> {
   const data = await buildMatchSheetPdfData(payload, matchId)
   if (!data) return null
-  return generateMatchSheetPdf(data)
+  return generateMatchSheetPdf(metOpmerkingen ? data : { ...data, opmerkingen: undefined })
 }
 
 /** Het noodblad (verder op papier als het toestel uitvalt), vooraf ingevuld met de huidige stand. */
@@ -211,14 +214,10 @@ export async function submitMatchSheet(
     return { ok: false, error: 'De scheidsrechter moet eerst aftekenen.' }
   }
 
-  // Wie speelde (O-markering) telt voor het vastspelen en het referendum: de scheidsrechter
-  // bevestigt het na de wedstrijd. Zonder die bevestiging zou het blad niemand als speler tellen.
-  if (!forfait) {
-    const gespeeld = (rows: unknown) => (Array.isArray(rows) ? rows : []).some((r) => (r as { deelgenomen?: boolean }).deelgenomen)
-    if (!gespeeld(sheet.homeLineup) || !gespeeld(sheet.awayLineup)) {
-      return { ok: false, error: 'Bevestig eerst wie er speelde (scheidsrechterspagina, "Wie speelde").' }
-    }
-  }
+  // Wie speelde (O-markering) telt voor het vastspelen en het referendum. Dat volgt uit het veld en de wissels; enkel na
+  // een wedstrijd op papier moet de scheidsrechter het nog aanduiden (lib/deelname.ts).
+  const speelde = forfait ? null : await wieSpeelde(payload, matchId, sheet)
+  if (speelde && !speelde.bekend) return { ok: false, error: 'Duid eerst aan wie er speelde.' }
 
   // Score uit de live-scoring. NIET stil doorgaan bij een fout: een ingediend (onwijzigbaar)
   // blad met een blanco score is erger dan een geblokkeerde inzending.
@@ -290,7 +289,7 @@ export async function submitMatchSheet(
   const updated = await payload.update({
     collection: 'matchsheets',
     id: sheet.id,
-    data: { status: 'ingediend', ...(pdfMediaId ? { pdf: pdfMediaId } : {}) },
+    data: { status: 'ingediend', ...(speelde ? { homeLineup: deelnameOmTeBewaren(sheet.homeLineup, speelde.home), awayLineup: deelnameOmTeBewaren(sheet.awayLineup, speelde.away) } : {}), ...(pdfMediaId ? { pdf: pdfMediaId } : {}) },
     ...(opts.automatisch ? { overrideAccess: true, context: { [SYSTEEM_STATUS]: true } } : { user, overrideAccess: false }),
   })
 

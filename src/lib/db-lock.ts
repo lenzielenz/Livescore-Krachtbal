@@ -15,7 +15,7 @@ type PgClient = { query: (q: string, params?: unknown[]) => Promise<unknown>; re
 type PgPool = { connect: () => Promise<PgClient> }
 
 // classid scheidt de naamruimtes zodat match-id 5 en tornooiwedstrijd-id 5 niet botsen.
-const CLASS = { match: 1, tournamentMatch: 2, factuurnummer: 3, bekerImport: 4, clubLidgeld: 5, lidAanvraag: 6, samen: 7, materiaal: 8, scheidsrechter: 9, bord: 10, chat: 11, vergadering: 12, documentImport: 13, nieuwsbrief: 14, agenda: 15 } as const
+const CLASS = { match: 1, tournamentMatch: 2, factuurnummer: 3, bekerImport: 4, clubLidgeld: 5, lidAanvraag: 6, samen: 7, materiaal: 8, scheidsrechter: 9, bord: 10, chat: 11, vergadering: 12, documentImport: 13, nieuwsbrief: 14, agenda: 15, ploegen: 16 } as const
 
 // Elke slot-houder bezet een verbinding van de pool ÉN doet daarbinnen nog queries (via andere
 // verbindingen). Liet je evenveel acties tegelijk toe als er verbindingen zijn, dan houden ze die

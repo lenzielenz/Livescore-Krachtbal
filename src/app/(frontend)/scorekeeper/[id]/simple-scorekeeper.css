@@ -392,7 +392,7 @@
   border-radius: 14px;
   padding: 16px;
 }
-.ssk-after { margin-top: 12px; }
+.ssk-after { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
 .ssk-error {
   text-align: center;
   color: #ef476f;
@@ -657,3 +657,19 @@
 }
 .ssk-startklaar strong { color: #f4c542; }
 .ssk-startklaar-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+
+/* Testspelers in de supportersmodus (lib/testspelers.ts). */
+.ssk-testknop { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--dim-strong); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+.ssk-testknop.aan { border-color: #f6c544; background: #f6c54422; color: #f6c544; }
+/* Op een gsm zit alles wat je zelden nodig hebt achter één knop: de tafel krijgt de plaats. */
+.ssk-meerknop { display: none; place-items: center; width: 46px; height: 44px; border: 1px solid var(--line); border-radius: 13px; background: transparent; color: var(--txt); cursor: pointer; }
+@media (max-width: 640px) {
+  .ssk-top { flex-wrap: wrap; }
+  .ssk-top { gap: 10px; }
+  .ssk-top .ssk-home { flex: 1; }
+  .ssk-home-rest { display: none; }
+  .ssk-meerknop { display: grid; }
+  .ssk-top .ssk-toplinks { display: none; }
+  .ssk-top .ssk-toplinks.open { display: grid; flex: 1 1 100%; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ssk-toplinks.open .ssk-toplink { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); font-size: 0.92rem; text-align: center; text-decoration: none; opacity: 1; }
+}

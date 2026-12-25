@@ -168,141 +168,6 @@
 }
 .sr-checks li.ok { color: #2a9d6a; font-weight: 600; }
 
-.ops-quick {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 4px 0 12px;
-}
-.ops-quick-btn {
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: #10141a;
-  color: var(--txt);
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.ops-quick-btn:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.ops-quick-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.ops-blocked-toggle {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 0.8rem;
-  margin-bottom: 8px;
-  color: var(--dim);
-}
-.ops-save {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 14px;
-}
-
-/* Knop naar de volgende stap, zodra beide opstellingen klaar zijn. Sticky onderaan,
-   zodat hij ook in beeld blijft terwijl je nog door de lijsten scrolt. */
-.ops-next {
-  position: sticky;
-  bottom: 10px;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 16px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  border: 1px solid var(--home, #0fe0a6);
-  background: color-mix(in srgb, var(--home, #0fe0a6) 16%, #0c1117);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-}
-.ops-next-msg {
-  font-weight: 800;
-  font-size: 0.9rem;
-  color: var(--home, #0fe0a6);
-}
-.ops-next-btn {
-  text-decoration: none;
-}
-
-/* Handmatig een speler toevoegen aan de ploeg, direct vanuit de opstelling. */
-.ops-add {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 12px;
-  padding: 12px;
-  border: 1px dashed color-mix(in srgb, var(--accent) 35%, var(--line));
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--accent) 5%, transparent);
-}
-.ops-add-title {
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--accent);
-}
-.ops-add-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.ops-add-num,
-.ops-add-name {
-  background: #10141a;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  color: var(--txt);
-  padding: 9px 11px;
-  font-size: 0.9rem;
-  font-family: inherit;
-}
-.ops-add-num {
-  width: 56px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-.ops-add-name {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.ops-add-num:focus,
-.ops-add-name:focus {
-  outline: none;
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-}
-.ops-add-btn {
-  flex: 0 0 auto;
-  padding: 9px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: #06140d;
-  font-weight: 800;
-  font-size: 0.86rem;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.ops-add-btn:hover:not(:disabled) {
-  filter: brightness(1.05);
-}
-.ops-add-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.ops-add-hint {
-  font-size: 0.74rem;
-  color: var(--dim);
-}
-
 /* Lijst van (selecteerbare) spelers */
 .wb-rows {
   list-style: none;
@@ -370,39 +235,6 @@
   font-size: 0.7rem;
   color: var(--accent);
 }
-
-/* Per-rij acties: speler aanpassen / verwijderen. */
-.ops-row-actions {
-  display: inline-flex;
-  gap: 4px;
-  margin-left: auto;
-  flex: none;
-}
-.ops-row-btn {
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  border: 1px solid var(--line);
-  background: #14161a;
-  color: var(--txt);
-  font-size: 0.95rem;
-  line-height: 1;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-.ops-row-btn:hover { border-color: var(--accent); }
-.ops-row-btn:disabled { opacity: 0.5; cursor: default; }
-.ops-row-btn.danger:hover { border-color: #ef4444; background: #2a1414; }
-.ops-row-btn.ok { border-color: var(--accent); color: var(--accent); }
-/* Inline-bewerkrij: nummer + naam + bevestig/annuleer. */
-.ops-row-edit {
-  cursor: default;
-  gap: 6px;
-}
-.ops-row-edit .ops-add-num { width: 56px; flex: none; }
-.ops-row-edit .ops-add-name { flex: 1; min-width: 0; }
 
 /* Form-velden */
 .wb-input,
@@ -628,23 +460,6 @@
   padding: 3px 0;
 }
 .rf-follow-item input { accent-color: var(--accent); }
-/* ⭐ favoriet per speler in de opstelling (staat dan bovenaan) */
-.ops-fav { margin-left: auto; min-width: 36px; min-height: 36px; border: none; background: transparent; color: var(--dim); font-size: 1.2rem; cursor: pointer; line-height: 1; }
-.ops-fav.on { color: #f6c544; }
-
-/* Opstelling: rugnummer op dit blad + kapitein (C) per geselecteerde speler. */
-.ops-extra { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
-.ops-extra ~ .ops-fav { margin-left: 4px; }
-.ops-nr { width: 3.2em; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--txt); text-align: center; font-weight: 700; }
-.ops-kap { min-width: 32px; min-height: 32px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--dim); font-weight: 800; cursor: pointer; }
-.ops-kap.on { background: #f6c544; border-color: #f6c544; color: #1a1a1a; }
-.ops-kap:disabled, .ops-nr:disabled { opacity: 0.6; cursor: default; }
-/* Gsm: rugnummer, C, voorstel en ster lieten de naam krimpen tot één letter ("L…"). Bij een
-   gekozen speler krijgt de naam de volle eerste regel; de knoppen schuiven rechts eronder. */
-@media (max-width: 520px) {
-  .wb-row:has(.ops-extra) { flex-wrap: wrap; row-gap: 6px; }
-  .wb-row:has(.ops-extra) .nm { flex: 1 1 calc(100% - 90px); }
-}
 
 /* Blessure doorgeven */
 .bl-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 10px 0 12px; }
@@ -674,6 +489,7 @@
 /* Scheidsrechter: wat nog moet in deze fase (scheidsrechter/[matchId]/page.tsx). */
 .sr-volgende { margin: 0 0 16px; padding: 10px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, #f0b04a 50%, var(--line)); background: color-mix(in srgb, #f0b04a 10%, var(--panel)); font-size: 0.92rem; }
 .sr-volgende.sr-klaar { border-color: color-mix(in srgb, #2ec27e 50%, var(--line)); background: color-mix(in srgb, #2ec27e 10%, var(--panel)); color: #6fdc96; font-weight: 700; }
+.sr-aftekenen { display: flex; align-items: center; justify-content: center; gap: 11px; grid-column: 1 / -1; min-height: 60px; border-radius: 18px; background: #2fd18b; color: #04150d; font-size: 1.12rem; font-weight: 800; text-decoration: none; }
 .sr-uitzondering { margin: 16px 0; border: 1px dashed var(--line); border-radius: 12px; padding: 10px 14px; }
 .sr-uitzondering > summary { cursor: pointer; font-weight: 700; color: var(--dim); }
 .sr-uitzondering[open] > summary { margin-bottom: 12px; }
