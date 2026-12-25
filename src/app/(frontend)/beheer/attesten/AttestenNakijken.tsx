@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import type { AttestRij } from '@/lib/attest-server'
 import { formatDateBE } from '@/lib/datetime'
@@ -68,7 +69,7 @@ function Attest({ a, vandaag, alleenLezen }: { a: AttestRij; vandaag: string; al
     <li className="an-kaart">
       <a className="an-beeld" href={a.url ?? '#'} target="_blank" rel="noopener" aria-label="Attest openen">
         {/* eslint-disable-next-line @next/next/no-img-element -- medisch bestand achter access-control, niet via de image-optimizer */}
-        {a.url && !a.pdf ? <img src={a.url} alt="Opgeladen attest" loading="lazy" /> : <span>📄 PDF openen</span>}
+        {a.url && !a.pdf ? <img src={a.url} alt="Opgeladen attest" loading="lazy" /> : <span><Ic>📄</Ic> PDF openen</span>}
       </a>
       <div className="an-info">
         <div className="an-kop">
@@ -97,7 +98,7 @@ function Attest({ a, vandaag, alleenLezen }: { a: AttestRij; vandaag: string; al
                 </label>
                 {lid && (
                   <p className="an-gekozen">
-                    ✓ Gekozen: {lid.naam}
+                    <Ic>✓</Ic> Gekozen: {lid.naam}
                     {a.voorstel?.id === lid.id ? ' (zelfde naam en geboortedatum)' : ''}
                   </p>
                 )}
@@ -144,10 +145,10 @@ function Attest({ a, vandaag, alleenLezen }: { a: AttestRij; vandaag: string; al
                   disabled={bezig || !lid || !datum}
                   onClick={() => beslis({ besluit: 'goedkeuren', playerId: lid?.id, keuringOp: datum, nietHoger })}
                 >
-                  ✓ Goedkeuren{lid && moetZoeken ? ` voor ${lid.naam}` : ''}
+                  <Ic>✓</Ic> Goedkeuren{lid && moetZoeken ? ` voor ${lid.naam}` : ''}
                 </button>
                 <button type="button" className="wb-btn" onClick={() => setAfkeuren(true)}>
-                  ✕ Niet in orde…
+                  <Ic>✕</Ic> Niet in orde…
                 </button>
               </div>
             )}

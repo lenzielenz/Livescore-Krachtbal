@@ -1,3 +1,4 @@
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { MeldingenLijst } from './MeldingenLijst'
 
@@ -9,7 +10,7 @@ export default function MeldingenPage() {
     <>
       <SiteHeader />
       <div className="site">
-        <h1 className="page-title">🔔 Meldingen</h1>
+        <h1 className="page-title"><Ic>🔔</Ic> Meldingen</h1>
         <MeldingenLijst />
       </div>
     </>

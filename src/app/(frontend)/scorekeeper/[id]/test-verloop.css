@@ -1,0 +1,15 @@
+/* Punten per testspeler en het verloop (TestVerloop.tsx): op het aantekenscherm en bij het aftekenen. */
+.ssk-test { display: grid; gap: 12px; margin-top: 18px; padding: 14px; border: 1px dashed light-dark(#c5991a, #f6c544); border-radius: var(--r-card); }
+.ssk-test ul, .ssk-test ol { margin: 0; padding: 0; list-style: none; }
+.ssk-test-ploegen { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ssk-test-ploeg > b { display: block; overflow: hidden; margin-bottom: 6px; font-size: 0.86rem; text-overflow: ellipsis; white-space: nowrap; }
+.ssk-test-ploeg li { display: flex; align-items: center; gap: 8px; min-height: 32px; opacity: 0.55; }
+.ssk-test-ploeg li.veld { opacity: 1; }
+.ssk-test-ploeg i { display: grid; place-items: center; flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; background: var(--panel-2); font-size: 0.78rem; font-style: normal; font-weight: 800; }
+.ssk-test-ploeg li.veld i { background: var(--home-c, #2fd18b); color: #fff; }
+.ssk-test-ploeg.away li.veld i { background: var(--away-c, #4cc9f0); }
+.ssk-test-ploeg span { flex: 1; min-width: 0; font-size: 0.92rem; }
+.ssk-test ol { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; }
+.ssk-test ol li { display: flex; gap: 12px; padding: 7px 11px; border-left: 4px solid var(--home-c, light-dark(#1db576, #2fd18b)); border-radius: var(--r-control); background: var(--panel); font-size: 0.9rem; }
+.ssk-test ol li.away { border-color: var(--away-c, light-dark(#23acd2, #4cc9f0)); }
+.ssk-test time { min-width: 72px; color: var(--dim-strong); font-variant-numeric: tabular-nums; }

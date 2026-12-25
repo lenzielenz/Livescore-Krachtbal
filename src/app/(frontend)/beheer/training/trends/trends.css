@@ -30,8 +30,8 @@
 .tr-trends-wrap {
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--panel-grad, var(--panel));
+  border-radius: var(--r-card);
+  background: var(--panel);
 }
 
 .tr-trends-tbl {
@@ -43,10 +43,8 @@
 .tr-trends-tbl th {
   padding: 10px 14px 8px;
   text-align: left;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--dim);
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
@@ -81,14 +79,14 @@
   font-size: 0.78rem;
   font-weight: 800;
   padding: 2px 9px;
-  border-radius: 20px;
+  border-radius: var(--r-card);
 }
 .tr-trend-badge.tr-trend-high {
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 .tr-trend-badge.tr-trend-mid {
-  color: #d48f1a;
+  color: light-dark(#885a0e, #d48f1a);
   background: color-mix(in srgb, #d48f1a 14%, transparent);
 }
 .tr-trend-badge.tr-trend-low {

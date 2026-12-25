@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import './toaster.css'
 
 type ToastType = 'success' | 'error' | 'info'
@@ -35,7 +36,7 @@ export function Toaster() {
     <div className="toaster" aria-live="polite">
       {items.map((t) => (
         <div key={t.id} className={`toast ${t.type}`} role="status">
-          <span className="toast-ico">{t.type === 'success' ? '✓' : t.type === 'error' ? '✕' : 'ℹ'}</span>
+          <span className="toast-ico"><Ic>{t.type === 'success' ? '✓' : t.type === 'error' ? '✕' : 'ℹ'}</Ic></span>
           <span className="toast-msg">{t.msg}</span>
         </div>
       ))}

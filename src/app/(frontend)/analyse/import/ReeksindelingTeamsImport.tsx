@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import { seasonFromDate } from '@/lib/seasons'
+import Ic from '@/components/Ic'
 
 type Report = {
   commit?: boolean
@@ -64,8 +65,8 @@ export function ReeksindelingTeamsImport() {
         <span>{file?.name || 'Kies de reeksindeling-PDF…'}</span>
       </label>
       <div className="imp-actions">
-        <button type="button" className="sk-btn" disabled={busy || !file} onClick={() => run(false)}>{busy ? 'Bezig…' : '👁 Voorbeeld'}</button>
-        <button type="button" className="sk-btn primary" disabled={busy || !file} onClick={() => run(true)}>{busy ? 'Bezig…' : `⬆ Importeren (${seizoen})`}</button>
+        <button type="button" className="sk-btn" disabled={busy || !file} onClick={() => run(false)}><Ic>{busy ? 'Bezig…' : '👁 Voorbeeld'}</Ic></button>
+        <button type="button" className="sk-btn primary" disabled={busy || !file} onClick={() => run(true)}><Ic>{busy ? 'Bezig…' : `⬆ Importeren (${seizoen})`}</Ic></button>
       </div>
 
       {report && (report.error ? (
@@ -79,9 +80,9 @@ export function ReeksindelingTeamsImport() {
             <div className="rep-card"><span className="rep-num">{report.commit ? (report.createdTeams ?? 0) : '—'}</span><span className="rep-lbl">Aangemaakt</span></div>
           </div>
           <p className="imp-note">
-            {report.commit
+            <Ic>{report.commit
               ? `✓ Seizoen ${report.seizoen}: ${report.createdClubs} club(s), ${report.createdTeams} ploeg(en) aangemaakt, ${report.thuisSet} speeluur/-uren ingesteld.`
-              : `Voorbeeld — ${report.entries} regels herkend, nog niets opgeslagen.`}
+              : `Voorbeeld — ${report.entries} regels herkend, nog niets opgeslagen.`}</Ic>
           </p>
           {report.samples && report.samples.length > 0 && (
             <details className="imp-det" open>

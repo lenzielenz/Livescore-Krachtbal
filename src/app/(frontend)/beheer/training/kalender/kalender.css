@@ -13,7 +13,7 @@
   text-decoration: none;
   padding: 6px 10px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--r-control);
 }
 .kal-nav:hover {
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
@@ -28,8 +28,8 @@
 .kal-plan {
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--panel-grad, var(--panel));
+  border-radius: var(--r-card);
+  background: var(--panel);
   margin-bottom: 20px;
 }
 .kal-plan-head {
@@ -126,8 +126,6 @@
 .kal-month-head {
   margin: 0 0 8px;
   font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--accent);
   display: flex;
   align-items: center;
@@ -144,8 +142,8 @@
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-left-width: 3px;
-  border-radius: 10px;
-  background: var(--panel-grad, var(--panel));
+  border-radius: var(--r-control);
+  background: var(--panel);
   margin-bottom: 6px;
   text-decoration: none;
   color: inherit;
@@ -157,7 +155,7 @@ a.kal-ev:hover {
   border-left-color: var(--accent);
 }
 .kal-ev-match {
-  border-left-color: #e0a23d;
+  border-left-color: light-dark(#cf9229, #e0a23d);
 }
 .kal-ev-date {
   display: flex;

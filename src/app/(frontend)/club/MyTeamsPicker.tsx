@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useTransition } from 'react'
+import Ic from '@/components/Ic'
 
 type Team = { id: number; name: string; sub?: string }
 
@@ -44,7 +45,7 @@ export function MyTeamsPicker({ teams, initial }: { teams: Team[]; initial: numb
     return (
       <section className="myteams collapsed">
         <button type="button" className="myteams-bar" onClick={() => setOpen(true)}>
-          <span className="myteams-title">🎯 Mijn ploeg(en)</span>
+          <span className="myteams-title"><Ic>🎯</Ic> Mijn ploeg(en)</span>
           <span className="myteams-bar-current">{summary}</span>
           <span className="myteams-bar-chev" aria-hidden>Wijzigen ›</span>
         </button>
@@ -55,7 +56,7 @@ export function MyTeamsPicker({ teams, initial }: { teams: Team[]; initial: numb
   return (
     <section className="myteams">
       <div className="myteams-head">
-        <span className="myteams-title">🎯 Mijn ploeg(en)</span>
+        <span className="myteams-title"><Ic>🎯</Ic> Mijn ploeg(en)</span>
         <button type="button" className="myteams-toggle" onClick={() => setOpen(false)}>Klaar</button>
       </div>
       <p className="myteams-hint">Duid je eigen ploeg(en) aan — dan focust deze pagina meteen daarop. Kies niets om alles te zien.</p>
@@ -69,7 +70,7 @@ export function MyTeamsPicker({ teams, initial }: { teams: Team[]; initial: numb
             disabled={saving || pending}
             aria-pressed={selected.includes(t.id)}
           >
-            <span className="myteams-pill-name">{selected.includes(t.id) ? '✓ ' : ''}{t.name}</span>
+            <span className="myteams-pill-name"><Ic>{selected.includes(t.id) ? '✓ ' : ''}</Ic>{t.name}</span>
             {t.sub && <span className="myteams-pill-sub">{t.sub}</span>}
           </button>
         ))}

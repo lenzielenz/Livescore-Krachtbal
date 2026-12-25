@@ -3,6 +3,7 @@ import { headers } from 'next/headers'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import Ic from '@/components/Ic'
 import { CheckInButton } from '@/components/CheckInButton'
 import { MatchStats } from '@/components/MatchStats'
 import { MatchWeather } from '@/components/MatchWeather'
@@ -28,7 +29,7 @@ import { getPayloadClient } from '@/lib/payload-client'
 import { activeTokens, type RadToken } from '@/lib/pronostiek-rad'
 import { countUserWeekendPredictions, LIVE_PRONOSTIEK_MAX_PER_WEEKEND, pronostiekOpen, pronostiekOpenVanaf } from '@/lib/pronostiek-weekend'
 import { bekerLabel, isBekerMatch, regelReeks } from '@/lib/beker'
-import { isAdultReeks, krachtbalKleur, reeksHalfDurationSeconds, reeksNaam, reeksType } from '@/lib/reeksen'
+import { isAdultReeks, krachtbalKleur, reeksHalfDurationSeconds, testLabel, reeksNaam, reeksType } from '@/lib/reeksen'
 import { isSupportersMode } from '@/lib/score-mode'
 import { mayClaim, mayVote, sanitizeTrust, voteWindowOpen } from '@/lib/score-trust'
 import { MATCH_ASSUMED_DONE_MS } from '@/lib/simple-score'
@@ -76,7 +77,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const home = state.teams.home.name
   const away = state.teams.away.name
   const played = state.match.status !== 'scheduled'
-  const reeks = matchDoc && isBekerMatch(matchDoc) ? `🏆 ${bekerLabel(matchDoc)}` : matchDoc?.reeks ? reeksNaam(matchDoc.reeks) : 'Krachtbal'
+  const reeks = matchDoc?.testVoor ? testLabel(matchDoc.testVoor) : matchDoc && isBekerMatch(matchDoc) ? `🏆 ${bekerLabel(matchDoc)}` : matchDoc?.reeks ? reeksNaam(matchDoc.reeks) : 'Krachtbal'
   const scoreBit = played ? ` ${state.score.home}–${state.score.away} ` : ' – '
   const statusBit = state.match.status === 'live' ? 'LIVE · ' : state.match.status === 'finished' ? 'Eindstand · ' : ''
   const title = `${home}${scoreBit}${away} · Krachtbal Live`
@@ -132,7 +133,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
   // Toon de leesbare reeksnaam zonder de code-prefix ("1ste Nationale Dames" i.p.v. "1NAD — …").
   // Bekerwedstrijd: "🏆 Beker Hoger Heren · 1/16e finale" i.p.v. de reeks.
   const isBeker = isBekerMatch(matchDoc)
-  const reeks = matchDoc && isBeker ? `🏆 ${bekerLabel(matchDoc)}` : matchDoc?.reeks ? reeksNaam(matchDoc.reeks) : null
+  const reeks = matchDoc?.testVoor ? testLabel(matchDoc.testVoor, matchDoc.plaats) : matchDoc && isBeker ? `🏆 ${bekerLabel(matchDoc)}` : matchDoc?.reeks ? reeksNaam(matchDoc.reeks) : null
   // Live winstkans: helftduur + verwacht scoretempo strikt uit de reeks (veilige defaults binnen reeksen.ts).
   // Voor een beker: de reeks van zijn leeftijdsgroep (lib/beker.ts → regelReeks).
   const reeksRaw = regelReeks(matchDoc)
@@ -458,16 +459,16 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           (mayScoreMatch): clubverantwoordelijke, aantekenaar of scheidsrechter van dienst. */}
       {/* Afgelast door de scheidsrechter (terrein, weer): de wedstrijd gaat niet door op dit uur. */}
       {Boolean(matchDoc?.afgelast) && state.match.status === 'scheduled' && (
-        <p className="match-afgelast">⛈️ Afgelast — de federatie plant een nieuwe datum.</p>
+        <p className="match-afgelast"><Ic>⛈️</Ic> Afgelast — de federatie plant een nieuwe datum.</p>
       )}
       {aftrapLog.length > 0 && state.match.status === 'scheduled' && !matchDoc?.afgelast && (
         <p className="match-afgelast">
-          ⏱️ Aftrap verschoven naar {formatTimeBE(aftrapLog[0].naar)} ({aftrapLog[0].redenTekst}).
+          <Ic>⏱️</Ic> Aftrap verschoven naar {formatTimeBE(aftrapLog[0].naar)} ({aftrapLog[0].redenTekst}).
         </p>
       )}
       {toonAantekenen && !matchDoc?.afgelast && (
         <Link href={`/scorekeeper/${matchId}`} className="match-score-cta">
-          <span aria-hidden>✏️</span>
+          <span aria-hidden><Ic>✏️</Ic></span>
           <span>
             {!supportersMode
               ? state.match.status === 'live'
@@ -477,7 +478,6 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
                 ? 'Aantekenen — verder scoren'
                 : 'Aantekenen — start de wedstrijd'}
           </span>
-          <span className="match-score-cta-arrow" aria-hidden>→</span>
         </Link>
       )}
       {/* Aftrap ruim voorbij maar niemand tekende aan? Dan geeft een supporter hier de eindstand
@@ -514,20 +514,20 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           {datum && <span className="match-meta-bit">{datum}</span>}
           {terreinLabel && mapsUrl && (
             <a className="match-meta-bit match-meta-loc" href={mapsUrl} target="_blank" rel="noopener noreferrer" title="Route via Google Maps">
-              📍 {terreinLabel}
+              <Ic>📍</Ic> {terreinLabel}
             </a>
           )}
           {referee && <span className="match-meta-bit">🟡 {referee}</span>}
           {/* Bij een wedstrijd die nog moet komen staan de agenda-knoppen groot in het blok
               hieronder — dan hoeft dit chipje er niet nóg eens bij. */}
           {state.match.status === 'scheduled' && matchDoc?.date && !toekomstig && (
-            <a className="match-meta-bit match-meta-cal" href={`/api/match/${matchId}/ics`} title="Zet deze wedstrijd in je agenda" aria-label="Zet deze wedstrijd in je agenda">🗓️</a>
+            <a className="match-meta-bit match-meta-cal" href={`/api/match/${matchId}/ics`} title="Zet deze wedstrijd in je agenda" aria-label="Zet deze wedstrijd in je agenda"><Ic>🗓️</Ic></a>
           )}
           {/* Enkel een link tonen als er al een video is — een uitnodiging om er ÉÉN toe te voegen
               hoort hier niet meer: de tribune moet naar foto's leiden, niet naar video-onderhoud. */}
           {mayVideo && matchDoc?.videoUrl && (
             <Link className="match-meta-bit match-meta-video" href={`/analyse/${matchId}#video`}>
-              🎥 Video bekijken
+              <Ic>🎥</Ic> Video bekijken
             </Link>
           )}
           {/* Weer aan het veld als klein chipje in de kopregel; tik → details over de volle breedte
@@ -675,7 +675,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           open={Boolean(verplaatsingAanvraag && ['wacht_tegenpartij', 'wacht_federatie'].includes(verplaatsingAanvraag.status))}
         >
           <summary className="match-fold-kop">
-            🗓️ Planning
+            <Ic>🗓️</Ic> Planning
             <span className="match-fold-sub">aftrap verschuiven of verplaatsing aanvragen</span>
           </summary>
         {forfaitKanten.length > 0 && matchDoc?.date && (
@@ -714,13 +714,13 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           <section className={`match-checkin ${checkedIn ? 'is-on' : ''}`} aria-label="Ik ben erbij">
             <div className="match-checkin-row">
               <CheckInButton matchId={matchId} initial={checkedIn} />
-              <Link href="/profiel/paspoort" className="match-checkin-link">Mijn paspoort →</Link>
+              <Link href="/profiel/paspoort" className="match-checkin-link">Mijn paspoort</Link>
             </div>
             <p className="match-checkin-hint">
               {checkedIn
                 ? 'Dit telt mee in het weekoverzicht en voor je badges.'
                 : 'Duid aan dat je erbij bent: het telt mee voor je badges en verschijnt in het weekoverzicht.'}
-              <span className="match-checkin-badges" aria-hidden>🎟️ 🔥 🏟️ 👑 🦁</span>
+              <span className="match-checkin-badges" aria-hidden><Ic>🎟️</Ic> <Ic>🔥</Ic> <Ic>🏟️</Ic> <Ic>👑</Ic> 🦁</span>
             </p>
           </section>
         )
@@ -782,13 +782,13 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         <section className="match-meedoen">
           <h2 className="match-meedoen-titel">Meedoen kan ook</h2>
           <ul className="match-meedoen-lijst">
-            <li><span aria-hidden>💬</span> Moedig aan in de tribune — je bericht verschijnt live op het scorebord</li>
-            <li><span aria-hidden>🔮</span> Voorspel de uitslag en klim in de pronostiekstand</li>
-            <li><span aria-hidden>⭐</span> Stem op de held van de match</li>
-            <li><span aria-hidden>🎫</span> Duid aan dat je erbij was — dat vult je supporterspaspoort en levert badges op</li>
+            <li><span aria-hidden><Ic>💬</Ic></span> Moedig aan in de tribune — je bericht verschijnt live op het scorebord</li>
+            <li><span aria-hidden><Ic>🔮</Ic></span> Voorspel de uitslag en klim in de pronostiekstand</li>
+            <li><span aria-hidden><Ic>⭐</Ic></span> Stem op de held van de match</li>
+            <li><span aria-hidden><Ic>🎫</Ic></span> Duid aan dat je erbij was — dat vult je supporterspaspoort en levert badges op</li>
           </ul>
           <div className="match-meedoen-knoppen">
-            <Link href="/registreren" className="match-meedoen-btn">Gratis account →</Link>
+            <Link href="/registreren" className="match-meedoen-btn">Gratis account</Link>
             <Link href="/inloggen" className="match-meedoen-link">Al lid? Inloggen</Link>
           </div>
         </section>

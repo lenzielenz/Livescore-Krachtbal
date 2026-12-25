@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useCallback, useState } from 'react'
 
 import type { TrustView } from '@/lib/score-trust'
+import Ic from '@/components/Ic'
 import './score-trust.css'
 
 type VoteKind = 'confirm' | 'dispute'
@@ -78,11 +79,11 @@ export function ScoreTrust({
     <section className={`trust-panel ${trust.label}`} aria-label="Betrouwbaarheid van de stand">
       <div className="trust-head">
         <span className="trust-label">
-          <span aria-hidden>{trust.emoji}</span> {trust.short}
+          <span aria-hidden><Ic>{trust.emoji}</Ic></span> {trust.short}
         </span>
         {trust.scorerName && (
           <span className="trust-scorer">
-            ✏️ {trust.scorerName}
+            <Ic>✏️</Ic> {trust.scorerName}
             {trust.claimActive ? '' : ' (niet meer actief)'}
           </span>
         )}
@@ -119,7 +120,7 @@ export function ScoreTrust({
                 onClick={() => void send('confirm')}
                 disabled={busy}
               >
-                👍 Klopt
+                <Ic>👍</Ic> Klopt
               </button>
               <button
                 type="button"
@@ -127,7 +128,7 @@ export function ScoreTrust({
                 onClick={() => void send('dispute')}
                 disabled={busy}
               >
-                👎 Klopt niet
+                <Ic>👎</Ic> Klopt niet
               </button>
             </>
           )}

@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 import './pronostiek-widget.css'
 
@@ -128,7 +129,7 @@ export function PronostiekWidget({
   if (locked) {
     return (
       <div className="pn-line pn-line-done">
-        <span className="pn-line-ic">✓</span>
+        <span className="pn-line-ic"><Ic>✓</Ic></span>
         <span>Pronostiek binnen · <b>{locked.home}–{locked.away}</b> {locked.boosted > 1 ? <span className="pn-bonus">🎰 {fmtMult(locked.boosted)}</span> : null} <span className="pn-dim">(enkel jij ziet dit)</span></span>
       </div>
     )
@@ -140,7 +141,7 @@ export function PronostiekWidget({
   if (status === 'scheduled' && !pronostiekOpen) {
     return (
       <div className="pn-line">
-        <span className="pn-line-ic">🔮</span>
+        <span className="pn-line-ic"><Ic>🔮</Ic></span>
         <span>
           Pronostiek opent {openVanafTekst ? <>op <b>{openVanafTekst}</b></> : 'in de week van de wedstrijd'} — telkens vanaf zondagmiddernacht na het vorige speelweekend.
         </span>
@@ -151,7 +152,7 @@ export function PronostiekWidget({
   if (!loggedIn) {
     return (
       <div className="pn-line">
-        <span className="pn-line-ic">🔮</span>
+        <span className="pn-line-ic"><Ic>🔮</Ic></span>
         <span><Link href="/inloggen">Log in</Link> en pronostikeer mee voor het klassement.</span>
       </div>
     )
@@ -159,7 +160,7 @@ export function PronostiekWidget({
   if (limitReached) {
     return (
       <div className="pn-line">
-        <span className="pn-line-ic">🔮</span>
+        <span className="pn-line-ic"><Ic>🔮</Ic></span>
         <span>Je pronostieken zijn op — tot volgend weekend.</span>
       </div>
     )
@@ -173,7 +174,7 @@ export function PronostiekWidget({
     <section className="pn pn-active pn-compact">
       <h3 className="pn-h">
         <span className="pn-dot" aria-hidden />
-        🔮 Pronostiek
+        <Ic>🔮</Ic> Pronostiek
         {typeof remaining === 'number' && (
           <span className="pn-left" title="Pronostieken die je dit weekend nog kan doorgeven">
             nog {remaining}{max ? `/${max}` : ''}
@@ -189,7 +190,7 @@ export function PronostiekWidget({
         <span className="pn-dash" aria-hidden>–</span>
         <Stepper naam={awayName} waarde={away} zet={setAway} away />
         <button type="submit" className="pn-send" disabled={busy}>
-          {busy ? '…' : '🎯 Ik gok hierop'}
+          <Ic>{busy ? '…' : '🎯 Ik gok hierop'}</Ic>
         </button>
       </form>
       {hasBooster && (

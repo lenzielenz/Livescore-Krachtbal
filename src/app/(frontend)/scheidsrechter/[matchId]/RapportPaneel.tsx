@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { formatDateTimeBE } from '@/lib/datetime'
 
@@ -85,7 +86,7 @@ export function RapportPaneel({
   const ontbreekt = verplicht.length > 0 && rapporten.length === 0
   return (
     <section className="wb-card" id="rapport" style={{ marginBottom: 16 }}>
-      <h2>🧑‍⚖️ Scheidsrechtersrapport</h2>
+      <h2><Ic>🧑</Ic>‍<Ic>⚖️</Ic> Scheidsrechtersrapport</h2>
       <p className="wb-sub">
         {ontbreekt
           ? `Verplicht voor deze wedstrijd: ${verplicht.map((a) => LABEL[a].toLowerCase()).join(', ')}. Het rapport gaat naar het scheidsrechterscomité (RCVK item 27).`
@@ -96,9 +97,9 @@ export function RapportPaneel({
         <div key={r.id} className="wb-sub" style={{ borderLeft: '3px solid var(--accent)', paddingLeft: 10, margin: '8px 0' }}>
           <strong>Rapport {r.id}</strong> — {r.aanleidingen.map((a) => LABEL[a] ?? a).join(', ')} · ondertekend door {r.ondertekendNaam} op{' '}
           {formatDateTimeBE(r.ondertekendOp, { dateStyle: 'short', timeStyle: 'short' })} ·{' '}
-          {r.status === 'afgehandeld' ? '✅ afgehandeld' : '⏳ bij het comité'}{' '}
+          <Ic>{r.status === 'afgehandeld' ? '✅ afgehandeld' : '⏳ bij het comité'}</Ic>{' '}
           <a href={`/api/sr-rapport/${r.id}/pdf`} target="_blank" rel="noreferrer">
-            📄 PDF
+            <Ic>📄</Ic> PDF
           </a>
           {r.bijlagen.length > 0 && (
             <>
@@ -123,7 +124,7 @@ export function RapportPaneel({
 
       {!open ? (
         <button type="button" className={`wb-btn ${ontbreekt ? 'wb-btn-primary' : ''}`} onClick={() => setOpen(true)}>
-          {rapporten.length ? '➕ Aanvullend rapport' : '📝 Rapport opmaken'}
+          <Ic>{rapporten.length ? '➕ Aanvullend rapport' : '📝 Rapport opmaken'}</Ic>
         </button>
       ) : (
         <>
@@ -139,7 +140,7 @@ export function RapportPaneel({
           <label className="wb-sub" style={{ display: 'block' }}>
             Relaas van de feiten — wat, wanneer (stand, speeltijd), wie
             <textarea className="wb-input" rows={6} value={relaas} onChange={(e) => setRelaas(e.target.value)} style={{ width: '100%' }} />
-            <span style={{ fontSize: '0.8rem' }}>{relaas.trim().length < MIN ? `Nog ${MIN - relaas.trim().length} tekens.` : '✓'}</span>
+            <span style={{ fontSize: '0.8rem' }}><Ic>{relaas.trim().length < MIN ? `Nog ${MIN - relaas.trim().length} tekens.` : '✓'}</Ic></span>
           </label>
           <label className="wb-sub" style={{ display: 'block', marginTop: 8 }}>
             Bijlagen (foto of PDF, max. 5 × 10 MB)
@@ -162,7 +163,7 @@ export function RapportPaneel({
               disabled={bezig || keuze.size === 0 || relaas.trim().length < MIN || naam.trim().length < 2}
               onClick={() => void indienen()}
             >
-              {bezig ? 'Bezig…' : '✍️ Ondertekenen en indienen'}
+              <Ic>{bezig ? 'Bezig…' : '✍️ Ondertekenen en indienen'}</Ic>
             </button>
             <button type="button" className="wb-btn" disabled={bezig} onClick={() => setOpen(false)}>
               Annuleren

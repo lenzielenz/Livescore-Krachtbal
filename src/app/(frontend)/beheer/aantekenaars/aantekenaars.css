@@ -11,7 +11,7 @@
   width: 100%;
   max-width: 420px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--txt);
@@ -28,8 +28,6 @@
   font-size: 0.95rem;
   font-weight: 800;
   color: var(--dim);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 /* ── Per persoon ─────────────────────────────────────────────────────────────── */
@@ -45,7 +43,7 @@
   gap: 6px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-control);
   background: var(--panel);
 }
 .ant-naam {
@@ -62,21 +60,21 @@
   font-size: 0.68rem;
   font-weight: 700;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   border: 1px solid var(--line);
   color: var(--dim);
   white-space: nowrap;
 }
 .ant-rol.supporter {
   border-color: #d97706;
-  color: #d97706;
+  color: light-dark(#995100, #d97706);
 }
 
 /* ── Per wedstrijd ───────────────────────────────────────────────────────────── */
 .ant-tabel-wrap {
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-control);
 }
 .ant-tabel {
   width: 100%;
@@ -93,9 +91,7 @@
 .ant-tabel th {
   background: var(--bg);
   color: var(--dim);
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  font-size: 0.8rem;
 }
 .ant-tabel th.l,
 .ant-tabel td.l {
@@ -129,7 +125,7 @@
 .ant-status {
   font-size: 0.72rem;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   border: 1px solid var(--line);
   color: var(--dim);
   white-space: nowrap;
@@ -141,7 +137,7 @@
 }
 .ant-status.finished {
   border-color: #16a34a;
-  color: #16a34a;
+  color: light-dark(#0b7432, #16a34a);
 }
 
 .ant-datum {

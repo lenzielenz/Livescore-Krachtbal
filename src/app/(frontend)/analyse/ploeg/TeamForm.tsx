@@ -1,4 +1,5 @@
 import { formatDateBE } from '@/lib/datetime'
+import Ic from '@/components/Ic'
 // Vorm/trend: punten per wedstrijd (balken) + conversie% (lijn), chronologisch. Gedeeld door het
 // ploegrapport (team-vorm) en het spelerdossier (speler-vorm) — één consistente visual.
 export interface FormPoint {
@@ -61,7 +62,7 @@ export function TeamForm({
     <div className="an-chart tf">
       <h3 className="an-chart-title">
         {label} <span className="an-chart-hint">{hint}</span>
-        <span className={`tf-trend ${trend.cls}`}>{trend.ico} {trend.txt}</span>
+        <span className={`tf-trend ${trend.cls}`}><Ic>{trend.ico}</Ic> {trend.txt}</span>
       </h3>
       <svg className="tf-svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="Vorm per wedstrijd">
         {[0.5, 1].map((g) => (

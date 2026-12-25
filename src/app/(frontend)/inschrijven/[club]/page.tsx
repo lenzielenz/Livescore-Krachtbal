@@ -34,7 +34,7 @@ export default async function InschrijvenPage({ params }: { params: Promise<{ cl
           <h1>Lid worden van {String(club.name)}</h1>
         </header>
         <Link href="/hub" className="lw-al">
-          Al lid? <span>Bevestig hier →</span>
+          Al lid? <span>Bevestig hier</span>
         </Link>
         {!inst.open ? (
           <p className="empty">Online inschrijven staat hier niet open.</p>

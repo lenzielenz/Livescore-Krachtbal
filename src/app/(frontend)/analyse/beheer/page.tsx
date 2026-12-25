@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { canAnalyse } from '@/lib/access'
 import { analyseOwnWhere } from '@/lib/analyse-access'
@@ -23,7 +24,7 @@ export default async function AnalyseBeheerPage() {
           <h1 className="page-title"><span className="brand">Analyse</span></h1>
           <p className="empty">
             Je hebt geen toegang tot de analyse. Vraag een admin om je toegang te geven.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>
@@ -59,12 +60,12 @@ export default async function AnalyseBeheerPage() {
         <div className="anb-cards">
           {cards.map((c) => (
             <Link key={c.href} href={c.href} className={`an-tool tone-${c.tone}`}>
-              <span className="an-tool-ico" aria-hidden>{c.icon}</span>
+              <span className="an-tool-ico" aria-hidden><Ic>{c.icon}</Ic></span>
               <span className="an-tool-body">
                 <span className="an-tool-title">{c.title} <span className="anb-count">{c.count} {c.unit}</span></span>
                 <span className="an-tool-desc">{c.desc}</span>
               </span>
-              <span className="an-tool-arrow" aria-hidden>→</span>
+              <span aria-hidden className="an-tool-arrow">›</span>
             </Link>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { getPayloadClient } from '@/lib/payload-client'
 import { telClubTrofeeen, telLaureaten } from '@/lib/erelijst'
@@ -32,7 +33,7 @@ export default async function ErelijstPage() {
     <>
       <SiteHeader />
       <div className="site">
-        <h1 className="page-title">🏆 Erelijst</h1>
+        <h1 className="page-title"><Ic>🏆</Ic> Erelijst</h1>
         <p className="page-sub">
           Alle kampioenen, bekerwinnaars en referendumlaureaten uit de geschiedenis van de federatie — zoek een club
           of speler, of blader door het volledige archief.

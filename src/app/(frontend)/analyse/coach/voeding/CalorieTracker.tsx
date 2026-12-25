@@ -14,6 +14,7 @@ import {
   type FoodEntry,
   type TrackerStore,
 } from '@/lib/calorie-tracker'
+import Ic from '@/components/Ic'
 import { FoodSearch } from './FoodSearch'
 import './calorie-tracker.css'
 
@@ -201,8 +202,8 @@ export function CalorieTracker({
   return (
     <section className="ct">
       <div className="ct-head">
-        <h3 className="ct-title">🔥 Calorie-tracker <span className="ct-sub">vandaag</span></h3>
-        {streak > 0 && <span className="ct-streak" title="Opeenvolgende dagen bijgehouden">🔥 {streak} {streak === 1 ? 'dag' : 'dagen'}</span>}
+        <h3 className="ct-title"><Ic>🔥</Ic> Calorie-tracker <span className="ct-sub">vandaag</span></h3>
+        {streak > 0 && <span className="ct-streak" title="Opeenvolgende dagen bijgehouden"><Ic>🔥</Ic> {streak} {streak === 1 ? 'dag' : 'dagen'}</span>}
       </div>
 
       <div className="ct-top">
@@ -219,7 +220,7 @@ export function CalorieTracker({
           {confetti > 0 && (
             <div key={confetti} className="ct-confetti" aria-hidden>
               {Array.from({ length: 14 }).map((_, i) => (
-                <span key={i} style={{ ['--i' as string]: i }}>{['🎉', '✨', '🎊', '💪', '🥗'][i % 5]}</span>
+                <span key={i} style={{ ['--i' as string]: i }}><Ic>{['🎉', '✨', '🎊', '💪', '🥗'][i % 5]}</Ic></span>
               ))}
             </div>
           )}
@@ -244,7 +245,7 @@ export function CalorieTracker({
       <div className="ct-quick">
         {QUICK_FOODS.map((q) => (
           <button key={q.name} type="button" className="ct-chip" onClick={() => addQuick(q)} title={`${q.kcal} kcal · ${q.p}g eiwit`}>
-            <span className="ct-chip-emoji" aria-hidden>{q.emoji}</span>
+            <span className="ct-chip-emoji" aria-hidden><Ic>{q.emoji}</Ic></span>
             <span className="ct-chip-name">{q.name}</span>
             <span className="ct-chip-kcal">{q.kcal}</span>
           </button>
@@ -252,7 +253,7 @@ export function CalorieTracker({
       </div>
 
       <button type="button" className="ct-search-btn" onClick={() => setShowSearch(true)}>
-        🔎 Zoek voeding of 📷 scan een barcode
+        <Ic>🔎</Ic> Zoek voeding of <Ic>📷</Ic> scan een barcode
       </button>
 
       <form className="ct-custom" onSubmit={addCustom}>
@@ -267,7 +268,7 @@ export function CalorieTracker({
             <li key={e.id} className="ct-item">
               <span className="ct-item-name">{e.name}</span>
               <span className="ct-item-kcal">{e.kcal} kcal</span>
-              <button type="button" className="ct-item-del" onClick={() => remove(e.id)} aria-label={`${e.name} verwijderen`}>✕</button>
+              <button type="button" className="ct-item-del" onClick={() => remove(e.id)} aria-label={`${e.name} verwijderen`}><Ic>✕</Ic></button>
             </li>
           ))}
         </ul>
@@ -281,7 +282,7 @@ export function CalorieTracker({
       {/* Gewichtsopvolging met trend + streefdatum. */}
       <div className="ct-weight">
         <div className="ct-weight-head">
-          <span className="ct-weight-title">⚖️ Gewicht</span>
+          <span className="ct-weight-title"><Ic>⚖️</Ic> Gewicht</span>
           {trend.current != null && <span className="ct-weight-now">{trend.current} kg</span>}
         </div>
         <form className="ct-weight-form" onSubmit={addWeight}>
@@ -302,7 +303,7 @@ export function CalorieTracker({
                 <span>Nog geen trend</span>
               )}
               {targetWeightKg != null && trend.etaDays != null && (
-                <span className="ct-weight-eta">🎯 {targetWeightKg} kg ± {fmtDate(new Date(Date.now() + trend.etaDays * 86_400_000))}</span>
+                <span className="ct-weight-eta"><Ic>🎯</Ic> {targetWeightKg} kg ± {fmtDate(new Date(Date.now() + trend.etaDays * 86_400_000))}</span>
               )}
             </div>
           </div>

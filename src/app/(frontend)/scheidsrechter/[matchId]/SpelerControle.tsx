@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 
 export type ControleRij = {
@@ -64,7 +65,7 @@ export function SpelerControle({
       ) : (
         <>
           {alles ? (
-            <div className="ops-ready ok">✓ Alle spelers gecontroleerd</div>
+            <div className="ops-ready ok"><Ic>✓</Ic> Alle spelers gecontroleerd</div>
           ) : (
             <div className="ops-ready todo">
               {ok.size}/{rijen.length} gecontroleerd — vraag elke speler wie hij is en kijk na.
@@ -76,7 +77,7 @@ export function SpelerControle({
                 <strong className="num">{r.rugnummer ?? '–'}</strong>
                 <span className="nm">
                   <span className="wb-nm-name">{r.naam}</span>
-                  {r.blokkade ? <span className="wb-reason lvl-block">⛔ {r.blokkade}</span> : <span className="wb-reason">✓ in orde volgens het reglement</span>}
+                  {r.blokkade ? <span className="wb-reason lvl-block"><Ic>⛔</Ic> {r.blokkade}</span> : <span className="wb-reason"><Ic>✓</Ic> in orde volgens het reglement</span>}
                 </span>
                 {!r.blokkade && (
                   <button
@@ -86,7 +87,7 @@ export function SpelerControle({
                     aria-pressed={ok.has(r.id)}
                     onClick={() => zet({ playerId: r.id, ok: !ok.has(r.id) })}
                   >
-                    {ok.has(r.id) ? '✓ Gecontroleerd' : 'Controleren'}
+                    <Ic>{ok.has(r.id) ? '✓ Gecontroleerd' : 'Controleren'}</Ic>
                   </button>
                 )}
               </li>
@@ -94,7 +95,7 @@ export function SpelerControle({
           </ul>
           {!alles && !vergrendeld && inOrde.length === rijen.length && (
             <button type="button" className="wb-btn" disabled={bezig} onClick={() => zet({ alle: true, ok: true })} style={{ marginTop: 8 }}>
-              ✓ Iedereen gecontroleerd
+              <Ic>✓</Ic> Iedereen gecontroleerd
             </button>
           )}
         </>

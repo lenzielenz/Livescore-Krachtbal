@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
+import Ic from '@/components/Ic'
 import { PloegVelden, type BeheerClub, type BeheerPloeg } from '@/components/PloegVelden'
 import { naarInvoervelden } from '@/lib/wedstrijd-beheer'
 
@@ -132,7 +133,7 @@ export function WedstrijdBeheer({
   return (
     <details className="wb-beheer wb-beheer-inklapbaar">
       <summary className="wb-beheer-summary">
-        <span>🛠️ Wedstrijd aanpassen</span>
+        <span><Ic>🛠️</Ic> Wedstrijd aanpassen</span>
         <small>Federatiebeheer</small>
       </summary>
       <div className="wb-beheer-inhoud">
@@ -197,7 +198,7 @@ export function WedstrijdBeheer({
         </button>
       </div>
 
-      {melding && <p className={`wb-beheer-melding ${melding.ok ? 'ok' : 'fout'}`} role="status">{melding.ok ? '✅' : '⚠️'} {melding.tekst}</p>}
+      {melding && <p className={`wb-beheer-melding ${melding.ok ? 'ok' : 'fout'}`} role="status"><Ic>{melding.ok ? '✅' : '⚠️'}</Ic> {melding.tekst}</p>}
       </div>
     </details>
   )

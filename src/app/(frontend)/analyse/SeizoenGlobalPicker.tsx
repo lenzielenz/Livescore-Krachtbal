@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 
 import { SEASON_COOKIE } from '@/lib/seasons'
+import Ic from '@/components/Ic'
 
 // Globale seizoenkeuze voor de hele analyse: schrijft een cookie en herlaadt, zodat élke
 // analyse-pagina (server-side) op het gekozen seizoen filtert. "Alle seizoenen" = geen filter.
@@ -29,7 +30,7 @@ export function SeizoenGlobalPicker({
   return (
     <div className="an-season-wrap">
       <label className="an-season-pick" title="Geldt voor de hele analyse">
-        <span aria-hidden>📅</span>
+        <span aria-hidden><Ic>📅</Ic></span>
         <select value={current} onChange={(e) => pick(e.target.value)} aria-label="Kies seizoen voor de analyse">
           <option value="all">Alle seizoenen</option>
           {seasons.map((s) => (
@@ -42,7 +43,7 @@ export function SeizoenGlobalPicker({
       </label>
       {newSeason && current !== newSeason && (
         <button type="button" className="an-season-new" onClick={() => pick(newSeason)} title={`Start seizoen ${newSeason}`}>
-          ➕ Nieuw seizoen
+          <Ic>➕</Ic> Nieuw seizoen
         </button>
       )}
     </div>

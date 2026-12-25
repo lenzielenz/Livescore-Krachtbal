@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 
 type Kies = { id: number; naam: string; clubNaam: string }
@@ -45,7 +46,7 @@ export function Stemmen() {
         <p>{staat.reden}</p>
         {staat.reden?.startsWith('Log in') && (
           <Link href="/inloggen" className="rf-knop">
-            Inloggen →
+            Inloggen
           </Link>
         )}
       </div>
@@ -79,7 +80,7 @@ export function Stemmen() {
         Seizoen {staat.ronde?.seizoen} · {staat.competitie === 'dames' ? 'Speelster van het jaar' : 'Speler van het jaar'} · jij: {staat.ik?.naam} (
         {staat.ik?.clubNaam})
       </p>
-      {bewaard && <p className="rf-ok">✓ Je stem telt mee. Aanpassen kan tot de federatie de ronde sluit.</p>}
+      {bewaard && <p className="rf-ok"><Ic>✓</Ic> Je stem telt mee. Aanpassen kan tot de federatie de ronde sluit.</p>}
       <div className="rf-lijst">
         {PUNTEN.map((p) => (
           <label key={p} className="rf-rij">
@@ -105,7 +106,7 @@ export function Stemmen() {
         ))}
       </div>
       <button type="button" className="rf-knop" disabled={!volledig || bezig} onClick={stem}>
-        {bezig ? 'Bezig…' : bewaard ? 'Stem aanpassen' : '🗳️ Stem uitbrengen'}
+        <Ic>{bezig ? 'Bezig…' : bewaard ? 'Stem aanpassen' : '🗳️ Stem uitbrengen'}</Ic>
       </button>
     </div>
   )

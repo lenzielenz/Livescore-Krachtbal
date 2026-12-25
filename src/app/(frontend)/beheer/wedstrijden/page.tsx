@@ -92,7 +92,7 @@ export default async function WedstrijdenPage({ searchParams }: { searchParams: 
                   </small>
                 </div>
                 <Link className="ft-btn" href={`/scheidsrechter/${w.matchId}`}>
-                  {filter === 'live' ? 'Afsluiten →' : 'Blad openen →'}
+                  {filter === 'live' ? 'Afsluiten' : 'Blad openen'}
                 </Link>
               </div>
             ))}

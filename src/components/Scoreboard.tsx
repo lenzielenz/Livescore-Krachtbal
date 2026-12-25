@@ -518,7 +518,7 @@ export function Scoreboard({
   })
 
   const statusLabel =
-    state.match.status === 'live' ? 'LIVE' : state.match.status === 'finished' ? 'AFGELOPEN' : 'GEPLAND'
+    state.match.status === 'live' ? 'LIVE' : state.match.status === 'finished' ? 'Afgelopen' : 'Gepland'
 
   // De tribune (reacties + shoutouts) staat open tijdens de wedstrijd en nog tot 1u erna.
   // Een tikje state zorgt dat ze vanzelf sluit op het einde van dat venster, zonder refresh.

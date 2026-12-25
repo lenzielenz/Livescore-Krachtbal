@@ -5,6 +5,7 @@ import { useState } from 'react'
 
 import { TOURNAMENT_CATEGORY_OPTIONS } from '@/lib/categories'
 import { nextPow2, seededSlots, shuffle } from '@/lib/tournament'
+import Ic from '@/components/Ic'
 
 // ⚙️ Beheer van een bestaand tornooi (enkel federatie/admin, ingeklapt tot je het nodig hebt):
 //  • schrijffouten rechtzetten — de tornooinaam of een ploegnaam, doorheen het hele schema;
@@ -166,14 +167,14 @@ export function TornooiBeheer({
   if (!open) {
     return (
       <button type="button" className="trn-btn" onClick={() => setOpen(true)}>
-        ⚙️ Beheer (naam · ploegen · planning)
+        <Ic>⚙️</Ic> Beheer (naam · ploegen · planning)
       </button>
     )
   }
 
   return (
     <section className="trn-card trn-beheer">
-      <h2>⚙️ Beheer</h2>
+      <h2><Ic>⚙️</Ic> Beheer</h2>
 
       <label className="trn-field">
         <span>Tornooinaam (schrijffout? pas ze hier aan)</span>
@@ -269,7 +270,7 @@ export function TornooiBeheer({
       {!magHerloten ? (
         <p className="trn-hint">
           Het schema hertekenen kan niet meer: er is al gespeeld. Een fout genoteerde uitslag herstel je via de
-          aantekentafel (🔓 Score aanpassen).
+          aantekentafel (<Ic>🔓</Ic> Score aanpassen).
         </p>
       ) : format === 'roundrobin' ? (
         <div className="trn-field">
@@ -314,7 +315,7 @@ export function TornooiBeheer({
                 <span className="trn-moves">
                   <button type="button" onClick={() => schuifPlan(i, -1)} disabled={i === 0} aria-label="Vroeger">↑</button>
                   <button type="button" onClick={() => schuifPlan(i, 1)} disabled={i === plan.length - 1} aria-label="Later">↓</button>
-                  <button type="button" onClick={() => setPlan((p) => p.filter((_, j) => j !== i))} aria-label="Verwijderen">✕</button>
+                  <button type="button" onClick={() => setPlan((p) => p.filter((_, j) => j !== i))} aria-label="Verwijderen"><Ic>✕</Ic></button>
                 </span>
               </li>
             ))}
@@ -330,10 +331,10 @@ export function TornooiBeheer({
           </div>
           <div className="trn-beheer-rij">
             <button type="button" className="trn-btn primary" disabled={busy || plan.length === 0} onClick={() => void bewaarPlan()}>
-              ✔ Manueel — dit schema gebruiken
+              <Ic>✔</Ic> Manueel — dit schema gebruiken
             </button>
             <button type="button" className="trn-btn" disabled={busy} onClick={genereerAlleDuels}>
-              🔀 Toggle — alle duels opnieuw genereren
+              <Ic>🔀</Ic> Toggle — alle duels opnieuw genereren
             </button>
           </div>
         </div>
@@ -368,10 +369,10 @@ export function TornooiBeheer({
           </ul>
           <div className="trn-beheer-rij">
             <button type="button" className="trn-btn primary" disabled={busy} onClick={() => void herloot(false)}>
-              ✔ Manueel — deze volgorde gebruiken
+              <Ic>✔</Ic> Manueel — deze volgorde gebruiken
             </button>
             <button type="button" className="trn-btn" disabled={busy} onClick={() => void herloot(true)}>
-              🔀 Toggle — opnieuw schudden
+              <Ic>🔀</Ic> Toggle — opnieuw schudden
             </button>
           </div>
         </div>

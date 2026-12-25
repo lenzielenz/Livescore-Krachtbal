@@ -2,10 +2,10 @@
 .sms {
   margin: 0 0 22px;
   padding: 18px 20px;
-  border-radius: 18px;
+  border-radius: var(--r-card);
   border: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0) 60%), var(--panel-grad, var(--panel));
-  box-shadow: var(--card-shadow, 0 16px 36px -26px rgba(0, 0, 0, 0.55));
+  background: var(--panel);
+  box-shadow: var(--card-shadow, 0 16px 36px -26px light-dark(#1018282d, rgba(0, 0, 0, 0.55)));
 }
 .sms-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .sms-title { margin: 0; font-size: 1.1rem; font-weight: 900; }
@@ -13,7 +13,7 @@
   font-size: 0.78rem;
   font-weight: 800;
   padding: 5px 12px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   border: 1px solid var(--line);
   white-space: nowrap;
 }
@@ -29,14 +29,14 @@
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--panel) 70%, transparent);
 }
 .sms-opt.supporters { --sms-c: var(--pop); }
 .sms-opt.on {
   border-color: color-mix(in srgb, var(--sms-c) 55%, transparent);
-  background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--sms-c) 14%, transparent), transparent 62%), var(--panel);
+  background: var(--panel);
 }
 .sms-opt-head { display: flex; align-items: flex-start; gap: 10px; }
 .sms-opt-emoji { font-size: 1.5rem; line-height: 1.1; }
@@ -49,7 +49,7 @@
 .sms-btn {
   margin-top: auto;
   padding: 10px 14px;
-  border-radius: 999px;
+  border-radius: var(--r-control);
   border: 1px solid color-mix(in srgb, var(--sms-c) 45%, var(--line));
   background: color-mix(in srgb, var(--sms-c) 12%, transparent);
   color: inherit;
@@ -59,6 +59,5 @@
   cursor: pointer;
   transition: transform 0.1s ease, border-color 0.15s ease;
 }
-.sms-btn:hover:not(:disabled) { transform: translateY(-1px); }
 .sms-btn:disabled { cursor: default; }
 .sms-btn.is-on { color: var(--sms-c); background: transparent; opacity: 0.85; }

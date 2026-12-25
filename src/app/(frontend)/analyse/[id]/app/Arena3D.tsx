@@ -26,6 +26,7 @@ import {
   type Pijl,
   type XY,
 } from '@/lib/app-analyse-veld'
+import Ic from '@/components/Ic'
 
 import './app-3d-stappen.css'
 
@@ -759,7 +760,7 @@ export function Arena3D({
         </div>
         <div className="a3d-teken">
           <button type="button" className={teken ? 'aan' : ''} onClick={() => setTeken((x) => !x)} aria-pressed={teken}>
-            ✏️ {teken ? 'Klaar met tekenen' : 'Pijl tekenen'}
+            <Ic>✏️</Ic> {teken ? 'Klaar met tekenen' : 'Pijl tekenen'}
           </button>
           {teken && (
             <>
@@ -774,7 +775,7 @@ export function Arena3D({
         {teken && pijlen.length === 0 && <p className="a3d-hint">Sleep over het gras om een pijl te zetten.</p>}
         <div className="a3d-bediening">
           <button type="button" className="a3d-speel" onClick={() => (t >= duur ? (setT(0), setSpeelt(true)) : (setStap(null), setSpeelt((s) => !s)))} aria-label={speelt ? 'Pauze' : 'Afspelen'}>
-            {speelt ? '❚❚' : '▶'}
+            <Ic>{speelt ? '❚❚' : '▶'}</Ic>
           </button>
           <input
             type="range"
@@ -801,7 +802,7 @@ export function Arena3D({
       {/* Stap voor stap */}
       <div className="a3d-stappen">
         <div className="a3d-stapkop">
-          <button type="button" onClick={() => volgendeActie(-1)} disabled={!huidig || huidig.a === 0} aria-label="Vorige actie" title="Vorige actie (↑)">⏮</button>
+          <button type="button" onClick={() => volgendeActie(-1)} disabled={!huidig || huidig.a === 0} aria-label="Vorige actie" title="Vorige actie (↑)"><Ic>⏮</Ic></button>
           <button type="button" onClick={vorigeFase} disabled={!huidig || (huidig.a === 0 && huidig.f === 0)} aria-label="Vorige stap" title="Vorige stap (←)">◀</button>
           <div className="a3d-actie">
             {actie ? (
@@ -813,8 +814,8 @@ export function Arena3D({
               <span className="a3d-teller">Geen acties met deze filter.</span>
             )}
           </div>
-          <button type="button" onClick={volgendeFase} disabled={!acties.length} aria-label="Volgende stap" title="Volgende stap (→)">▶</button>
-          <button type="button" onClick={() => volgendeActie(1)} disabled={!huidig || huidig.a >= acties.length - 1} aria-label="Volgende actie" title="Volgende actie (↓)">⏭</button>
+          <button type="button" onClick={volgendeFase} disabled={!acties.length} aria-label="Volgende stap" title="Volgende stap (→)"><Ic>▶</Ic></button>
+          <button type="button" onClick={() => volgendeActie(1)} disabled={!huidig || huidig.a >= acties.length - 1} aria-label="Volgende actie" title="Volgende actie (↓)"><Ic>⏭</Ic></button>
         </div>
         {actie && (
           <div className="a3d-fasen">
@@ -874,7 +875,7 @@ export function Arena3D({
           </>
         )}
         <div className="a3d-snel">
-          <button type="button" onClick={volgendDoelpunt} title="Volgend doelpunt (G)">⚑ Volgend doelpunt</button>
+          <button type="button" onClick={volgendDoelpunt} title="Volgend doelpunt (G)"><Ic>⚑</Ic> Volgend doelpunt</button>
           <button type="button" className={lijst ? 'aan' : ''} onClick={() => setLijst((x) => !x)}>☰ Alle acties ({acties.length})</button>
           <label><input type="checkbox" checked={enkelActie} onChange={(e) => setEnkelActie(e.target.checked)} /> Enkel deze actie</label>
           <label><input type="checkbox" checked={toon.sporen} onChange={(e) => setToon((o) => ({ ...o, sporen: e.target.checked }))} /> Sporen</label>
@@ -934,7 +935,7 @@ export function Arena3D({
                       setGetoond(k.id)
                     }}
                   >
-                    ✏️ {k.tijdS != null ? tijdLabel(k.tijdS) : ''} {k.tekst.slice(0, 40)} <small>{k.auteurNaam}{k.gedeeld ? ' · gedeeld' : ''}</small>
+                    <Ic>✏️</Ic> {k.tijdS != null ? tijdLabel(k.tijdS) : ''} {k.tekst.slice(0, 40)} <small>{k.auteurNaam}{k.gedeeld ? ' · gedeeld' : ''}</small>
                   </button>
                 ))}
               </div>

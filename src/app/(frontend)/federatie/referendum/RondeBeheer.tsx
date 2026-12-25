@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 
 type Ronde = { id: number; seizoen: string; status: 'voorbereiding' | 'open' | 'gesloten' | 'gepubliceerd' }
@@ -55,7 +56,7 @@ export function RondeBeheer({ ronde, voorstelSeizoen }: { ronde: Ronde | null; v
           <div className="rf-acties">
             {(ronde.status === 'voorbereiding' || ronde.status === 'gesloten') && (
               <button type="button" className="rf-knop" disabled={bezig} onClick={() => doe({ actie: 'status', rondeId: ronde.id, status: 'open' }, 'Stemmen zijn open.')}>
-                {ronde.status === 'gesloten' ? 'Heropenen' : '▶ Stemmen openen'}
+                <Ic>{ronde.status === 'gesloten' ? 'Heropenen' : '▶ Stemmen openen'}</Ic>
               </button>
             )}
             {ronde.status === 'open' && (
@@ -77,12 +78,12 @@ export function RondeBeheer({ ronde, voorstelSeizoen }: { ronde: Ronde | null; v
                   confirm('De uitslag bekendmaken? De winnaars komen in de Erelijst.') && doe({ actie: 'publiceren', rondeId: ronde.id }, 'Uitslag bekendgemaakt.')
                 }
               >
-                🏆 Uitslag bekendmaken
+                <Ic>🏆</Ic> Uitslag bekendmaken
               </button>
             )}
             {ronde.status === 'gepubliceerd' && (
               <Link href="/erelijst" className="rf-knop rf-sec">
-                Bekijk de Erelijst →
+                Bekijk de Erelijst
               </Link>
             )}
           </div>

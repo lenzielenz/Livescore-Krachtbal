@@ -3,6 +3,7 @@
 import { Lock, Send, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { useActie } from '@/components/use-actie'
 import { formatDateBE } from '@/lib/datetime'
 import type { Feedback, FeedbackSpeler } from '@/lib/feedback'
@@ -38,8 +39,8 @@ export function FeedbackGeven({ spelers, feedback, staf }: { spelers: FeedbackSp
           }}
         >
           <div className="fb-soort" role="group" aria-label="Soort">
-            <button type="button" className="top" aria-pressed={soort === 'top'} onClick={() => setSoort('top')}>👍 Top</button>
-            <button type="button" className="werkpunt" aria-pressed={soort === 'werkpunt'} onClick={() => setSoort('werkpunt')}>🎯 Tip</button>
+            <button type="button" className="top" aria-pressed={soort === 'top'} onClick={() => setSoort('top')}><Ic>👍</Ic> Top</button>
+            <button type="button" className="werkpunt" aria-pressed={soort === 'werkpunt'} onClick={() => setSoort('werkpunt')}><Ic>🎯</Ic> Tip</button>
           </div>
           <textarea aria-label={`Feedback voor ${speler.naam}`} placeholder={`Voor ${speler.naam}`} rows={3} maxLength={500} required value={tekst} onChange={(e) => setTekst(e.target.value)} />
           <div className="fb-onder">
@@ -51,7 +52,7 @@ export function FeedbackGeven({ spelers, feedback, staf }: { spelers: FeedbackSp
       <ul>
         {lijst.map((f) => (
           <li key={f.id} className={f.soort}>
-            <span aria-hidden>{f.soort === 'top' ? '👍' : '🎯'}</span>
+            <span aria-hidden><Ic>{f.soort === 'top' ? '👍' : '🎯'}</Ic></span>
             <div><p>{f.tekst}</p><small>{f.speler} · {f.door} · {formatDateBE(f.op, { day: 'numeric', month: 'short' })}</small></div>
             {(f.mijn || staf) && <button type="button" aria-label="Wis" disabled={bezig} onClick={() => doe({ actie: 'wis', id: f.id }, 'Gewist')}><Trash2 size={17} aria-hidden /></button>}
           </li>

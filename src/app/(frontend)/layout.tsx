@@ -8,12 +8,15 @@ import { SessieVerlengen } from '@/components/SessieVerlengen'
 import { TestOmgevingBand } from '@/components/TestOmgevingBand'
 import { Toaster } from '@/components/Toaster'
 import { isDemoOmgeving, isTestOmgeving } from '@/lib/omgeving'
+import { BALK, THEMA_SCRIPT } from '@/lib/thema'
 import './styles.css'
+import '@/components/knoppen.css'
 
 // Premium typografie: Sora als display-lettertype (titels, merk, scores), Inter voor tekst. De bestanden zitten in het
 // project zelf: via next/font/google mislukte de build zodra Google een ander soort adres teruggaf.
 const display = localFont({ src: '../../fonts/sora.woff2', weight: '100 800', variable: '--font-display', display: 'swap' })
 const body = localFont({ src: '../../fonts/inter.woff2', weight: '100 900', variable: '--font-body', display: 'swap' })
+const iconen = localFont({ src: '../../fonts/iconen.woff2', variable: '--font-iconen', display: 'block', preload: false, adjustFontFallback: false })
 
 export const metadata: Metadata = {
   description: 'Live-score en wedstrijdstatistieken voor krachtbal.',
@@ -30,14 +33,19 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#06140d',
+  themeColor: BALK.donker,
 }
 
 export default function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
 
   return (
-    <html lang="nl" className={`${display.variable} ${body.variable}`}>
+    <html lang="nl" className={`${display.variable} ${body.variable} ${iconen.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Vóór het tekenen, anders flitst een licht thema eerst donker. suppressHydrationWarning hierboven
+            geldt enkel voor het attribuut dat dit script op <html> zet. */}
+        <script dangerouslySetInnerHTML={{ __html: THEMA_SCRIPT }} />
+      </head>
       <body>
         <TestOmgevingBand />
         <main>{children}</main>

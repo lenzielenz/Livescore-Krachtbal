@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   if (club == null) return Response.json({ error: 'Enkel de staf van de club.' }, { status: 403 })
   try {
     const r = await intake(payload, club, (await leesJson(req)) ?? {})
-    return r.ok ? Response.json(r) : Response.json({ error: r.error }, { status: r.status })
+    return r.ok ? Response.json(r) : Response.json({ error: r.error, ...('code' in r ? { code: r.code } : {}) }, { status: r.status })
   } catch (err) {
     return Response.json({ error: leesbareFout(err) }, { status: 400 })
   }

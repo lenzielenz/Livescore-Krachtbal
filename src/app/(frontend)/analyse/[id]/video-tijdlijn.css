@@ -8,9 +8,9 @@
 .va-tl-track {
   position: relative;
   height: 38px;
-  border-radius: 10px;
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  border-radius: var(--r-control);
+  border: 1px solid var(--line, light-dark(#10182820, rgba(255, 255, 255, 0.12)));
+  background: light-dark(#1018280a, rgba(255, 255, 255, 0.05));
   overflow: hidden;
 }
 
@@ -29,7 +29,7 @@
   left: 3px;
   font-size: 0.62rem;
   font-weight: 800;
-  color: var(--dim, #9aa7b4);
+  color: var(--dim, light-dark(#434c56, #9aa7b4));
   white-space: nowrap;
 }
 
@@ -54,10 +54,10 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.4);
+  background: light-dark(#1018284d, rgba(255, 255, 255, 0.4));
   cursor: pointer;
 }
-.va-tl-m.rugworp { border-radius: 2px; background: rgba(255, 255, 255, 0.75); }
+.va-tl-m.rugworp { border-radius: 2px; background: light-dark(#1018288f, rgba(255, 255, 255, 0.75)); }
 .va-tl-m.vangst {
   border-radius: 2px;
   transform: translate(-50%, -50%) rotate(45deg);
@@ -69,8 +69,7 @@
   border-radius: 50%;
   background: var(--accent, #06d6a0);
   box-shadow:
-    0 0 0 2px rgba(0, 0, 0, 0.35),
-    0 0 10px color-mix(in srgb, var(--accent, #06d6a0) 60%, transparent);
+    0 0 0 2px light-dark(#1018281d, rgba(0, 0, 0, 0.35));
   z-index: 2;
 }
 .va-tl-m:hover,
@@ -88,17 +87,17 @@
   gap: 4px 14px;
   margin-top: 6px;
   font-size: 0.72rem;
-  color: var(--dim, #9aa7b4);
+  color: var(--dim, light-dark(#434c56, #9aa7b4));
 }
 .va-tl-legend > span { display: inline-flex; align-items: center; gap: 5px; }
-.va-tl-key { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.4); }
-.va-tl-key.rugworp { border-radius: 2px; background: rgba(255, 255, 255, 0.75); }
+.va-tl-key { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: light-dark(#1018284d, rgba(255, 255, 255, 0.4)); }
+.va-tl-key.rugworp { border-radius: 2px; background: light-dark(#1018288f, rgba(255, 255, 255, 0.75)); }
 .va-tl-key.vangst { border-radius: 2px; transform: rotate(45deg); background: var(--away, #4cc9f0); }
 .va-tl-key.doelpunt { width: 11px; height: 11px; background: var(--accent, #06d6a0); }
 
 /* Sync-rapport: hoeveel events echt aan de video hangen, en welk ijkpunt nog ontbreekt. */
-.va-tl-sync { margin: 6px 0 0; font-size: 0.78rem; color: var(--dim, #9aa7b4); line-height: 1.5; }
-.va-tl-sync strong { color: var(--accent, #06d6a0); font-variant-numeric: tabular-nums; }
+.va-tl-sync { margin: 6px 0 0; font-size: 0.78rem; color: var(--dim, light-dark(#434c56, #9aa7b4)); line-height: 1.5; }
+.va-tl-sync strong { color: var(--accent, light-dark(#0d7154, #06d6a0)); font-variant-numeric: tabular-nums; }
 
 /* ── CV-review (fase 1): de voorstellenlaan + het reviewpaneel (CvReview.tsx) ──────────────────
    Voorstellen zijn géén waarheid — dus holle, gestippelde markers in een eigen laan boven de
@@ -117,7 +116,6 @@
   transform: translateY(-50%);
   font-size: 0.6rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
   color: var(--dim, #9aa7b4);
   pointer-events: none;
 }
@@ -169,7 +167,7 @@
   margin-top: 10px;
   padding: 10px 12px;
   border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
-  border-radius: 10px;
+  border-radius: var(--r-control);
   background: rgba(255, 255, 255, 0.04);
 }
 .va-cv-kop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.85rem; }
@@ -182,7 +180,7 @@
   padding: 8px 10px;
   border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
   border-left: 3px solid #ffd166;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   background: rgba(255, 255, 255, 0.05);
 }
 .va-cv-actief.bevestigd { border-left-color: var(--accent, #06d6a0); }
@@ -203,13 +201,13 @@
 .va-cv-wie { color: var(--dim, #9aa7b4); font-variant-numeric: tabular-nums; }
 .va-cv-conf {
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
   font-size: 0.72rem;
   font-variant-numeric: tabular-nums;
   color: var(--dim, #9aa7b4);
 }
-.va-cv-pil { padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+.va-cv-pil { padding: 1px 8px; border-radius: var(--r-tag); font-size: 0.72rem; font-weight: 800; }
 .va-cv-pil.open { background: color-mix(in srgb, #ffd166 20%, transparent); color: #ffd166; }
 .va-cv-pil.bevestigd { background: color-mix(in srgb, var(--accent, #06d6a0) 20%, transparent); color: var(--accent, #06d6a0); }
 .va-cv-pil.afgewezen { background: rgba(255, 255, 255, 0.08); color: var(--dim, #9aa7b4); text-decoration: line-through; }
@@ -249,7 +247,7 @@
 .va-cv-soort select {
   font: inherit;
   padding: 4px 8px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line, #2a3140);
   background: var(--bg, #0c1018);
   color: var(--txt, #e7ecf3);
@@ -271,7 +269,7 @@
   font: inherit;
   font-size: 0.82rem;
   padding: 4px 6px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line, #2a3140);
   background: var(--bg, #0c1018);
   color: var(--txt, #e7ecf3);
@@ -279,7 +277,7 @@
 /* De actieve teamkeuze licht op, zodat je ziet wat het model (of je correctie) al koos. */
 .va-btn.small.aan {
   border-color: var(--accent, #4ba3ff);
-  color: var(--accent, #4ba3ff);
+  color: var(--accent, light-dark(#0564b2, #4ba3ff));
 }
 
 /* ── Terreinmaten: de échte afstanden van dít veld, invulbaar in de app zelf ────────────── */
@@ -289,44 +287,44 @@
 .tm-lead { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .tm-velden { display: flex; flex-wrap: wrap; gap: 10px; }
 .tm-veld { display: flex; flex-direction: column; gap: 4px; flex: 1 1 130px; }
-.tm-veld > span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.tm-veld > span { font-size: 11px; color: var(--muted); }
 .tm-veld input {
   width: 100%; padding: 9px 10px; font-size: 15px; color: inherit;
-  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px;
+  background: light-dark(#10182808, rgba(255, 255, 255, 0.04)); border: 1px solid light-dark(#10182825, rgba(255, 255, 255, 0.14)); border-radius: var(--r-control);
 }
 .tm-veld input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .tm-acties { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
-.tm-ok { font-size: 12px; color: #4ade80; }
-.tm-fout { font-size: 12px; color: #f87171; }
+.tm-ok { font-size: 12px; color: light-dark(#027438, #4ade80); }
+.tm-fout { font-size: 12px; color: light-dark(#b5333b, #f87171); }
 
 /* ── Sprongbalk: de pagina is lang, dit brengt je in één tik bij wat je zoekt ───────────── */
 .an-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .an-jump-btn {
   padding: 9px 14px; font-size: 13px; font-weight: 600; text-decoration: none; color: inherit;
-  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px; white-space: nowrap;
+  background: light-dark(#1018280b, rgba(255, 255, 255, 0.06)); border: 1px solid light-dark(#10182825, rgba(255, 255, 255, 0.14));
+  border-radius: var(--r-control); white-space: nowrap;
 }
-.an-jump-btn:hover, .an-jump-btn:focus-visible { background: rgba(255, 255, 255, 0.12); }
+.an-jump-btn:hover, .an-jump-btn:focus-visible { background: light-dark(#10182817, rgba(255, 255, 255, 0.12)); }
 /* Springen zonder dat de kop van de sectie onder de rand van het scherm valt. */
 #video, #terreinmaten, #statistieken { scroll-margin-top: 12px; }
 
 /* ── Analyse-voortgang: waar sta ik, en wat moet er nog? ────────────────────────────────── */
 .av {
-  margin: 0 0 16px; padding: 14px 16px; border-radius: 16px;
-  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.12);
+  margin: 0 0 16px; padding: 14px 16px; border-radius: var(--r-card);
+  background: light-dark(#10182806, rgba(255, 255, 255, 0.03)); border: 1px solid light-dark(#10182820, rgba(255, 255, 255, 0.12));
 }
 .av-klaar { border-color: rgba(74, 222, 128, 0.45); background: rgba(74, 222, 128, 0.06); }
 .av-kop { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .av-titel { margin: 0; font-size: 16px; font-weight: 800; }
 .av-pct { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.av-klaar .av-pct { color: #4ade80; }
+.av-klaar .av-pct { color: light-dark(#027438, #4ade80); }
 .av-balk {
   margin: 10px 0 6px; height: 10px; border-radius: 999px; overflow: hidden;
-  background: rgba(255, 255, 255, 0.09);
+  background: light-dark(#10182811, rgba(255, 255, 255, 0.09));
 }
 .av-balk > span {
   display: block; height: 100%; border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent, #60a5fa), #4ade80);
+  background: var(--accent, #60a5fa);
   transition: width 0.4s ease;
 }
 .av-tel { margin: 0 0 10px; font-size: 12px; color: var(--muted); }
@@ -334,18 +332,18 @@
 .av-stappen li { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; line-height: 1.45; }
 .av-stappen li.ok { color: var(--muted); }
 .av-vink { flex: 0 0 auto; width: 18px; text-align: center; font-weight: 800; }
-.av-stappen li.ok .av-vink { color: #4ade80; }
+.av-stappen li.ok .av-vink { color: light-dark(#027438, #4ade80); }
 .av-stap-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .av-stap-titel { font-weight: 600; }
 .av-stappen li.ok .av-stap-titel { font-weight: 500; text-decoration: line-through; opacity: 0.75; }
 .av-stap-hulp { color: var(--muted); }
 .av-ga {
   flex: 0 0 auto; margin-left: auto; padding: 4px 10px; font-size: 12px; font-weight: 700;
-  text-decoration: none; color: inherit; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16);
+  text-decoration: none; color: inherit; border-radius: var(--r-tag);
+  background: light-dark(#1018280f, rgba(255, 255, 255, 0.08)); border: 1px solid light-dark(#1018282b, rgba(255, 255, 255, 0.16));
 }
-.av-extra { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.09); }
-.av-extra-kop { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.av-extra { margin-top: 12px; padding-top: 10px; border-top: 1px solid light-dark(#10182818, rgba(255, 255, 255, 0.09)); }
+.av-extra-kop { font-size: 11px; color: var(--muted); }
 .av-extra ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
 .av-extra li.ok { color: inherit; }
 .av-extra a { color: var(--accent); }
@@ -353,45 +351,45 @@
 .av-handleiding > summary { cursor: pointer; font-size: 13px; font-weight: 700; }
 .av-uitleg { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 13px; line-height: 1.5; }
 .av-uitleg code {
-  padding: 1px 5px; border-radius: 5px; font-size: 12px;
-  background: rgba(255, 255, 255, 0.08); word-break: break-word;
+  padding: 1px 5px; border-radius: var(--r-tag); font-size: 12px;
+  background: light-dark(#1018280f, rgba(255, 255, 255, 0.08)); word-break: break-word;
 }
 .av-uitleg-slot { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
 
 /* ── Server-analyse: de video laten uitrekenen door de server ───────────────────────────── */
 .sa {
-  margin: 0 0 16px; padding: 14px 16px; border-radius: 16px;
-  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.12);
+  margin: 0 0 16px; padding: 14px 16px; border-radius: var(--r-card);
+  background: light-dark(#10182806, rgba(255, 255, 255, 0.03)); border: 1px solid light-dark(#10182820, rgba(255, 255, 255, 0.12));
 }
 .sa-lead { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .sa-hint { font-size: 12px; color: var(--muted); }
 .sa-let-op {
   margin: 0 0 10px; padding: 9px 12px; font-size: 13px; line-height: 1.45;
-  background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.35); border-radius: 10px;
+  background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.35); border-radius: var(--r-control);
 }
 .sa-klaar {
   margin: 0 0 10px; padding: 9px 12px; font-size: 13px; line-height: 1.45;
-  background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.35); border-radius: 10px;
+  background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.35); border-radius: var(--r-control);
 }
 /* Uitleg, geen waarschuwing: rood zetten wat gewoon vertelt hoe iets werkt, laat de hele
    pagina er alarmerend uitzien en maakt de échte waarschuwingen onzichtbaar. */
 .sa-uitleg {
   margin: 0 0 10px; padding: 9px 12px; font-size: 12.5px; line-height: 1.5; color: var(--muted);
-  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px;
+  background: light-dark(#10182808, rgba(255, 255, 255, 0.04)); border: 1px solid light-dark(#1018281b, rgba(255, 255, 255, 0.1)); border-radius: var(--r-control);
 }
 .sa-opties { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 12px; }
 .sa-optie { display: flex; align-items: center; gap: 7px; font-size: 13px; }
 .sa-optie select {
-  padding: 7px 9px; font-size: 14px; color: inherit; border-radius: 9px;
-  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 7px 9px; font-size: 14px; color: inherit; border-radius: var(--r-control);
+  background: light-dark(#1018280b, rgba(255, 255, 255, 0.06)); border: 1px solid light-dark(#1018282b, rgba(255, 255, 255, 0.16));
 }
 .sa-vink { display: flex; align-items: center; gap: 7px; font-size: 13px; }
 .sa-acties { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .sa-bezig { display: grid; gap: 10px; }
-.sa-balk { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+.sa-balk { height: 10px; border-radius: 999px; background: light-dark(#10182811, rgba(255, 255, 255, 0.09)); overflow: hidden; }
 .sa-balk > span {
   display: block; height: 100%; border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent, #60a5fa), #4ade80);
+  background: var(--accent, #60a5fa);
   transition: width 0.6s ease;
 }
 .sa-stap { margin: 0; font-size: 13px; }
@@ -399,19 +397,19 @@
 /* ── De analyse-omgeving eenmalig ophalen ───────────────────────────────────────────────── */
 .sa-omgeving {
   display: grid; gap: 10px; margin: 12px 0;
-  padding: 12px; border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.03);
+  padding: 12px; border-radius: var(--r-card);
+  border: 1px solid light-dark(#1018281b, rgba(255, 255, 255, 0.1)); background: light-dark(#10182806, rgba(255, 255, 255, 0.03));
 }
 
 .sa-onderbroken {
-  margin: 10px 0; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5;
+  margin: 10px 0; padding: 10px 12px; border-radius: var(--r-control); font-size: 13px; line-height: 1.5;
   border: 1px solid rgba(250, 204, 21, 0.35); background: rgba(250, 204, 21, 0.09);
 }
 
 /* ── Controlevideo: zien wat er getrackt werd ───────────────────────────────────────────── */
 .sa-controle { margin: 14px 0; display: grid; gap: 8px; }
 .sa-h3 { margin: 0; font-size: 15px; }
-.sa-video { width: 100%; border-radius: 12px; background: #000; }
+.sa-video { width: 100%; border-radius: var(--r-card); background: light-dark(#f3f5f8, #000); }
 .sa-legende { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; font-size: 12px; opacity: 0.85; }
 .sa-kleur { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: -8px; }
 .sa-kleur.groen { background: #22c55e; }
@@ -421,21 +419,21 @@
 
 /* ── Kalibreren: het veld aanwijzen op een videobeeld ───────────────────────────────────── */
 .kal-body { padding: 4px 2px 2px; }
-.kal-video { width: 100%; max-height: 320px; border-radius: 12px; background: #000; }
+.kal-video { width: 100%; max-height: 320px; border-radius: var(--r-card); background: light-dark(#f3f5f8, #000); }
 .kal-acties { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-.kal-doek { position: relative; line-height: 0; border-radius: 12px; overflow: hidden; }
+.kal-doek { position: relative; line-height: 0; border-radius: var(--r-card); overflow: hidden; }
 
 /* ── Meerdere ijkbeelden: tabjes + het overzicht van wat al aangeduid is ─────────────────── */
 .kal-beelden { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .kal-tab {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 10px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.04); color: inherit;
+  padding: 6px 10px; border-radius: var(--r-control); font: inherit; font-size: 13px; cursor: pointer;
+  border: 1px solid light-dark(#1018282b, rgba(255, 255, 255, 0.16)); background: light-dark(#10182808, rgba(255, 255, 255, 0.04)); color: inherit;
 }
 .kal-tab.aan { border-color: var(--accent, #60a5fa); background: rgba(96, 165, 250, 0.16); }
 .kal-tel {
-  min-width: 18px; padding: 0 5px; border-radius: 999px; font-size: 11px; text-align: center;
-  background: rgba(255, 255, 255, 0.14);
+  min-width: 18px; padding: 0 5px; border-radius: var(--r-tag); font-size: 11px; text-align: center;
+  background: light-dark(#1018281b, rgba(255, 255, 255, 0.14));
 }
 
 .kal-lijst { margin: 12px 0; }
@@ -443,19 +441,19 @@
 .kal-lijst table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .kal-lijst th, .kal-lijst td { padding: 3px 4px; text-align: left; }
 .kal-lijst td { white-space: nowrap; }
-.kal-lijst thead th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.6; }
+.kal-lijst thead th { font-size: 11px; opacity: 0.6; }
 .kal-lijst tbody th { font-weight: 600; white-space: nowrap; }
 .kal-kant { opacity: 0.6; font-weight: 400; }
 .kal-cel {
-  min-width: 76px; padding: 5px 7px; border-radius: 8px; font: inherit; font-size: 12px; cursor: pointer;
-  border: 1px dashed rgba(255, 255, 255, 0.2); background: none; color: inherit; opacity: 0.7;
+  min-width: 76px; padding: 5px 7px; border-radius: var(--r-control); font: inherit; font-size: 12px; cursor: pointer;
+  border: 1px dashed light-dark(#10182836, rgba(255, 255, 255, 0.2)); background: none; color: inherit; opacity: 0.7;
 }
 .kal-cel.gezet { border-style: solid; border-color: rgba(74, 222, 128, 0.5); background: rgba(74, 222, 128, 0.12); opacity: 1; }
 .kal-cel.beurt { border-color: var(--accent, #60a5fa); box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.28); opacity: 1; }
 .kal-wis { margin-left: 4px; padding: 2px 5px; border: 0; background: none; color: inherit; opacity: 0.5; cursor: pointer; }
 
 .kal-precisie {
-  margin: 10px 0; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5;
+  margin: 10px 0; padding: 10px 12px; border-radius: var(--r-control); font-size: 13px; line-height: 1.5;
   border: 1px solid rgba(74, 222, 128, 0.3); background: rgba(74, 222, 128, 0.08);
 }
 .kal-precisie.ruw { border-color: rgba(250, 204, 21, 0.35); background: rgba(250, 204, 21, 0.09); }
@@ -464,21 +462,21 @@
 .kal-volgende { margin: 10px 0; font-size: 13px; line-height: 1.5; }
 
 .kal-standpunt { display: grid; gap: 4px; margin: 10px 0; font-size: 13px; }
-.kal-standpunt select { padding: 7px 9px; border-radius: 8px; font: inherit; }
+.kal-standpunt select { padding: 7px 9px; border-radius: var(--r-control); font: inherit; }
 
 /* ── Modelscore: de voorstellen naast de ingevoerde worpen ──────────────────────────────── */
 .ms {
-  margin: 0 0 16px; padding: 14px 16px; border-radius: 16px; display: grid; gap: 8px;
-  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.12);
+  margin: 0 0 16px; padding: 14px 16px; border-radius: var(--r-card); display: grid; gap: 8px;
+  background: light-dark(#10182806, rgba(255, 255, 255, 0.03)); border: 1px solid light-dark(#10182820, rgba(255, 255, 255, 0.12));
 }
 .ms-cijfers { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 2px 0; }
 .ms-cijfers > span { display: grid; gap: 1px; }
 .ms-cijfers strong { font-size: 20px; font-variant-numeric: tabular-nums; }
 .ms-cijfers em { font-style: normal; font-size: 12px; color: var(--muted); }
 .ms-sprong {
-  padding: 1px 6px; border-radius: 6px; font: inherit; font-variant-numeric: tabular-nums;
+  padding: 1px 6px; border-radius: var(--r-tag); font: inherit; font-variant-numeric: tabular-nums;
   color: inherit; cursor: pointer;
-  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16);
+  background: light-dark(#1018280f, rgba(255, 255, 255, 0.08)); border: 1px solid light-dark(#1018282b, rgba(255, 255, 255, 0.16));
 }
 .ms-sprong:hover { border-color: var(--accent, #60a5fa); }
 .sa-detail { color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -490,9 +488,9 @@
    hebt. */
 .kd-loepvak { display: flex; align-items: center; gap: 12px; }
 .kd-loep {
-  width: 116px; height: 116px; flex: 0 0 auto; border-radius: 12px;
-  background-color: #000; background-repeat: no-repeat; image-rendering: pixelated;
-  border: 1px solid rgba(255, 255, 255, 0.18); position: relative;
+  width: 116px; height: 116px; flex: 0 0 auto; border-radius: var(--r-card);
+  background-color: light-dark(#f3f5f8, #000); background-repeat: no-repeat; image-rendering: pixelated;
+  border: 1px solid light-dark(#10182830, rgba(255, 255, 255, 0.18)); position: relative;
 }
 .kd-loep.leeg { background-image: none; opacity: 0.35; }
 .kd-loep::before, .kd-loep::after { content: ''; position: absolute; background: rgba(248, 113, 113, 0.95); }
@@ -504,14 +502,14 @@
 .kd-balk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
 .kd-zoomlabel { color: var(--muted); margin-right: 2px; }
 .kd-zoom {
-  padding: 5px 10px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.05); color: inherit;
+  padding: 5px 10px; border-radius: var(--r-tag); font: inherit; font-size: 13px; cursor: pointer;
+  border: 1px solid light-dark(#1018282b, rgba(255, 255, 255, 0.16)); background: light-dark(#1018280a, rgba(255, 255, 255, 0.05)); color: inherit;
 }
 .kd-zoom.aan { border-color: var(--accent, #60a5fa); background: rgba(96, 165, 250, 0.18); }
 
 .kd-doek {
-  position: relative; width: 100%; border-radius: 12px; overflow: hidden;
-  background-color: #000; background-repeat: no-repeat; cursor: crosshair;
+  position: relative; width: 100%; border-radius: var(--r-card); overflow: hidden;
+  background-color: light-dark(#f3f5f8, #000); background-repeat: no-repeat; cursor: crosshair;
   /* Zonder dit scrollt de pagina mee terwijl je mikt. Scrollen doe je boven of onder het
      beeld — een gebaar dat halverwege in een pagesprong eindigt, kost je het punt. */
   touch-action: none; user-select: none; -webkit-user-select: none;
@@ -535,54 +533,54 @@
 .kd-kruis.laatste { box-shadow: inset 0 0 0 1px #fbbf24; }
 .kd-kruis.laatste::before, .kd-kruis.laatste::after { background: #fbbf24; }
 
-.kd-richt { box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.45); }
+.kd-richt { box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.9), 0 0 0 1px light-dark(#10182825, rgba(0, 0, 0, 0.45)); }
 .kd-richt::before, .kd-richt::after { content: ''; position: absolute; background: #f87171; }
 .kd-richt::before { left: 50%; top: -10px; width: 1px; height: 14px; transform: translateX(-50%); }
 .kd-richt::after { top: 50%; left: -10px; height: 1px; width: 14px; transform: translateY(-50%); }
 
 .kd-uitleg { margin: 0; font-size: 13px; line-height: 1.5; }
 .kd-precisie { margin: 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.kd-precisie.scherp { color: #4ade80; }
+.kd-precisie.scherp { color: light-dark(#027438, #4ade80); }
 .kd-bijstellen {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px;
-  padding: 8px 10px; border-radius: 10px;
+  padding: 8px 10px; border-radius: var(--r-control);
   border: 1px solid rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.08);
 }
 .kd-pijlen { display: inline-flex; gap: 4px; }
 .kd-pijlen button {
-  width: 34px; height: 34px; border-radius: 9px; font: inherit; font-size: 15px; cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); color: inherit;
+  width: 34px; height: 34px; border-radius: var(--r-control); font: inherit; font-size: 15px; cursor: pointer;
+  border: 1px solid light-dark(#10182830, rgba(255, 255, 255, 0.18)); background: light-dark(#1018280b, rgba(255, 255, 255, 0.06)); color: inherit;
 }
 .kd-coord { color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* Loopt er nu een analyse, of is de laatste mislukt? Dat hoort bovenaan het bord te staan. */
 .av-bezig, .av-mislukt {
-  margin: 10px 0 0; padding: 8px 11px; border-radius: 10px; font-size: 13px; line-height: 1.5;
+  margin: 10px 0 0; padding: 8px 11px; border-radius: var(--r-control); font-size: 13px; line-height: 1.5;
 }
 .av-bezig { border: 1px solid rgba(96, 165, 250, 0.35); background: rgba(96, 165, 250, 0.1); }
 .av-mislukt { border: 1px solid rgba(248, 113, 113, 0.35); background: rgba(248, 113, 113, 0.1); }
 .av-modus {
-  margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  margin-left: 8px; padding: 2px 8px; border-radius: var(--r-tag); font-size: 11px; font-weight: 600;
   vertical-align: middle; color: var(--muted);
-  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.05);
+  border: 1px solid light-dark(#1018282b, rgba(255, 255, 255, 0.16)); background: light-dark(#1018280a, rgba(255, 255, 255, 0.05));
 }
 .sa-ultra { flex-basis: 100%; margin: 0; }
 
 /* ── Veldkaartje: wélk punt duid je nu aan ──────────────────────────────────────────────── */
 .kk { margin: 10px 0; display: grid; gap: 6px; }
 .kk-svg { width: 100%; max-width: 420px; height: auto; touch-action: manipulation; }
-.kk-veld { fill: rgba(74, 222, 128, 0.07); stroke: rgba(255, 255, 255, 0.35); stroke-width: 1; }
-.kk-doelgebied { fill: rgba(96, 165, 250, 0.1); stroke: none; }
-.kk-lijn { stroke: rgba(255, 255, 255, 0.3); stroke-width: 1; }
-.kk-lijn.midden { stroke: rgba(255, 255, 255, 0.55); }
+.kk-veld { fill: light-dark(#00823f12, rgba(74, 222, 128, 0.07)); stroke: light-dark(#161b2278, rgba(255, 255, 255, 0.35)); stroke-width: 1; }
+.kk-doelgebied { fill: light-dark(#2b70c11a, rgba(96, 165, 250, 0.1)); stroke: none; }
+.kk-lijn { stroke: light-dark(#161b226b, rgba(255, 255, 255, 0.3)); stroke-width: 1; }
+.kk-lijn.midden { stroke: light-dark(#161b22ab, rgba(255, 255, 255, 0.55)); }
 .kk-punt-groep { cursor: pointer; }
 .kk-punt { stroke: rgba(0, 0, 0, 0.5); stroke-width: 1; }
-.kk-punt.leeg { fill: rgba(255, 255, 255, 0.22); }
-.kk-punt.gezet { fill: #4ade80; }
-.kk-punt.nu { fill: #f87171; }
+.kk-punt.leeg { fill: light-dark(#161b2257, rgba(255, 255, 255, 0.22)); }
+.kk-punt.gezet { fill: light-dark(#027438, #4ade80); }
+.kk-punt.nu { fill: light-dark(#b5333b, #f87171); }
 /* Het punt dat aan de beurt is klopt zachtjes: op een kaartje van veertien stippen vind je het
    anders niet terug met één oogopslag. */
-.kk-halo { fill: rgba(248, 113, 113, 0.28); animation: kk-klop 1.6s ease-out infinite; }
+.kk-halo { fill: light-dark(#c3414647, rgba(248, 113, 113, 0.28)); animation: kk-klop 1.6s ease-out infinite; }
 @keyframes kk-klop { 0% { r: 6; opacity: 0.9 } 70% { r: 12; opacity: 0 } 100% { r: 6; opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .kk-halo { animation: none; } }
 .kk-tekst { fill: var(--muted); font-size: 9px; }
@@ -590,7 +588,7 @@
 .kk-tekst.midden { text-anchor: middle; }
 .kk-uitleg { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .ov-lijst {
-  margin: 6px 0; padding: 8px 12px 8px 26px; border-radius: 10px; font-size: 12px; line-height: 1.55;
+  margin: 6px 0; padding: 8px 12px 8px 26px; border-radius: var(--r-control); font-size: 12px; line-height: 1.55;
   border: 1px solid rgba(250, 204, 21, 0.3); background: rgba(250, 204, 21, 0.07);
 }
 .ov-lijst li { margin: 3px 0; }
@@ -599,14 +597,14 @@
 .wp-tabel { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
 .wp-tabel th, .wp-tabel td { padding: 6px 6px; text-align: left; vertical-align: middle; }
 .wp-tabel thead th {
-  font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.6; font-weight: 600;
+  font-size: 11px; opacity: 0.6; font-weight: 600;
 }
-.wp-tabel tbody tr { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.wp-tabel tbody tr { border-top: 1px solid light-dark(#10182815, rgba(255, 255, 255, 0.08)); }
 .wp-tabel tbody tr.gezet { background: rgba(74, 222, 128, 0.07); }
 .wp-tabel tbody th { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wp-tabel select {
-  width: 100%; max-width: 220px; padding: 6px 8px; border-radius: 8px; font: inherit; font-size: 13px;
-  color: inherit; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16);
+  width: 100%; max-width: 220px; padding: 6px 8px; border-radius: var(--r-control); font: inherit; font-size: 13px;
+  color: inherit; background: light-dark(#1018280b, rgba(255, 255, 255, 0.06)); border: 1px solid light-dark(#1018282b, rgba(255, 255, 255, 0.16));
 }
 .wp-kant { color: var(--muted); font-weight: 400; }
 
@@ -626,9 +624,9 @@
 .cvb-doos {
   position: relative;
   margin-bottom: 8px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   overflow: hidden;
-  background: #000;
+  background: light-dark(#f3f5f8, #000);
   aspect-ratio: 16 / 9;
 }
 .cvb-beeld { display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -638,7 +636,7 @@
   justify-content: center;
   height: 100%;
   padding: 0 12px;
-  color: var(--dim, #9aa7b4);
+  color: var(--dim, light-dark(#434c56, #9aa7b4));
   font-size: 0.85rem;
   text-align: center;
 }
@@ -647,7 +645,7 @@
   right: 8px;
   bottom: 8px;
   padding: 4px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid light-dark(#1018285e, rgba(255, 255, 255, 0.35));
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.55);
   color: #fff;
@@ -663,7 +661,7 @@
 .kal-luchtfoto {
   margin: 12px 0;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   background: var(--panel);
 }
 .kal-luchtfoto > summary {
@@ -694,7 +692,7 @@
   gap: 6px;
   padding: 14px;
   border: 1px dashed var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-control);
   cursor: pointer;
 }
 .lf-kies span {
@@ -717,7 +715,7 @@
 .lf-doek {
   position: relative;
   line-height: 0;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   overflow: hidden;
   border: 1px solid var(--line);
 }
@@ -742,13 +740,13 @@
 /* De vier veldhoeken: genummerd, want de volgorde bepaalt welke hoek het is. */
 .lf-merk.hoek {
   background: var(--accent);
-  color: #06121f;
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.45);
+  color: var(--knop-txt);
+  box-shadow: 0 0 0 2px light-dark(#10182825, rgba(0, 0, 0, 0.45));
 }
 .lf-merk.anker {
   background: #ef476f;
   color: #fff;
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 2px light-dark(#10182825, rgba(0, 0, 0, 0.45));
 }
 
 .lf-lijst {
@@ -767,7 +765,7 @@
   flex: 1 1 auto;
   min-width: 0;
   padding: 6px 8px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: transparent;
   color: var(--txt);
@@ -785,11 +783,11 @@
   border: 1px solid var(--line);
   background: transparent;
   color: var(--dim);
-  border-radius: 8px;
+  border-radius: var(--r-control);
   padding: 4px 8px;
   cursor: pointer;
 }
-.lf-weg:hover { color: #ff9db4; border-color: rgba(239, 71, 111, 0.6); }
+.lf-weg:hover { color: light-dark(#9e475f, #ff9db4); border-color: rgba(239, 71, 111, 0.6); }
 .lf-acties {
   display: flex;
   gap: 8px;
@@ -806,17 +804,15 @@
   margin: 10px 0;
 }
 .kal-ankers-lbl {
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--dim);
 }
 .kal-anker {
   display: inline-grid;
   gap: 1px;
   padding: 6px 10px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   border: 1px solid var(--line);
   background: transparent;
   color: var(--txt);

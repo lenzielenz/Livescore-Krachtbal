@@ -1,0 +1,23 @@
+.cw-van { display: flex !important; flex-wrap: wrap; align-items: center; gap: 5px; }
+.cw-beslis { border-color: light-dark(#de8f09, #f6a534); box-shadow: 0 0 0 1px #f6a53466; }
+.cw-reden { margin: 0; padding: 10px 12px; border-radius: var(--r-card); background: var(--panel-2); font-size: 0.94rem; overflow-wrap: anywhere; }
+.cw-stappen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 2px 0; padding: 0; list-style: none; }
+.cw-stappen li { position: relative; display: grid; justify-items: center; gap: 5px; color: var(--dim-strong); font-size: 0.76rem; font-weight: 700; text-align: center; }
+.cw-stappen li + li::before { content: ''; position: absolute; top: 13px; right: calc(50% + 17px); left: calc(-50% + 17px); height: 3px; border-radius: 3px; background: var(--line); }
+.cw-stappen i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--panel-2); color: var(--dim-strong); font-size: 0.82rem; font-style: normal; font-weight: 800; }
+.cw-stappen .klaar i { background: #2fd18b; color: #04150d; }
+.cw-stappen .klaar + li::before { background: #2fd18b; }
+.cw-stappen .nu { color: var(--txt); }
+.cw-stappen .nu i { background: var(--accent); color: var(--knop-txt); }
+.cw-brief { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
+.cw-brief > svg { color: var(--accent); }
+.cw-brief > span:first-of-type { flex: 1 1 190px; color: var(--dim-strong); font-size: 0.9rem; font-weight: 600; }
+.cw-brief b { display: block; color: var(--txt); font-size: 1rem; }
+.cw-brief.nu { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
+.cw-form { display: grid; gap: 12px; }
+.cw-hoe { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.cw-hoe button { display: grid; justify-items: center; gap: 5px; padding: 16px 10px; border: 2px solid var(--line); border-radius: var(--r-control); background: var(--panel-2); color: var(--txt); font: inherit; text-align: center; cursor: pointer; }
+.cw-hoe button[aria-pressed='true'] { border-color: light-dark(#1db576, #2fd18b); background: #2fd18b1f; }
+.cw-hoe small { color: var(--dim-strong); font-size: 0.8rem; font-weight: 600; }
+.cw-akkoord { cursor: pointer; }
+.pb .cw-akkoord input { flex: 0 0 26px; width: 26px; height: 26px; accent-color: light-dark(#0b7e50, #2fd18b); }

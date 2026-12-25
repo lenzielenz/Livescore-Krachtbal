@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 
 import type { FunctieDef } from '@/lib/function-grants'
+import Ic from '@/components/Ic'
 
 export type Grant = {
   id: number
@@ -114,7 +115,7 @@ function AddGrantForm({
           {saving ? 'Bezig…' : '+ Toekennen'}
         </button>
       </div>
-      {err && <p className="acc-msg" style={{ color: '#ff9b9b' }}>{err}</p>}
+      {err && <p className="acc-msg" style={{ color: 'var(--fout)' }}>{err}</p>}
     </div>
   )
 }
@@ -139,7 +140,7 @@ function GrantRow({ grant, onRemoved }: { grant: Grant; onRemoved: (id: number) 
       </span>
       <div className="led-controls">
         <button type="button" className="acc-chip danger-on" disabled={busy} onClick={() => void remove()}>
-          {busy ? 'Bezig…' : '✕ Intrekken'}
+          <Ic>{busy ? 'Bezig…' : '✕ Intrekken'}</Ic>
         </button>
       </div>
     </div>

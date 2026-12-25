@@ -1,0 +1,33 @@
+/* Opleiding, brevet en evaluatie van scheidsrechters (components/SrDossier.tsx, /beheer/opleiding, portaal). */
+.sd-weg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sd-weg li { display: grid; justify-items: center; gap: 4px; padding: 10px 2px; border-radius: var(--r-card); background: var(--panel-2); color: var(--dim-strong); font-size: 0.78rem; font-weight: 700; line-height: 1.15; text-align: center; }
+.sd-weg li > span { font-size: 1.25rem; filter: grayscale(1); opacity: 0.55; }
+.sd-weg li.klaar { background: #1f9d5b2b; color: light-dark(#037243, #4fdc93); }
+.sd-weg li.klaar > span, .sd-weg li.nu > span { filter: none; opacity: 1; }
+.sd-weg li.nu { background: color-mix(in srgb, var(--accent) 20%, var(--panel-2)); box-shadow: inset 0 0 0 2px var(--accent); color: var(--txt); }
+.sd-eval { display: grid; gap: 8px; padding: 12px 14px; border-radius: var(--r-card); background: var(--panel-2); }
+.sd-eval header { display: flex; align-items: center; gap: 10px; }
+.sd-eval header .wie { flex: 1; min-width: 0; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.sd-eval header small { display: block; color: var(--dim-strong); font-size: 0.82rem; font-weight: 600; }
+.sd-eval p { margin: 0; font-size: 0.95rem; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-wrap; }
+.sd-cijfer { display: grid; flex: 0 0 auto; place-items: center; width: 48px; height: 48px; border-radius: var(--r-card); background: #f6c54433; color: light-dark(#7c6000, #ffd86b); font-size: 1.2rem; font-weight: 800; }
+.sd-scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(52px, 1fr)); gap: 6px; font-size: 0.8rem; font-weight: 700; }
+.sd-scores span { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 4px; border-radius: var(--r-control); background: color-mix(in srgb, var(--txt) 7%, transparent); }
+.sd-crit { display: grid; gap: 8px; }
+.sd-crit > div { display: flex; align-items: center; gap: 10px; }
+.sd-crit > div > b { flex: 1; min-width: 0; font-size: 0.95rem; }
+.sd-punten { display: flex; gap: 5px; }
+.sd-punten button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel-2); color: var(--dim-strong); font: inherit; font-weight: 800; cursor: pointer; }
+.sd-punten button.aan { border-color: transparent; background: #f6c544; color: #2a1e00; }
+.sd-oordeel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sd-oordeel button { min-height: 56px; border: 2px solid var(--line); border-radius: var(--r-control); background: var(--panel-2); color: var(--txt); font: inherit; font-weight: 800; cursor: pointer; }
+.sd-oordeel button[aria-pressed='true'].ja { border-color: light-dark(#1db576, #2fd18b); background: #1f9d5b40; }
+.sd-oordeel button[aria-pressed='true'].nee { border-color: #ff5b50; background: #ff4d4230; }
+.sd-snel { display: flex; flex: 0 0 auto; gap: 6px; }
+.sd-snel button { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line); border-radius: var(--r-card); background: transparent; color: var(--txt); cursor: pointer; }
+.sd-snel button.ja { border-color: transparent; background: #2fd18b; color: #04150d; }
+.sd-snel button.nee { border-color: #ff5b5080; color: light-dark(#aa413e, #ff8d85); }
+.sd-kandidaat { display: flex; align-items: stretch; gap: 8px; }
+.sd-kandidaat > .vk-rij { flex: 1; min-width: 0; }
+.sd-schakel { cursor: pointer; }
+.sd-schakel input { width: 26px; height: 26px; accent-color: light-dark(#0b7e50, #2fd18b); }

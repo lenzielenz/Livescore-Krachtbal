@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Ic from '@/components/Ic'
 
 // Claimen/vrijgeven van een wedstrijd als verantwoordelijke voor je clubkant, met een beleefde
 // overname-aanvraag wanneer een collega de wedstrijd al claimde:
@@ -44,11 +45,11 @@ export function ClaimButton({
     return (
       <span className="club-claimed">
         <button type="button" className="club-claim mine" disabled={busy} onClick={() => act('release')}>
-          ✓ Jij — vrijgeven
+          <Ic>✓</Ic> Jij — vrijgeven
         </button>
         {takeoverName && (
           <span className="club-takeover-ask">
-            🙋 {takeoverName} wil overnemen
+            <Ic>🙋</Ic> {takeoverName} wil overnemen
             <button type="button" className="club-claim-take ok" disabled={busy} onClick={() => act('approve')}>
               Toestaan
             </button>
@@ -65,17 +66,17 @@ export function ClaimButton({
   if (coachName) {
     return (
       <span className="club-claimed">
-        👤 {coachName}
+        <Ic>👤</Ic> {coachName}
         {takeoverMine ? (
           <span className="club-takeover-pending">
-            ⏳ Aanvraag verstuurd
+            <Ic>⏳</Ic> Aanvraag verstuurd
             <button type="button" className="club-claim-take" disabled={busy} onClick={() => act('cancel')}>
               intrekken
             </button>
           </span>
         ) : (
           <button type="button" className="club-claim-take" disabled={busy} onClick={() => act('request')}>
-            🙋 Vraag over te nemen
+            <Ic>🙋</Ic> Vraag over te nemen
           </button>
         )}
       </span>
@@ -85,7 +86,7 @@ export function ClaimButton({
   // Nog vrij.
   return (
     <button type="button" className="club-claim" disabled={busy} onClick={() => act('claim')}>
-      ✋ Ik neem deze
+      <Ic>✋</Ic> Ik neem deze
     </button>
   )
 }

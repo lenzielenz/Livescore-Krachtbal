@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { QrCode } from '@/components/QrCode'
 import { useCast } from '@/components/use-cast'
 import { CAST_APP_ID } from '@/lib/cast'
@@ -76,7 +77,7 @@ export function CastHub({ matches, initialVeldId }: { matches: CastMatch[]; init
         {/* ── Veldscherm ── */}
         <section className="cast-card">
           <div className="cast-card-head">
-            <span className="cast-card-icon">🏟️</span>
+            <span className="cast-card-icon"><Ic>🏟️</Ic></span>
             <h2 className="cast-card-title">Veldscherm</h2>
           </div>
           <p className="cast-card-sub">Het volledige scorebord van één wedstrijd op de tv aan het veld.</p>
@@ -126,7 +127,7 @@ export function CastHub({ matches, initialVeldId }: { matches: CastMatch[]; init
                 </>
               ) : (
                 <button type="button" className="cast-btn ghost cast-btn-sm" onClick={() => castTo('veld', '/veld/scherm')}>
-                  📺 Of: cast via Chromecast
+                  <Ic>📺</Ic> Of: cast via Chromecast
                 </button>
               )}
             </div>
@@ -136,13 +137,13 @@ export function CastHub({ matches, initialVeldId }: { matches: CastMatch[]; init
         {/* ── Kantinescherm ── */}
         <section className="cast-card">
           <div className="cast-card-head">
-            <span className="cast-card-icon">🍻</span>
+            <span className="cast-card-icon"><Ic>🍻</Ic></span>
             <h2 className="cast-card-title">Kantinescherm</h2>
           </div>
           <p className="cast-card-sub">Alle gekozen wedstrijden naast elkaar.</p>
 
           <Link href="/kantine" className="cast-btn ghost cast-kantine-pick">
-            Kies wedstrijden →
+            Kies wedstrijden
           </Link>
 
           <ScreenLink label="Kantinescherm-URL (open dit op de tv)" url={kantineUrl} />
@@ -158,7 +159,7 @@ export function CastHub({ matches, initialVeldId }: { matches: CastMatch[]; init
                 </>
               ) : (
                 <button type="button" className="cast-btn ghost cast-btn-sm" onClick={() => castTo('kantine', '/kantine/scherm')}>
-                  📺 Of: cast via Chromecast
+                  <Ic>📺</Ic> Of: cast via Chromecast
                 </button>
               )}
             </div>
@@ -190,12 +191,12 @@ function ScreenLink({ label, url }: { label: string; url: string }) {
       <div className="cast-url-row">
         <code className="cast-url">{url}</code>
         <button type="button" className="cast-btn cast-btn-sm" onClick={copy}>
-          {copied ? '✓ Gekopieerd' : 'Kopieer'}
+          <Ic>{copied ? '✓ Gekopieerd' : 'Kopieer'}</Ic>
         </button>
       </div>
       <div className="cast-link-actions">
         <a className="cast-btn ghost cast-btn-sm" href={url} target="_blank" rel="noreferrer">
-          Openen ↗
+          Openen <Ic>↗</Ic>
         </a>
         <button type="button" className="cast-btn ghost cast-btn-sm" onClick={() => setShowQr((v) => !v)}>
           {showQr ? 'Verberg QR' : 'Toon QR'}

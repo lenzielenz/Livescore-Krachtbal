@@ -25,7 +25,7 @@ export default async function AnalyseSpelersPage() {
         <SiteHeader active="analyse" />
         <div className="site">
           <h1 className="page-title"><span className="brand">Analyse</span></h1>
-          <p className="empty">Geen toegang tot de analyse. <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link></p>
+          <p className="empty">Geen toegang tot de analyse. <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link></p>
         </div>
       </>
     )

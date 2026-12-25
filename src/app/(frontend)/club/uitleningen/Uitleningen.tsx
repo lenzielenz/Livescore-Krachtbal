@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 
 export type UitleningRij = {
@@ -95,7 +96,7 @@ export function Uitleningen({
         <div style={{ marginBottom: 16 }}>
           {!nieuw ? (
             <button type="button" className="ft-btn ft-primair" onClick={() => setNieuw(true)}>
-              ➕ Een jeugdspeler uitlenen
+              <Ic>➕</Ic> Een jeugdspeler uitlenen
             </button>
           ) : (
             <section className="wb-card">
@@ -144,7 +145,7 @@ export function Uitleningen({
                   disabled={bezig || !spelerId || !ploegId || adres.trim().length < 5 || naam.trim().length < 2}
                   onClick={() => void opstellen()}
                 >
-                  {bezig ? 'Bezig…' : '✍️ Ondertekenen en versturen'}
+                  <Ic>{bezig ? 'Bezig…' : '✍️ Ondertekenen en versturen'}</Ic>
                 </button>
                 <button type="button" className="ft-btn" onClick={() => setNieuw(false)} disabled={bezig}>
                   Annuleren
@@ -203,7 +204,7 @@ function Kaart({
       {r.toelichting && <p className="od-dim">Toelichting: {r.toelichting}</p>}
       <p className="od-dim">
         <a href={`/api/uitlening/${r.id}/pdf`} target="_blank" rel="noreferrer">
-          📄 Overeenkomst (PDF)
+          <Ic>📄</Ic> Overeenkomst (PDF)
         </a>
       </p>
       {magTekenen && (
@@ -215,7 +216,7 @@ function Kaart({
             disabled={bezig || naam.trim().length < 2}
             onClick={() => void post({ actie: 'tekenen', id: r.id, naam }, 'Getekend. De overeenkomst ligt nu bij de federatie.')}
           >
-            ✍️ Ondertekenen namens {r.naarClub}
+            <Ic>✍️</Ic> Ondertekenen namens {r.naarClub}
           </button>
         </>
       )}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { QrCode } from '@/components/QrCode'
 import { MAX_VELDEN, MIN_VELDEN, type FieldScreenTheme } from '@/lib/field-screens'
 import type { FieldScreenRow } from '@/lib/field-screens-data'
@@ -193,13 +194,13 @@ function VeldCard({
   return (
     <div className="vb-card">
       <div className="vb-card-head">
-        <span className="vb-card-icon">{demo ? '🧪' : '🏟️'}</span>
+        <span className="vb-card-icon"><Ic>{demo ? '🧪' : '🏟️'}</Ic></span>
         <h2 className="vb-card-title">{screen.naam}</h2>
         {demo && <span className="vb-demo-badge">Demo</span>}
       </div>
       <p className="vb-card-status">
         {paired ? (
-          <>⚡ {demo ? 'Fictieve wedstrijd — altijd live' : 'Nu gekoppeld aan een lopende wedstrijd'}</>
+          <><Ic>⚡</Ic> {demo ? 'Fictieve wedstrijd — altijd live' : 'Nu gekoppeld aan een lopende wedstrijd'}</>
         ) : (
           // De koppelcode tonen we enkel aan de staf. Voor iedereen anders blijft ze op de tv zelf
           // staan: wie ze kan aflezen staat bij dat veld, en dat is precies de grendel op koppelen.
@@ -207,12 +208,12 @@ function VeldCard({
         )}
       </p>
       {paired && !demo && screen.queuedMatchId != null && (
-        <p className="vb-card-queue">📋 Er staat al een volgende wedstrijd klaar in de wachtrij.</p>
+        <p className="vb-card-queue"><Ic>📋</Ic> Er staat al een volgende wedstrijd klaar in de wachtrij.</p>
       )}
       {paired && !demo && beheer && (
         <div className="vb-unpair">
           <button type="button" className="vb-btn danger vb-btn-sm" disabled={unpairing} onClick={() => void ontkoppel()}>
-            {unpairing ? 'Bezig…' : '✕ Ontkoppelen'}
+            <Ic>{unpairing ? 'Bezig…' : '✕ Ontkoppelen'}</Ic>
           </button>
           {unpairError && <p className="vb-error">{unpairError}</p>}
         </div>
@@ -227,7 +228,7 @@ function VeldCard({
             disabled={themeSaving}
             onClick={() => void chooseTheme('dark')}
           >
-            🌙 Donker
+            <Ic>🌙</Ic> Donker
           </button>
           <button
             type="button"
@@ -235,7 +236,7 @@ function VeldCard({
             disabled={themeSaving}
             onClick={() => void chooseTheme('light')}
           >
-            ☀️ Licht
+            <Ic>☀️</Ic> Licht
           </button>
         </div>
       </div>
@@ -243,11 +244,11 @@ function VeldCard({
       <div className="vb-url-row">
         <code className="vb-url">{url}</code>
         <button type="button" className="vb-btn vb-btn-sm" onClick={() => void copy()}>
-          {copied ? '✓ Gekopieerd' : 'Kopieer'}
+          <Ic>{copied ? '✓ Gekopieerd' : 'Kopieer'}</Ic>
         </button>
       </div>
       <div className="vb-link-actions">
-        <a className="vb-btn ghost vb-btn-sm" href={url} target="_blank" rel="noreferrer">Openen ↗</a>
+        <a className="vb-btn ghost vb-btn-sm" href={url} target="_blank" rel="noreferrer">Openen <Ic>↗</Ic></a>
         <button type="button" className="vb-btn ghost vb-btn-sm" onClick={() => setShowQr((v) => !v)}>
           {showQr ? 'Verberg QR' : 'Toon QR'}
         </button>

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { TeamLogo } from '@/components/TeamLogo'
 import { BEKERS } from '@/lib/beker'
@@ -68,7 +69,7 @@ export default async function BekerBoomPagina({ params }: { params: Promise<{ co
             ← <span className="trn-basis-naam">Tornooien</span>
           </Link>
           <span className="trn-home">
-            <span className="brand">🏆 {data.naam}</span> · Beker van België {data.seizoen.replace('-', '–')}
+            <span className="brand"><Ic>🏆</Ic> {data.naam}</span> · Beker van België {data.seizoen.replace('-', '–')}
           </span>
         </header>
 
@@ -83,7 +84,7 @@ export default async function BekerBoomPagina({ params }: { params: Promise<{ co
 
         {boom.kampioen && (
           <div className="trn-champion">
-            🏆 Bekerwinnaar: <Logo naam={boom.kampioen.naam} logos={logos} size="sm" />
+            <Ic>🏆</Ic> Bekerwinnaar: <Logo naam={boom.kampioen.naam} logos={logos} size="sm" />
             <strong>{boom.kampioen.naam}</strong>
           </div>
         )}
@@ -201,7 +202,7 @@ function VakKaart({ v, logos }: { v: VakUit; logos: Record<string, ClubLogoMeta>
         <span className="trn-match-label">{v.status === 'vrij' ? 'Vrij' : wanneer(v) ?? ''}</span>
         <span className={`trn-match-badge ${cls}`}>{badge}</span>
       </div>
-      {v.terrein && v.status !== 'vrij' && <div className="trn-match-plan">📍 {v.terrein}</div>}
+      {v.terrein && v.status !== 'vrij' && <div className="trn-match-plan"><Ic>📍</Ic> {v.terrein}</div>}
       {v.status === 'vrij' ? (
         <Rij kant={v.thuis || v.kandidaten.thuis.length ? 'thuis' : 'uit'} />
       ) : (

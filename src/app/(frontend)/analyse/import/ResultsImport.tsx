@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 type Report = {
   ok?: boolean
@@ -66,10 +67,10 @@ export function ResultsImport() {
 
       <div className="imp-actions">
         <button type="button" className="sk-btn" disabled={busy || !text.trim()} onClick={() => run(false)}>
-          {busy ? 'Bezig…' : '👁 Voorbeeld (niets opslaan)'}
+          <Ic>{busy ? 'Bezig…' : '👁 Voorbeeld (niets opslaan)'}</Ic>
         </button>
         <button type="button" className="sk-btn primary" disabled={busy || !text.trim()} onClick={() => run(true)}>
-          {busy ? 'Bezig…' : '⬆ Importeren'}
+          <Ic>{busy ? 'Bezig…' : '⬆ Importeren'}</Ic>
         </button>
       </div>
 
@@ -86,13 +87,13 @@ export function ResultsImport() {
               <div className="rep-card"><span className="rep-num">{report.commit ? (report.committed ?? 0) : '—'}</span><span className="rep-lbl">Opgeslagen</span></div>
             </div>
             <p className="imp-note">
-              {report.commit
+              <Ic>{report.commit
                 ? `✓ ${report.committed} wedstrijden weggeschreven.`
-                : 'Voorbeeld — er is nog niets opgeslagen. Controleer hieronder en klik "Importeren".'}
+                : 'Voorbeeld — er is nog niets opgeslagen. Controleer hieronder en klik "Importeren".'}</Ic>
             </p>
             {report.unmatchedCount ? (
               <details className="imp-det">
-                <summary>⚠ {report.unmatchedCount} ploegen niet gevonden (overgeslagen)</summary>
+                <summary><Ic>⚠</Ic> {report.unmatchedCount} ploegen niet gevonden (overgeslagen)</summary>
                 <p>{(report.unmatchedTeams ?? []).join(' · ')}</p>
                 <p className="imp-hint">Deze ploegen bestaan (nog) niet in de juiste reeks. Zet eerst de reeksindeling klaar.</p>
               </details>

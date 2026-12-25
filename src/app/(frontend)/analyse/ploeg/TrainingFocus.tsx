@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import type { FocusItem } from '@/lib/training-focus'
+import Ic from '@/components/Ic'
 
 // Trainingsfocus: de gemeten werkpunten als concrete trainingssuggesties, met een brug naar het
 // trainingsluik. Pure render.
@@ -18,7 +19,7 @@ export function TrainingFocus({ items }: { items: FocusItem[] }) {
   return (
     <section className="tfoc">
       <h2 className="an-sub">
-        🏋️ Trainingsfocus <span className="an-chart-hint">werkpunten → op het veld</span>
+        <Ic>🏋️</Ic> Trainingsfocus <span className="an-chart-hint">werkpunten → op het veld</span>
       </h2>
       <div className="tfoc-grid">
         {items.map((it, i) => (
@@ -32,7 +33,7 @@ export function TrainingFocus({ items }: { items: FocusItem[] }) {
           </div>
         ))}
       </div>
-      <Link href="/beheer/training" className="tfoc-cta">🎯 Zet om in trainingsdoelen →</Link>
+      <Link href="/beheer/training" className="tfoc-cta"><Ic>🎯</Ic> Zet om in trainingsdoelen</Link>
     </section>
   )
 }

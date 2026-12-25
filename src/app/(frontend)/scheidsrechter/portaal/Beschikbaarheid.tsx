@@ -3,6 +3,7 @@
 import { Bike, Bus, Car, Check, CopyCheck, MessageSquareText, Users, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { formatDateBE } from '@/lib/datetime'
 import type { Vervoer } from '@/lib/scheidsrechter-planning'
@@ -188,7 +189,7 @@ export function Beschikbaarheid({ officialId, weekends, aantal, mijn, begin, opm
           Open ({weekends.length - klaar})
         </button>
         <span className={`bk-status ${status}`} role="status">
-          {status === 'bezig' ? 'Bewaren…' : status === 'bewaard' ? '✓ Bewaard' : ''}
+          <Ic>{status === 'bezig' ? 'Bewaren…' : status === 'bewaard' ? '✓ Bewaard' : ''}</Ic>
           {status === 'fout' && (
             <button type="button" onClick={() => { setStatus('bezig'); void verstuur() }}>
               Niet bewaard, probeer opnieuw
@@ -197,7 +198,7 @@ export function Beschikbaarheid({ officialId, weekends, aantal, mijn, begin, opm
         </span>
       </div>
 
-      {zichtbaar.length === 0 && <p className="bk-leeg">✓ Alles ingevuld</p>}
+      {zichtbaar.length === 0 && <p className="bk-leeg"><Ic>✓</Ic> Alles ingevuld</p>}
 
       <div className="bk-lijst">
         {zichtbaar.map((w) => {

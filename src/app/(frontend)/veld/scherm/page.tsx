@@ -79,7 +79,7 @@ export default async function VeldSchermPage() {
             fontWeight: 700,
           }}
         >
-          Open de bediening →
+          Open de bediening
         </Link>
       </div>
       <VeldSchermSync currentId={null} />

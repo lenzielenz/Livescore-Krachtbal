@@ -15,53 +15,35 @@
   --club-red-deep: #a8161d;
 
   /* Grijze basis i.p.v. het blauwzwart: een koel, neutraal antraciet. */
-  --bg: #121316;
-  --bg-2: #181a1e;
-  --panel: #202227;
-  --panel-2: #2a2d34;
-  --line: #3a3e46;
-  --txt: #f6f7f9;
-  --dim: #a7aab1;
-  --dim-strong: #d5d8dd;
+  --bg: light-dark(#f0f0f1, #121316);
+  --bg-2: light-dark(#e7e8ea, #181a1e);
+  --panel: light-dark(#ffffff, #202227);
+  --panel-2: light-dark(#f4f4f5, #2a2d34);
+  --line: light-dark(#d8dadd, #3a3e46);
+  --txt: light-dark(#1a1b1e, #f6f7f9);
+  --dim: light-dark(#5b5e66, #a7aab1);
+  --dim-strong: light-dark(#3e4148, #d5d8dd);
 
   /* Rood als hoofdaccent; de 'team'-accenten schuiven naar grijs zodat de
      volledige zone consequent rood-grijs leest. */
-  --accent: var(--club-red);
+  --accent: light-dark(#b5141c, var(--club-red));
   --accent-2: var(--club-red-deep);
-  --home: #9aa0a8;
-  --away: #c4c8ce;
+  --home: light-dark(#5d636c, #9aa0a8);
+  --away: light-dark(#7b8089, #c4c8ce);
   --pop: #ef3340; /* live & flair: helder clubrood */
   --pop-2: #7e1c22;
 
   /* Staal-grijs — de drager van het ontwerp (we zijn rood én grijs). Een
      licht-naar-donker geborsteld staal voor premium kaders zoals het logo. */
-  --steel: #cbd0d6;
-  --steel-2: #9197a0;
-  --steel-deep: #5b616b;
-  --grad-steel: linear-gradient(150deg, #f3f5f7 0%, #cbd0d6 36%, #9197a0 68%, #5b616b 100%);
+  --steel: light-dark(#5b616b, #cbd0d6);
+  --steel-2: light-dark(#4e535c, #9197a0);
+  --steel-deep: light-dark(#5e646e, #5b616b);
+  --grad-steel: linear-gradient(150deg, var(--txt) 0%, light-dark(#32363a, #cbd0d6) 36%, light-dark(#4e535c, #9197a0) 68%, light-dark(#5e646e, #5b616b) 100%);
 
-  /* Verlopen opnieuw in rood/grijs (anders bleven de blauwe stops zichtbaar in
-     het merk, de knoppen en de markers). */
-  --grad-accent: linear-gradient(135deg, #ff6168 0%, var(--accent) 45%, var(--accent-2) 100%);
-  --grad-pop: linear-gradient(135deg, var(--pop) 0%, var(--club-red-deep) 100%);
-  --grad-cool: linear-gradient(135deg, #b2b7bf 0%, #7c828b 100%);
-  --panel-grad: linear-gradient(155deg, color-mix(in srgb, var(--panel-2) 78%, var(--panel)), var(--panel) 92%);
+  /* Op het clubrood hoort witte tekst (de gewone knop is lichtblauw met donkere tekst). */
+  --knop-txt: #fff;
 
-  /* Schaduw/gloed in de nieuwe accentkleuren. */
-  --card-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --glow-accent: 0 18px 46px -10px color-mix(in srgb, var(--accent) 42%, transparent);
-  --glow-pop: 0 18px 46px -10px color-mix(in srgb, var(--pop) 42%, transparent);
-  --glow-home: 0 18px 46px -10px color-mix(in srgb, var(--home) 42%, transparent);
-  --glow-away: 0 18px 46px -10px color-mix(in srgb, var(--away) 42%, transparent);
-
-  /* Eigen achtergrond: dekt de blauwe aurora van de body af binnen de
-     analyse-zone. Bewust grijzer uitgebalanceerd — een ingetogen rode gloed
-     bovenaan, met koel staallicht uit de hoeken zodat het grijs ademt. */
+  /* Eigen, iets grijzere achtergrond. */
   min-height: 100vh;
-  background-color: #0e0f12;
-  background-image:
-    radial-gradient(1100px 620px at 50% -10%, color-mix(in srgb, var(--club-red) 13%, transparent), transparent 60%),
-    radial-gradient(820px 560px at 5% -2%, color-mix(in srgb, var(--steel) 9%, transparent), transparent 58%),
-    radial-gradient(760px 600px at 96% 100%, color-mix(in srgb, var(--steel-2) 10%, transparent), transparent 60%),
-    linear-gradient(180deg, #17181c 0%, #0e0f12 100%);
+  background-color: light-dark(#f0f0f1, #0e0f12);
 }

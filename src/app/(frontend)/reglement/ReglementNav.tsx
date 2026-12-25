@@ -24,12 +24,12 @@ export function ReglementNav({ toc }: { toc: TocEntry[] }) {
       <ul style={{ listStyle: 'none', padding: 0, margin: 0, maxHeight: '70vh', overflowY: 'auto' }}>
         {filtered.map((t) => (
           <li key={t.id} style={{ paddingLeft: (t.depth - 1) * 10 }}>
-            <a href={`#${t.id}`} style={{ display: 'block', padding: '3px 0', fontSize: 13, color: '#374151', textDecoration: 'none' }}>
+            <a href={`#${t.id}`} style={{ display: 'block', padding: '3px 0', fontSize: 13, color: 'var(--dim-strong)', textDecoration: 'none' }}>
               {t.text}
             </a>
           </li>
         ))}
-        {filtered.length === 0 && <li style={{ color: '#888', fontSize: 13 }}>Geen resultaten.</li>}
+        {filtered.length === 0 && <li style={{ color: 'var(--dim)', fontSize: 13 }}>Geen resultaten.</li>}
       </ul>
     </nav>
   )

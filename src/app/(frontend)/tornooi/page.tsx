@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel, magTornooiAantekenen } from '@/lib/access'
 import { TOURNAMENT_CATEGORY_OPTIONS } from '@/lib/categories'
@@ -58,7 +59,7 @@ export default async function TornooiHub() {
       <SiteHeader active="tornooi" />
       <div className="trn-page">
       <div className="trn-hub-head">
-        <h1 className="trn-hub-title">🏆 Tornooien</h1>
+        <h1 className="trn-hub-title"><Ic>🏆</Ic> Tornooien</h1>
         <p className="trn-hub-intro">
           Open een tornooi en je ziet de categorieën (senioren, U12, U14 …) met hun volledige
           schema — van de eerste ronde tot de finale, live te volgen.
@@ -69,7 +70,7 @@ export default async function TornooiHub() {
           {/* Voor wie straks achter de tafel zit: stappenplan, oefenversie en een handleiding om
               af te drukken. */}
           {magAantekenen && (
-            <Link href={UITLEG_PAD} className="trn-btn">📖 Hoe teken ik een wedstrijd aan?</Link>
+            <Link href={UITLEG_PAD} className="trn-btn"><Ic>📖</Ic> Hoe teken ik een wedstrijd aan?</Link>
           )}
           {canCreate && (
             <Link href="/tornooi/nieuw" className="trn-btn primary">+ Nieuw tornooi / categorie</Link>
@@ -86,7 +87,7 @@ export default async function TornooiHub() {
                 const cls = b.live > 0 ? 'live' : b.kampioen ? 'finished' : 'pending'
                 return (
                   <Link key={b.code} href={`/tornooi/beker/${b.code}`} className={`trn-hub-card groep ${cls}`}>
-                    <span className="trn-hub-name">🏆 {b.naam}</span>
+                    <span className="trn-hub-name"><Ic>🏆</Ic> {b.naam}</span>
                     <span className="trn-hub-meta">
                       {b.kampioen
                         ? `Winnaar: ${b.kampioen}`
@@ -117,7 +118,7 @@ export default async function TornooiHub() {
                 const cats = [...new Set(reeksen.map((t) => catLabel(t.category)))]
                 return (
                   <Link key={groep} href={`/tornooi/groep/${encodeURIComponent(groep)}`} className={`trn-hub-card groep ${b.cls}`}>
-                    <span className="trn-hub-name">🏆 {groep}</span>
+                    <span className="trn-hub-name"><Ic>🏆</Ic> {groep}</span>
                     <span className="trn-hub-meta">
                       {reeksen.length} {reeksen.length === 1 ? 'categorie' : 'categorieën'} · {cats.join(', ')}
                     </span>

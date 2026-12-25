@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -79,7 +80,7 @@ export default async function ReglementBeheerPage() {
     <>
       <SiteHeader active="federatie" />
       <div className="site site-breed">
-        <h1 className="page-title">📖 Reglement &amp; regels</h1>
+        <h1 className="page-title"><Ic>📖</Ic> Reglement &amp; regels</h1>
         <p className="acc-page-intro">
           Wat in het reglement staat, geldt. Zet hier de nieuwe versie, de verslagen met wijzigingen, en de regels die het
           platform zelf toepast — elk met zijn bron. Zo weet het systeem bv. wanneer iemand vastgespeeld is, en maakt het zelf de

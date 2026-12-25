@@ -5,8 +5,7 @@
   border: 1px solid color-mix(in srgb, #ffd166 30%, var(--line));
   border-radius: 14px;
   background:
-    radial-gradient(120% 150% at 0% 0%, color-mix(in srgb, #ffd166 10%, transparent), transparent 60%),
-    var(--panel, rgba(255, 255, 255, 0.03));
+    var(--panel, light-dark(#10182806, rgba(255, 255, 255, 0.03)));
 }
 .tstrip-h { margin: 0 0 8px; font-size: 0.98rem; font-weight: 800; color: var(--txt); }
 .tstrip-tour { margin-top: 8px; }

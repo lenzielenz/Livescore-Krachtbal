@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 // Het terrein waarop deze wedstrijd gespeeld is, in échte meters. Niet elk veld is exact
 // reglementair uitgezet (jeugdvelden, krappe zalen), en zodra de maten hier ingevuld staan
@@ -63,7 +64,7 @@ export function Terreinmaten({ matchId, initieel }: { matchId: number; initieel:
   return (
     <details className="an-fold tm" id="terreinmaten">
       <summary>
-        📐 Terreinmaten{' '}
+        <Ic>📐</Ic> Terreinmaten{' '}
         <span className="tm-sum">
           {opgemeten
             ? `opgemeten: ${maten.veldBreedte ?? REGLEMENTAIR.breedte} × ${maten.veldSpeelveld ?? REGLEMENTAIR.speelveld} m`

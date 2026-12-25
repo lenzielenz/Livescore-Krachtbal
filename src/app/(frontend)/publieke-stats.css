@@ -28,9 +28,9 @@
   height: 64px;
   display: grid;
   place-items: center;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: var(--accent, #06d6a0);
-  color: #0a0e14;
+  color: var(--knop-txt);
   font-size: 1.8rem;
   font-weight: 800;
 }
@@ -42,7 +42,7 @@
    Blijft binnen dezelfde breedte als de kaarten eronder (.an-card) i.p.v. edge-to-edge. */
 .ps-hero-branded {
   padding: 0.85rem 1rem;
-  border-radius: 16px;
+  border-radius: var(--r-card);
   background: linear-gradient(120deg, color-mix(in srgb, var(--hc) 16%, transparent), color-mix(in srgb, var(--hc2) 8%, transparent) 70%);
   border: 1px solid color-mix(in srgb, var(--hc) 25%, transparent);
 }
@@ -57,19 +57,19 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
-  color: var(--dim, #9aa7b4);
+  color: var(--dim, light-dark(#434c56, #9aa7b4));
   font-size: 0.95rem;
 }
 .ps-meta a {
-  color: var(--accent, #06d6a0);
+  color: var(--accent, light-dark(#0d7154, #06d6a0));
   text-decoration: none;
 }
 .ps-meta a:hover {
   text-decoration: underline;
 }
 .ps-tag {
-  background: rgba(255, 255, 255, 0.07);
-  border-radius: 999px;
+  background: light-dark(#1018280d, rgba(255, 255, 255, 0.07));
+  border-radius: var(--r-tag);
   padding: 0.15rem 0.6rem;
 }
 
@@ -80,9 +80,9 @@
   margin-bottom: 1.25rem;
 }
 .ps-kpi {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+  background: light-dark(#1018280a, rgba(255, 255, 255, 0.05));
+  border: 1px solid light-dark(#10182815, rgba(255, 255, 255, 0.08));
+  border-radius: var(--r-card);
   padding: 0.7rem 0.8rem;
   text-align: center;
 }
@@ -96,7 +96,7 @@
   display: block;
   margin-top: 0.15rem;
   font-size: 0.78rem;
-  color: var(--dim, #9aa7b4);
+  color: var(--dim, light-dark(#434c56, #9aa7b4));
 }
 
 .ps-bands {
@@ -122,17 +122,17 @@
   gap: 0.6rem;
   align-items: center;
   padding: 0.5rem 0.6rem;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.04);
+  border-radius: var(--r-control);
+  background: light-dark(#10182808, rgba(255, 255, 255, 0.04));
   color: inherit;
   text-decoration: none;
 }
 .ps-prow:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: light-dark(#1018280f, rgba(255, 255, 255, 0.08));
 }
 .ps-prow-num {
   font-weight: 700;
-  color: var(--dim, #9aa7b4);
+  color: var(--dim, light-dark(#434c56, #9aa7b4));
 }
 .ps-prow-name {
   font-weight: 600;
@@ -140,7 +140,7 @@
 .ps-prow-stat {
   font-variant-numeric: tabular-nums;
   font-size: 0.9rem;
-  color: var(--dim, #9aa7b4);
+  color: var(--dim, light-dark(#434c56, #9aa7b4));
 }
 .ps-prow-stat b {
   color: inherit;
@@ -164,9 +164,9 @@
   flex: 0 0 auto;
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--accent, #06d6a0);
-  border: 1px solid color-mix(in srgb, var(--accent, #06d6a0) 45%, var(--line, rgba(255, 255, 255, 0.12)));
-  border-radius: 999px;
+  color: var(--accent, light-dark(#0d7154, #06d6a0));
+  border: 1px solid color-mix(in srgb, var(--accent, #06d6a0) 45%, var(--line, var(--txt)));
+  border-radius: var(--r-tag);
   padding: 0.3rem 0.7rem;
   white-space: nowrap;
 }
@@ -189,14 +189,14 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.55rem 0.7rem;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.04);
+  border-radius: var(--r-control);
+  background: light-dark(#10182808, rgba(255, 255, 255, 0.04));
   color: inherit;
   text-decoration: none;
   font-size: 0.88rem;
 }
 .ps-match:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: light-dark(#1018280f, rgba(255, 255, 255, 0.08));
 }
 /* De eerstvolgende wedstrijd licht op: dat is waar je voor komt. */
 .ps-match.volgende {
@@ -213,11 +213,10 @@
   /* Kapitalen met letterafstand worden onder ~0.65rem op een gsm een streepje. */
   font-size: 0.66rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  color: var(--accent, #06d6a0);
-  background: var(--panel, #10141a);
+  color: var(--accent, light-dark(#0d7154, #06d6a0));
+  background: var(--panel, light-dark(#f3f5f8, #10141a));
   border: 1px solid color-mix(in srgb, var(--accent, #06d6a0) 55%, transparent);
-  border-radius: 999px;
+  border-radius: var(--r-control);
   padding: 0.1rem 0.5rem;
 }
 .ps-match-date {
@@ -226,17 +225,15 @@
   align-items: center;
   min-width: 3.4rem;
   line-height: 1.15;
-  color: var(--dim, #9aa7b4);
+  color: var(--dim, light-dark(#434c56, #9aa7b4));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   font-size: 0.82rem;
 }
 .ps-match-date b {
-  color: var(--txt, #e8f0f7);
-  font-size: 0.72rem;
+  color: var(--txt, var(--txt));
+  font-size: 0.8rem;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 .ps-match-opp {
   min-width: 0;
@@ -272,24 +269,23 @@
   /* Thuis of uit is precies waarvoor je deze agenda opent; dat mag geen 10px-spikkel zijn. */
   font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 0.14rem 0.5rem;
   min-width: 3.1rem;
   text-align: center;
 }
 .ps-thuisuit.thuis {
   background: color-mix(in srgb, #06d6a0 18%, transparent);
-  color: #6ee7a0;
+  color: light-dark(#0b7343, #6ee7a0);
   border: 1px solid color-mix(in srgb, #06d6a0 45%, transparent);
 }
 .ps-thuisuit.uit {
   background: color-mix(in srgb, #4cc9f0 16%, transparent);
-  color: #7dd8f5;
+  color: light-dark(#0a6d85, #7dd8f5);
   border: 1px solid color-mix(in srgb, #4cc9f0 45%, transparent);
 }
 .ps-match-reeks {
-  color: var(--dim, #9aa7b4);
+  color: var(--dim, light-dark(#434c56, #9aa7b4));
   font-style: normal;
   font-weight: 400;
   font-size: 0.78rem;
@@ -302,14 +298,14 @@
   font-style: normal;
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--dim, #9aa7b4);
+  color: var(--dim, light-dark(#434c56, #9aa7b4));
   background: color-mix(in srgb, var(--dim, #9aa7b4) 14%, transparent);
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 0.1rem 0.45rem;
   white-space: nowrap;
 }
 .ps-match-uur {
-  color: var(--txt, #e8f0f7);
+  color: var(--txt, var(--txt));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   font-size: 0.85rem;
@@ -319,16 +315,15 @@
   font-variant-numeric: tabular-nums;
 }
 .ps-match-vs {
-  color: var(--dim, #9aa7b4);
+  color: var(--dim, light-dark(#434c56, #9aa7b4));
   font-size: 0.78rem;
   white-space: nowrap;
 }
 .ps-match-live {
-  background: #ef476f;
+  background: var(--live);
   color: #fff;
   font-weight: 800;
   font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 0.15rem 0.5rem;
 }

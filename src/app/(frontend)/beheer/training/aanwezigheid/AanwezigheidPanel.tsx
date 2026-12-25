@@ -7,6 +7,7 @@ import { seasonFromDate } from '@/lib/seasons'
 import { trainingGroupOf } from '@/lib/training-groups'
 import '../training.css'
 import { formatDateTimeBE } from '@/lib/datetime'
+import Ic from '@/components/Ic'
 
 export type AwPlayer = { id: number; name: string; reeks: string; reeksNaam: string }
 export type AwReeksTeam = { reeks: string; reeksNaam: string; teamId: number }
@@ -324,7 +325,7 @@ export function AanwezigheidPanel({
       {/* Reeks-keuze: Algemeen + één tab per leeftijdsgroep van de club. */}
       <div className="tr-reekstabs">
         <button type="button" className={`tr-reekstab${isAlg ? ' on' : ''}`} onClick={() => setTab(ALG)}>
-          📊 Algemeen
+          <Ic>📊</Ic> Algemeen
         </button>
         {reeksGroups.map((g) => (
           <button
@@ -380,7 +381,7 @@ export function AanwezigheidPanel({
 
           <div className="tr-shot">
             <label className="tr-field">
-              <span>📸 Screenshot WhatsApp-stemming <small>(optioneel)</small></span>
+              <span><Ic>📸</Ic> Screenshot WhatsApp-stemming <small>(optioneel)</small></span>
               <input type="file" accept="image/*" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
             </label>
             {shot && (
@@ -408,7 +409,7 @@ export function AanwezigheidPanel({
                 <div className="tr-att-grid tr-att-present">
                   {presentList.map((p) => (
                     <button type="button" key={p.id} className="tr-att-chip on" onClick={() => toggle(p.id)}>
-                      <span className="tr-att-tick" aria-hidden>✓</span> {p.name}
+                      <span className="tr-att-tick" aria-hidden><Ic>✓</Ic></span> {p.name}
                     </button>
                   ))}
                 </div>
@@ -443,7 +444,7 @@ export function AanwezigheidPanel({
           )}
 
           <details className="tr-addplayers" open={roster.length === 0}>
-            <summary>➕ Spelerslijst aanvullen</summary>
+            <summary><Ic>➕</Ic> Spelerslijst aanvullen</summary>
             {addTeamId == null ? (
               <p className="sb-dim">Maak eerst een ploeg aan voor deze reeks (Beheer → Ploegen) om spelers te kunnen toevoegen.</p>
             ) : (
@@ -524,13 +525,13 @@ export function AanwezigheidPanel({
               <div key={s.id} className="tr-session">
                 <div className="tr-session-top">
                   <span className="tr-session-date">{fmtDatum(s.datum)}</span>
-                  <span className="tr-session-count">👥 {s.aanwezigen.length}</span>
+                  <span className="tr-session-count"><Ic>👥</Ic> {s.aanwezigen.length}</span>
                 </div>
                 <div className="tr-session-meta">
-                  {isAlg && s.reeks && <span>🏷️ {trainingGroupOf(s.reeks).label}</span>}
-                  {s.duurMinuten != null && <span>⏱️ {s.duurMinuten} min</span>}
+                  {isAlg && s.reeks && <span><Ic>🏷️</Ic> {trainingGroupOf(s.reeks).label}</span>}
+                  {s.duurMinuten != null && <span><Ic>⏱️</Ic> {s.duurMinuten} min</span>}
                   {s.weer && <span>{WEER_LABEL[s.weer] ?? s.weer}</span>}
-                  {s.temperatuur != null && <span>🌡️ {s.temperatuur}°C</span>}
+                  {s.temperatuur != null && <span><Ic>🌡️</Ic> {s.temperatuur}°C</span>}
                 </div>
                 <div className="tr-session-names">
                   {s.aanwezigen.map((a) => a.name).join(', ') || '—'}

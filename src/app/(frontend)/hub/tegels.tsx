@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import Ic from '@/components/Ic'
 import { FedIcon } from '@/components/fed-shell/FedIcon'
 import { Kanban } from '@/components/Kanban'
 import { Samen } from '@/components/Samen'
@@ -200,7 +201,7 @@ async function coach({ payload, me }: Ctx) {
       <ul className="hub-fb">
         {feedback.slice(0, 5).map((f) => (
           <li key={f.id} className={f.soort}>
-            <span aria-hidden>{f.soort === 'top' ? '👍' : '🎯'}</span>
+            <span aria-hidden><Ic>{f.soort === 'top' ? '👍' : '🎯'}</Ic></span>
             <div>
               <p>{f.tekst}</p>
               <small>
@@ -238,7 +239,7 @@ async function fluiten({ payload, me }: Ctx) {
               })}
             </small>
           </span>
-          <b className={w.akkoord ? 'groen' : 'oranje'}>{w.akkoord ? '✓' : '?'}</b>
+          <b className={w.akkoord ? 'groen' : 'oranje'}><Ic>{w.akkoord ? '✓' : '?'}</Ic></b>
         </Link>
       ))}
       {!lijst.length && (
@@ -263,7 +264,7 @@ function Doen({ titel, lijst }: { titel: string; lijst: Doen[] }) {
           <b className={t.dringend}>{t.aantal}</b>
         </Link>
       ))}
-      {!lijst.length && <span className="db-rij">✓ Alles gedaan</span>}
+      {!lijst.length && <span className="db-rij"><Ic>✓</Ic> Alles gedaan</span>}
     </section>
   )
 }
@@ -464,12 +465,12 @@ async function wedstrijden({ payload, me: wie, blokken }: Ctx) {
       <div className="hub-tiles">
         {followedClubs.map((c) => (
           <Link key={c.id} href={`/clubs/${c.id}`} className="hub-tile">
-            🛡️<span>{c.name}</span>
+            <Ic>🛡️</Ic><span>{c.name}</span>
           </Link>
         ))}
       </div>
       <p className="hub-empty">
-        <Link href="/profiel">Aanpassen →</Link>
+        <Link href="/profiel">Aanpassen</Link>
       </p>
     </section>
   ) : (
@@ -477,9 +478,9 @@ async function wedstrijden({ payload, me: wie, blokken }: Ctx) {
       <h2 className="hub-h2">Mijn wedstrijden</h2>
       <p className="hub-empty">
         {me ? (
-          <Link href="/profiel">Kies je club →</Link>
+          <Link href="/profiel">Kies je club</Link>
         ) : (
-          <Link href="/inloggen">Inloggen →</Link>
+          <Link href="/inloggen">Inloggen</Link>
         )}
       </p>
     </section>
@@ -494,7 +495,7 @@ async function app() {
     <Sectie titel="Score live invullen">
       <div className="hub-app">
         <span className="hub-app-icoon" aria-hidden>
-          📱
+          <Ic>📱</Ic>
         </span>
         <div className="hub-app-tekst">
           <strong>{tafelApp.naam}</strong>
@@ -508,7 +509,7 @@ async function app() {
             href={`/api/app/${tafelApp.id}`}
             download={tafelApp.bestand}
           >
-            ⬇ Download
+            <Ic>⬇</Ic> Download
           </a>
           <Link href="/app" className="hub-app-uitleg">
             Hulp

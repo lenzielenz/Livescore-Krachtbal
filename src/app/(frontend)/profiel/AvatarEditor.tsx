@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from 'react'
 
 import { LOGO_OFFSET_RANGE, LOGO_ZOOM_MAX, LOGO_ZOOM_MIN, logoFitStyle } from '@/lib/logo-fit'
+import Ic from '@/components/Ic'
 
 const PREVIEW_PX = 200
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
@@ -97,7 +98,7 @@ export function AvatarEditor({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={url} alt="Profielfoto" draggable={false} style={{ ...imgStyle }} />
         ) : (
-          <span className="pf-avatar-empty" aria-hidden>👤</span>
+          <span className="pf-avatar-empty" aria-hidden><Ic>👤</Ic></span>
         )}
       </div>
 
@@ -114,7 +115,7 @@ export function AvatarEditor({
           }}
         />
         <button type="button" className="wb-btn" disabled={busy} onClick={() => fileRef.current?.click()}>
-          {busy ? 'Uploaden…' : url ? '📷 Andere foto' : '📷 Foto uploaden'}
+          <Ic>{busy ? 'Uploaden…' : url ? '📷 Andere foto' : '📷 Foto uploaden'}</Ic>
         </button>
 
         {url && (
@@ -133,7 +134,7 @@ export function AvatarEditor({
             <p className="pf-hint">Sleep de foto in de cirkel om ze te verschuiven.</p>
           </>
         )}
-        {error && <p className="wb-msg" style={{ color: '#e0533d' }}>{error}</p>}
+        {error && <p className="wb-msg" style={{ color: 'var(--fout)' }}>{error}</p>}
       </div>
     </div>
   )

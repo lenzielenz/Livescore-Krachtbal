@@ -11,6 +11,7 @@ import { getPayloadClient } from '@/lib/payload-client'
 import { buildPlayerDanger } from '@/lib/player-danger'
 import { reeksNaam, resolveCompetitieReeks } from '@/lib/reeksen'
 import { buildSeasonStats } from '@/lib/season-stats'
+import { seizoenVanReeks } from '@/lib/reeks-standings'
 import { buildSuperstars } from '@/lib/superstars'
 import { GevaarMap } from '../../analyse/gevaar/GevaarMap'
 import { TeamForm } from '../../analyse/ploeg/TeamForm'
@@ -68,7 +69,7 @@ export default async function SpelerProfiel({ params }: Params) {
       ? buildPlayerDanger(payload, playerId, reeksCode, null, competitionWhere()).catch(() => null)
       : Promise.resolve(null),
     deelnameVanSpeler(payload, playerId).catch(() => null),
-    reeksCode ? buildSuperstars(payload, reeksCode).catch(() => []) : Promise.resolve([]),
+    reeksCode ? seizoenVanReeks(payload, reeksCode).then((s) => buildSuperstars(payload, reeksCode, s)).catch(() => []) : Promise.resolve([]),
   ])
   const clubId = (player as { club?: unknown }).club
   const clubNr = clubId && typeof clubId === 'object' ? Number((clubId as { id?: unknown }).id) : Number(clubId)

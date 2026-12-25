@@ -7,7 +7,7 @@
 .acc-search {
   width: 100%;
   padding: 11px 14px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--txt);
@@ -27,8 +27,6 @@
   align-items: center;
   gap: 8px;
   font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--accent);
   margin: 0 0 8px;
 }
@@ -43,8 +41,8 @@
   gap: 10px;
   padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel-grad);
+  border-radius: var(--r-card);
+  background: var(--panel);
   margin-bottom: 8px;
 }
 .acc-id {
@@ -73,7 +71,7 @@
 }
 .acc-chip {
   padding: 5px 10px;
-  border-radius: 999px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--dim);
@@ -84,7 +82,7 @@
 }
 .acc-chip.on {
   border-color: var(--accent);
-  color: #06140d;
+  color: var(--knop-txt);
   background: var(--accent);
 }
 .acc-controls {
@@ -97,7 +95,7 @@
   flex: 1 1 180px;
   min-width: 0;
   padding: 9px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--txt);
@@ -105,10 +103,10 @@
 }
 .acc-save {
   padding: 9px 16px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   border: none;
-  background: var(--grad-accent);
-  color: #06140d;
+  background: var(--accent);
+  color: var(--knop-txt);
   font-weight: 800;
   font-size: 0.9rem;
   cursor: pointer;
@@ -141,7 +139,7 @@
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 1px 8px;
   width: max-content;
 }
@@ -150,8 +148,8 @@
 .acc-transfer {
   margin-top: 26px;
   border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
-  border-radius: 14px;
-  background: var(--panel-grad, var(--panel));
+  border-radius: var(--r-card);
+  background: var(--panel);
   padding: 16px 18px;
 }
 .acc-transfer-help {
@@ -207,7 +205,7 @@
 .acc-seg {
   display: inline-flex;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-control);
   overflow: hidden;
   background: var(--panel);
 }
@@ -226,7 +224,7 @@
 }
 .acc-seg-btn.on {
   background: var(--accent);
-  color: #06140d;
+  color: var(--knop-txt);
 }
 .acc-clubfilter {
   flex: 0 1 200px;
@@ -249,7 +247,7 @@
   text-align: left;
 }
 .acc-group-toggle:hover {
-  color: color-mix(in srgb, var(--accent) 72%, #fff);
+  color: color-mix(in srgb, var(--accent) 72%, light-dark(#000, #fff));
 }
 .acc-group-label {
   flex: 1;

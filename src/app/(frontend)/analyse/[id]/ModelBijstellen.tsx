@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Ic from '@/components/Ic'
 
 import './video-tijdlijn.css'
 
@@ -86,7 +87,7 @@ export function ModelBijstellen() {
 
   return (
     <section className="sa" id="model-bijstellen">
-      <h3 className="sa-h3">🎛️ Het model bijstellen op onze wedstrijden</h3>
+      <h3 className="sa-h3"><Ic>🎛️</Ic> Het model bijstellen op onze wedstrijden</h3>
       <p className="sa-lead">
         Het houdingsmodel beslist met twee drempels wanneer iets een worp is. Die waren geschat.
         Hier worden ze geleerd uit de wedstrijden die al geanalyseerd zijn: de meting van het

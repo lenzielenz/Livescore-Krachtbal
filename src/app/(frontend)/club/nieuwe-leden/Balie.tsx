@@ -4,6 +4,7 @@ import { Check, Printer, Send, UserPlus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { categorieVoorGeboortedatum } from '@/lib/age-categories'
 import { post } from '@/lib/post'
@@ -99,6 +100,22 @@ function Formulier({ ploegen, startJaar, emailVanaf, onKlaar }: { ploegen: Ploeg
       {jaar != null && (jaar >= 18 || jaar >= emailVanaf) && <label>{jaar < 18 ? 'E-mail speler' : 'E-mail'}<input name="email" type="email" required maxLength={120} /></label>}
       <label>Telefoon<input name="telefoon" type="tel" maxLength={25} /></label>
       {fout && <p className="nl-fout" role="alert">{fout}</p>}
+      {/clubwissel/.test(fout) && (
+        <button
+          type="button"
+          onClick={(e) => {
+            const f = new FormData(e.currentTarget.form!)
+            try {
+              sessionStorage.setItem('clubwissel-persoon', JSON.stringify({ voornaam: f.get('voornaam'), achternaam: f.get('achternaam'), geboren: f.get('birthDate') }))
+            } catch {
+              // Dan vult hij het daar opnieuw in.
+            }
+            window.location.assign('/club/wissels')
+          }}
+        >
+          <Ic>🔀</Ic> Clubwissel aanvragen
+        </button>
+      )}
       <button className="hoofd" disabled={bezig || !gekozen}>{bezig ? 'Even…' : 'Schrijf in'}</button>
     </form>
   )

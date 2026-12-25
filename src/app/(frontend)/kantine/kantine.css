@@ -41,7 +41,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-control);
   font-size: 1.3rem;
   color: var(--txt);
   background: var(--panel);
@@ -70,9 +70,9 @@
 /* Uitlegblok bovenaan: mensen zetten dit één keer op en komen er een seizoen niet meer aan, dus
    het moet in één lezing duidelijk zijn wat er straks vanzelf gebeurt. */
 .kt-uitleg {
-  background: var(--panel-grad, var(--panel));
+  background: var(--panel);
   border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
-  border-radius: 14px;
+  border-radius: var(--r-card);
   padding: 16px 18px;
   margin: 4px 0 18px;
 }
@@ -131,7 +131,7 @@
    open scrollt alleen de inhoud, zodat de tv-link onderaan bereikbaar blijft. */
 .kt-keuze-details {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: color-mix(in srgb, var(--panel) 78%, transparent);
   overflow: hidden;
 }
@@ -170,7 +170,7 @@
   align-items: center;
   gap: 7px;
   padding: 6px 9px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
   color: var(--accent);
   font-size: 0.76rem;
@@ -200,7 +200,7 @@
   margin: 0 0 11px;
   padding: 0 11px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-control);
   background: var(--bg);
   color: var(--dim);
 }
@@ -238,7 +238,7 @@
 }
 .kt-chip {
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--txt);
@@ -253,7 +253,7 @@
 .kt-chip.on {
   background: var(--accent);
   border-color: var(--accent);
-  color: #06140d;
+  color: var(--knop-txt);
 }
 
 /* ── Profielkiezer: welk van je schermen ben je aan het instellen? ───────────────────────────── */
@@ -267,7 +267,7 @@
 }
 .kt-prof-tab {
   padding: 9px 15px;
-  border-radius: 12px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--txt);
@@ -297,7 +297,7 @@
 }
 .kt-prof-knop {
   padding: 7px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: transparent;
   color: var(--dim);
@@ -315,7 +315,7 @@
 }
 .kt-prof-naam {
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   border: 1px solid var(--accent);
   background: var(--panel);
   color: var(--txt);
@@ -341,7 +341,7 @@
   color: var(--dim);
 }
 .kt-chip.on .kt-chip-sub {
-  color: color-mix(in srgb, #06140d 72%, transparent);
+  color: color-mix(in srgb, light-dark(#fff, #06140d) 72%, transparent);
 }
 
 /* ── Kiezer (control-pagina) ── */
@@ -369,8 +369,8 @@
   flex: 0 0 auto;
   padding: 12px 20px;
   border-radius: var(--r-control);
-  background: var(--grad-accent);
-  box-shadow: var(--card-shadow), 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+  background: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
   color: #06140d;
   font-weight: 800;
   font-size: 0.95rem;
@@ -393,16 +393,15 @@
   gap: 10px;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  background: var(--panel-grad);
+  background: var(--panel);
   color: var(--txt);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   text-align: left;
   cursor: pointer;
   box-shadow: var(--card-shadow);
   transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
 .kt-pick:hover {
-  transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
 }
 .kt-pick.on {
@@ -423,7 +422,7 @@
   font-weight: 800;
   letter-spacing: 0.04em;
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   background: var(--bg-2);
   border: 1px solid var(--line);
   color: var(--dim);
@@ -431,16 +430,15 @@
   white-space: nowrap;
 }
 .kt-pick-badge.live {
-  background: var(--grad-pop);
+  background: var(--pop);
   border-color: transparent;
   color: #fff;
 }
 .kt-pick-reeks {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--accent);
   overflow: hidden;
@@ -469,9 +467,8 @@
   text-align: left;
 }
 .kt-pick-vs {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
   color: var(--dim);
 }
 .kt-pick-check {
@@ -492,7 +489,7 @@
 }
 .kt-pick.on .kt-pick-check {
   background: var(--accent);
-  color: #06140d;
+  color: var(--knop-txt);
   border-color: var(--accent);
 }
 .kt-control-status {
@@ -523,9 +520,7 @@
   flex-direction: column;
   /* Zelfde aurora-sfeer als de site zelf — een kantine-tv verdient geen vlak zwart. */
   background:
-    radial-gradient(1150px 660px at 50% -10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%),
-    radial-gradient(900px 560px at 92% 100%, color-mix(in srgb, var(--pop, #ff5d6c) 12%, transparent), transparent 60%),
-    linear-gradient(180deg, #0c0e12 0%, #070809 100%);
+    #0c0e12;
   /* Bovenaan ruimte voor de vaste knoppen ("‹ Aanpassen" links, casten rechts): met 20px lag
      het eerste bord er half onder en liep de kaderlijn door de knop. */
   padding: 46px 20px 0;
@@ -561,7 +556,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.22);
+  background: light-dark(#1018282a, rgba(255, 255, 255, 0.22));
   transition: background-color 0.3s ease;
 }
 .kt-blad-punt.on {
@@ -623,14 +618,14 @@
   justify-content: center;
   gap: 0.5em;
   padding: 0.8em;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: linear-gradient(
     115deg,
     color-mix(in srgb, var(--home) 26%, #0b0f15) 0%,
     #0c1018 50%,
     color-mix(in srgb, var(--away) 26%, #0b0f15) 100%
   );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
   animation: kt-dag-in var(--dur-3, 0.42s) var(--ease-out, ease-out) both;
 }
 .kt-dag-kaart-reeks {
@@ -671,7 +666,7 @@
   justify-content: center;
   gap: clamp(10px, 2.5vmin, 30px);
   padding: clamp(10px, 2vmin, 24px);
-  border-radius: 18px;
+  border-radius: var(--r-card);
   background:
     radial-gradient(ellipse at 15% 50%, color-mix(in srgb, var(--home) 30%, transparent), transparent 60%),
     radial-gradient(ellipse at 85% 50%, color-mix(in srgb, var(--away) 30%, transparent), transparent 60%),
@@ -753,7 +748,7 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 .kt-dag-foto-onder {
@@ -789,12 +784,12 @@
   height: clamp(70px, 15vmin, 190px);
 }
 .kt-golf-nul {
-  stroke: rgba(255, 255, 255, 0.28);
+  stroke: light-dark(#161b2266, rgba(255, 255, 255, 0.28));
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
 .kt-golf-rust {
-  stroke: rgba(255, 255, 255, 0.18);
+  stroke: light-dark(#161b224d, rgba(255, 255, 255, 0.18));
   stroke-width: 1;
   stroke-dasharray: 4 6;
   vector-effect: non-scaling-stroke;
@@ -804,7 +799,7 @@
 }
 .kt-golf-lijn {
   fill: none;
-  stroke: #ffffff;
+  stroke: var(--txt);
   stroke-width: 3;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -872,7 +867,7 @@
   align-items: center;
   gap: 0.4em;
   padding: 0.35em 0.9em;
-  border-radius: 999px;
+  border-radius: var(--r-control);
   font-weight: 800;
   background: rgba(255, 255, 255, 0.07);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
@@ -900,9 +895,9 @@
   flex-direction: column;
   align-items: center;
   padding: clamp(10px, 2vmin, 24px) clamp(14px, 2.4vmin, 30px);
-  border-radius: 16px;
-  background: var(--panel-grad, #16181e);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
   animation: kt-dag-pop 0.5s var(--ease-out, ease-out) both;
 }
 .kt-dag-tegel-getal {
@@ -910,7 +905,7 @@
   font-weight: 900;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  background: var(--grad-accent, linear-gradient(135deg, #aed4ff, #6fb2ff));
+  background: var(--accent);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -919,7 +914,6 @@
   font-size: clamp(0.85rem, 2vmin, 1.3rem);
   font-weight: 800;
   color: var(--dim);
-  text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 .kt-dag-hoogte {
@@ -934,7 +928,7 @@
   align-items: center;
   gap: 0.7em;
   padding: 0.7em 1em;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   font-size: clamp(0.95rem, 2.3vmin, 1.6rem);
   background: rgba(255, 255, 255, 0.05);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
@@ -947,7 +941,6 @@
   display: block;
   font-size: 0.72em;
   font-weight: 800;
-  text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--accent);
 }
@@ -1054,7 +1047,6 @@
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--dim);
 }
 .kt-aftel-tijd {
@@ -1067,13 +1059,13 @@
 .kt-aftel-affiche {
   font-size: clamp(0.9rem, 2.2vmin, 1.4rem);
   font-weight: 700;
-  color: var(--dim-strong, #cad2dc);
+  color: var(--dim-strong, light-dark(#2f353d, #cad2dc));
 }
 /* De reeks van die volgende wedstrijd, als een chip in de accentkleur onder de affiche. */
 .kt-aftel-reeks {
   margin-top: 2px;
   padding: 3px 12px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   font-size: clamp(0.78rem, 1.8vmin, 1.1rem);
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -1103,8 +1095,8 @@
 }
 .kt-fs-btn {
   padding: 7px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--r-control);
+  border: 1px solid light-dark(#1018282b, rgba(255, 255, 255, 0.16));
   background: rgba(6, 9, 14, 0.55);
   color: var(--txt);
   font-size: 0.82rem;
@@ -1182,7 +1174,6 @@
   font-size: 0.66em;
   font-weight: 800;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--dim);
   max-width: 24em;
   overflow: hidden;
@@ -1211,7 +1202,7 @@
   color: var(--dim);
   background: color-mix(in srgb, var(--panel) 80%, transparent);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-control);
   padding: 5px 10px;
 }
 .kt-screen-edit:hover {
@@ -1226,7 +1217,7 @@
   color: var(--dim);
   background: color-mix(in srgb, var(--panel) 80%, transparent);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-control);
   padding: 5px 10px;
   white-space: nowrap;
   max-width: 28vw;
@@ -1292,22 +1283,14 @@
     color-mix(in srgb, var(--away) 30%, #0b0f15) 100%
   );
   border: none;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   overflow: hidden;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 0 0 1px rgba(255, 255, 255, 0.07),
-    0 14px 34px -16px color-mix(in srgb, var(--home) 45%, transparent),
-    0 14px 34px -16px color-mix(in srgb, var(--away) 45%, transparent),
-    0 16px 36px -18px rgba(0, 0, 0, 0.85);
+    0 0 0 1px rgba(255, 255, 255, 0.07), 0 14px 34px -16px color-mix(in srgb, var(--home) 45%, transparent), 0 14px 34px -16px color-mix(in srgb, var(--away) 45%, transparent), 0 16px 36px -18px rgba(0, 0, 0, 0.85);
 }
 .kt-tile.live {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 0 0 1px color-mix(in srgb, #ef476f 55%, rgba(255, 255, 255, 0.07)),
-    0 14px 34px -16px color-mix(in srgb, var(--home) 55%, transparent),
-    0 14px 34px -16px color-mix(in srgb, var(--away) 55%, transparent),
-    0 16px 36px -18px rgba(0, 0, 0, 0.85);
+    0 0 0 1px color-mix(in srgb, #ef476f 55%, rgba(255, 255, 255, 0.07)), 0 14px 34px -16px color-mix(in srgb, var(--home) 55%, transparent), 0 14px 34px -16px color-mix(in srgb, var(--away) 55%, transparent), 0 16px 36px -18px rgba(0, 0, 0, 0.85);
 }
 .kt-tile-head {
   display: flex;
@@ -1433,7 +1416,7 @@
   color: var(--dim-strong, #c2c9d2);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 0.2em 0.6em;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
@@ -1478,7 +1461,7 @@
   align-items: baseline;
   gap: 0.4em;
   padding: 0.22em 0.8em;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -1529,7 +1512,6 @@
 .kt-stat-lbl {
   font-size: 0.58em;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.07em;
   /* Kleinste officiële cijferlabel → sterker contrast (AUDIT §1). */
   color: var(--dim-strong);
@@ -1676,7 +1658,7 @@
   color: var(--goal-ink, #06140d);
   background: var(--goal);
   padding: 4px 14px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   box-shadow: 0 4px 16px -2px color-mix(in srgb, var(--goal) 70%, transparent);
   animation: kt-pop 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28) 0.3s both;
 }
@@ -1724,9 +1706,9 @@
 
 /* Vaste openbare kantine-link per club (op de kiespagina). */
 .kt-clublink {
-  background: var(--panel-grad, var(--panel));
+  background: var(--panel);
   border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
-  border-radius: 14px;
+  border-radius: var(--r-card);
   padding: 14px 16px;
   margin: 4px 0 18px;
 }
@@ -1745,7 +1727,7 @@
 }
 .kt-clublink-btn {
   flex: 0 0 auto; padding: 9px 14px; border-radius: var(--r-control); border: 1px solid var(--accent);
-  background: var(--accent); color: #06140d; font-weight: 700; font-size: 0.85rem; cursor: pointer; text-decoration: none;
+  background: var(--accent); color: var(--knop-txt); font-weight: 700; font-size: 0.85rem; cursor: pointer; text-decoration: none;
 }
 .kt-clublink-btn.open { background: transparent; color: var(--accent); }
 
@@ -1754,7 +1736,7 @@
 .kt-stage { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
 .kt-live-kop {
   flex: none; display: flex; align-items: center; justify-content: center; gap: 10px;
-  color: #ff718e; font-size: clamp(.82rem, 1.7vmin, 1.1rem); font-weight: 900;
+  color: light-dark(#b62d52, #ff718e); font-size: clamp(.82rem, 1.7vmin, 1.1rem); font-weight: 900;
   letter-spacing: .15em;
 }
 .kt-live-kop > span {
@@ -1762,8 +1744,8 @@
   box-shadow: 0 0 18px #ef476f; animation: kt-live-pulse 1.8s ease-in-out infinite;
 }
 .kt-live-kop b {
-  min-width: 1.8em; padding: .18em .5em; border-radius: 999px; text-align: center;
-  color: #fff; background: #ef476f33; border: 1px solid #ef476f66;
+  min-width: 1.8em; padding: .18em .5em; border-radius: var(--r-tag); text-align: center;
+  color: var(--txt); background: #ef476f33; border: 1px solid #ef476f66;
 }
 .kt-stage.met-live .kt-grid-venster { flex: 1 1 auto; }
 /* Live is de ster van het scherm: een eigen, groot vak boven het raster met de rest van vandaag —
@@ -1774,7 +1756,7 @@
 .kt-featured { flex: none; display: flex; flex-direction: column; gap: 8px; }
 .kt-featured-grid { display: grid; gap: 14px; height: clamp(220px, 42vh, 480px); }
 .kt-stage.met-live .kt-tile.live {
-  border-radius: 22px;
+  border-radius: var(--r-card);
   box-shadow: inset 0 1px 0 #ffffff24, 0 0 0 2px #ef476f80,
     0 22px 54px -18px color-mix(in srgb, var(--home) 70%, transparent),
     0 22px 54px -18px color-mix(in srgb, var(--away) 70%, transparent);
@@ -1785,7 +1767,6 @@
   display: flex; align-items: center; justify-content: space-between;
   margin: 0 2px 7px; color: var(--dim-strong, #cbd3df);
   font-size: clamp(.72rem, 1.4vmin, .92rem); font-weight: 800; letter-spacing: .08em;
-  text-transform: uppercase;
 }
 .kt-results > header small { color: var(--dim); font-variant-numeric: tabular-nums; }
 .kt-results-grid {
@@ -1797,7 +1778,7 @@
 .kt-result {
   min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   grid-template-rows: auto 1fr; align-items: center; gap: 5px 9px;
-  padding: clamp(9px, 1.3vmin, 14px); border-radius: 16px; overflow: hidden;
+  padding: clamp(9px, 1.3vmin, 14px); border-radius: var(--r-card); overflow: hidden;
   color: #fff; text-decoration: none;
   border: 1px solid #ffffff16;
   background: linear-gradient(115deg,
@@ -1865,10 +1846,9 @@
   display: block;
   margin-bottom: 5px;
   color: var(--accent);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 900;
   letter-spacing: 0.13em;
-  text-transform: uppercase;
 }
 .kt-stapnummer {
   flex: 0 0 auto;
@@ -1886,7 +1866,7 @@
 .kt-blok-link {
   padding: 16px;
   border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: color-mix(in srgb, var(--panel) 76%, transparent);
 }
 .kt-blok-title {
@@ -1968,7 +1948,7 @@
   flex: 1 1 auto; font-size: 0.82em; color: #7cc0ff; text-transform: none; letter-spacing: 0.01em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.kt-vs-dag { flex: none; font-size: 0.78em; font-weight: 800; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+.kt-vs-dag { flex: none; font-size: 0.78em; font-weight: 800; color: light-dark(#2c343d, #cbd5e1); font-variant-numeric: tabular-nums; }
 .kt-vs-body {
   flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr auto 1fr;
   align-items: center; justify-items: center; gap: 0.4em; padding: 0.4em 0.6em;
@@ -1976,12 +1956,12 @@
 }
 .kt-vs-ploeg { display: flex; flex-direction: column; align-items: center; gap: 0.3em; min-width: 0; max-width: 100%; }
 .kt-vs-naam {
-  font-weight: 800; font-size: 1.05em; line-height: 1.12; min-height: 2.24em; text-align: center; color: #f8fafc;
+  font-weight: 800; font-size: 1.05em; line-height: 1.12; min-height: 2.24em; text-align: center; color: var(--txt);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .kt-vs-midden { display: flex; flex-direction: column; align-items: center; gap: 0.15em; }
-.kt-vs-midden b { font-size: 2.6em; font-weight: 900; line-height: 1; color: #f1f5f9; letter-spacing: 0.02em; }
-.kt-vs-midden small { font-size: 1.05em; font-weight: 700; color: #94a3b8; font-variant-numeric: tabular-nums; }
+.kt-vs-midden b { font-size: 2.6em; font-weight: 900; line-height: 1; color: var(--txt); letter-spacing: 0.02em; }
+.kt-vs-midden small { font-size: 1.05em; font-weight: 700; color: light-dark(#576578, #94a3b8); font-variant-numeric: tabular-nums; }
 
 /* ── Snel één club op de tv: het eerste blok van /kantine. Groot, open, één hoofdknop. ── */
 .kt-snel {
@@ -1990,18 +1970,16 @@
   margin: 0 0 28px;
   padding: 20px;
   border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
-  border-radius: 18px;
+  border-radius: var(--r-card);
   background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
     color-mix(in srgb, var(--panel) 85%, transparent);
   box-shadow: var(--card-shadow);
 }
 .kt-snel-eyebrow {
   color: var(--accent);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 900;
   letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 .kt-snel-titel { margin: -6px 0 0; font-size: clamp(1.25rem, 4.6vw, 1.6rem); line-height: 1.2; color: var(--txt); }
 .kt-snel-sub { margin: -4px 0 4px; color: var(--dim); font-size: 0.92rem; line-height: 1.45; max-width: 60ch; }
@@ -2010,7 +1988,7 @@
   width: 100%;
   min-height: 54px;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
   background: var(--bg);
   color: var(--txt);
@@ -2026,8 +2004,8 @@
   justify-content: center;
   min-height: 54px;
   padding: 12px 20px;
-  border-radius: 14px;
-  background: var(--grad-accent);
+  border-radius: var(--r-card);
+  background: var(--accent);
   box-shadow: var(--card-shadow), 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
   color: #06140d;
   font-size: 1.08rem;
@@ -2043,7 +2021,7 @@
   gap: 6px;
   min-height: 54px;
   padding: 10px 18px;
-  border-radius: 14px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--bg) 70%, transparent);
   color: var(--txt);
@@ -2064,7 +2042,7 @@
 .kt-profielen-onder { padding-top: 14px; border-top: 1px solid var(--line); }
 
 @media (max-width: 560px) {
-  .kt-snel { padding: 16px; border-radius: 16px; }
+  .kt-snel { padding: 16px; border-radius: var(--r-card); }
   .kt-snel-open { flex-basis: 100%; }
   .kt-snel-knop { flex: 1 1 0; }
 }

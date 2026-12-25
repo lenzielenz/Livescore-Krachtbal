@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -40,7 +41,7 @@ export default async function FederatiePage() {
           <h1 className="page-title"><span className="brand">Federatie</span></h1>
           <p className="empty">
             Enkel de federatie/admin heeft toegang tot dit luik.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>
@@ -114,12 +115,12 @@ export default async function FederatiePage() {
               {open.length > 0 && <span className="fd-paneel-sub">Dringendste eerst</span>}
             </header>
             {open.length === 0 ? (
-              <p className="fd-leeg">✅ Alles in orde — er staat niets open.</p>
+              <p className="fd-leeg"><Ic>✅</Ic> Alles in orde — er staat niets open.</p>
             ) : (
               <ul className="fd-rijen">
                 {open.map((t) => (
                   <li key={t.sleutel} className={`fd-rij fd-${t.dringend}`}>
-                    <span className="fd-rij-icoon" aria-hidden>{t.icoon}</span>
+                    <span className="fd-rij-icoon" aria-hidden><Ic>{t.icoon}</Ic></span>
                     <div className="fd-rij-tekst">
                       <strong>{t.titel}</strong>
                       <p>{t.uitleg}</p>
@@ -133,7 +134,7 @@ export default async function FederatiePage() {
                     </div>
                     <span className="fd-pil" aria-label={`${t.aantal} open`}>{t.aantal}</span>
                     <Link className="fd-knop" href={t.href}>
-                      {t.actie} →
+                      {t.actie}
                     </Link>
                   </li>
                 ))}
@@ -143,7 +144,7 @@ export default async function FederatiePage() {
               <p className="fd-inorde">
                 <span>In orde:</span>
                 {inOrde.map((t) => (
-                  <span key={t.sleutel} className="fd-chip">✓ {t.titel}</span>
+                  <span key={t.sleutel} className="fd-chip"><Ic>✓</Ic> {t.titel}</span>
                 ))}
               </p>
             )}
@@ -153,7 +154,7 @@ export default async function FederatiePage() {
             <section className="fd-paneel" aria-labelledby="fd-bord-titel">
               <header className="fd-paneel-kop">
                 <h2 id="fd-bord-titel">Aanvragen &amp; taken</h2>
-                <Link className="fd-paneel-sub" href="/federatie/aanvragen">Open het bord →</Link>
+                <Link className="fd-paneel-sub" href="/federatie/aanvragen">Open het bord</Link>
               </header>
               <div className="fd-bord">
                 {KOLOMMEN.map((k) => (
@@ -170,7 +171,7 @@ export default async function FederatiePage() {
                     return (
                       <li key={a.sleutel}>
                         <Link href={`/federatie/aanvragen?dossier=${encodeURIComponent(a.sleutel)}`}>
-                          <span aria-hidden>{BRON_META[a.bron].icoon}</span>
+                          <span aria-hidden><Ic>{BRON_META[a.bron].icoon}</Ic></span>
                           <span className="fd-mijn-titel">{a.titel}</span>
                           {kolomVan(a) === 'wacht' && <span className="fd-mijn-tag">wacht</span>}
                           {dl && <span className={`fd-mijn-tag fd-mijn-${dl.toon}`}>{dl.tekst}</span>}
@@ -187,7 +188,7 @@ export default async function FederatiePage() {
             <section className="fd-paneel" aria-labelledby="fd-vandaag-titel">
               <header className="fd-paneel-kop">
                 <h2 id="fd-vandaag-titel">Vandaag</h2>
-                <Link className="fd-paneel-sub" href="/beheer/wedstrijden">Alle wedstrijden →</Link>
+                <Link className="fd-paneel-sub" href="/beheer/wedstrijden">Alle wedstrijden</Link>
               </header>
               {vandaag.length === 0 ? (
                 <p className="fd-leeg">Vandaag staan er geen wedstrijden gepland.</p>

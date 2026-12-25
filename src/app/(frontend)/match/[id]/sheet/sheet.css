@@ -19,7 +19,7 @@
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--txt);
-  border-radius: 8px;
+  border-radius: var(--r-control);
   font-size: 0.85rem;
   cursor: pointer;
 }
@@ -28,10 +28,10 @@
 .sheet-doc {
   background: #fff;
   color: #111;
-  border-radius: 12px;
+  border-radius: var(--r-card);
   padding: 32px 36px;
   font-family: ui-sans-serif, system-ui, sans-serif;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 40px light-dark(#10182825, rgba(0, 0, 0, 0.45));
   border: 1px solid #e2e2e2;
 }
 .sheet-header {
@@ -42,15 +42,13 @@
   padding-bottom: 14px;
 }
 .sheet-header h1 { margin: 0; font-size: 1.5rem; }
-.sheet-sub { margin: 4px 0 0; color: #555; font-size: 0.85rem; }
+.sheet-sub { margin: 4px 0 0; color: light-dark(#636363, #555); font-size: 0.85rem; }
 .sheet-status {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  border: 1px solid #111;
+  border: 1px solid var(--line);
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
 }
 
 .sheet-scoreline {
@@ -80,11 +78,11 @@ table { border-collapse: collapse; width: 100%; }
   margin-bottom: 24px;
 }
 .sheet h2 { font-size: 1rem; border-bottom: 1px solid #ccc; padding-bottom: 6px; margin: 0 0 10px; }
-.sheet-dim { color: #888; font-size: 0.88rem; }
+.sheet-dim { color: light-dark(#5b5b5b, #888); font-size: 0.88rem; }
 
 .sheet-goals { font-size: 0.82rem; }
 .sheet-goals th, .sheet-goals td { border-bottom: 1px solid #eee; padding: 5px 6px; text-align: left; }
-.sheet-goals th { color: #666; }
+.sheet-goals th { color: light-dark(#636363, #666); }
 
 .roster-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .sheet-rosters h3 { font-size: 0.85rem; margin: 0 0 6px; }
@@ -104,7 +102,7 @@ table { border-collapse: collapse; width: 100%; }
   margin-top: 40px;
 }
 .sig { font-size: 0.8rem; color: #333; text-align: center; }
-.sig-line { display: block; border-top: 1px solid #111; margin-bottom: 6px; height: 32px; }
+.sig-line { display: block; border-top: 1px solid var(--line); margin-bottom: 6px; height: 32px; }
 
 /* Bijkomende officiële blad-secties */
 .sheet-block { margin-bottom: 22px; }
@@ -112,12 +110,12 @@ table { border-collapse: collapse; width: 100%; }
 .roster-o { color: #1a7a4a; font-weight: 700; font-size: 0.78rem; }
 .sheet-officials { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; font-size: 0.86rem; }
 .off-row { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #eee; padding: 4px 0; }
-.off-lbl { color: #666; }
+.off-lbl { color: light-dark(#636363, #666); }
 .off-val { font-weight: 600; text-align: right; }
 .sheet-forfait { font-size: 0.95rem; font-weight: 700; color: #b4232a; margin: 0; }
 .sheet-opmerkingen { font-size: 0.88rem; white-space: pre-wrap; margin: 0; }
 
-.sheet-foot { margin-top: 24px; font-size: 0.72rem; color: #999; text-align: center; }
+.sheet-foot { margin-top: 24px; font-size: 0.72rem; color: light-dark(#515151, #999); text-align: center; }
 
 @media print {
   .no-print { display: none !important; }

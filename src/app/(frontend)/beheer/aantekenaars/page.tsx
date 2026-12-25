@@ -37,7 +37,7 @@ export default async function AantekenaarsPage() {
           <h1 className="page-title"><span className="brand">Aantekenaars</span></h1>
           <p className="empty">
             Enkel de federatie/admin kan zien wie welke wedstrijd aantekende.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>

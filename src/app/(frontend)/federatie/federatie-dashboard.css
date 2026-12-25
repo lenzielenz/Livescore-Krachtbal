@@ -5,18 +5,18 @@
 
 /* ── Kerncijfers ── */
 .fd-tegels { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
-.fd-tegel { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-.fd-tegel-label { margin: 0; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
+.fd-tegel { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
+.fd-tegel-label { margin: 0; font-size: 0.8rem; font-weight: 700; color: var(--dim); }
 .fd-tegel-waarde { margin: 4px 0 0; font-size: 1.9rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; font-family: var(--font-display), var(--font-body), sans-serif; }
 .fd-tegel-hint { margin: 2px 0 0; font-size: 0.78rem; color: var(--dim); }
-.fd-tegel-rood .fd-tegel-waarde { color: #ff7a6b; }
-.fd-tegel-oranje .fd-tegel-waarde { color: #f6c544; }
-.fd-tegel-goed .fd-tegel-waarde { color: #0fe0a6; }
+.fd-tegel-rood .fd-tegel-waarde { color: light-dark(#b5362d, #ff7a6b); }
+.fd-tegel-oranje .fd-tegel-waarde { color: light-dark(#7d600c, #f6c544); }
+.fd-tegel-goed .fd-tegel-waarde { color: light-dark(#057253, #0fe0a6); }
 
 /* ── Twee kolommen: takenlijst links, vandaag + modus rechts ── */
 .fd-kolommen { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
 .fd-zij { display: flex; flex-direction: column; gap: 16px; }
-.fd-paneel { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; }
+.fd-paneel { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); overflow: hidden; }
 .fd-paneel-kop { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
 .fd-paneel-kop h2 { margin: 0; font-size: 1rem; }
 .fd-paneel-sub { font-size: 0.78rem; color: var(--dim); text-decoration: none; }
@@ -25,12 +25,9 @@ a.fd-paneel-sub:hover { color: var(--accent); }
 
 /* ── Takenlijst ── */
 .fd-rijen { list-style: none; margin: 0; padding: 0; }
-.fd-rij { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; gap: 4px 14px; align-items: center; padding: 14px 18px 14px 15px; border-bottom: 1px solid var(--line); border-left: 3px solid transparent; }
+.fd-rij { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; gap: 4px 14px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
 .fd-rij:last-child { border-bottom: 0; }
 .fd-rij:hover { background: color-mix(in srgb, var(--panel-2) 45%, transparent); }
-.fd-rood { border-left-color: #e0533d; }
-.fd-oranje { border-left-color: #f6c544; }
-.fd-groen { border-left-color: #0fe0a6; }
 .fd-rij-icoon { font-size: 1.25rem; text-align: center; }
 .fd-rij-tekst strong { display: block; font-size: 0.93rem; }
 .fd-rij-tekst p { margin: 2px 0 0; font-size: 0.8rem; color: var(--dim); }
@@ -38,13 +35,12 @@ a.fd-paneel-sub:hover { color: var(--accent); }
 .fd-rij-items li { color: var(--dim-strong); }
 .fd-rij-items a { color: var(--dim-strong); text-decoration: none; }
 .fd-rij-items a:hover { color: var(--accent); text-decoration: underline; }
-.fd-pil { min-width: 34px; padding: 3px 10px; border-radius: 999px; text-align: center; font-weight: 800; font-size: 0.95rem; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--panel-2) 80%, transparent); }
-.fd-rood .fd-pil { background: color-mix(in srgb, #e0533d 22%, transparent); color: #ff8b7c; }
-.fd-oranje .fd-pil { background: color-mix(in srgb, #f6c544 20%, transparent); color: #f6c544; }
-.fd-knop { padding: 8px 14px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 9px; color: var(--accent); font-size: 0.84rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.fd-knop:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); border-color: var(--accent); }
+.fd-pil { min-width: 34px; padding: 3px 10px; border-radius: var(--r-tag); text-align: center; font-weight: 800; font-size: 0.95rem; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--panel-2) 80%, transparent); }
+.fd-rood .fd-pil { background: color-mix(in srgb, #e0533d 22%, transparent); color: light-dark(#ab3f34, #ff8b7c); }
+.fd-oranje .fd-pil { background: color-mix(in srgb, #f6c544 20%, transparent); color: light-dark(#7d600c, #f6c544); }
+.fd-knop { padding: 8px 14px; font-size: 0.84rem; white-space: nowrap; }
 .fd-inorde { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; padding: 12px 18px; border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--dim); }
-.fd-chip { padding: 3px 9px; border: 1px solid color-mix(in srgb, #0fe0a6 40%, var(--line)); border-radius: 999px; color: #0fe0a6; }
+.fd-chip { padding: 3px 9px; border: 1px solid color-mix(in srgb, #0fe0a6 40%, var(--line)); border-radius: var(--r-control); color: light-dark(#057253, #0fe0a6); }
 
 /* ── Vandaag ── */
 .fd-vandaag { list-style: none; margin: 0; padding: 4px 0; }
@@ -53,10 +49,10 @@ a.fd-paneel-sub:hover { color: var(--accent); }
 .fd-uur { color: var(--dim); font-variant-numeric: tabular-nums; }
 .fd-ploegen { color: var(--txt); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fd-ploegen:hover { color: var(--accent); }
-.fd-status { padding: 2px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; border: 1px solid var(--line); color: var(--dim); }
-.fd-status-live { color: #fff; background: var(--pop); border-color: var(--pop); }
-.fd-status-af { color: #0fe0a6; border-color: color-mix(in srgb, #0fe0a6 40%, var(--line)); }
-.fd-status-afgelast { color: #f6c544; border-color: color-mix(in srgb, #f6c544 40%, var(--line)); }
+.fd-status { padding: 2px 9px; border-radius: var(--r-tag); font-size: 0.7rem; font-weight: 700; border: 1px solid var(--line); color: var(--dim); }
+.fd-status-live { color: #fff; background: var(--live); border-color: var(--live); }
+.fd-status-af { color: light-dark(#057253, #0fe0a6); border-color: color-mix(in srgb, #0fe0a6 40%, var(--line)); }
+.fd-status-afgelast { color: light-dark(#7d600c, #f6c544); border-color: color-mix(in srgb, #f6c544 40%, var(--line)); }
 .fd-paneel > .score-mode-switch, .fd-paneel > section, .fd-paneel > div { margin: 0; }
 
 @media (max-width: 1180px) {
@@ -73,15 +69,15 @@ a.fd-paneel-sub:hover { color: var(--accent); }
 .fd-bord-kolom { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px; background: var(--panel); color: var(--txt); text-decoration: none; }
 .fd-bord-kolom:hover { background: color-mix(in srgb, var(--panel-2) 60%, var(--panel)); }
 .fd-bord-n { font-size: 1.35rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; font-family: var(--font-display), var(--font-body), sans-serif; }
-.fd-bord-nieuw .fd-bord-n { color: #ff7a6b; }
-.fd-bord-wacht .fd-bord-n { color: #f6c544; }
-.fd-bord-klaar .fd-bord-n { color: #0fe0a6; }
-.fd-bord-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dim); text-align: center; }
+.fd-bord-nieuw .fd-bord-n { color: light-dark(#b5362d, #ff7a6b); }
+.fd-bord-wacht .fd-bord-n { color: light-dark(#7d600c, #f6c544); }
+.fd-bord-klaar .fd-bord-n { color: light-dark(#057253, #0fe0a6); }
+.fd-bord-label { font-size: 0.8rem; color: var(--dim); text-align: center; }
 .fd-mijn { list-style: none; margin: 0; padding: 4px 0; }
 .fd-mijn a { display: flex; align-items: center; gap: 8px; padding: 8px 18px; color: var(--txt); text-decoration: none; font-size: 0.85rem; }
 .fd-mijn a:hover { background: color-mix(in srgb, var(--panel-2) 45%, transparent); }
 .fd-mijn-titel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fd-mijn-tag { padding: 1px 7px; border: 1px solid var(--line); border-radius: 999px; font-size: 0.68rem; color: var(--dim); white-space: nowrap; }
-.fd-mijn-teLaat, .fd-mijn-vandaag { color: #ff7a6b; border-color: color-mix(in srgb, #ff5d6c 50%, var(--line)); }
-.fd-mijn-binnenkort { color: #f6c544; border-color: color-mix(in srgb, #f6c544 45%, var(--line)); }
+.fd-mijn-tag { padding: 1px 7px; border: 1px solid var(--line); border-radius: var(--r-tag); font-size: 0.68rem; color: var(--dim); white-space: nowrap; }
+.fd-mijn-teLaat, .fd-mijn-vandaag { color: light-dark(#b5362d, #ff7a6b); border-color: color-mix(in srgb, #ff5d6c 50%, var(--line)); }
+.fd-mijn-binnenkort { color: light-dark(#7d600c, #f6c544); border-color: color-mix(in srgb, #f6c544 45%, var(--line)); }
 .fd-leeg-klein { padding: 12px 18px; font-size: 0.82rem; }

@@ -7,6 +7,7 @@ import { registratieInput } from '@/lib/registratie-server'
 import { KaartAanvragen } from './KaartAanvragen'
 import { kaartCode } from '@/lib/medische-kaart-code'
 import { AttestOpladenKnop } from './AttestOpladenKnop'
+import Ic from '@/components/Ic'
 import '@/components/attest-bezorgen.css'
 
 const STATUS: Record<string, string> = { aangevraagd: '⏳ bij de federatie', verstuurd: '✅ verstuurd', geweigerd: '✗ geweigerd' }
@@ -48,7 +49,7 @@ export async function MijnDossier({ payload, playerId, ouder }: { payload: Paylo
 
   return (
     <section className="wb-card" style={{ marginBottom: 16 }}>
-      <h2>{ouder ? `👪 Dossier van ${String(p.voornaam || p.name || '')}` : '🪪 Mijn spelersdossier'}</h2>
+      <h2><Ic>{ouder ? `👪 Dossier van ${String(p.voornaam || p.name || '')}` : '🪪 Mijn spelersdossier'}</Ic></h2>
       <p className="wb-sub">
         {String(p.name ?? '')}
         {team ? ` · ${String(team.name ?? '')}${team.reeks ? ` (${team.reeks})` : ''}` : ''}
@@ -57,7 +58,7 @@ export async function MijnDossier({ payload, playerId, ouder }: { payload: Paylo
         <li className="wb-row" style={{ cursor: 'default' }}>
           <span className="nm">Status</span>
           <strong>
-            {ic.icoon} {ic.label}
+            <Ic>{ic.icoon}</Ic> {ic.label}
           </strong>
         </li>
         <li className="wb-row" style={{ cursor: 'default' }}>
@@ -95,11 +96,11 @@ export async function MijnDossier({ payload, playerId, ouder }: { payload: Paylo
         <div className="pf-dossier-acties">
           <KaartAanvragen open={open} playerId={ouder ? playerId : undefined} voor={ouder ? 'kind' : 'zelf'} />
           <a className="wb-btn" href={`/lid/${playerId}`}>
-            📇 Gegevens &amp; documenten
+            <Ic>📇</Ic> Gegevens &amp; documenten
           </a>
           {/* Elk lid heeft zijn eigen attest met QR-code: afdrukken, laten invullen, bezorgen. */}
           <a className="wb-btn" href={`/api/medische-kaart/pdf?ids=${playerId}`} target="_blank" rel="noopener">
-            🖨️ Attest afdrukken
+            <Ic>🖨️</Ic> Attest afdrukken
           </a>
           <AttestOpladenKnop code={kaartCode(playerId)} naam={String(p.voornaam || p.name || '')} />
         </div>

@@ -1,22 +1,22 @@
 /* Wedstrijd verplaatsen (club) */
-.vp, .vp-form { --ja: #2fd18b; --nee: #ff6b6b; --open: #f6c544; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.vp, .vp-form { --ja: light-dark(#0e7249, #2fd18b); --nee: light-dark(#bb2a34, #ff6b6b); --open: light-dark(#7d600c, #f6c544); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
 .vp { margin-top: 12px; }
 :is(.vp, .vp-form) :is(button, input) { font: inherit; color: inherit; }
 :is(.vp, .vp-form) button { cursor: pointer; touch-action: manipulation; }
 :is(.vp, .vp-form) button:disabled { opacity: 0.5; cursor: default; }
 :is(.vp, .vp-form) :is(button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-:is(.vp, .vp-form) input { width: 100%; min-width: 0; min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); font-size: 1rem; }
+:is(.vp, .vp-form) input { width: 100%; min-width: 0; min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel-2); font-size: 1rem; }
 .vp-lijst { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 8px; align-items: start; margin: 0; padding: 0; list-style: none; }
-.vp-wedstrijd { display: grid; grid-template-columns: 58px minmax(0, 1fr) 20px; gap: 10px; align-items: center; width: 100%; min-height: 64px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); text-align: left; }
+.vp-wedstrijd { display: grid; grid-template-columns: 58px minmax(0, 1fr) 20px; gap: 10px; align-items: center; width: 100%; min-height: 64px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); text-align: left; }
 .vp-wedstrijd > svg { color: var(--accent); }
 .vp-datum { display: grid; font-size: 0.77rem; color: var(--dim-strong); }
 .vp-datum b { font-size: 1rem; color: var(--txt); font-variant-numeric: tabular-nums; }
 .vp-wat strong { display: block; font-size: 0.93rem; line-height: 1.3; }
 .vp-wat small { font-size: 0.8rem; color: var(--dim-strong); }
 .vp-chips { display: flex; flex-wrap: wrap; gap: 7px; }
-.vp-chips button { min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel-2); font-size: 0.87rem; font-weight: 600; }
+.vp-chips button { min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--panel-2); font-size: 0.87rem; font-weight: 600; }
 .vp-chips button[aria-pressed='true'], .vp-dagen button[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 26%, var(--panel)); }
-.vp-aanvraag { display: grid; gap: 9px; padding: 14px; border: 1px solid var(--line); border-left: 4px solid var(--open); border-radius: 14px; background: var(--panel); }
+.vp-aanvraag { display: grid; gap: 9px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
 .vp-aanvraag.ja { border-left-color: var(--ja); }
 .vp-aanvraag.nee { border-left-color: var(--nee); }
 .vp-van { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 0; font-size: 0.92rem; }
@@ -25,21 +25,21 @@
 .vp-aanvraag ol li { display: inline-flex; align-items: center; gap: 6px; }
 .vp-aanvraag ol i { display: grid; place-items: center; width: 20px; height: 20px; border: 2px solid var(--line); border-radius: 50%; }
 .vp-aanvraag ol .ok { color: var(--txt); }
-.vp-aanvraag ol .ok i { border-color: var(--ja); background: var(--ja); color: #04150d; }
+.vp-aanvraag ol .ok i { border-color: var(--ja); background: var(--ja); color: var(--knop-txt); }
 .vp-aanvraag ol .nu { color: var(--open); font-weight: 700; }
 .vp-aanvraag ol .nu i { border-color: var(--open); animation: vp-puls 1.6s infinite alternate; }
-.vp-aanvraag ol .nee i { border-color: var(--nee); background: var(--nee); color: #1d0505; }
+.vp-aanvraag ol .nee i { border-color: var(--nee); background: var(--nee); color: var(--knop-txt); }
 @keyframes vp-puls { to { box-shadow: 0 0 0 5px color-mix(in srgb, var(--open) 25%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .vp-aanvraag ol .nu i { animation: none; } }
 .vp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .vp-opm { margin: 0; font-size: 0.86rem; color: var(--dim-strong); }
 .vp-acties { display: flex; gap: 8px; }
-.vp-acties button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); font-size: 0.88rem; font-weight: 700; }
+.vp-acties button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--panel-2); font-size: 0.88rem; font-weight: 700; }
 .vp-acties .ja { border-color: var(--ja); color: var(--ja); }
 .vp-acties .nee { border-color: color-mix(in srgb, var(--nee) 60%, transparent); color: var(--nee); }
 .vp-nu { margin: 0; color: var(--dim-strong); }
 .vp-dagen { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin; }
-.vp-dagen button { flex: 0 0 auto; display: grid; justify-items: center; min-width: 70px; min-height: 58px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel-2); font-size: 0.8rem; }
+.vp-dagen button { flex: 0 0 auto; display: grid; justify-items: center; min-width: 70px; min-height: 58px; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--panel-2); font-size: 0.8rem; }
 .vp-dagen b { font-size: 0.98rem; }
 .vp-moment { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .vp-moment label { display: grid; gap: 4px; min-width: 0; font-size: 0.82rem; color: var(--dim-strong); }
@@ -47,5 +47,5 @@
 .vp-controle li { display: flex; align-items: center; gap: 7px; }
 .vp-controle .ok { color: var(--ja); }
 .vp-controle .let { color: var(--open); }
-.vp-stuur { min-height: 52px; border: 0; border-radius: 14px; background: var(--accent); color: #06121f !important; font-weight: 800 !important; }
+.vp-stuur { min-height: 52px; border: 0; border-radius: var(--r-card); background: var(--accent); color: var(--knop-txt) !important; font-weight: 800 !important; }
 .vp-form small { text-align: center; color: var(--dim-strong); }

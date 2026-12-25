@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import Ic from '@/components/Ic'
 
 type Category = 'idea' | 'change' | 'problem'
 
@@ -85,7 +86,7 @@ export function IdeasForm() {
   if (done) {
     return (
       <section className="ideas-thanks" role="status">
-        <span aria-hidden>✓</span>
+        <span aria-hidden><Ic>✓</Ic></span>
         <h2>Bedankt voor je idee!</h2>
         <p>Je inzending staat bij de beheerder. Zo bouwen we Krachtbal Live samen verder.</p>
         <button type="button" className="btn btn-ghost" onClick={() => setDone(false)}>Nog iets doorgeven</button>
@@ -98,7 +99,7 @@ export function IdeasForm() {
       <fieldset>
         <legend>Wat wil je doorgeven?</legend>
         <div className="ideas-types">
-          {([
+          <Ic>{([
             ['idea', '✨', 'Nieuw idee'],
             ['change', '🛠️', 'Aanpassing'],
             ['problem', '🐞', 'Probleem'],
@@ -110,9 +111,9 @@ export function IdeasForm() {
               aria-pressed={category === value}
               onClick={() => setCategory(value)}
             >
-              <span aria-hidden>{icon}</span>{label}
+              <span aria-hidden><Ic>{icon}</Ic></span>{label}
             </button>
-          ))}
+          ))}</Ic>
         </div>
       </fieldset>
 
@@ -149,7 +150,7 @@ export function IdeasForm() {
       </label>
       {error && <p className="ideas-error" role="alert">{error}</p>}
       <button type="submit" className="btn btn-primary ideas-submit" disabled={busy}>
-        {busy ? 'Versturen…' : 'Verstuur naar de ideeënbus →'}
+        {busy ? 'Versturen…' : 'Verstuur naar de ideeënbus'}
       </button>
       <p className="ideas-note">Contactgegevens zijn alleen nodig als je graag een antwoord wilt.</p>
     </form>

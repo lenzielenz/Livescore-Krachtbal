@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { Herstellink } from '@/components/Herstellink'
 
 import './club-team.css'
@@ -68,7 +69,7 @@ function FunctiesEditor({ userId, initFuncties, initTeams, teams }: { userId: nu
               className={`ct-chip ${aan ? 'on' : ''}`}
               onClick={() => bewaar(aan ? functies.filter((x) => x !== f.value) : [...functies, f.value], ploegen)}
             >
-              {aan ? '✓ ' : ''}
+              <Ic>{aan ? '✓ ' : ''}</Ic>
               {f.label}
             </button>
           )

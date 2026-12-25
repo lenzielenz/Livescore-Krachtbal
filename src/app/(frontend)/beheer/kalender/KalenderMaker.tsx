@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { formatDateBE, formatTimeBE } from '@/lib/datetime'
 
@@ -120,7 +121,7 @@ export function KalenderMaker({
                 style={{ padding: '2px 8px', marginRight: 4 }}
                 onClick={() => (setVrij((v) => v.filter((x) => x !== d)), setVoorstel(null))}
               >
-                {formatDateBE(`${d}T12:00:00Z`)} ✕
+                {formatDateBE(`${d}T12:00:00Z`)} <Ic>✕</Ic>
               </button>
             ))}
           </p>
@@ -140,7 +141,7 @@ export function KalenderMaker({
             disabled={bezig || !start}
             onClick={() => vraag(false)}
           >
-            👀 Voorstel tonen
+            <Ic>👀</Ic> Voorstel tonen
           </button>
           {voorstel && (
             <button
@@ -149,7 +150,7 @@ export function KalenderMaker({
               disabled={bezig || nieuw === 0}
               onClick={() => vraag(true)}
             >
-              ✅ {nieuw} wedstrijden aanmaken
+              <Ic>✅</Ic> {nieuw} wedstrijden aanmaken
             </button>
           )}
         </div>

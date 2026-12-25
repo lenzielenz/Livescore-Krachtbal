@@ -218,5 +218,20 @@ ochtend via `/api/cron/recap` (`lib/termijnen.ts`): boetevoorstellen en één he
 | 37 | Na de handtekeningen niets meer wijzigen | Blad onwijzigbaar na indienen; voorbehoud/uitsluiting vast na de handtekening van de SR; heropenen enkel door de federatie na een klacht | ✅ |
 | 38 | Uitstel, onbespeelbaar terrein | Afgelasting met foto's, federatie herplant | ✅ |
 | 41 | Ongevalsformulieren binnen 8 dagen | Termijn op het bord zolang de documenten ontbreken | ✅ — herinnering aan speler en club op dag 6 |
-| 43 | Scheidsrechter ≥ U18, gelegenheidsscheidsrechter met akkoord | Toewijzen, backup, wie effectief floot; meldingen bij (her)toewijzing | 🟡 akkoord gelegenheids-SR niet apart |
+| 43 | Scheidsrechter ≥ U18, brevet na examen en stage; een stagiair heeft dezelfde bevoegdheid; gelegenheidsscheidsrechter met akkoord | Toewijzen, backup, wie effectief floot; loopbaan op `/beheer/opleiding` (`lib/sr-loopbaan.ts`), zonder examen of vergunning = *kan niet* bij het verdelen | 🟡 leeftijd en akkoord gelegenheids-SR niet apart |
+| 29.2 | Wie uitgesloten werd, speelt dat weekend niet meer | Blokkeert de opstelling (`schorsingenVoor` in `lib/tucht-server.ts`) | ✅ |
 | 45 | Uitlenen jeugdspelers voor één competitie; overeenkomst ondertekend door beide clubs, naar de federatie | Uitlenende club stelt op (naam, adres, geboortedatum/leeftijd, categorie, ploeg en competitie) en tekent; ontvangende club tekent; federatie bevestigt op het bord. Pas dan op de selectielijst van die ploeg (dat seizoen); de speler blijft lid van zijn club. PDF voor beide clubs, de speler/ouders en de federatie. Herinnering na 3 dagen zonder handtekening | ✅ — jeugd = t/m U18, naar een jeugdploeg van een andere club |
+
+## RVIO en Statuten
+
+| Artikel | Regel | Waar in het systeem | Stand |
+|---|---|---|---|
+| RVIO 7, 13–23 | Uitnodigen, horen, motiveren, beroep, cassatie, schorsing | `lib/tucht.ts`, `/beheer/tucht` | ✅ (het bedrag van de waarborg staat er niet bij) |
+| RVIO 23.3 | Boete voor een club zonder actieve scheidsrechter, ook bij meer dan de helft geweigerde oproepen | `/beheer/opleiding`, luik *Clubs* | 🟡 een oproep = een dag waarop hij antwoordde |
+| RVIO 28–29 | Klassement, gelijke stand, testwedstrijd | `lib/standings.ts`, `lib/championship.ts` | ✅ |
+| RVIO 40, 44.3 | Brevet na theorie, praktijk en stage; ongeldig zonder vergunning | `lib/sr-loopbaan.ts` | ✅ (drie stagewedstrijden is een aanname) |
+| RVIO 45.2 | Clubwissel, opzeggen in juni | `lib/clubwissel.ts` | ✅ |
+| Statuten 9–16 | Oproep, quorum, meerderheden, volmacht, geheime stemming, mandaat van 4 jaar | `lib/algemene-vergadering.ts` | ✅ |
+
+Twee artikels spreken elkaar tegen: art. 9 §3 vraagt twee derde aanwezigen om een lid uit te sluiten, art. 14 zegt
+*ongeacht het aantal aanwezigen*. Het systeem volgt het strengste.

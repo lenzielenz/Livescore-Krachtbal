@@ -34,7 +34,7 @@ export default async function VeldschermBeheerPage() {
           <h1 className="page-title"><span className="brand">Veldscherm</span></h1>
           <p className="empty">
             Log in om het veldscherm van je club op een tv te zetten.{' '}
-            <Link href="/inloggen?next=/club/veldscherm" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen?next=/club/veldscherm" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>
@@ -53,7 +53,7 @@ export default async function VeldschermBeheerPage() {
             {beheer
               ? 'Je account is nog niet aan een club gekoppeld. Vraag de federatie om je gebruiker aan je club te koppelen.'
               : 'Kies eerst je club in je profiel, dan verschijnen hier de veldschermen van die club.'}{' '}
-            {!beheer && <Link href="/profiel" style={{ color: 'var(--accent)' }}>Naar mijn profiel →</Link>}
+            {!beheer && <Link href="/profiel" style={{ color: 'var(--accent)' }}>Naar mijn profiel</Link>}
           </p>
         </div>
       </>
