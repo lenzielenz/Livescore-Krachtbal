@@ -326,7 +326,7 @@ export async function abonneeZet(payload: Payload, token: unknown, status: 'acti
 
 export type AbonneeRij = { id: number; email: string; sinds: string | null }
 export async function abonneeLijst(payload: Payload, club: number | null): Promise<AbonneeRij[]> {
-  const res = await payload.find({ collection: 'nieuwsbrief-abonnees', where: actief(club), sort: 'email', limit: 5000, pagination: false, depth: 0, select: { email: true, sinds: true }, overrideAccess: true })
+  const res = await payload.find({ collection: 'nieuwsbrief-abonnees', where: actief(club), sort: 'email', limit: 0, pagination: false, depth: 0, select: { email: true, sinds: true }, overrideAccess: true })
   return res.docs.map((a) => ({ id: Number(a.id), email: a.email, sinds: a.sinds ?? null }))
 }
 

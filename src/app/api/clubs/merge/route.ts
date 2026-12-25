@@ -1,10 +1,11 @@
 import { hasRole, isFederationLevel } from '@/lib/access'
 import { authUser } from '@/lib/api-auth'
+import { clubsSamenvoegen } from '@/lib/clubs-samenvoegen'
 import { getPayloadClient } from '@/lib/payload-client'
 
 // Twee clubs handmatig samenvoegen (enkel federatie/admin). Voor dubbels die te verschillend
 // geschreven zijn voor de automatische opkuis (bv. "KBC St. Michiels" vs "Sint-Michiels").
-// Ploegen, trainingen en accounts verhuizen van de bron naar de doelclub; daarna wordt de bron
+// Alles van de bron verhuist naar de doelclub (zie lib/clubs-samenvoegen.ts); daarna wordt de bron
 // verwijderd.
 export async function POST(req: Request) {
   let body: { fromClubId?: number; intoClubId?: number }
@@ -26,14 +27,9 @@ export async function POST(req: Request) {
       return Response.json({ error: 'Enkel federatie/admin.' }, { status: 403 })
     }
 
-    const movedTeams = await payload
-      .update({ collection: 'teams', where: { club: { equals: from } }, data: { club: into }, overrideAccess: true })
-      .then((r) => r.docs.length)
-      .catch(() => 0)
-    await payload.update({ collection: 'trainingen', where: { club: { equals: from } }, data: { club: into }, overrideAccess: true }).catch(() => {})
-    await payload.update({ collection: 'users', where: { club: { equals: from } }, data: { club: into }, overrideAccess: true }).catch(() => {})
-    // De bronclub heeft nu geen ploegen meer; verwijderen ruimt de rest op via de Clubs-hook.
-    await payload.delete({ collection: 'clubs', id: from, overrideAccess: true })
+    const [bron, doel] = await Promise.all([from, into].map((id) => payload.findByID({ collection: 'clubs', id, depth: 0, disableErrors: true, overrideAccess: true })))
+    if (!bron || !doel) return Response.json({ error: 'Deze club bestaat niet (meer).' }, { status: 404 })
+    const { ploegen: movedTeams } = await clubsSamenvoegen(payload, from, into)
 
     return Response.json({ ok: true, movedTeams })
   } catch (err) {

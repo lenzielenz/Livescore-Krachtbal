@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Sora } from 'next/font/google'
+import localFont from 'next/font/local'
 import React from 'react'
 
 import { Installeren } from '@/components/Installeren'
@@ -10,9 +10,10 @@ import { Toaster } from '@/components/Toaster'
 import { isDemoOmgeving, isTestOmgeving } from '@/lib/omgeving'
 import './styles.css'
 
-// Premium typografie: Sora als display-lettertype (titels, merk, scores), Inter voor tekst.
-const display = Sora({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-display', display: 'swap' })
-const body = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
+// Premium typografie: Sora als display-lettertype (titels, merk, scores), Inter voor tekst. De bestanden zitten in het
+// project zelf: via next/font/google mislukte de build zodra Google een ander soort adres teruggaf.
+const display = localFont({ src: '../../fonts/sora.woff2', weight: '100 800', variable: '--font-display', display: 'swap' })
+const body = localFont({ src: '../../fonts/inter.woff2', weight: '100 900', variable: '--font-body', display: 'swap' })
 
 export const metadata: Metadata = {
   description: 'Live-score en wedstrijdstatistieken voor krachtbal.',

@@ -1,6 +1,7 @@
 import { hasRole, isFederationLevel } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
 import { authUser } from '@/lib/api-auth'
+import { clubInGebruik } from '@/lib/clubs-samenvoegen'
 import { getPayloadClient } from '@/lib/payload-client'
 
 // Bulk-opkuis (federatie/admin): verwijder lege ploegen (geen spelers én geen wedstrijden) en
@@ -66,10 +67,13 @@ export async function POST(req: Request) {
       if (cid != null) remainingByClub.set(cid, (remainingByClub.get(cid) ?? 0) + 1)
     }
     // Lege clubs: geen resterende ploegen en geen account eraan gekoppeld.
-    const emptyClubs = clubsRes.docs.filter((c) => {
+    const zonderPloeg = clubsRes.docs.filter((c) => {
       const id = (c as { id: number }).id
       return (remainingByClub.get(id) ?? 0) === 0 && !clubsWithUser.has(id)
     })
+    // Een club met leden, facturen of documenten is niet leeg, ook zonder ploegen.
+    const emptyClubs: typeof zonderPloeg = []
+    for (const c of zonderPloeg) if (!(await clubInGebruik(payload, (c as { id: number }).id))) emptyClubs.push(c)
 
     const teamSamples = emptyTeams.slice(0, 12).map((t) => String((t as { name?: unknown }).name ?? '—'))
     const clubSamples = emptyClubs.slice(0, 12).map((c) => String((c as { name?: unknown }).name ?? '—'))

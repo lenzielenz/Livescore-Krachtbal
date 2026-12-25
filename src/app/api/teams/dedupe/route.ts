@@ -1,6 +1,7 @@
 import { hasRole, isFederationLevel } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
 import { authUser } from '@/lib/api-auth'
+import { clubsSamenvoegen } from '@/lib/clubs-samenvoegen'
 import { dedupeKey, dubbeleWedstrijden, type WedstrijdVoorDedupe } from '@/lib/dedupe'
 import { getPayloadClient } from '@/lib/payload-client'
 import { readSimpleScore } from '@/lib/simple-score'
@@ -171,9 +172,8 @@ export async function POST(req: Request) {
         const nc = clubDupMap.get(t.club)
         if (nc != null) await payload.update({ collection: 'teams', id: t.id, data: { club: nc }, overrideAccess: true }).catch(() => {})
       }
-      for (const dupClubId of clubDupMap.keys()) {
-        await payload.delete({ collection: 'clubs', id: dupClubId, overrideAccess: true }).catch(() => {})
-        committed.clubsMerged++
+      for (const [dupClubId, keepId] of clubDupMap) {
+        await clubsSamenvoegen(payload, dupClubId, keepId).then(() => committed.clubsMerged++).catch(() => {})
       }
       // Dubbele wedstrijden: eventueel de uitslag van de kopie overnemen, dan de kopie weghalen.
       for (const sv of wedstrijdMerges) {

@@ -720,3 +720,10 @@ De samenhang over de modules staat getest in `tests/int/samenhang.int.spec.ts`.
   overschrijving met QR-code. De prijs komt altijd van de server.
 - **Bestellingen afwerken** (`/beheer/bestellingen`): klaar of verzonden (de besteller krijgt bericht), betaald, factuur
   als concept bij *Facturen*, en de prijzen en voorraad. Code: `src/lib/agenda-server.ts`, `src/lib/winkel-server.ts`.
+
+## Clubs samenvoegen
+
+Staat een club dubbel, dan verhuist alles van de ene naar de andere (leden, facturen, ongevallen, documenten,
+bestellingen …) voor de dubbele verdwijnt. Welke velden naar een club wijzen, komt uit de databankindeling zelf: een
+nieuwe collectie verhuist vanzelf mee, zolang haar veld bovenaan staat en niet in een groep of lijst (een test kijkt dat
+na). Bevat een unieke sleutel het clubnummer, zet hem dan bij `SLEUTELS` in `src/lib/clubs-samenvoegen.ts`.
