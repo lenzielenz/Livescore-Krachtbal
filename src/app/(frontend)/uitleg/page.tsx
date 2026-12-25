@@ -93,13 +93,13 @@ const STEPS: Step[] = [
     title: 'Opstelling klaarzetten',
     body: (
       <>
-        De club vult vooraf de <strong>opstelling met rugnummers</strong> in voor thuis én uit. Om
-        eerlijk te spelen worden de opstellingen pas zichtbaar kort vóór aanvang (de vrijgavetijd,
+        De club verdeelt haar spelers over de ploegen, de coach maakt de{' '}
+        <strong>opstelling</strong> van zijn ploeg. Om eerlijk te spelen worden de opstellingen pas zichtbaar kort vóór aanvang (de vrijgavetijd,
         standaard 60 min vooraf).
       </>
     ),
     list: [
-      'Spelers + rugnummers per ploeg.',
+      'Vier op het veld, vier op de bank.',
       'Kapiteins aanduiden (zij tekenen straks af).',
       'Opstelling wordt zichtbaar vanaf de vrijgavetijd.',
     ],

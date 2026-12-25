@@ -58,6 +58,23 @@ Afzeggen binnen 48 uur geeft de coach een melding. Twee dagen vooraf krijgt wie 
 herinnering, maar enkel bij ploegen waar al iemand antwoordde. Een reden vragen we bewust niet (vaak medisch).
 Code: `src/lib/wie-komt.ts`.
 
+### Spelers verdelen, coach en opstelling
+
+1. **De club verdeelt** op `/club/ploegen` haar spelers over de ploegen: aantikken en een ploeg kiezen, of slepen op de
+   pc. Wie te oud, te jong of met een doktersverbod is, kan er niet naartoe; dames of heren is enkel een opmerking. Na
+   een nieuw seizoen zet *Zet juist* wie niet meer past in zijn nieuwe ploeg. Bewaren is alles of niets. Een bezet
+   rugnummer wordt het laagste vrije. Coach, speler en ouders krijgen elk één bericht.
+2. **Bij elke ploeg een coach**: enkel de clubbeheerder kiest hem, daar of op *Coaches & trainers*. De
+   jeugdverantwoordelijke verdeelt enkel tussen de jeugdploegen; een coach ziet er zijn eigen ploeg.
+3. **De coach maakt zijn opstelling** op `/opstelling/[id]`: vier op het veld, vier op de bank, met wie al zei dat hij
+   komt. Alles wordt vanzelf bewaard. Met *Klaar* horen de spelers (of hun ouders) dat ze spelen; wie er daarna uit valt,
+   hoort dat ook. Verhuist iemand naar een andere ploeg, dan valt hij uit een opstelling die nog niet vrijgegeven is.
+4. **De wedstrijd start ermee**: de eerste vier staan op het veld van het aantekenscherm. Onder de opstelling staat wat
+   nog ontbreekt (thuis, uit, scheidsrechter); is alles er, dan staat er *Start de wedstrijd* voor wie mag aantekenen.
+
+Een coach zonder opstelling voor vandaag of morgen krijgt één herinnering (dagelijkse taak). Code:
+`src/lib/ploegen-verdelen.ts` (regels), `ploegen-verdelen-server.ts` en `opstelling.ts`.
+
 **Start is een eigen dashboard** (`/hub`). Met *Aanpassen* kiest iedereen zijn tegels uit alles waar hij recht op
 heeft: levende tegels (Kom je?, Ik fluit, Te doen, Aanvragen, wedstrijden…), kanbanborden en elk scherm uit het menu
 als knop. Slepen of met de pijlen van plaats wisselen, klein, breed of vol, en altijd terug naar de standaard. Krijg
@@ -204,8 +221,10 @@ Elke stap bewaakt de volgende; het wedstrijdblad volgt de wedstrijd vanzelf
 (`src/lib/blad-status.ts`: vrijgegeven → *wedstrijdklaar*, gestart → *bezig*, afgelopen → *af te tekenen*).
 
 1. **Selectie — coach** (`/opstelling/[id]`, of via "Mijn club": een coach ziet er zijn eigen ploegen).
-   - Hij vinkt spelers aan (⭐ favorieten bovenaan, spelers uit een lagere ploeg met hun knipjes),
-     past zo nodig het **rugnummer op dit blad** aan en duidt de **kapitein (C)** aan.
+   - Hij tikt spelers aan (vaste ploeg bovenaan, spelers uit een lagere ploeg met hun knipjes): de eerste vier staan
+     op het veld, de rest op de bank. Tik er een aan voor het **rugnummer op dit blad** en de **kapitein (C)**, of
+     om te wisselen van plaats.
+   - Hij ziet enkel zijn eigen kant; van de tegenstander enkel of die klaar is.
    - De server aanvaardt enkel spelers van die ploeg (of een lagere ploeg van de club) die mogen spelen.
    - Tot de scheidsrechter vrijgeeft, kan de coach wijzigen. Daarna ligt de selectie vast; een speler die
      laat toekomt, zet de scheidsrechter er nog bij.
