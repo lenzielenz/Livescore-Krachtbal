@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 
 type Voorstel = { clubId: number; naam: string; primary: string; secondary: string }
@@ -66,7 +67,7 @@ export function ClubKleurenImport() {
 
   return (
     <details className="plan pi-kleuren">
-      <summary>🎨 Clubkleuren aanvullen uit de Reeksen-PDF</summary>
+      <summary><Ic>🎨</Ic> Clubkleuren aanvullen uit de Reeksen-PDF</summary>
       <div className="pi-kleuren-body">
         <p className="pi-kleuren-intro">
           Laad de officiële Reeksen-PDF (met truikleuren per ploeg) op. Enkel clubs die nog{' '}
@@ -85,7 +86,7 @@ export function ClubKleurenImport() {
               setKlaar(null)
             }}
           />
-          <span className="pi-file-btn">📄 PDF kiezen</span>
+          <span className="pi-file-btn"><Ic>📄</Ic> PDF kiezen</span>
           <span className="pi-file-naam">{bestand ? bestand.name : 'Geen bestand gekozen'}</span>
         </label>
 
@@ -112,7 +113,7 @@ export function ClubKleurenImport() {
         {res && (
           <section className={`pi-res ${klaar ? 'done' : ''}`} aria-live="polite">
             <h2 className="pi-res-title">
-              {klaar ? '✅ Kleuren ingevuld' : '🔍 Controle — er is nog niets weggeschreven'}
+              <Ic>{klaar ? '✅ Kleuren ingevuld' : '🔍 Controle — er is nog niets weggeschreven'}</Ic>
             </h2>
             <p className="pi-bronregel">
               Gelezen uit <strong>{res.bron}</strong> · {res.clubsInPdf} van {res.clubsTotaal} clubs herkend in de PDF

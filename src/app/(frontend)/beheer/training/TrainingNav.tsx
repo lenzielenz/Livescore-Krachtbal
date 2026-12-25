@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Ic from '@/components/Ic'
 
 // Subnav voor het trainingsluik. Groeit mee als training verder uitgebreid wordt.
 const TABS = [
@@ -19,7 +20,7 @@ export function TrainingNav({ active }: { active: TrainingTab }) {
     <nav className="tr-nav" aria-label="Training">
       {TABS.map((t) => (
         <Link key={t.key} href={t.href} className={`tr-nav-tab${t.key === active ? ' on' : ''}`}>
-          <span aria-hidden>{t.icon}</span> {t.label}
+          <span aria-hidden><Ic>{t.icon}</Ic></span> {t.label}
         </Link>
       ))}
     </nav>

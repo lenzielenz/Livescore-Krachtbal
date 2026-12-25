@@ -21,7 +21,7 @@ export function RadTeaser({
         kicker: 'MAAK KANS',
         title: 'Speel mee voor het bonusrad',
         body: 'Voorspel mee op een livewedstrijd en knok je naar de top — de besten van het weekend mogen aan het rad draaien.',
-        cta: 'Bekijk het rad →',
+        cta: 'Bekijk het rad',
         href: '/pronostiek/rad',
       }
     : spinsLeft > 0
@@ -29,7 +29,7 @@ export function RadTeaser({
           kicker: 'JIJ MAG DRAAIEN',
           title: `Je hebt nog ${spinsLeft}× beurt${spinsLeft === 1 ? '' : 'en'}!`,
           body: 'Draai nu aan het rad en win een vermenigvuldiger voor je volgende voorspelling.',
-          cta: '🎡 Draai nu →',
+          cta: '🎡 Draai nu',
           href: '/pronostiek/rad',
         }
       : heldTokensCount > 0
@@ -37,7 +37,7 @@ export function RadTeaser({
             kicker: 'BOOSTERS KLAAR',
             title: `Je hebt ${heldTokensCount} booster${heldTokensCount === 1 ? '' : 's'} klaarliggen`,
             body: 'Gebruik ze bij je volgende voorspelling — jij kiest zelf welke wedstrijd.',
-            cta: 'Bekijk je boosters →',
+            cta: 'Bekijk je boosters',
             href: '/pronostiek/rad',
           }
         : eligible
@@ -45,14 +45,14 @@ export function RadTeaser({
               kicker: 'TOT VOLGENDE WEEK',
               title: 'Je beurten zijn op',
               body: 'Eindig opnieuw bij de besten van het weekend om volgende week weer te mogen draaien.',
-              cta: 'Naar het rad →',
+              cta: 'Naar het rad',
               href: '/pronostiek/rad',
             }
           : {
               kicker: 'MAAK KANS',
               title: 'Speel mee voor het bonusrad',
               body: `Enkel de top ${winnerCount || ''} van het weekend mag draaien. Voorspel mee en knok je naar boven!`,
-              cta: 'Bekijk het rad →',
+              cta: 'Bekijk het rad',
               href: '/pronostiek/rad',
             }
 

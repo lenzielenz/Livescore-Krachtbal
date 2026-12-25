@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from 'react'
 
 import { afgerond, veldCoordinaatVan, veldHoeken, type Punt2 } from '@/lib/luchtfoto'
+import Ic from '@/components/Ic'
 
 // Ankerpunten prikken op een luchtfoto.
 //
@@ -100,7 +101,7 @@ export function Luchtfoto({
 
   return (
     <section className="lf">
-      <h3 className="lf-titel">🛰️ Ankerpunten van een luchtfoto</h3>
+      <h3 className="lf-titel"><Ic>🛰️</Ic> Ankerpunten van een luchtfoto</h3>
       <p className="lf-uitleg">
         Vaste punten <em>buiten</em> de lijnen — de hoek van de omheining, een paal, de hoek van de
         kantine — houden de kalibratie op haar plaats wanneer de veldlijnen tekortschieten. Duid
@@ -146,7 +147,7 @@ export function Luchtfoto({
             ))}
             {prikken.map((p, i) => (
               <span key={`anker-${i}`} className="lf-merk anker" style={merkStijl(p.klik, beeldRef.current)}>
-                ✚
+                <Ic>✚</Ic>
               </span>
             ))}
           </div>
@@ -164,7 +165,7 @@ export function Luchtfoto({
                   <span className="lf-coord">
                     {p.anker.x_m.toFixed(2)} m · {p.anker.y_m.toFixed(2)} m
                   </span>
-                  <button type="button" className="lf-weg" onClick={() => wis(i)}>✕</button>
+                  <button type="button" className="lf-weg" onClick={() => wis(i)}><Ic>✕</Ic></button>
                 </li>
               ))}
             </ul>

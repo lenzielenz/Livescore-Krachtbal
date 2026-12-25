@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 type Rapport = {
   ok?: boolean
@@ -74,10 +75,10 @@ export function UitslagenSync() {
 
       <div className="imp-actions">
         <button type="button" className="sk-btn" disabled={busy} onClick={() => void run(false)}>
-          {busy ? 'Bezig…' : '👁 Ophalen en tonen (niets opslaan)'}
+          <Ic>{busy ? 'Bezig…' : '👁 Ophalen en tonen (niets opslaan)'}</Ic>
         </button>
         <button type="button" className="sk-btn primary" disabled={busy} onClick={() => void run(true)}>
-          {busy ? 'Bezig…' : '⬇ Uitslagen overnemen'}
+          <Ic>{busy ? 'Bezig…' : '⬇ Uitslagen overnemen'}</Ic>
         </button>
       </div>
 
@@ -94,17 +95,17 @@ export function UitslagenSync() {
               <div className="rep-card"><span className="rep-num">{rapport.zelfAangetekend?.length ?? 0}</span><span className="rep-lbl">Zelf geteld</span></div>
             </div>
             <p className="imp-note">
-              {rapport.commit
+              <Ic>{rapport.commit
                 ? `✓ ${rapport.bijgewerkt ?? 0} uitslagen overgenomen van ${rapport.url ?? 'de federatie'}.`
-                : 'Voorbeeld — er is nog niets opgeslagen. Controleer hieronder en klik "Uitslagen overnemen".'}
+                : 'Voorbeeld — er is nog niets opgeslagen. Controleer hieronder en klik "Uitslagen overnemen".'}</Ic>
             </p>
 
             {lijst('Herkende uitslagen', rapport.voorbeelden, undefined, true)}
-            {lijst(
+            <Ic>{lijst(
               '⚠ Andere stand bij ons',
               rapport.conflicten,
               'De federatie is de officiële bron, dus haar uitslag wordt overgenomen. Loopt dit vaak op, kijk dan na wie er aantekende.',
-            )}
+            )}</Ic>
             {lijst(
               '↷ Zelf aangetekend — niet aangeraakt',
               rapport.zelfAangetekend,

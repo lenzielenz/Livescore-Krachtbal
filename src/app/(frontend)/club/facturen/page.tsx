@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import QRCode from 'qrcode'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { hasRole, userClubId } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -31,7 +32,7 @@ export default async function ClubFacturenPage({ searchParams }: { searchParams:
         <div className="site site-breed">
           <h1 className="page-title">Facturen</h1>
           <p className="empty">
-            Enkel de staf van een club ziet de facturen. {!me && <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>}
+            Enkel de staf van een club ziet de facturen. {!me && <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>}
           </p>
         </div>
       </>
@@ -55,7 +56,7 @@ export default async function ClubFacturenPage({ searchParams }: { searchParams:
     <>
       <SiteHeader active="clubs" />
       <div className="site site-breed fa">
-        <h1 className="page-title">🧾 Facturen</h1>
+        <h1 className="page-title"><Ic>🧾</Ic> Facturen</h1>
         <p className="acc-page-intro">
           Facturen van de federatie aan je club. Betaal met de gestructureerde mededeling: dan wordt je betaling vanzelf gekoppeld. Een online betaling of
           een overschrijving verschijnt hier zodra ze binnen is.
@@ -64,7 +65,7 @@ export default async function ClubFacturenPage({ searchParams }: { searchParams:
 
         <h2>Te betalen {open.length ? `(${eur(open.reduce((t, r) => t + r.beeld.open, 0))})` : ''}</h2>
         {open.length === 0 ? (
-          <p className="empty">Niets te betalen. ✅</p>
+          <p className="empty">Niets te betalen. <Ic>✅</Ic></p>
         ) : (
           open.map((r) => (
             <section key={r.id} className="fc-kaart">

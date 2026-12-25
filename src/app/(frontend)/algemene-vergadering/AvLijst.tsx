@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { Blad } from '@/components/Blad'
 import type { AvRij, AvSoort, AvStatus, Mandaat } from '@/lib/algemene-vergadering-server'
 import { dateStrBE, formatDateBE, formatTimeBE, shiftDateStr } from '@/lib/datetime'
@@ -26,7 +27,7 @@ export function AvLijst({ lijst, fed, nodigVoor, mandaten }: { lijst: AvRij[]; f
           </button>
         )}
       </header>
-      {nodigVoor && <p className="vk-meld">🗓️ Dit jaar nog te houden, uiterlijk {formatDateBE(`${nodigVoor}T12:00:00Z`, { day: 'numeric', month: 'long' })}</p>}
+      {nodigVoor && <p className="vk-meld"><Ic>🗓️</Ic> Dit jaar nog te houden, uiterlijk {formatDateBE(`${nodigVoor}T12:00:00Z`, { day: 'numeric', month: 'long' })}</p>}
       {lijst.length ? (
         <ul className="vk-lijst">
           {lijst.map((v) => (
@@ -48,12 +49,12 @@ export function AvLijst({ lijst, fed, nodigVoor, mandaten }: { lijst: AvRij[]; f
         </ul>
       ) : (
         <p className="vk-leeg">
-          <span aria-hidden>🏛️</span>Nog geen vergadering
+          <span aria-hidden><Ic>🏛️</Ic></span>Nog geen vergadering
         </p>
       )}
       {mandaten.length > 0 && (
         <>
-          <h2 className="vk-titel">⏳ Mandaten lopen af</h2>
+          <h2 className="vk-titel"><Ic>⏳</Ic> Mandaten lopen af</h2>
           <ul className="vk-lijst">
             {mandaten.map((m, i) => (
               <li key={i}>

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { TeamLogo } from '@/components/TeamLogo'
 import type { LogoFit } from '@/lib/logo-fit'
 
@@ -131,7 +132,7 @@ export function RangTable({ rows, showMove = true }: { rows: RangRow[]; showMove
                       <span className="rang-logo">
                         <TeamLogo name={r.name} logoUrl={r.logoUrl} logoFit={r.logoFit} side="home" size="sm" ringColor={r.ringColor} />
                       </span>
-                      <span className="rang-name">{r.name}{r.champion && <span className="rang-champ" title="Wiskundig kampioen" aria-label="Wiskundig kampioen"> 🏆</span>}{r.gevolg && <span className={`rang-gevolg ${r.gevolg}`} title={r.gevolg === 'stijgt' ? 'Stijgt' : 'Daalt'}>{r.gevolg === 'stijgt' ? '▲' : '▼'}</span>}</span>
+                      <span className="rang-name">{r.name}{r.champion && <span className="rang-champ" title="Wiskundig kampioen" aria-label="Wiskundig kampioen"> <Ic>🏆</Ic></span>}{r.gevolg && <span className={`rang-gevolg ${r.gevolg}`} title={r.gevolg === 'stijgt' ? 'Stijgt' : 'Daalt'}>{r.gevolg === 'stijgt' ? '▲' : '▼'}</span>}</span>
                     </div>
                   </td>
                   {!isOpen && (
@@ -161,7 +162,7 @@ export function RangTable({ rows, showMove = true }: { rows: RangRow[]; showMove
                           </span>
                         )}
                         <Link href={`/ploegen/${r.teamId}`} className="rang-detail-link" onClick={(e) => e.stopPropagation()}>
-                          Wedstrijdhistoriek &amp; volgende wedstrijden →
+                          Wedstrijdhistoriek &amp; volgende wedstrijden
                         </Link>
                       </div>
                     </td>

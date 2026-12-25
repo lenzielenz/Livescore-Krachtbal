@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { userClubId, userTeamId, userTeamIds } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
@@ -185,7 +186,7 @@ export default async function RangschikkingPage({ searchParams }: { searchParams
 
         {samen.length > 0 && (
           <Link href={test ? `/match/${test.id}` : '/live'} className="rang-test">
-            <b>⚖️ Testwedstrijd om de titel</b>
+            <b><Ic>⚖️</Ic> Testwedstrijd om de titel</b>
             {samen.map((t) => teamInfo.get(t)?.name).join(' – ')}
             {test && <small>{formatDateTimeBE(String(test.date))}{test.plaats ? ` · ${test.plaats}` : ''}</small>}
           </Link>

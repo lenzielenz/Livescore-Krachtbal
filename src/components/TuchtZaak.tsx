@@ -4,6 +4,7 @@ import { CalendarPlus, Check, FileText, Gavel, Megaphone, MessageSquare, X } fro
 import Link from 'next/link'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { Blad } from '@/components/Blad'
 import { dateStrBE, formatDateBE, formatDateTimeBE } from '@/lib/datetime'
 import { besluitTekst, INSTANTIE_LABEL, type Sanctie, type Schorsing, type Uitkomst, UITKOMST_LABEL, UITNODIGEN_WERKDAGEN } from '@/lib/tucht'
@@ -113,7 +114,7 @@ export function TuchtZaak({ begin }: { begin: ZaakBeeld }) {
               {zit && zit.verschenen == null && !besluit && (
                 <div className="tz-stap">
                   <b>
-                    📅 {formatDateTimeBE(zit.op)}
+                    <Ic>📅</Ic> {formatDateTimeBE(zit.op)}
                     <small>
                       {INSTANTIE_LABEL[r.instantie]} · {zit.plaats}
                       {z.minderjarig ? ' · Een ouder of iemand van de club moet mee' : ''}
@@ -185,7 +186,7 @@ function FedStap({ z, bezig, doe, open }: { z: ZaakBeeld; bezig: boolean; doe: D
             </button>
             {zit?.verschenen === 'nee' && (
               <button type="button" className="vk-knop rood" disabled={bezig} onClick={() => doe('tussentijds', { aan: !r.tussentijds })}>
-                {r.tussentijds ? 'Schorsing tot verschijnen opheffen' : '⛔ Schorsen tot verschijnen'}
+                <Ic>{r.tussentijds ? 'Schorsing tot verschijnen opheffen' : '⛔ Schorsen tot verschijnen'}</Ic>
               </button>
             )}
           </>
@@ -193,7 +194,7 @@ function FedStap({ z, bezig, doe, open }: { z: ZaakBeeld; bezig: boolean; doe: D
         {z.fase === 'zitting' && zit && (
           <>
             <b>
-              📅 {formatDateTimeBE(zit.op)}
+              <Ic>📅</Ic> {formatDateTimeBE(zit.op)}
               <small>
                 {zit.plaats}
                 {z.minderjarig ? ' · minderjarig: met een volwassene' : ''}
@@ -270,7 +271,7 @@ function Verloop({ z }: { z: ZaakBeeld }) {
       {items.map((x, i) => (
         <li key={i}>
           <span className="bol" aria-hidden>
-            {x.i}
+            <Ic>{x.i}</Ic>
           </span>
           <div className="tekst">
             <b>{x.kop}</b>
@@ -290,7 +291,7 @@ function Verloop({ z }: { z: ZaakBeeld }) {
       {z.match && (
         <li>
           <span className="bol" aria-hidden>
-            🏐
+            <Ic>🏐</Ic>
           </span>
           <div className="tekst">
             <Link className="vk-knop klein" style={{ marginTop: 0 }} href={`/match/${z.match.id}`}>
@@ -380,7 +381,7 @@ function Beslissen({ z, bezig, doe, dicht, melding }: BladP) {
         <div className="tz-sanctie">
           {SANCTIE.map((s) => (
             <button key={s.k} type="button" aria-pressed={sanctie === s.k} onClick={() => setSanctie(s.k)}>
-              <span aria-hidden>{s.i}</span>
+              <span aria-hidden><Ic>{s.i}</Ic></span>
               {s.t}
             </button>
           ))}

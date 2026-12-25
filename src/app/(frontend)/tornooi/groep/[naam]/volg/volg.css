@@ -48,7 +48,7 @@
   font-size: 0.82rem;
   font-weight: 700;
   padding: 6px 11px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--txt);
@@ -81,8 +81,6 @@
   margin: 0;
   font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--dim);
   display: flex;
   align-items: center;
@@ -98,7 +96,7 @@
   display: grid;
   gap: 10px;
   padding: 14px;
-  border-radius: 16px;
+  border-radius: var(--r-card);
   border: 1px solid color-mix(in srgb, var(--pop, #ff5d6c) 24%, var(--line));
   /* De twee clubkleuren ontmoeten elkaar in het midden — zelfde taal als de borden op de tv. */
   background: linear-gradient(
@@ -129,13 +127,11 @@
 }
 .vg-reeks {
   font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 .vg-veld,
 .vg-klok {
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 1px 8px;
   font-variant-numeric: tabular-nums;
 }
@@ -197,7 +193,7 @@
   display: block;
   text-align: center;
   padding: 9px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: rgba(0, 0, 0, 0.28);
   color: var(--txt);
@@ -228,7 +224,7 @@
   row-gap: 4px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   background: var(--panel);
 }
 .vg-straks-uur {
@@ -237,7 +233,7 @@
   font-variant-numeric: tabular-nums;
   font-size: 0.88rem;
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   background: var(--bg);
   border: 1px solid var(--line);
 }
@@ -261,10 +257,8 @@
 }
 .vg-straks-meta {
   grid-area: meta;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: var(--dim);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   font-weight: 700;
 }
 
@@ -281,14 +275,12 @@
   gap: 5px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   background: var(--panel);
 }
 .vg-uit-reeks {
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--dim);
 }
 .vg-uit-rij {
@@ -332,7 +324,7 @@
   font-size: 0.82rem;
   font-weight: 700;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--txt);

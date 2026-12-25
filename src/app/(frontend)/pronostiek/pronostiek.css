@@ -9,18 +9,16 @@
   margin: 4px 0 20px;
   padding: 18px 20px;
   border: 1px solid color-mix(in srgb, #ffd166 35%, var(--line));
-  border-radius: 20px;
+  border-radius: var(--r-card);
   background:
-    radial-gradient(120% 160% at 100% 0%, color-mix(in srgb, #ffd166 16%, transparent), transparent 55%),
-    radial-gradient(90% 140% at 0% 100%, color-mix(in srgb, #a3161f 22%, transparent), transparent 60%),
-    var(--panel-grad, var(--panel));
+    var(--panel);
   box-shadow: var(--card-shadow);
   color: inherit;
   text-decoration: none;
   animation: radteaser-pulse 2.6s ease-in-out infinite;
   transition: transform .18s var(--ease-out, ease), border-color .18s ease;
 }
-.radteaser:hover { transform: translateY(-2px); border-color: #ffd166; }
+.radteaser:hover { border-color: #ffd166; }
 @keyframes radteaser-pulse {
   0%, 100% { box-shadow: var(--card-shadow), 0 0 0 0 transparent; }
   50% { box-shadow: var(--card-shadow), 0 0 32px -6px color-mix(in srgb, #ffd166 55%, transparent); }
@@ -61,7 +59,7 @@
   display: grid;
   place-items: center;
   background: radial-gradient(circle at 35% 30%, #fdfbf5, #ddd6c6 88%);
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, .8), inset 0 -2px 4px rgba(0, 0, 0, .2), 0 4px 10px -4px #000;
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, .2), 0 4px 10px -4px #000;
   font-size: 1.15rem;
 }
 .radteaser-spark {
@@ -69,7 +67,6 @@
   z-index: 2;
   color: #fff;
   font-size: .6rem;
-  text-shadow: 0 0 6px #ffd166, 0 0 12px #ffd166;
   animation: radteaser-spark-tw 2.2s ease-in-out infinite;
 }
 .radteaser-spark.s1 { top: -6px; left: 8px; animation-delay: 0s; }
@@ -81,7 +78,7 @@
 }
 
 .radteaser-copy { position: relative; z-index: 1; flex: 1; min-width: 0; }
-.radteaser-kicker { display: block; margin-bottom: 3px; color: #ffd166; font-size: .66rem; font-weight: 900; letter-spacing: .12em; }
+.radteaser-kicker { display: block; margin-bottom: 3px; color: #ffd166; font-size: .66rem; font-weight: 900; }
 .radteaser-copy h2 { margin: 0 0 4px; font-size: 1.12rem; font-weight: 900; color: var(--txt); }
 .radteaser-copy p { margin: 0 0 8px; color: var(--dim); font-size: .86rem; line-height: 1.45; }
 .radteaser-cta { display: inline-flex; color: #ffd166; font-weight: 800; font-size: .88rem; }
@@ -107,7 +104,7 @@
   display: inline-flex;
   align-items: center;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--r-control);
   font-size: 0.78rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -117,8 +114,8 @@
 }
 .vs-rad-chip.jackpot {
   color: #3a2a00;
-  background: linear-gradient(180deg, #ffe08a, #ffb703);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 0 1px color-mix(in srgb, #ffb703 55%, transparent);
+  background: #ffe08a;
+  box-shadow: 0 0 0 1px color-mix(in srgb, #ffb703 55%, transparent);
 }
 
 /* Klassement-paneel: bundelt "N deelnemers", "waar sta ik" en de zoekbalk in één kaart i.p.v.
@@ -129,10 +126,10 @@
   margin: 0 0 16px;
   padding: 14px 16px 16px;
   border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--panel-grad, var(--panel));
+  border-radius: var(--r-card);
+  background: var(--panel);
 }
-.vs-panel-meta { margin: 0 0 8px; font-size: .78rem; font-weight: 700; color: var(--dim); letter-spacing: .02em; }
+.vs-panel-meta { margin: 0 0 8px; font-size: .78rem; font-weight: 700; color: var(--dim); }
 .vs-panel .vs-hope { margin: 0 0 12px; padding: 0; border: none; background: none; }
 .vs-panel .vs-search { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); }
 
@@ -161,26 +158,19 @@
   color: #3a2a00;
   background: radial-gradient(circle at 35% 28%, color-mix(in srgb, #ffd166 65%, #fff 10%), color-mix(in srgb, #ffd166 32%, transparent) 60%, color-mix(in srgb, #ffd166 8%, transparent) 85%);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.5),
-    inset 0 -2px 3px color-mix(in srgb, #7c5900 55%, transparent),
-    0 0 0 1px color-mix(in srgb, #ffd166 45%, transparent),
-    0 0 10px -3px color-mix(in srgb, #ffd166 70%, transparent);
+    inset 0 -2px 3px color-mix(in srgb, #7c5900 55%, transparent), 0 0 0 1px color-mix(in srgb, #ffd166 45%, transparent);
 }
 .vs-board-search .vs-row.silver .vs-rank {
   color: #2c333b;
   background: radial-gradient(circle at 35% 28%, color-mix(in srgb, #cfd6de 60%, #fff 10%), color-mix(in srgb, #cfd6de 26%, transparent) 60%, color-mix(in srgb, #cfd6de 6%, transparent) 85%);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.4),
-    inset 0 -2px 3px color-mix(in srgb, #5b626b 45%, transparent),
-    0 0 0 1px color-mix(in srgb, #cfd6de 40%, transparent);
+    inset 0 -2px 3px color-mix(in srgb, #5b626b 45%, transparent), 0 0 0 1px color-mix(in srgb, #cfd6de 40%, transparent);
 }
 .vs-board-search .vs-row.bronze .vs-rank {
   color: #3a2312;
   background: radial-gradient(circle at 35% 28%, color-mix(in srgb, #cd7f32 60%, #fff 10%), color-mix(in srgb, #cd7f32 26%, transparent) 60%, color-mix(in srgb, #cd7f32 6%, transparent) 85%);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.35),
-    inset 0 -2px 3px color-mix(in srgb, #6b3f16 45%, transparent),
-    0 0 0 1px color-mix(in srgb, #cd7f32 40%, transparent);
+    inset 0 -2px 3px color-mix(in srgb, #6b3f16 45%, transparent), 0 0 0 1px color-mix(in srgb, #cd7f32 40%, transparent);
 }
 
 /* Puntjes als chip i.p.v. platte tekst — zelfde detail als de rangschikking: een dubbele inset
@@ -191,11 +181,9 @@
   justify-content: center;
   min-width: 34px;
   padding: 3px 10px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 6%, transparent));
+  border-radius: var(--r-tag);
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 2px color-mix(in srgb, var(--accent) 30%, transparent),
     0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
@@ -219,8 +207,8 @@
 @media (prefers-reduced-motion: reduce) {
   .vs-board-search .vs-row.leader { animation: none; background-position: 0 0, 999% 0; }
 }
-.vs-board-search .vs-row.silver { border-color: color-mix(in srgb, #cfd6de 40%, var(--line)); background: linear-gradient(90deg, color-mix(in srgb, #cfd6de 9%, transparent), var(--panel) 70%); }
-.vs-board-search .vs-row.bronze { border-color: color-mix(in srgb, #cd7f32 40%, var(--line)); background: linear-gradient(90deg, color-mix(in srgb, #cd7f32 10%, transparent), var(--panel) 70%); }
+.vs-board-search .vs-row.silver { border-color: color-mix(in srgb, #cfd6de 40%, var(--line)); background: color-mix(in srgb, #cfd6de 9%, transparent); }
+.vs-board-search .vs-row.bronze { border-color: color-mix(in srgb, #cd7f32 40%, var(--line)); background: color-mix(in srgb, #cd7f32 10%, transparent); }
 
 /* "Ik" blijft herkenbaar bovenop een medaille — de accentrand van .vs-row.me (voorspel.css) wint
    dankzij bronvolgorde (dit bestand laadt na voorspel.css), maar de medaillekleur op het cijfer
@@ -274,7 +262,7 @@
   align-items: center;
   gap: 4px;
   padding: 2px 9px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   font-size: 0.68rem;
   font-weight: 800;
   color: #3a2a00;
@@ -299,7 +287,7 @@
   align-items: center;
   gap: 3px;
   padding: 2px 9px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--dim);

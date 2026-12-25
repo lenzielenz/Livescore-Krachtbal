@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 export function KwitantieForm({ officials, kmTariefTekst }: { officials: { id: number; name: string }[]; kmTariefTekst: string }) {
   const [officialId, setOfficialId] = useState<string>(officials[0] ? String(officials[0].id) : '')
@@ -42,7 +43,7 @@ export function KwitantieForm({ officials, kmTariefTekst }: { officials: { id: n
             </label>
           </div>
           <a className="wb-btn wb-btn-primary" href={href()} target="_blank" rel="noreferrer" style={{ marginTop: 14, display: 'inline-block' }}>
-            ⬇ Kwitantie genereren (PDF)
+            <Ic>⬇</Ic> Kwitantie genereren (PDF)
           </a>
         </>
       )}

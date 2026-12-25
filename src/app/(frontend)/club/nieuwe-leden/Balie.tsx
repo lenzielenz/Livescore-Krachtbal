@@ -4,6 +4,7 @@ import { Check, Printer, Send, UserPlus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { categorieVoorGeboortedatum } from '@/lib/age-categories'
 import { post } from '@/lib/post'
@@ -112,7 +113,7 @@ function Formulier({ ploegen, startJaar, emailVanaf, onKlaar }: { ploegen: Ploeg
             window.location.assign('/club/wissels')
           }}
         >
-          🔀 Clubwissel aanvragen
+          <Ic>🔀</Ic> Clubwissel aanvragen
         </button>
       )}
       <button className="hoofd" disabled={bezig || !gekozen}>{bezig ? 'Even…' : 'Schrijf in'}</button>

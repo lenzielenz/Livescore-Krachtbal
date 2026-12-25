@@ -22,7 +22,7 @@
   font-size: 0.8rem;
   font-weight: 700;
   padding: 7px 13px;
-  border-radius: 999px;
+  border-radius: var(--r-control);
   cursor: pointer;
   border: 1px solid color-mix(in srgb, var(--accent, #6fb2ff) 40%, transparent);
   background: color-mix(in srgb, var(--accent, #6fb2ff) 10%, transparent);
@@ -44,7 +44,7 @@
   scroll-snap-align: start;
   width: 92px;
   height: 92px;
-  border-radius: 13px;
+  border-radius: var(--r-card);
   cursor: pointer;
   border: 1px solid rgba(255, 255, 255, 0.12);
   overflow: hidden;
@@ -54,7 +54,6 @@
 }
 .npw-add:hover:not(:disabled),
 .npw-thumb:hover {
-  transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--accent, #06d6a0) 55%, transparent);
   box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.8);
 }
@@ -120,13 +119,13 @@
   max-width: 100%;
   max-height: 62vh;
   object-fit: contain;
-  border-radius: 12px;
+  border-radius: var(--r-card);
 }
 .npw-compose-caption {
   font: inherit;
   font-size: 0.92rem;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.06);
   color: #fff;
@@ -149,7 +148,7 @@
   font-weight: 700;
   font-size: 0.85rem;
   padding: 9px 16px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   cursor: pointer;
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.08);
@@ -157,7 +156,7 @@
 }
 .npw-compose-post {
   flex: 1;
-  background: var(--grad-accent, linear-gradient(180deg, #06d6a0, #04b386));
+  background: var(--accent);
   color: #06140d;
   border-color: transparent;
 }
@@ -205,7 +204,7 @@
 }
 .npw-mosaic-tile {
   position: relative;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
   padding: 0;
@@ -214,7 +213,7 @@
   grid-row: span 1;
   transition: transform 0.12s ease, border-color 0.12s ease;
 }
-.npw-mosaic-tile:hover { transform: scale(1.02); border-color: color-mix(in srgb, var(--accent, #6fb2ff) 55%, transparent); z-index: 1; }
+.npw-mosaic-tile:hover { border-color: color-mix(in srgb, var(--accent, #6fb2ff) 55%, transparent); z-index: 1; }
 .npw-mosaic-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .npw-mosaic-tile.npw-m-big { grid-column: span 2; grid-row: span 2; }
 .npw-mosaic-tile.npw-m-wide { grid-column: span 2; grid-row: span 1; }

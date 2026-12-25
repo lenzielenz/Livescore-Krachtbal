@@ -3,6 +3,7 @@
 import { CheckCheck, Clock, Hand, ListOrdered, MapPin, Sparkles, TriangleAlert, Users } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { useActie } from '@/components/use-actie'
 import { VeldenKiezer } from '@/components/VeldenKiezer'
@@ -192,7 +193,7 @@ export function VerdeelTab({
 
       <div className={`srp-werkvlak${gekozen || veldLijst.length ? ' open' : ''}`}>
         <div className="srp-dagen">
-          {enkelAandacht && nAandacht === 0 && <p className="empty">✓ Alles in orde</p>}
+          {enkelAandacht && nAandacht === 0 && <p className="empty"><Ic>✓</Ic> Alles in orde</p>}
           {weekend.dagen.map((d) => {
             const vandaag = lijst.filter((w) => w.dag === d.dag && (!enkelAandacht || aandacht(w)))
             if (!vandaag.length) return null
@@ -293,7 +294,7 @@ function VeldKandidaten({
         ))}
       </ol>
       {!leeg ? (
-        <p className="srp-niemand">✓ Vol</p>
+        <p className="srp-niemand"><Ic>✓</Ic> Vol</p>
       ) : !rijen.length ? (
         <p className="srp-niemand">Niemand</p>
       ) : (

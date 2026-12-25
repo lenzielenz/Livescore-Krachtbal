@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { hasRole, isFederationLevel } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
@@ -34,7 +35,7 @@ export default async function ResultsImportPage() {
         <SiteHeader active="analyse" />
         <div className="site">
           <h1 className="page-title"><span className="brand">Uitslagen importeren</span></h1>
-          <p className="empty">Enkel federatie/admin kan uitslagen importeren.{' '}<Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link></p>
+          <p className="empty">Enkel federatie/admin kan uitslagen importeren.{' '}<Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link></p>
         </div>
       </>
     )
@@ -86,7 +87,7 @@ export default async function ResultsImportPage() {
 
         <ResultsImport />
 
-        <h2 className="an-sub" id="uitslagen-federatie">🔄 Uitslagen ophalen bij de federatie</h2>
+        <h2 className="an-sub" id="uitslagen-federatie"><Ic>🔄</Ic> Uitslagen ophalen bij de federatie</h2>
         <p className="an-intro">
           Haalt de kalenderpagina van krachtbal.be op en neemt de eindstanden over. Wedstrijden die
           wij zélf aantekenden (worpen of een ingediend wedstrijdblad) blijven onaangeroerd. Eerst
@@ -95,39 +96,39 @@ export default async function ResultsImportPage() {
         </p>
         <UitslagenSync />
 
-        <h2 className="an-sub">🏆 Bekerloting overnemen</h2>
+        <h2 className="an-sub"><Ic>🏆</Ic> Bekerloting overnemen</h2>
         <p className="an-intro">
           Zet de loting van <code>krachtbal.be/bekercompetitie.php</code> met datum en uur op de kalender. Bekerwedstrijden
-          tellen niet mee in de rangschikking en verschijnen met een 🏆 op het live-bord. Nieuwe rondes en verplaatsingen
+          tellen niet mee in de rangschikking en verschijnen met een <Ic>🏆</Ic> op het live-bord. Nieuwe rondes en verplaatsingen
           komen er vanzelf bij met de uitslagen-sync (elk uur in het weekend, <code>/api/cron/beker</code>).
         </p>
         <BekerSync />
 
-        <h2 className="an-sub">📋 Reeksindeling importeren (club + ploeg + reeks + uur)</h2>
+        <h2 className="an-sub"><Ic>📋</Ic> Reeksindeling importeren (club + ploeg + reeks + uur)</h2>
         <p className="an-intro">De federatie-reeksindeling-PDF: maakt automatisch de clubs en ploegen aan met hun reeks én zet meteen het thuisuur (dag + uur). Kies het seizoen, eerst <em>Voorbeeld</em>, daarna <em>Importeren</em>. Bestaande clubs/ploegen blijven behouden.</p>
         <ReeksindelingTeamsImport />
 
-        <h2 className="an-sub">🕑 Thuisuren uit de reeksindeling</h2>
+        <h2 className="an-sub"><Ic>🕑</Ic> Thuisuren uit de reeksindeling</h2>
         <p className="an-intro">Reeksindeling-PDF. Eerst <em>Voorbeeld</em>, dan <em>Thuisuren instellen</em>.</p>
         <ReeksindelingImport />
 
-        <h2 className="an-sub">🧹 Bulk-opkuis: lege ploegen &amp; clubs</h2>
+        <h2 className="an-sub"><Ic>🧹</Ic> Bulk-opkuis: lege ploegen &amp; clubs</h2>
         <p className="an-intro">Verwijdert in één keer alle lege ploegen (geen spelers én geen wedstrijden) en lege clubs (geen ploegen, geen account). Handig om foutief aangemaakte records op te kuisen. Eerst <em>Voorbeeld</em>.</p>
         <EmptyCleanup />
 
-        <h2 className="an-sub">🧹 Dubbele ploegen opkuisen</h2>
+        <h2 className="an-sub"><Ic>🧹</Ic> Dubbele ploegen opkuisen</h2>
         <p className="an-intro">Voegt ploegen/clubs samen die dezelfde zijn maar net anders geschreven (per reeks). Eerst <em>Voorbeeld</em>.</p>
         <DedupeTool />
 
-        <h2 className="an-sub">🏷️ Ploegen bij hun club</h2>
+        <h2 className="an-sub"><Ic>🏷️</Ic> Ploegen bij hun club</h2>
         <p className="an-intro">Koppelt elke ploeg aan de club waarvan haar naam het ploegkenmerk laat vallen ("KBC St. Michiels A-1" en "… B-2" → "KBC St. Michiels"), zodat al haar ploegen hetzelfde logo en dezelfde kleuren dragen. Leeg geraakte clubs-per-ploeg verdwijnen. Eerst <em>Voorbeeld</em>.</p>
         <ClubKoppelen />
 
-        <h2 className="an-sub">🔗 Clubs samenvoegen</h2>
+        <h2 className="an-sub"><Ic>🔗</Ic> Clubs samenvoegen</h2>
         <p className="an-intro">Twee clubrecords die dezelfde club zijn (bv. "KBC St. Michiels" en "Sint-Michiels") handmatig samenvoegen. Ploegen, trainingen en accounts verhuizen naar de behouden club.</p>
         <ClubMerge clubs={mergeClubs} />
 
-        <h2 className="an-sub">🗑 Ploeg verwijderen</h2>
+        <h2 className="an-sub"><Ic>🗑</Ic> Ploeg verwijderen</h2>
         <p className="an-intro">Verwijder een dubbele of test-ploeg samen met haar spelers. Handig wanneer twee ploegen eigenlijk dezelfde zijn (bv. verschillend geschreven) en samenvoegen niet lukt.</p>
         <TeamCleanup teams={cleanupTeams} />
       </div>

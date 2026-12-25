@@ -2,6 +2,7 @@
 
 import { Download as Pijl } from 'lucide-react'
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 import '@/components/vlak.css'
 
@@ -39,7 +40,7 @@ export function Download({ wat }: { wat: { naam: string; aantal: number }[] }) {
           {fout}
         </p>
       )}
-      <p className="vk-meld">🔒 Bevat persoonsgegevens. Medische stukken zitten er niet in.</p>
+      <p className="vk-meld"><Ic>🔒</Ic> Bevat persoonsgegevens. Medische stukken zitten er niet in.</p>
       <div className="vk-chips wrap">
         {wat
           .filter((w) => w.aantal > 0)

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { mayScoreMatch, type AuthedUser } from '@/lib/api-auth'
@@ -98,12 +99,12 @@ export default async function ScorekeeperHub() {
       {/* prefetch uit: elk bezoek aan /demo maakt een verse testwedstrijd. */}
       {magTesten && (
         <Link href="/demo" prefetch={false} className="mh-test">
-          <span aria-hidden>🧪</span>
+          <span aria-hidden><Ic>🧪</Ic></span>
           <span>
             <b>Testwedstrijd</b>
             <small>Vijf testspelers per ploeg. Telt nergens mee.</small>
           </span>
-          <span aria-hidden>▶</span>
+          <span aria-hidden><Ic>▶</Ic></span>
         </Link>
       )}
 
@@ -135,16 +136,16 @@ function Section({ title, rows, empty }: { title: string; rows: Row[]; empty: st
                   {m.status === 'live' ? (
                     <>
                       <div className="mc-score">{m.score.home} – {m.score.away}</div>
-                      <span className="badge-live">{m.andereTafel ? `🔒 ${m.andereTafel} tekent aan` : 'LIVE · aantekenen'}</span>
+                      <span className="badge-live"><Ic>{m.andereTafel ? `🔒 ${m.andereTafel} tekent aan` : 'LIVE · aantekenen'}</Ic></span>
                     </>
                   ) : (
                     <span className="mc-meta">
                       {formatDateBE(new Date(m.date), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
                       <br />
                       {m.ready ? (
-                        <strong className="mc-ready">✓ klaar — tik om te starten ▶</strong>
+                        <strong className="mc-ready"><Ic>✓</Ic> klaar — tik om te starten <Ic>▶</Ic></strong>
                       ) : (
-                        <span className="mc-locked">🔒 nog niet startklaar</span>
+                        <span className="mc-locked"><Ic>🔒</Ic> nog niet startklaar</span>
                       )}
                     </span>
                   )}
@@ -226,7 +227,7 @@ function Step({
     .join(' ')
   return (
     <Link href={href} className={cls}>
-      <span className="mh-step-num">{done ? '✓' : isGate ? '▶' : n}</span>
+      <span className="mh-step-num"><Ic>{done ? '✓' : isGate ? '▶' : n}</Ic></span>
       <span className="mh-step-label">{label}</span>
     </Link>
   )

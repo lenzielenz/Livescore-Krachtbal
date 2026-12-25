@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader, type NavSection } from '@/components/SiteHeader'
 
 // "Deze stap bestaat niet in supportersmodus."
@@ -37,11 +38,10 @@ export function FlowNietNodig({
         </p>
         <p className="sk-login-actions">
           <Link href={`/scorekeeper/${matchId}`} className="match-score-cta">
-            <span aria-hidden>✏️</span>
+            <span aria-hidden><Ic>✏️</Ic></span>
             <span>Aantekenen</span>
-            <span className="match-score-cta-arrow" aria-hidden>→</span>
           </Link>
-          <Link href={`/match/${matchId}`} className="back-link">Naar de wedstrijd →</Link>
+          <Link href={`/match/${matchId}`} className="back-link">Naar de wedstrijd</Link>
         </p>
       </div>
     </>

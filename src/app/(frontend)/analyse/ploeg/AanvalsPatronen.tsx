@@ -1,5 +1,6 @@
 'use client'
 
+import Ic from '@/components/Ic'
 import { FieldSchema, type FieldMarker } from '@/components/FieldSchema'
 import type { AttackPatternsResult, Zone } from '@/lib/attack-patterns'
 
@@ -38,7 +39,7 @@ export function AanvalsPatronen({ data, teamName }: { data: AttackPatternsResult
     return (
       <section className="ap">
         <h2 className="an-sub">
-          🧠 Aanvalspatronen <span className="an-chart-hint">hoe hun balbezit verloopt → en wat je ertegen doet</span>
+          <Ic>🧠</Ic> Aanvalspatronen <span className="an-chart-hint">hoe hun balbezit verloopt → en wat je ertegen doet</span>
         </h2>
         <p className="empty">Nog te weinig balbezit-data voor {teamName} om betrouwbare patronen te tonen.</p>
       </section>
@@ -76,7 +77,7 @@ export function AanvalsPatronen({ data, teamName }: { data: AttackPatternsResult
   return (
     <section className="ap">
       <h2 className="an-sub">
-        🧠 Aanvalspatronen <span className="an-chart-hint">hoe hun balbezit verloopt → en wat je ertegen doet</span>
+        <Ic>🧠</Ic> Aanvalspatronen <span className="an-chart-hint">hoe hun balbezit verloopt → en wat je ertegen doet</span>
       </h2>
 
       <div className="rep-cards">
@@ -181,7 +182,7 @@ export function AanvalsPatronen({ data, teamName }: { data: AttackPatternsResult
         {/* Verdedigingstips: wat doen we ertegen. */}
         {data.tips.length > 0 && (
           <div className="ap-tips">
-            <h3 className="ap-h3">🛡️ Wat je ertegen doet <span className="an-chart-hint">automatisch uit hun patronen</span></h3>
+            <h3 className="ap-h3"><Ic>🛡️</Ic> Wat je ertegen doet <span className="an-chart-hint">automatisch uit hun patronen</span></h3>
             <ul className="ap-tips-list">
               {data.tips.map((t, i) => (
                 <li key={i}>{t}</li>

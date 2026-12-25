@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { formatDateBE } from '@/lib/datetime'
 
@@ -253,9 +254,9 @@ function Regels({ lijst, reglementen, verslagen, reeksen }: { lijst: RegelRij[];
           <div key={g.id} className="ft-kaart" style={g.actief ? undefined : { opacity: 0.6 }}>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               <strong style={{ flex: '1 1 auto' }}>
-                {g.soort === 'vastspelen' ? '🎟️' : '🏁'} {g.naam}
+                <Ic>{g.soort === 'vastspelen' ? '🎟️' : '🏁'}</Ic> {g.naam}
               </strong>
-              <span className="ft-stat">{g.actief ? '✅ van toepassing' : 'uit'}</span>
+              <span className="ft-stat"><Ic>{g.actief ? '✅ van toepassing' : 'uit'}</Ic></span>
             </div>
             <span className="ft-stat">
               {g.soort === 'vastspelen'
@@ -269,7 +270,7 @@ function Regels({ lijst, reglementen, verslagen, reeksen }: { lijst: RegelRij[];
             {g.eindronde && (
               <span className="ft-stat">
                 {g.eindronde.bestaat ? (
-                  <Link href={`/eindronde/${g.eindronde.bestaat}`}>🏁 Eindronde aangemaakt — bekijk →</Link>
+                  <Link href={`/eindronde/${g.eindronde.bestaat}`}><Ic>🏁</Ic> Eindronde aangemaakt — bekijk</Link>
                 ) : g.eindronde.klaar ? (
                   `Klaar: ${g.eindronde.doorgaan} ploegen gaan door. Het systeem maakt ze aan na de volgende afgelopen wedstrijd, of nu:`
                 ) : (
@@ -291,7 +292,7 @@ function Regels({ lijst, reglementen, verslagen, reeksen }: { lijst: RegelRij[];
                     doe({ actie: 'eindronde', regelId: g.id, forceer: !g.eindronde!.klaar }, 'Eindronde met kalender aangemaakt.')
                   }
                 >
-                  🏁 Eindronde nu aanmaken
+                  <Ic>🏁</Ic> Eindronde nu aanmaken
                 </button>
               )}
               <button type="button" className="ft-btn" disabled={bezig} onClick={() => confirm(`"${g.naam}" verwijderen?`) && doe({ actie: 'regelVerwijderen', id: g.id }, 'Verwijderd.')}>
@@ -439,7 +440,7 @@ export function ReglementBeheer({
   return (
     <div className="ft-wrap">
       <div className="ft-balk" role="tablist">
-        {(
+        <Ic>{(
           [
             ['regels', `⚙️ Regels die het platform toepast (${regels.length})`],
             ['verslagen', `📝 Verslagen (${verslagen.length})`],
@@ -449,7 +450,7 @@ export function ReglementBeheer({
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={`ft-btn ${tab === k ? 'ft-primair' : ''}`} onClick={() => setTab(k)}>
             {label}
           </button>
-        ))}
+        ))}</Ic>
       </div>
       {tab === 'reglement' && <Reglementen lijst={reglementen} />}
       {tab === 'verslagen' && <Verslagen lijst={verslagen} reglementen={reglementen} />}

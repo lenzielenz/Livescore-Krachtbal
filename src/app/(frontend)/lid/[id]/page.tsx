@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { LedenficheForm } from '@/components/LedenficheForm'
 import { LidDocumenten } from '@/components/LidDocumenten'
 import { SiteHeader } from '@/components/SiteHeader'
@@ -29,7 +30,7 @@ export default async function LidPagina({ params }: { params: Promise<{ id: stri
         <SiteHeader />
         <div className="site">
           <h1 className="page-title">Ledenfiche</h1>
-          <p className="empty">{me ? 'Deze ledenfiche kan je niet bekijken.' : <Link href={`/inloggen?next=/lid/${id}`}>Log in om de ledenfiche te bekijken →</Link>}</p>
+          <p className="empty">{me ? 'Deze ledenfiche kan je niet bekijken.' : <Link href={`/inloggen?next=/lid/${id}`}>Log in om de ledenfiche te bekijken</Link>}</p>
         </div>
       </>
     )
@@ -42,7 +43,7 @@ export default async function LidPagina({ params }: { params: Promise<{ id: stri
     <>
       <SiteHeader />
       <div className="site lid">
-        <h1 className="page-title">📇 {naam}</h1>
+        <h1 className="page-title"><Ic>📇</Ic> {naam}</h1>
         <p className="wb-sub">
           {lm ? `Aangesloten bij ${lm.club} voor het seizoen ${lm.seizoen} (sinds ${formatDateBE(lm.vanaf)}${lm.tot ? `, tot ${formatDateBE(lm.tot)}` : ''}).` : 'Nog niet aangesloten bij de federatie dit seizoen.'}
           {ficheBijgewerktOp ? ` Gegevens bijgewerkt op ${formatDateBE(ficheBijgewerktOp)}.` : ''}
@@ -58,7 +59,7 @@ export default async function LidPagina({ params }: { params: Promise<{ id: stri
           <p className="wb-sub">Voor de mutualiteit (terugbetaling van het lidgeld) of de werkgever. De club vult het ontvangen lidgeld in en tekent.</p>
           {lm ? (
             <a className="wb-btn" href={`/api/lid-documenten/attest?playerId=${id}&seizoen=${lm.seizoen}`} target="_blank" rel="noopener">
-              🖨️ Attest {lm.seizoen} (PDF)
+              <Ic>🖨️</Ic> Attest {lm.seizoen} (PDF)
             </a>
           ) : (
             <p className="wb-sub">Er is pas een attest zodra het lid aangesloten is (goedgekeurd door de federatie).</p>

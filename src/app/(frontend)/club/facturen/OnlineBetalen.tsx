@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 
 /** "Online betalen": vraagt een betaalpagina aan (Mollie) en stuurt de gebruiker erheen. */
@@ -24,7 +25,7 @@ export function OnlineBetalen({ id }: { id: number }) {
         }
       }}
     >
-      {bezig ? 'Even geduld…' : '💳 Online betalen'}
+      <Ic>{bezig ? 'Even geduld…' : '💳 Online betalen'}</Ic>
     </button>
   )
 }

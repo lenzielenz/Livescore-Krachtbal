@@ -4,6 +4,7 @@ import { PenLine } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { QrScanner } from '@/components/QrScanner'
 import { toast } from '@/components/Toaster'
 import { KEURING_ITEMS, KEURING_OPTIONS } from '@/lib/keuring'
@@ -305,7 +306,7 @@ export function RefereePanel({
         <h2>Officials</h2>
         {officialsHint && <p className="wb-sub">{officialsHint}</p>}
         {/* Eén oogopslag: alles geldig → groen. Wat schort, staat bij het veld zelf. */}
-        {validation.ok && <div className="ops-ready ok">✓ Officials volledig en geldig</div>}
+        {validation.ok && <div className="ops-ready ok"><Ic>✓</Ic> Officials volledig en geldig</div>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {OFFICIAL_FUNCTIE_KEYS.map((key) => {
             const st = officialFieldStatus(key, officials)
@@ -314,7 +315,7 @@ export function RefereePanel({
                 <span className="off-lbl">
                   {OFFICIAL_LABELS[key]}
                   {st === 'ok' ? (
-                    <span className="off-st ok">✓ OK</span>
+                    <span className="off-st ok"><Ic>✓</Ic> OK</span>
                   ) : st === 'onvolledig' ? (
                     <span className="off-st bad">naam én voornaam nodig</span>
                   ) : st === 'conflict' ? (
@@ -345,10 +346,10 @@ export function RefereePanel({
         {/* Bevestigd = vergrendeld slot, voor iedereen duidelijk dat de keuring in orde is. */}
         {keuringBevestigd ? (
           <div className="ops-ready locked">
-            🔒 Keuring bevestigd en vergrendeld{keuringAllesOk ? ' · alles OK' : ` · ${keuringNietOk} × NIET OK`}
+            <Ic>🔒</Ic> Keuring bevestigd en vergrendeld{keuringAllesOk ? ' · alles OK' : ` · ${keuringNietOk} × NIET OK`}
           </div>
         ) : keuringAllesOk ? (
-          <div className="ops-ready ok">✓ Alles OK — bevestig om te vergrendelen.</div>
+          <div className="ops-ready ok"><Ic>✓</Ic> Alles OK — bevestig om te vergrendelen.</div>
         ) : (
           <div className="ops-ready todo">{keuringNietOk} {keuringNietOk === 1 ? 'punt' : 'punten'} NIET OK.</div>
         )}
@@ -374,7 +375,7 @@ export function RefereePanel({
         </div>
         {keuringBevestigd ? (
           <button onClick={() => saveKeuring(false)} disabled={busy} className="wb-btn" style={{ marginTop: 14 }}>
-            🔓 Keuring ontgrendelen
+            <Ic>🔓</Ic> Keuring ontgrendelen
           </button>
         ) : (
           <div className="wb-btn-row" style={{ marginTop: 14 }}>
@@ -382,7 +383,7 @@ export function RefereePanel({
               Keuring bewaren
             </button>
             <button onClick={() => saveKeuring(true)} disabled={busy} className="wb-btn wb-btn-confirm">
-              🔒 Bevestigen &amp; vergrendelen
+              <Ic>🔒</Ic> Bevestigen &amp; vergrendelen
             </button>
           </div>
         )}
@@ -433,12 +434,12 @@ export function RefereePanel({
           <div className="wb-btn-row" style={{ marginTop: 10 }}>
             {ffSaved !== 'geen' && (
               <a className="wb-btn" href={`/api/match/${matchId}/forfait`} target="_blank" rel="noreferrer" style={{ padding: '6px 12px', fontSize: '0.82rem' }}>
-                ⬇ Forfait-onkostenblad (PDF)
+                <Ic>⬇</Ic> Forfait-onkostenblad (PDF)
               </a>
             )}
             {magKwitantie && assignedRefereeId != null && (
               <a className="wb-btn" href={`/api/scheidsrechter/${assignedRefereeId}/kwitantie`} target="_blank" rel="noreferrer" style={{ padding: '6px 12px', fontSize: '0.82rem' }}>
-                ⬇ Kwitantie scheidsrechter (PDF)
+                <Ic>⬇</Ic> Kwitantie scheidsrechter (PDF)
               </a>
             )}
           </div>
@@ -481,14 +482,14 @@ export function RefereePanel({
 
         {startAkkoord ? (
           <div className="wb-btn-row" style={{ marginTop: 0 }}>
-            <span className="wb-status" style={{ color: '#2a9d6a' }}>✓ Akkoord gegeven{startNaam ? ` — ${startNaam}` : ''}</span>
+            <span className="wb-status" style={{ color: '#2a9d6a' }}><Ic>✓</Ic> Akkoord gegeven{startNaam ? ` — ${startNaam}` : ''}</span>
             <button type="button" onClick={() => saveStartAkkoord(false)} disabled={busy} className="wb-btn">
               Akkoord intrekken
             </button>
           </div>
         ) : isFederation ? (
           <button type="button" onClick={() => saveStartAkkoord(true)} disabled={busy} className="wb-btn wb-btn-primary">
-            ✓ Akkoord — wedstrijd mag starten
+            <Ic>✓</Ic> Akkoord — wedstrijd mag starten
           </button>
         ) : (
           <>
@@ -511,7 +512,7 @@ export function RefereePanel({
                 disabled={busy || !code.trim()}
                 className="wb-btn wb-btn-primary"
               >
-                ✓ Akkoord
+                <Ic>✓</Ic> Akkoord
               </button>
             </div>
           </>
@@ -528,7 +529,7 @@ export function RefereePanel({
         <ul className="sr-checks">
           {klaarChecks.map((c) => (
             <li key={c.label} className={c.ok ? 'ok' : ''}>
-              {c.ok ? '✓' : '·'} {c.label}
+              <Ic>{c.ok ? '✓' : '·'}</Ic> {c.label}
             </li>
           ))}
         </ul>
@@ -536,7 +537,7 @@ export function RefereePanel({
           <div className="wb-btn-row" style={{ marginTop: 6 }}>
             {andereTafel ? (
               <Link href={`/match/${matchId}`} className="wb-btn">
-                🔒 {andereTafel} tekent aan — bekijk de wedstrijd
+                <Ic>🔒</Ic> {andereTafel} tekent aan — bekijk de wedstrijd
               </Link>
             ) : (
               <Link href={`/scorekeeper/${matchId}`} className="wb-btn wb-btn-primary">

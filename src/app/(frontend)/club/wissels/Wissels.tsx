@@ -4,6 +4,7 @@ import { ArrowRight, Check, FileText, Handshake, Mail, Search, UserPlus, X } fro
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useEffect, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { Blad } from '@/components/Blad'
 import { WISSEL_STATUS_LABEL, type WisselSoort, type WisselStatus } from '@/lib/clubwissel'
 import type { Gevonden, WisselRij } from '@/lib/clubwissel-server'
@@ -126,7 +127,7 @@ export function Wissels({ rijen, ploegen, staf, fed, juni, leden }: { rijen: Wis
       ) : (
         !eerst.length && (
           <p className="vk-leeg">
-            <span aria-hidden>🔀</span>Geen wissels
+            <span aria-hidden><Ic>🔀</Ic></span>Geen wissels
           </p>
         )
       )}

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { formatDateTimeBE } from '@/lib/datetime'
 
@@ -47,7 +48,7 @@ export function ForfaitMelden({ matchId, kanten, grens }: { matchId: number; kan
 
   return (
     <section className="wb-card" style={{ marginTop: 12 }}>
-      <h3 style={{ margin: '0 0 6px' }}>🚫 Forfait melden</h3>
+      <h3 style={{ margin: '0 0 6px' }}><Ic>🚫</Ic> Forfait melden</h3>
       <p className="wb-sub">
         {grens
           ? laat

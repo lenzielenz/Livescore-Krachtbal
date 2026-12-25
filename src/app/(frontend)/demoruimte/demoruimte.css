@@ -3,34 +3,34 @@
 .dr-kop { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between; }
 .dr-kop > div:first-child { flex: 1 1 420px; }
 .dr-klaar { display: grid; gap: 8px; max-width: 420px; }
-.dr-knop { min-height: 52px; padding: 0 22px; border-radius: 14px; border: 0; background: #6a4bec; color: #fff; font-weight: 800; font-size: 1.02rem; cursor: pointer; }
+.dr-knop { min-height: 52px; padding: 0 22px; border-radius: var(--r-control); border: 0; background: #6a4bec; color: #fff; font-weight: 800; font-size: 1.02rem; cursor: pointer; }
 .dr-knop:disabled { opacity: 0.6; cursor: progress; }
-.dr-melding { margin: 0; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, #6a4bec 16%, transparent); font-weight: 600; }
-.dr-verslag { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-size: 0.86rem; }
+.dr-melding { margin: 0; padding: 12px 16px; border-radius: var(--r-card); background: color-mix(in srgb, #6a4bec 16%, transparent); font-weight: 600; }
+.dr-verslag { padding: 10px 14px; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--panel); font-size: 0.86rem; }
 .dr-verslag ul { margin: 6px 0 0; padding-left: 18px; }
 .dr-fout { color: #e0533d; }
 .dr-blok h2 { margin: 0 0 10px; font-size: 1.05rem; }
 .dr-rollen { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-.dr-rol { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 12px 14px; min-height: 76px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--txt); cursor: pointer; }
+.dr-rol { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 12px 14px; min-height: 76px; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--panel); color: var(--txt); cursor: pointer; }
 .dr-rol.aan { border-color: #7c5cff; box-shadow: 0 0 0 2px #7c5cff; }
 .dr-rol-icoon { font-size: 1.4rem; }
 .dr-rol-label { font-weight: 800; font-size: 0.92rem; }
 .dr-rol-naam { color: var(--dim); font-size: 0.8rem; }
 .dr-hoofdstukken { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; }
-.dr-hoofdstuk { display: grid; gap: 10px; align-content: start; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); }
+.dr-hoofdstuk { display: grid; gap: 10px; align-content: start; padding: 16px 18px; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--panel); }
 .dr-h-kop { display: flex; gap: 10px; align-items: center; }
 .dr-h-kop h2 { margin: 0; font-size: 1.1rem; }
 .dr-nr { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #6a4bec; color: #fff; font-weight: 800; flex: 0 0 auto; }
 .dr-verhaal { margin: 0; color: var(--dim); font-size: 0.92rem; line-height: 1.45; }
 .dr-stappen { display: grid; gap: 8px; }
-.dr-stap { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; min-height: 52px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--txt); font-size: 0.92rem; cursor: pointer; }
+.dr-stap { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; min-height: 52px; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--bg); color: var(--txt); font-size: 0.92rem; cursor: pointer; }
 .dr-stap:hover:not(:disabled) { border-color: #7c5cff; }
 .dr-stap:disabled { opacity: 0.5; cursor: not-allowed; }
 .dr-stap-rol { font-size: 1.25rem; }
 .dr-stap-pijl { font-weight: 800; color: #7c5cff; }
 .dr-code { display: grid; gap: 10px; max-width: 360px; }
-.dr-code input { min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 0 12px; font-size: 1rem; }
-.dr-beheercode { min-height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 0 12px; font-size: 0.95rem; }
+.dr-code input { min-height: 48px; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 0 12px; font-size: 1rem; }
+.dr-beheercode { min-height: 42px; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 0 12px; font-size: 0.95rem; }
 .dr-voet { color: var(--dim); font-size: 0.8rem; }
 @media (max-width: 520px) {
   .dr-hoofdstukken { grid-template-columns: 1fr; }
@@ -42,19 +42,19 @@
 .dr-reset-ok { color: #2ec27e; font-weight: 600; font-size: 0.88rem; }
 .dr-reset-fout { color: #ff8a8a; font-weight: 600; font-size: 0.88rem; }
 /* Je eigen account (proefomgeving) */
-.dr-eigen { display: grid; gap: 14px; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); }
+.dr-eigen { display: grid; gap: 14px; padding: 16px 18px; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--panel); }
 .dr-eigen-rollen { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
-.dr-eigen-rol { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.dr-eigen-rol { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
 .dr-eigen-rol input { position: absolute; opacity: 0; pointer-events: none; }
 .dr-eigen-rol span { color: var(--dim); font-size: 0.8rem; }
 .dr-eigen-rol.aan { border-color: #7c5cff; box-shadow: 0 0 0 2px #7c5cff; }
 .dr-eigen-rol:focus-within { outline: 2px solid #7c5cff; outline-offset: 2px; }
 .dr-eigen-velden { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .dr-eigen-velden label { display: grid; gap: 4px; font-weight: 600; font-size: 0.88rem; }
-.dr-eigen-velden input, .dr-eigen-velden select { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 0 10px; font-size: 0.95rem; font-weight: 400; }
+.dr-eigen-velden input, .dr-eigen-velden select { min-height: 44px; border-radius: var(--r-control); border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 0 10px; font-size: 0.95rem; font-weight: 400; }
 .dr-eigen-tip { margin: 0; color: var(--dim); font-size: 0.82rem; }
 .dr-eigen .dr-knop { justify-self: start; }
-.dr-eigen-klaar { display: grid; gap: 10px; padding: 16px 18px; border-radius: 16px; border: 1px solid #2ec27e; background: color-mix(in srgb, #2ec27e 10%, var(--panel)); }
+.dr-eigen-klaar { display: grid; gap: 10px; padding: 16px 18px; border-radius: var(--r-card); border: 1px solid #2ec27e; background: color-mix(in srgb, #2ec27e 10%, var(--panel)); }
 .dr-eigen-klaar p { margin: 0; }
 .dr-knop-link { display: inline-grid; place-items: center; justify-self: start; text-decoration: none; }
 .dr-eigen-kop { margin: 18px 0 8px; font-size: 0.98rem; }
@@ -62,4 +62,4 @@
 .dr-testers table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .dr-testers th, .dr-testers td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
 .dr-testers th { color: var(--dim); font-weight: 600; font-size: 0.78rem; }
-.dr-weg { border: 1px solid var(--line); background: transparent; color: #e0533d; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 0.8rem; }
+.dr-weg { border: 1px solid var(--line); background: transparent; color: #e0533d; border-radius: var(--r-control); padding: 4px 10px; cursor: pointer; font-size: 0.8rem; }

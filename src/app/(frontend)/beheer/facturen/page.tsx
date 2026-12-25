@@ -1,3 +1,4 @@
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -25,7 +26,7 @@ export default async function FacturenPage() {
     <>
       <SiteHeader active="federatie" />
       <div className="site site-breed">
-        <h1 className="page-title">🧾 Facturen</h1>
+        <h1 className="page-title"><Ic>🧾</Ic> Facturen</h1>
         <p className="acc-page-intro">
           Maak per club een factuur met wat ze verschuldigd is, kijk ze na en verstuur ze. Betalingen komen binnen via het bankafschrift (de
           gestructureerde mededeling koppelt ze vanzelf){mollieActief() ? ', online, ' : ' '}of manueel.

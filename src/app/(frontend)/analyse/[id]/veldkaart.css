@@ -6,18 +6,15 @@
   margin: 18px 0 22px;
   padding: 18px 16px 16px;
   border: 1px solid color-mix(in srgb, var(--accent, #06d6a0) 32%, var(--line, rgba(255, 255, 255, 0.12)));
-  border-radius: 18px;
+  border-radius: var(--r-card);
   background:
-    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--accent, #06d6a0) 10%, transparent), transparent 60%),
     var(--panel, rgba(255, 255, 255, 0.03));
-  box-shadow: 0 18px 44px -28px color-mix(in srgb, var(--accent, #06d6a0) 55%, transparent);
 }
 
 .vk-head { text-align: center; margin-bottom: 12px; }
 .vk-titel {
   margin: 0;
   font-size: 1.2rem;
-  letter-spacing: 0.01em;
 }
 .vk-sub { margin: 4px 0 0; font-size: 0.84rem; color: var(--dim, #9aa7b4); }
 
@@ -33,7 +30,7 @@
 
 .vk-chip {
   padding: 7px 13px;
-  border-radius: 999px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
   background: rgba(0, 0, 0, 0.22);
   color: var(--dim, #9aa7b4);
@@ -105,7 +102,7 @@
 .vk-acties { display: flex; justify-content: center; margin-top: 12px; }
 .vk-dl {
   padding: 8px 16px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
   background: transparent;
   color: var(--dim, #9aa7b4);

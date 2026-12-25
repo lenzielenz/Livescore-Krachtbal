@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { POSITION_OPTIONS } from '@/collections/Players'
 import { hasRole } from '@/lib/access'
@@ -116,11 +117,10 @@ export default async function ScorekeeperPage({
           </p>
           <p className="sk-login-actions">
             <Link href={`/inloggen?next=/scorekeeper/${matchId}`} className="match-score-cta">
-              <span aria-hidden>🔑</span>
+              <span aria-hidden><Ic>🔑</Ic></span>
               <span>Inloggen om aan te tekenen</span>
-              <span className="match-score-cta-arrow" aria-hidden>→</span>
             </Link>
-            {supportersMode && <Link href="/registreren" className="back-link">Nog geen account? Registreren →</Link>}
+            {supportersMode && <Link href="/registreren" className="back-link">Nog geen account? Registreren</Link>}
           </p>
         </div>
       </>
@@ -141,9 +141,8 @@ export default async function ScorekeeperPage({
           </p>
           <p className="sk-login-actions">
             <Link href={`/match/${matchId}`} className="match-score-cta">
-              <span aria-hidden>📺</span>
+              <span aria-hidden><Ic>📺</Ic></span>
               <span>Volg de wedstrijd</span>
-              <span className="match-score-cta-arrow" aria-hidden>→</span>
             </Link>
           </p>
         </div>
@@ -190,9 +189,8 @@ export default async function ScorekeeperPage({
           )}
           <p className="sk-login-actions">
             <Link href={`/match/${matchId}`} className="match-score-cta">
-              <span aria-hidden>📺</span>
+              <span aria-hidden><Ic>📺</Ic></span>
               <span>Naar de wedstrijd</span>
-              <span className="match-score-cta-arrow" aria-hidden>→</span>
             </Link>
           </p>
         </div>

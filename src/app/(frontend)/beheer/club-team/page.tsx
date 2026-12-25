@@ -35,7 +35,7 @@ export default async function ClubTeamPage() {
           <h1 className="page-title"><span className="brand">Clubteam</span></h1>
           <p className="empty">
             Enkel een club-beheerder kan het clubteam beheren.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>

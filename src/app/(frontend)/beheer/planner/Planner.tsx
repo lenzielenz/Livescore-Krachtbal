@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { brusselsParts, brusselsWallUtc, dateStrBE, formatDateBE, formatDateTimeBE, formatTimeBE, shiftDateStr, zaterdagVan } from '@/lib/datetime'
 import type { VerplaatsingRij } from '@/lib/verplaatsing'
@@ -241,7 +242,7 @@ export function Planner({
           <input type="checkbox" checked={samen} onChange={(e) => setSamen(e.target.checked)} /> Gekoppelde wedstrijden samen verplaatsen
         </label>
         <span className="pl-stat">
-          {alleProblemen.length ? <span className="pl-rood">⛔ {alleProblemen.length} botsing(en)</span> : '✅ geen botsingen'} · {gewijzigd.length} wijziging(en)
+          <Ic>{alleProblemen.length ? <span className="pl-rood"><Ic>⛔</Ic> {alleProblemen.length} botsing(en)</span> : '✅ geen botsingen'}</Ic> · {gewijzigd.length} wijziging(en)
         </span>
         <button type="button" className="ft-btn" disabled={!geschiedenis.length} onClick={() => {
           setWijz(geschiedenis[geschiedenis.length - 1])
@@ -315,15 +316,15 @@ export function Planner({
                     className={`pl-kaart ${gekozenGroep.some((g) => g.id === w.id) ? 'pl-gekozen' : ''} ${probs.some((p) => p.hard) ? 'pl-botst' : probs.length ? 'pl-let' : ''} ${wijz[w.id] ? 'pl-nieuw' : ''}`}
                   >
                     <span className="pl-r1">
-                      {formatDateBE(datumVan(w), { weekday: 'short' })} {formatTimeBE(datumVan(w))} · {w.reeks} {koppel ? '🔗' : ''} {w.afgelast ? '⛈️' : ''}
+                      {formatDateBE(datumVan(w), { weekday: 'short' })} {formatTimeBE(datumVan(w))} · {w.reeks} <Ic>{koppel ? '🔗' : ''}</Ic> <Ic>{w.afgelast ? '⛈️' : ''}</Ic>
                     </span>
                     <span className="pl-r2">
                       {w.thuis.naam} – {w.uit.naam}
                     </span>
-                    {w.scheidsrechter == null && <span className="pl-oranje">🧑‍⚖️ nog geen scheidsrechter</span>}
+                    {w.scheidsrechter == null && <span className="pl-oranje"><Ic>🧑</Ic>‍<Ic>⚖️</Ic> nog geen scheidsrechter</span>}
                     {probs.map((p) => (
                       <span key={p.t} className={p.hard ? 'pl-rood' : 'pl-oranje'}>
-                        {p.hard ? '⛔' : '⚠️'} {p.t}
+                        <Ic>{p.hard ? '⛔' : '⚠️'}</Ic> {p.t}
                       </span>
                     ))}
                     {wijz[w.id] && <span className="pl-oranje">was {formatDateTimeBE(w.datum)}</span>}
@@ -351,7 +352,7 @@ export function Planner({
         />
       )}
 
-      <h2 style={{ margin: '20px 0 8px', fontSize: '1.05rem' }}>🔁 Verplaatsingsaanvragen van clubs</h2>
+      <h2 style={{ margin: '20px 0 8px', fontSize: '1.05rem' }}><Ic>🔁</Ic> Verplaatsingsaanvragen van clubs</h2>
       {aanvragen.length === 0 ? (
         <p className="empty">Geen openstaande aanvragen.</p>
       ) : (
@@ -359,7 +360,7 @@ export function Planner({
           <div className="bt-bulk" style={{ position: 'static' }}>
             {akkoordBeide.length > 0 && (
               <button type="button" className="ft-btn ft-primair" disabled={bulkBezig} onClick={() => void bulkAanvragen(akkoordBeide, 'goedkeuren')}>
-                ✅ Alle {akkoordBeide.length} goedkeuren waar beide clubs akkoord zijn
+                <Ic>✅</Ic> Alle {akkoordBeide.length} goedkeuren waar beide clubs akkoord zijn
               </button>
             )}
             {gekozenAanvragen.length > 0 && (
@@ -399,7 +400,7 @@ export function Planner({
               <span className="ft-stat">Reden: {a.reden}</span>
               <div className="ft-balk" style={{ position: 'static', padding: 0 }}>
                 <button type="button" className="ft-btn ft-primair" onClick={() => void aanvraag(a.id, a.matchId, 'goedkeuren')}>
-                  ✅ Goedkeuren
+                  <Ic>✅</Ic> Goedkeuren
                 </button>
                 <button type="button" className="ft-btn" onClick={() => void aanvraag(a.id, a.matchId, 'afwijzen')}>
                   Afwijzen

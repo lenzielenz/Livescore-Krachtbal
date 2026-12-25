@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { dateStrBE, formatDateBE, formatDateTimeBE, shiftDateStr, zaterdagVan } from '@/lib/datetime'
 import { weekLabel, weekendVerplaatsing } from '@/lib/weekend-verplaatsen'
@@ -106,7 +107,7 @@ export function WeekendVerplaatsen({ weekends, standaard }: { weekends: Speelwee
                   <div className="ft-wedstrijd">
                     <strong>
                       {w.titel}
-                      {w.afgelast ? ' · ⛈️ afgelast' : ''}
+                      <Ic>{w.afgelast ? ' · ⛈️ afgelast' : ''}</Ic>
                     </strong>
                     <small>
                       {w.tijd} → <b>{nieuw ? formatDateTimeBE(nieuw.date, kort) : '–'}</b>

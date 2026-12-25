@@ -7,7 +7,7 @@
 
 .a3d-teken { position: absolute; right: 10px; top: 52px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: calc(100% - 20px); }
 .a3d-teken button {
-  border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(10, 12, 16, 0.75); color: #fff; border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(10, 12, 16, 0.75); color: #fff; border-radius: var(--r-control);
   padding: 6px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; backdrop-filter: blur(8px); min-height: 32px;
 }
 .a3d-teken button.aan { background: var(--accent); border-color: var(--accent); }
@@ -16,29 +16,29 @@
 .a3d-teken .a3d-kleur.aan { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
 .a3d-hint {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; pointer-events: none;
-  background: rgba(10, 12, 16, 0.8); color: #fff; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 0.85rem;
+  background: rgba(10, 12, 16, 0.8); color: #fff; padding: 8px 14px; border-radius: var(--r-control); font-weight: 700; font-size: 0.85rem;
 }
 
 .a3d-stappen {
-  display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 16px;
+  display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--r-card);
   border: 1px solid var(--line, rgba(255, 255, 255, 0.12)); background: var(--panel, #18181b);
 }
 .a3d-stapkop { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; gap: 6px; align-items: center; }
 .a3d-stapkop > button {
-  width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line, rgba(255, 255, 255, 0.16));
+  width: 44px; height: 44px; border-radius: var(--r-card); border: 1px solid var(--line, rgba(255, 255, 255, 0.16));
   background: rgba(255, 255, 255, 0.04); color: var(--txt, #fff); font-size: 1rem; cursor: pointer;
 }
 .a3d-stapkop > button:nth-child(4) { background: var(--accent); border-color: var(--accent); color: #fff; }
 .a3d-stapkop > button:disabled { opacity: 0.35; cursor: default; }
 .a3d-actie { min-width: 0; text-align: center; line-height: 1.25; }
 .a3d-actie b { display: block; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.a3d-teller { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dim, #a1a1aa); font-weight: 700; }
+.a3d-teller { font-size: 0.8rem; color: var(--dim, #a1a1aa); font-weight: 700; }
 
 .a3d-fasen { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .a3d-fasen::-webkit-scrollbar { display: none; }
 .a3d-fasen button {
   flex: 1 0 auto; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left;
-  padding: 8px 10px; border-radius: 12px; cursor: pointer; color: var(--txt, #fff); font-weight: 800; font-size: 0.85rem;
+  padding: 8px 10px; border-radius: var(--r-control); cursor: pointer; color: var(--txt, #fff); font-weight: 800; font-size: 0.85rem;
   border: 1px solid var(--line, rgba(255, 255, 255, 0.14)); background: rgba(255, 255, 255, 0.03);
 }
 .a3d-fasen button span {
@@ -52,7 +52,7 @@
 
 /* Tijdstrook: één merkteken per actie, ook bij honderden. */
 .a3d-strook {
-  position: relative; height: 34px; border-radius: 9px; background: rgba(255, 255, 255, 0.05); margin: 0 6px;
+  position: relative; height: 34px; border-radius: var(--r-control); background: rgba(255, 255, 255, 0.05); margin: 0 6px;
 }
 .a3d-strook-nu { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; opacity: 0.85; pointer-events: none; }
 .a3d-merk {
@@ -64,12 +64,12 @@
 
 .a3d-strook-as { display: flex; justify-content: space-between; gap: 8px; font-size: 0.7rem; color: var(--dim, #a1a1aa); margin: -4px 6px 0; font-variant-numeric: tabular-nums; }
 .a3d-strook-as span:nth-child(2) { text-align: center; }
-.a3d-mini { position: relative; height: 16px; margin: 0 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.04); cursor: pointer; overflow: hidden; }
+.a3d-mini { position: relative; height: 16px; margin: 0 6px; border-radius: var(--r-tag); background: rgba(255, 255, 255, 0.04); cursor: pointer; overflow: hidden; }
 .a3d-mini i { position: absolute; top: 3px; bottom: 3px; width: 2px; margin-left: -1px; border-radius: 1px; pointer-events: none; }
-.a3d-mini b { position: absolute; top: 0; bottom: 0; border: 2px solid #fff; border-radius: 5px; background: rgba(255, 255, 255, 0.08); pointer-events: none; }
+.a3d-mini b { position: absolute; top: 0; bottom: 0; border: 2px solid #fff; border-radius: var(--r-tag); background: rgba(255, 255, 255, 0.08); pointer-events: none; }
 .a3d-snel { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 0.82rem; }
 .a3d-snel button {
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.16)); background: transparent; color: var(--txt, #fff); border-radius: 9px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.16)); background: transparent; color: var(--txt, #fff); border-radius: var(--r-control);
   padding: 7px 11px; font-weight: 800; font-size: 0.8rem; cursor: pointer;
 }
 .a3d-snel button.aan { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
@@ -78,13 +78,13 @@
 
 .a3d-lijst { display: flex; flex-direction: column; gap: 6px; }
 .a3d-lijst input {
-  min-height: 40px; border-radius: 10px; padding: 0 12px; font: inherit; background: rgba(0, 0, 0, 0.25); color: var(--txt, #fff);
+  min-height: 40px; border-radius: var(--r-control); padding: 0 12px; font: inherit; background: rgba(0, 0, 0, 0.25); color: var(--txt, #fff);
   border: 1px solid var(--line, rgba(255, 255, 255, 0.16));
 }
 .a3d-lijst ol { list-style: none; margin: 0; padding: 0; max-height: 46vh; overflow: auto; display: flex; flex-direction: column; gap: 3px; }
 .a3d-lijst li button {
   width: 100%; display: grid; grid-template-columns: 34px 52px 10px minmax(0, 1fr); gap: 8px; align-items: center; text-align: left;
-  padding: 7px 10px; border-radius: 9px; border: 1px solid transparent; background: rgba(255, 255, 255, 0.03); color: var(--txt, #fff); cursor: pointer;
+  padding: 7px 10px; border-radius: var(--r-control); border: 1px solid transparent; background: rgba(255, 255, 255, 0.03); color: var(--txt, #fff); cursor: pointer;
   font-size: 0.84rem;
 }
 .a3d-lijst li button.aan { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
@@ -96,13 +96,13 @@
 .a3d-tekeningen { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line, rgba(255, 255, 255, 0.1)); padding-top: 10px; }
 .a3d-bewaar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .a3d-bewaar input:not([type='checkbox']) {
-  flex: 1 1 220px; min-height: 40px; border-radius: 10px; padding: 0 12px; font: inherit; background: rgba(0, 0, 0, 0.25);
+  flex: 1 1 220px; min-height: 40px; border-radius: var(--r-control); padding: 0 12px; font: inherit; background: rgba(0, 0, 0, 0.25);
   color: var(--txt, #fff); border: 1px solid var(--line, rgba(255, 255, 255, 0.16));
 }
 .a3d-bewaar label { display: inline-flex; gap: 5px; align-items: center; font-size: 0.85rem; }
 .a3d-bewaarde { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .a3d-bewaarde button {
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.16)); background: rgba(250, 204, 21, 0.08); color: var(--txt, #fff); border-radius: 999px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.16)); background: rgba(250, 204, 21, 0.08); color: var(--txt, #fff); border-radius: var(--r-control);
   padding: 6px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: left;
 }
 .a3d-bewaarde button.aan { border-color: #facc15; background: rgba(250, 204, 21, 0.22); }

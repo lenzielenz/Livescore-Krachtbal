@@ -5,7 +5,7 @@
 .pi-file input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .pi-file-btn {
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: var(--r-control);
   border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--line));
   background: color-mix(in srgb, var(--accent) 10%, transparent);
   font-weight: 800;
@@ -22,9 +22,9 @@
 .pi-res {
   margin-top: 18px;
   padding: 16px 18px;
-  border-radius: 18px;
+  border-radius: var(--r-card);
   border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0) 60%), var(--panel-grad, var(--panel));
+  background: var(--panel);
 }
 .pi-res.done { border-color: color-mix(in srgb, var(--pop) 45%, var(--line)); }
 .pi-res-title { margin: 0 0 4px; font-size: 1.05rem; font-weight: 900; }
@@ -33,7 +33,7 @@
 .pi-cijfers { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
 .pi-cijfer {
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--r-card);
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--panel) 70%, transparent);
   display: flex;
@@ -58,12 +58,12 @@
 
 .pi-tabel { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
 .pi-tabel th, .pi-tabel td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-.pi-tabel th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dim); }
+.pi-tabel th { font-size: 0.8rem; color: var(--dim); }
 
 /* Het aanvangsuur: een waarschuwing, geen fout. Rijen worden er niet door overgeslagen, maar
    een kalender waarin alles op 00:00 staat is wel het vermelden waard vóór je op de knop drukt. */
 .pi-uur-waarschuwing {
-  margin: 12px 0 0; padding: 10px 12px; font-size: 0.85rem; line-height: 1.45; border-radius: 10px;
+  margin: 12px 0 0; padding: 10px 12px; font-size: 0.85rem; line-height: 1.45; border-radius: var(--r-control);
   background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.35);
 }
 
@@ -72,7 +72,7 @@
 /* "Vervang volledig speelplan" — bewust alarmerend, geen gewoon vinkje. */
 .pi-wipe {
   margin: 4px 0 16px;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   border: 1px solid color-mix(in srgb, #ef476f 40%, var(--line));
   background: color-mix(in srgb, #ef476f 6%, transparent);
 }
@@ -96,7 +96,7 @@
 .pi-wipe-confirm code { font-weight: 900; color: #ef476f; }
 .pi-wipe-confirm input {
   padding: 9px 12px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   border: 1px solid color-mix(in srgb, #ef476f 45%, var(--line));
   background: var(--panel);
   color: var(--txt);
@@ -109,7 +109,7 @@
 .pi-toewijzing-lijst { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .pi-toewijzing-rij {
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--r-card);
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--panel) 70%, transparent);
   display: flex;
@@ -131,7 +131,7 @@
 .pi-toewijzing-naam,
 .pi-toewijzing-select {
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--txt);
@@ -142,14 +142,14 @@
 .pi-toewijzing-select:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* "Wat er gaat veranderen" — het voorstel dat de gebruiker ziet vóór ze definitief importeert. */
-.pi-impact { border: 1px solid color-mix(in srgb, var(--pop) 40%, var(--line)); border-radius: 12px; padding: 12px 14px; }
+.pi-impact { border: 1px solid color-mix(in srgb, var(--pop) 40%, var(--line)); border-radius: var(--r-control); padding: 12px 14px; }
 .pi-impact h3 { margin-top: 0; }
 .pi-impact-lijst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .pi-impact-lijst li { font-size: 0.84rem; line-height: 1.5; color: var(--txt); }
 .pi-impact-lijst em { font-style: normal; color: var(--dim); }
 
 /* Clubkleuren aanvullen — compact, ingeklapt onder de seizoensimport. */
-.pi-kleuren { margin-top: 20px; border: 1px solid var(--line); border-radius: 14px; }
+.pi-kleuren { margin-top: 20px; border: 1px solid var(--line); border-radius: var(--r-card); }
 .pi-kleuren > summary {
   cursor: pointer;
   padding: 12px 16px;
@@ -168,7 +168,7 @@
   margin: 10px 0;
   padding: 10px 12px;
   border: 1px solid #ef476f;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   background: rgba(239, 71, 111, 0.1);
   color: #ffd9e2;
   font-size: 0.9rem;

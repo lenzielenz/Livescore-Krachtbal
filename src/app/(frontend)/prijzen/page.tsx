@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import './prijzen.css'
 
@@ -107,7 +108,7 @@ export default function PrijzenPage() {
               <Link href={t.cta.href} className="pr-cta">{t.cta.label}</Link>
               <ul className="pr-feat">
                 {t.features.map((f, i) => (
-                  <li key={i}><span className="pr-check" aria-hidden>✓</span> {f}</li>
+                  <li key={i}><span className="pr-check" aria-hidden><Ic>✓</Ic></span> {f}</li>
                 ))}
               </ul>
             </article>
@@ -124,7 +125,7 @@ export default function PrijzenPage() {
         {/* Tweede verdienlaag: lokale sponsoring, subtiel en passend bij de uitstraling. */}
         <section className="pr-sponsor">
           <div className="pr-sponsor-body">
-            <span className="pr-hero-eyebrow">🤝 Lokale sponsoring</span>
+            <span className="pr-hero-eyebrow"><Ic>🤝</Ic> Lokale sponsoring</span>
             <h2>Zet je sponsor in de spotlight</h2>
             <p>
               Lokale handelaars of clubsponsors krijgen een nette plek op de club- en wedstrijdpagina's

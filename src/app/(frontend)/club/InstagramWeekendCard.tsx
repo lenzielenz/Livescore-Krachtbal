@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 
 import { svgToPngBlob } from '@/lib/svg-to-png'
+import Ic from '@/components/Ic'
 import './instagram-weekend-card.css'
 
 // Download gebeurt volledig client-side (fetch de SVG → teken op canvas → PNG-blob): de server
@@ -83,7 +84,7 @@ export function InstagramWeekendCard() {
       </div>
       {previewFailed ? (
         <div className="ig-weekend-preview-error" role="status">
-          <span aria-hidden>🖼️</span>
+          <span aria-hidden><Ic>🖼️</Ic></span>
           <strong>Voorvertoning kon niet laden</strong>
           <button
             type="button"

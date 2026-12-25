@@ -4,12 +4,12 @@
 .ll-intro { color: var(--dim); font-size: 0.92rem; line-height: 1.5; margin: 0 0 18px; max-width: 60ch; }
 .ll-lab { display: flex; flex-direction: column; gap: 24px; }
 .ll-vh { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.02rem; font-weight: 800; margin: 0 0 8px; }
-.ll-vbadge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: var(--accent); color: #0a1424; font-weight: 900; font-size: 0.8rem; }
+.ll-vbadge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: var(--r-tag); background: var(--accent); color: #0a1424; font-weight: 900; font-size: 0.8rem; }
 .ll-vdesc { flex-basis: 100%; font-size: 0.82rem; font-weight: 500; color: var(--dim); }
 .ll-cards { display: flex; flex-direction: column; gap: 8px; }
-.ll-card { position: relative; border-radius: 14px; border: 1px solid var(--line); overflow: hidden; }
+.ll-card { position: relative; border-radius: var(--r-card); border: 1px solid var(--line); overflow: hidden; }
 
-.ll-livebadge { font-size: 0.6rem; font-weight: 900; letter-spacing: 0.06em; color: #fff; background: var(--pop); padding: 2px 7px; border-radius: 999px; white-space: nowrap; box-shadow: 0 1px 8px color-mix(in srgb, var(--pop) 55%, transparent); }
+.ll-livebadge { font-size: 0.6rem; font-weight: 900; color: #fff; background: var(--pop); padding: 2px 7px; border-radius: var(--r-tag); white-space: nowrap; }
 .ll-stats { display: inline-flex; gap: 6px; font-size: 0.66rem; color: rgba(255, 255, 255, 0.82); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ll-sep { opacity: 0.5; }
 
@@ -37,7 +37,7 @@
     radial-gradient(40% 55% at 62% 28%, color-mix(in srgb, var(--hc) 32%, transparent), transparent 75%);
   filter: blur(16px);
 }
-.pb-aurora .pb-gl { width: 56%; background: linear-gradient(100deg, transparent 28%, rgba(255, 255, 255, 0.13) 50%, transparent 72%); }
+.pb-aurora .pb-gl { width: 56%; background: rgba(255, 255, 255, 0.13); }
 
 /* ── 2 — Kleurstroom ───────────────────────────────────────────────────────── */
 .pb-flow .pb-color {
@@ -48,7 +48,7 @@
   background-size: 280% 100%;
   background-position: 0% 50%;
 }
-.pb-flow .pb-gl { width: 26%; background: linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, 0.30) 50%, transparent 58%); }
+.pb-flow .pb-gl { width: 26%; background: rgba(255, 255, 255, 0.30); }
 
 /* ── 3 — Swirl ─────────────────────────────────────────────────────────────── */
 .pb-swirl .pb-color {
@@ -58,7 +58,7 @@
     color-mix(in srgb, var(--hc) 56%, transparent));
   filter: blur(20px);
 }
-.pb-swirl .pb-gl { width: 34%; background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, 0.17) 50%, transparent 62%); }
+.pb-swirl .pb-gl { width: 34%; background: rgba(255, 255, 255, 0.17); }
 
 /* ── 4 — Pulse ─────────────────────────────────────────────────────────────── */
 .pb-pulse .pb-color {
@@ -67,7 +67,7 @@
     radial-gradient(52% 130% at 100% 50%, color-mix(in srgb, var(--ac) 64%, transparent), transparent 60%);
   opacity: 0.85;
 }
-.pb-pulse .pb-gl { width: 22%; background: linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, 0.32) 50%, transparent 60%); }
+.pb-pulse .pb-gl { width: 22%; background: rgba(255, 255, 255, 0.32); }
 
 /* ── Beweging (enkel als de gebruiker beweging niet afwijst) ───────────────── */
 @keyframes ll-aurora {

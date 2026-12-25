@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Ic from '@/components/Ic'
 
 // Hoe ver staat deze analyse? Zonder dit overzicht moet je zelf onthouden wat er nog moet
 // gebeuren — en met een pagina van acht schermen is dat niet te doen.
@@ -147,8 +148,8 @@ export function AnalyseVoortgang(p: VoortgangInput) {
     <section className={`av${volledig ? ' av-klaar' : ''}`} aria-label="Analyse-voortgang">
       <div className="av-kop">
         <h2 className="av-titel">
-          {volledig ? '✅ Analyse volledig' : '📈 Analyse-voortgang'}
-          <span className="av-modus">{viaVideo ? '🎥 alles uit de video' : '✍️ manueel aangetekend'}</span>
+          <Ic>{volledig ? '✅ Analyse volledig' : '📈 Analyse-voortgang'}</Ic>
+          <span className="av-modus"><Ic>{viaVideo ? '🎥 alles uit de video' : '✍️ manueel aangetekend'}</Ic></span>
         </h2>
         <span className="av-pct">{pct}%</span>
       </div>
@@ -167,12 +168,12 @@ export function AnalyseVoortgang(p: VoortgangInput) {
       <ol className="av-stappen">
         {stappen.map((s) => (
           <li key={s.titel} className={s.klaar ? 'ok' : 'todo'}>
-            <span className="av-vink" aria-hidden>{s.klaar ? '✓' : '○'}</span>
+            <span className="av-vink" aria-hidden><Ic>{s.klaar ? '✓' : '○'}</Ic></span>
             <span className="av-stap-body">
               <span className="av-stap-titel">{s.titel}</span>
               {!s.klaar && <span className="av-stap-hulp">{s.hulp}</span>}
             </span>
-            {!s.klaar && s.anker && <a className="av-ga" href={s.anker}>ga →</a>}
+            {!s.klaar && s.anker && <a className="av-ga" href={s.anker}>ga</a>}
           </li>
         ))}
       </ol>
@@ -180,12 +181,12 @@ export function AnalyseVoortgang(p: VoortgangInput) {
       {/* Loopt er nu iets, dan hoort dat bovenaan te staan — niet verstopt tussen de extra's. */}
       {(p.analyseStatus === 'bezig' || p.analyseStatus === 'wachtrij') && (
         <p className="av-bezig">
-          🤖 De automatische analyse draait nu. <a href="#serveranalyse">volg ze →</a>
+          <Ic>🤖</Ic> De automatische analyse draait nu. <a href="#serveranalyse">volg ze</a>
         </p>
       )}
       {p.analyseStatus === 'mislukt' && (
         <p className="av-mislukt">
-          ❌ De laatste automatische analyse is mislukt. <a href="#serveranalyse">kijk waarom →</a>
+          <Ic>❌</Ic> De laatste automatische analyse is mislukt. <a href="#serveranalyse">kijk waarom</a>
         </p>
       )}
 
@@ -195,44 +196,44 @@ export function AnalyseVoortgang(p: VoortgangInput) {
         <ul>
           {p.voorstellen > 0 && !viaVideo && (
             <li className={teBeoordelen === 0 ? 'ok' : ''}>
-              <span aria-hidden>{teBeoordelen === 0 ? '✓' : '·'}</span> Voorstellen beoordelen:{' '}
+              <span aria-hidden><Ic>{teBeoordelen === 0 ? '✓' : '·'}</Ic></span> Voorstellen beoordelen:{' '}
               {teBeoordelen === 0
                 ? `alle ${p.voorstellen} beoordeeld — dat is meteen de trainingsdata van het model`
                 : `${teBeoordelen} van de ${p.voorstellen} wachten op je oordeel`}{' '}
-              <a href="#video">bekijken →</a>
+              <a href="#video">bekijken</a>
             </li>
           )}
           {p.openVoorstellen > 0 && p.voorstellen === 0 && (
             <li>
               <span aria-hidden>·</span> {p.openVoorstellen} CV-voorstellen wachten op je oordeel{' '}
-              <a href="#video">bekijken →</a>
+              <a href="#video">bekijken</a>
             </li>
           )}
           <li className={p.kalibratiePunten >= KRUISPUNTEN ? 'ok' : ''}>
-            <span aria-hidden>{p.kalibratiePunten >= KRUISPUNTEN ? '✓' : '·'}</span> Alle veertien
+            <span aria-hidden><Ic>{p.kalibratiePunten >= KRUISPUNTEN ? '✓' : '·'}</Ic></span> Alle veertien
             kruisingen: {p.kalibratiePunten >= KRUISPUNTEN
               ? 'aangeduid — de meting is zo scherp als ze kan zijn'
               : `${p.kalibratiePunten} gezet; hoe meer punten, hoe nauwkeuriger de meters`}{' '}
-            <a href="#kalibratie">aanvullen →</a>
+            <a href="#kalibratie">aanvullen</a>
           </li>
           <li className={p.ijkH1 ? 'ok' : ''}>
-            <span aria-hidden>{p.ijkH1 ? '✓' : '·'}</span> Aftrap geijkt:{' '}
+            <span aria-hidden><Ic>{p.ijkH1 ? '✓' : '·'}</Ic></span> Aftrap geijkt:{' '}
             {p.ijkH1
               ? p.tweedeHelftGespeeld && !p.ijkH2
                 ? '1e helft — ijk ook de 2e om daar naar doelpunten te springen'
                 : 'elk doelpunt springt naar het juiste beeld'
               : 'nog niet — nodig om vanuit de lijst naar een doelpunt te springen, niet om te meten'}{' '}
-            <a href="#video">zetten →</a>
+            <a href="#video">zetten</a>
           </li>
           <li className={p.terreinOpgemeten ? 'ok' : ''}>
-            <span aria-hidden>{p.terreinOpgemeten ? '✓' : '·'}</span> Terreinmaten:{' '}
+            <span aria-hidden><Ic>{p.terreinOpgemeten ? '✓' : '·'}</Ic></span> Terreinmaten:{' '}
             {p.terreinOpgemeten
               ? 'opgemeten ingevuld — alle meters kloppen met dit veld'
               : 'nu reglementair (14 × 26 m)'}{' '}
-            <a href="#terreinmaten">aanpassen →</a>
+            <a href="#terreinmaten">aanpassen</a>
           </li>
           <li className={p.fysiekSpelers > 0 ? 'ok' : ''}>
-            <span aria-hidden>{p.fysiekSpelers > 0 ? '✓' : '·'}</span> Fysieke stats:{' '}
+            <span aria-hidden><Ic>{p.fysiekSpelers > 0 ? '✓' : '·'}</Ic></span> Fysieke stats:{' '}
             {p.fysiekSpelers > 0
               ? `${p.fysiekSpelers} spelers met loopafstand, sprintjes en topsnelheid`
               : 'nog geen — vink "ook spelers volgen" aan bij de automatische analyse'}
@@ -241,7 +242,7 @@ export function AnalyseVoortgang(p: VoortgangInput) {
       </div>
 
       <details className="av-handleiding">
-        <summary>📖 Hoe werkt een analyse? — stap voor stap</summary>
+        <summary><Ic>📖</Ic> Hoe werkt een analyse? — stap voor stap</summary>
         <ol className="av-uitleg">
           <li>
             <strong>Film de wedstrijd.</strong> Eén vaste plek is het makkelijkst (hoog op de

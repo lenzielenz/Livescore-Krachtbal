@@ -75,7 +75,6 @@
 .tl-init {
   font-size: 0.42em;
   font-weight: 800;
-  letter-spacing: 0.02em;
   line-height: 1;
   color: #15352a;
 }
@@ -202,7 +201,7 @@
   bottom: -25%;
   left: -45%;
   width: 42%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  background: rgba(255, 255, 255, 0.85);
   transform: skewX(-16deg);
   pointer-events: none;
   animation: tl-medal-sweep 2.2s ease-in-out both;

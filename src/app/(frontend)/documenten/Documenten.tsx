@@ -4,6 +4,7 @@ import { CloudDownload, FileUp, Lock, Pencil, Search } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useCallback, useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { toast } from '@/components/Toaster'
 import { useActie } from '@/components/use-actie'
@@ -276,7 +277,7 @@ function Overnemen({ delen, sluit }: { delen: string[]; sluit: () => void }) {
             return (
               <li key={d} className={s === 'fout' ? 'fout' : typeof s === 'number' ? 'ok' : ''}>
                 {d === 'algemeen' ? 'Formulieren, folders en reglement' : `Verslagen ${d}`}
-                <b>{s === 'bezig' ? '…' : s === 'fout' ? 'Lukt niet' : typeof s === 'number' ? (s ? `+${s}` : '✓') : ''}</b>
+                <b><Ic>{s === 'bezig' ? '…' : s === 'fout' ? 'Lukt niet' : typeof s === 'number' ? (s ? `+${s}` : '✓') : ''}</Ic></b>
               </li>
             )
           })}

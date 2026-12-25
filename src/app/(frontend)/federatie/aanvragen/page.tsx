@@ -24,7 +24,7 @@ export default async function AanvragenPage({ searchParams }: { searchParams: Pr
         <div className="site site-breed">
           <h1 className="page-title">Aanvragen &amp; taken</h1>
           <p className="empty">
-            Enkel de federatie heeft toegang tot dit bord. <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            Enkel de federatie heeft toegang tot dit bord. <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>

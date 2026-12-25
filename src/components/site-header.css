@@ -15,7 +15,6 @@
   top: 0;
   z-index: 40;
   border-bottom: 1px solid color-mix(in srgb, var(--accent) 14%, var(--line));
-  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.28);
 }
 /* Achtergrond + blur in een pseudo-element: backdrop-filter op .sh zelf zou de header het
    containing block maken voor de fixed backdrops van het Meer-menu en de weerpopover, waardoor
@@ -26,13 +25,9 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--panel) 78%, transparent),
-    color-mix(in srgb, var(--bg) 82%, transparent)
-  );
-  -webkit-backdrop-filter: blur(14px) saturate(1.25);
-  backdrop-filter: blur(14px) saturate(1.25);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 .sh-inner {
   max-width: 880px;
@@ -47,7 +42,6 @@
 .sh-brand {
   font-size: 1.18rem;
   font-weight: 800;
-  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 /* Rechtercluster: weerchip + navigatie/menu. Wikkelt als geheel netjes onder de titel op smal. */
@@ -72,7 +66,7 @@
 .sh-link {
   display: inline-block;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   font-size: 0.9rem;
   color: var(--dim);
   background: transparent;
@@ -120,7 +114,7 @@
   overscroll-behavior: contain;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   padding: 6px;
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
   display: flex;
@@ -140,10 +134,8 @@
 }
 .sh-more-grouphead {
   padding: 6px 12px 3px;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--dim);
 }
 .sh-more-item {
@@ -151,7 +143,7 @@
   width: 100%;
   text-align: left;
   padding: 9px 12px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   font-size: 0.9rem;
   white-space: nowrap;
   color: var(--txt);
@@ -179,9 +171,9 @@
   font-size: 1.05rem;
   font-weight: 900;
   color: #06140d;
-  background: var(--grad-accent);
+  background: var(--accent);
   border: 1px solid color-mix(in srgb, var(--accent) 80%, #fff);
-  box-shadow: var(--glow-accent), 0 2px 0 rgba(255, 255, 255, 0.15) inset;
+  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.15) inset;
   transition: transform var(--dur-1) var(--ease-out), filter var(--dur-1) var(--ease-soft);
 }
 .sh-more-hoofd::after {
@@ -192,7 +184,6 @@
 .sh-more-hoofd:hover {
   color: #06140d;
   filter: brightness(1.05);
-  transform: translateY(-1px);
 }
 
 /* Registreren-link (supporter), rechts in de balk. */
@@ -213,7 +204,7 @@
   align-items: center;
   gap: 5px;
   padding: 6px 12px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   font-size: 0.88rem;
   font-weight: 700;
   color: var(--accent);
@@ -289,7 +280,7 @@
 .sh-kijkmodus-txt { font-weight: 600; }
 .sh-kijkmodus-btn {
   padding: 7px 14px;
-  border-radius: 999px;
+  border-radius: var(--r-control);
   border: none;
   background: var(--pop-2, #b07bff);
   color: #14061f;
@@ -320,7 +311,7 @@ body:has(.site-breed) .sh-inner {
   min-width: 17px;
   height: 17px;
   padding: 0 4px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   background: #e0533d;
   color: #fff;
   font-size: 0.66rem;

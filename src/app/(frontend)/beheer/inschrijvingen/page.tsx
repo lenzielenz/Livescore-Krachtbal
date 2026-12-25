@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -28,7 +29,7 @@ export default async function InschrijvingenPage({ searchParams }: { searchParam
       <>
         <SiteHeader active="federatie" />
         <div className="site site-breed">
-          <h1 className="page-title">📝 Inschrijvingen</h1>
+          <h1 className="page-title"><Ic>📝</Ic> Inschrijvingen</h1>
           <p className="acc-page-intro">
             Open de inschrijvingen voor een nieuw seizoen: alle clubs krijgen een melding en schrijven hun ploegen in vóór de deadline, met hun voorkeuren.
           </p>
@@ -44,15 +45,15 @@ export default async function InschrijvingenPage({ searchParams }: { searchParam
     <>
       <SiteHeader active="federatie" />
       <div className="site site-breed">
-        <h1 className="page-title">📝 Inschrijvingen {ronde.seizoen}</h1>
+        <h1 className="page-title"><Ic>📝</Ic> Inschrijvingen {ronde.seizoen}</h1>
         <p className="acc-page-intro">
           {rondeOpen(ronde) ? 'Open' : 'Gesloten'} · deadline {formatDateTimeBE(ronde.deadline)} · {weekends.length} speelweekends ({formatDateBE(ronde.eersteWeekend)} –{' '}
           {formatDateBE(ronde.laatsteWeekend)}
           {ronde.vrijeWeekends.length ? `, ${ronde.vrijeWeekends.length} vrij` : ''}). Ingediend {teller('ingediend')}, verwerkt {teller('verwerkt')}, concept {teller('concept')}, nog niets{' '}
-          {teller('niets')}. <Link href="/beheer/inschrijvingen?nieuw=1">Nieuwe ronde →</Link>
+          {teller('niets')}. <Link href="/beheer/inschrijvingen?nieuw=1">Nieuwe ronde</Link>
         </p>
         <InschrijvingenBeheer ronde={{ id: ronde.id, open: rondeOpen(ronde), status: ronde.status }} rijen={rijen} />
-        <h2 style={{ margin: '24px 0 8px', fontSize: '1.1rem' }}>🗓️ Kalender maken</h2>
+        <h2 style={{ margin: '24px 0 8px', fontSize: '1.1rem' }}><Ic>🗓️</Ic> Kalender maken</h2>
         <KalenderPlan ronde={ronde.id} />
       </div>
     </>

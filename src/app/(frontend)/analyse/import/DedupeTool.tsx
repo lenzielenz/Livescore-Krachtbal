@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 type Report = {
   commit?: boolean
@@ -41,8 +42,8 @@ export function DedupeTool() {
   return (
     <div className="imp">
       <div className="imp-actions">
-        <button type="button" className="sk-btn" disabled={busy} onClick={() => run(false)}>{busy ? 'Bezig…' : '👁 Voorbeeld'}</button>
-        <button type="button" className="sk-btn primary" disabled={busy} onClick={() => run(true)}>{busy ? 'Bezig…' : '🧹 Samenvoegen'}</button>
+        <button type="button" className="sk-btn" disabled={busy} onClick={() => run(false)}><Ic>{busy ? 'Bezig…' : '👁 Voorbeeld'}</Ic></button>
+        <button type="button" className="sk-btn primary" disabled={busy} onClick={() => run(true)}><Ic>{busy ? 'Bezig…' : '🧹 Samenvoegen'}</Ic></button>
       </div>
 
       {report && (report.error ? (
@@ -57,9 +58,9 @@ export function DedupeTool() {
             <div className="rep-card"><span className="rep-num">{report.commit ? (report.committed?.playersMoved ?? 0) : '—'}</span><span className="rep-lbl">Spelers verhuisd</span></div>
           </div>
           <p className="imp-note">
-            {report.commit
+            <Ic>{report.commit
               ? `✓ ${report.committed?.teamsMerged ?? 0} ploegen, ${report.committed?.clubsMerged ?? 0} clubs en ${report.committed?.matchesMerged ?? 0} dubbele wedstrijden samengevoegd.${report.committed?.matchesNotRemoved ? ` ${report.committed.matchesNotRemoved} wedstrijd(en) kon(den) niet weg — bekijk ze in het beheer.` : ''}`
-              : 'Voorbeeld — nog niets gewijzigd. Controleer de samenvoegingen hieronder.'}
+              : 'Voorbeeld — nog niets gewijzigd. Controleer de samenvoegingen hieronder.'}</Ic>
           </p>
           {report.teamMerges && report.teamMerges.length > 0 && (
             <details className="imp-det" open>
@@ -86,7 +87,7 @@ export function DedupeTool() {
               </ul>
             </details>
           )}
-          {(report.teamsToMerge ?? 0) === 0 && (report.clubsToMerge ?? 0) === 0 && (report.matchesToMerge ?? 0) === 0 && <p className="imp-note">✓ Geen dubbels gevonden.</p>}
+          {(report.teamsToMerge ?? 0) === 0 && (report.clubsToMerge ?? 0) === 0 && (report.matchesToMerge ?? 0) === 0 && <p className="imp-note"><Ic>✓</Ic> Geen dubbels gevonden.</p>}
         </div>
       ))}
     </div>

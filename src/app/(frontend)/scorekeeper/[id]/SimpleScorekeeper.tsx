@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { TeamLogo } from '@/components/TeamLogo'
 import { categoryConfig } from '@/lib/categories'
 import { EINDE_HELFT_KNOP, inRust, magHelftAfsluiten, type HelftStand } from '@/lib/helft-overgang'
@@ -419,7 +420,7 @@ export function SimpleScorekeeper({
         </Link>
         {test && !finished && (
           <button type="button" className={`ssk-testknop${testAan ? ' aan' : ''}`} aria-pressed={testAan} onClick={() => setTestAan((v) => !v)}>
-            🧪 Testspelers {testAan ? 'aan' : 'uit'}
+            <Ic>🧪</Ic> Testspelers {testAan ? 'aan' : 'uit'}
           </button>
         )}
         <button type="button" className="ssk-meerknop" aria-expanded={meer} aria-label="Meer" onClick={() => setMeer((v) => !v)}>
@@ -427,36 +428,36 @@ export function SimpleScorekeeper({
         </button>
         <span className={`ssk-toplinks${meer ? ' open' : ''}`}>
           <button type="button" className="ssk-toplink" onClick={toggleFullscreen}>
-            {isFullscreen ? '⛶ Verlaten' : '⛶ Volledig scherm'}
+            <Ic>{isFullscreen ? '⛶ Verlaten' : '⛶ Volledig scherm'}</Ic>
           </button>
           {live && (
             <button type="button" className="ssk-toplink" onClick={() => setVeldOpen((v) => !v)}>
-              📡 {veldPaired ? (veldQueued ? 'In wachtrij voor veldscherm' : 'Veldscherm gekoppeld') : 'Veldscherm koppelen'}
+              <Ic>📡</Ic> {veldPaired ? (veldQueued ? 'In wachtrij voor veldscherm' : 'Veldscherm gekoppeld') : 'Veldscherm koppelen'}
             </button>
           )}
           {/* Federatieflow: een blessure tijdens de wedstrijd meteen doorgeven (op het blad, aangifte,
               meldingen). Opent apart, zodat het aantekenen hier gewoon doorloopt. */}
           {!supportersMode && (
             <a href={`/aftekenen/${matchId}#blessure`} target="_blank" rel="noreferrer" className="ssk-toplink">
-              🚑 Blessure
+              <Ic>🚑</Ic> Blessure
             </a>
           )}
           {!supportersMode && (
             <a href={`/api/matchsheet/${matchId}/pdf?nood=1`} target="_blank" rel="noreferrer" className="ssk-toplink">
-              📝 Noodblad
+              <Ic>📝</Ic> Noodblad
             </a>
           )}
-          <Link href={`/veld/${matchId}`} className="ssk-toplink">Veldscherm →</Link>
+          <Link href={`/veld/${matchId}`} className="ssk-toplink">Veldscherm</Link>
         </span>
       </header>
 
       {veldOpen && live && veldPaired && (
         <div className="ssk-veldkoppel" role="group" aria-label="Veldscherm ontkoppelen">
           <span className="ssk-veldkoppel-msg ok">
-            {veldQueued ? '📋 In de wachtrij! Springt automatisch over zodra het veld vrijkomt.' : '✓ Veldscherm gekoppeld!'}
+            <Ic>{veldQueued ? '📋 In de wachtrij! Springt automatisch over zodra het veld vrijkomt.' : '✓ Veldscherm gekoppeld!'}</Ic>
           </span>
           <button type="button" className="ssk-veldkoppel-btn ontkoppel" disabled={veldBusy} onClick={() => void ontkoppelVeldscherm()}>
-            {veldBusy ? 'Bezig…' : veldQueued ? '✕ Wachtrij annuleren' : '✕ Ontkoppelen'}
+            <Ic>{veldBusy ? 'Bezig…' : veldQueued ? '✕ Wachtrij annuleren' : '✕ Ontkoppelen'}</Ic>
           </button>
           {veldMsg && !veldMsg.ok && <span className="ssk-veldkoppel-msg err">{veldMsg.text}</span>}
         </div>
@@ -488,14 +489,14 @@ export function SimpleScorekeeper({
       />
       {(offline || (traag && onderweg)) && (
         <div className="ssk-offline" role="status">
-          📴 Offline — je blijft aantekenen; {pendingCount > 0 ? `${pendingCount} wijziging${pendingCount === 1 ? '' : 'en'} word${pendingCount === 1 ? 't' : 'en'} bewaard` : 'wijzigingen worden bewaard'} en automatisch gesynct zodra je weer verbinding hebt.
+          <Ic>📴</Ic> Offline — je blijft aantekenen; {pendingCount > 0 ? `${pendingCount} wijziging${pendingCount === 1 ? '' : 'en'} word${pendingCount === 1 ? 't' : 'en'} bewaard` : 'wijzigingen worden bewaard'} en automatisch gesynct zodra je weer verbinding hebt.
         </div>
       )}
 
       <div className="ssk-meta">
-        <span className="ssk-mode">{reeks ? <>⚡ <span className="ssk-reeks">{reeks}</span></> : '⚡ Aantekenen'}</span>
+        <span className="ssk-mode"><Ic>{reeks ? <><Ic>⚡</Ic> <span className="ssk-reeks">{reeks}</span></> : '⚡ Aantekenen'}</Ic></span>
         <span className={`ssk-status ${status}`}>
-          {finished ? 'AFGELOPEN' : live ? `LIVE · H${half}` : 'NOG NIET GESTART'}
+          {finished ? 'Afgelopen' : live ? `LIVE · H${half}` : 'Nog niet gestart'}
         </span>
       </div>
 
@@ -520,7 +521,7 @@ export function SimpleScorekeeper({
           </span>
           {!finished && (
             <span className="ssk-clock-action">
-              {geblokkeerd
+              <Ic>{geblokkeerd
                 ? '🔒 Nog niet startklaar'
                 : rust
                 ? `▶ Tik om de ${half}e helft te starten`
@@ -528,7 +529,7 @@ export function SimpleScorekeeper({
                   ? '▶ Tik om te starten'
                   : state.match.clockRunning
                     ? '⏸ Tik om te pauzeren'
-                    : '▶ Tik om verder te gaan'}
+                    : '▶ Tik om verder te gaan'}</Ic>
             </span>
           )}
         </button>
@@ -542,8 +543,8 @@ export function SimpleScorekeeper({
           <strong>Nog niet klaar om te starten</strong>
           <span>Nog nodig: {startKlaar.ontbreekt.join(', ')}.</span>
           <span className="ssk-startklaar-links">
-            <Link href={`/opstelling/${matchId}`} className="ssk-btn zacht">📋 Opstelling</Link>
-            <Link href={`/scheidsrechter/${matchId}`} className="ssk-btn zacht">🧑‍⚖️ Scheidsrechter</Link>
+            <Link href={`/opstelling/${matchId}`} className="ssk-btn zacht"><Ic>📋</Ic> Opstelling</Link>
+            <Link href={`/scheidsrechter/${matchId}`} className="ssk-btn zacht"><Ic>🧑</Ic>‍<Ic>⚖️</Ic> Scheidsrechter</Link>
           </span>
         </div>
       )}
@@ -595,7 +596,7 @@ export function SimpleScorekeeper({
                     }))
                   }
                 >
-                  ↩
+                  <Ic>↩</Ic>
                 </button>
               )}
               <div className="ssk-team-name">{team.name}</div>
@@ -638,7 +639,7 @@ export function SimpleScorekeeper({
               )}
               <div className="ssk-stats">
                 <div className="ssk-stat">
-                  <span className="ssk-stat-lbl">✖ Kruisjes</span>
+                  <span className="ssk-stat-lbl"><Ic>✖</Ic> Kruisjes</span>
                   <span className="ssk-stat-ctrl">
                     {!finished && <button type="button" className="ssk-stat-btn" disabled={state.crosses[side] <= 0} onClick={() => act({ action: 'simplecross', side, delta: -1 })} aria-label="Kruisje min">−</button>}
                     <span className="ssk-stat-n">{state.crosses[side]}</span>
@@ -646,7 +647,7 @@ export function SimpleScorekeeper({
                   </span>
                 </div>
                 <div className="ssk-stat">
-                  <span className="ssk-stat-lbl">⏱ Time-outs</span>
+                  <span className="ssk-stat-lbl"><Ic>⏱</Ic> Time-outs</span>
                   <span className="ssk-stat-ctrl">
                     {!finished && <button type="button" className="ssk-stat-btn" disabled={state.timeouts[side] <= 0} onClick={() => act({ action: 'simpletimeout', side, delta: -1 })} aria-label="Time-out min">−</button>}
                     <span className="ssk-stat-n">{state.timeouts[side]}</span>
@@ -661,7 +662,7 @@ export function SimpleScorekeeper({
 
       {!finished && (
         <div className="ssk-refmin">
-          <span className="ssk-refmin-lbl">⏱ Scheidsrechter-minuut</span>
+          <span className="ssk-refmin-lbl"><Ic>⏱</Ic> Scheidsrechter-minuut</span>
           <span className="ssk-stat-ctrl">
             <button type="button" className="ssk-stat-btn" disabled={state.refereeStops <= 0} onClick={() => act({ action: 'simplerefstop', delta: -1 })} aria-label="SR-minuut min">−</button>
             <span className="ssk-stat-n">{state.refereeStops}</span>
@@ -694,7 +695,7 @@ export function SimpleScorekeeper({
                 })
               }
             >
-              ⏹ Einde wedstrijd
+              <Ic>⏹</Ic> Einde wedstrijd
             </button>
           )}
           {/* Te vroeg gestart? Terug naar niet-gestart — alles wat ingevoerd is, verdwijnt. */}
@@ -721,7 +722,7 @@ export function SimpleScorekeeper({
 
       {finished && (
         <div className="ssk-done">
-          ✅ Afgelopen — eindstand <strong>{state.score.home} – {state.score.away}</strong>
+          <Ic>✅</Ic> Afgelopen — eindstand <strong>{state.score.home} – {state.score.away}</strong>
           {/* Na de laatste worp volgt het aftekenen: in de federatieflow op het wedstrijdblad, met testspelers als oefening.
               Zonder deze knop wist de tafel niet waar verder. */}
           {metSpelers && (
@@ -745,7 +746,7 @@ export function SimpleScorekeeper({
                 })
               }
             >
-              🔓 Toch nog niet gedaan?
+              <Ic>🔓</Ic> Toch nog niet gedaan?
             </button>
           </div>
         </div>
@@ -804,7 +805,7 @@ export function SimpleScorekeeper({
                   void act({ action: 'simplehalf' })
                 }}
               >
-                ✓ Bevestigen & naar 2e helft
+                <Ic>✓</Ic> Bevestigen & naar 2e helft
               </button>
             </div>
           </div>

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import { formatDateTimeBE } from '@/lib/datetime'
+import Ic from '@/components/Ic'
 import './herstellink.css'
 
 /**
@@ -72,7 +73,7 @@ export function Herstellink({
   return (
     <div className="herstel">
       <button type="button" className={chipClassName} onClick={maak} disabled={busy} title="Maak een eenmalige link waarmee deze persoon zelf een nieuw wachtwoord kiest">
-        {busy ? 'Bezig…' : `🔑 ${label ?? 'Herstellink'}`}
+        <Ic>{busy ? 'Bezig…' : `🔑 ${label ?? 'Herstellink'}`}</Ic>
       </button>
       {link && (
         <div className="herstel-uit">

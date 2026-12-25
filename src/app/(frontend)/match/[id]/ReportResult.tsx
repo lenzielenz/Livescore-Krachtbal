@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 import './report-result.css'
 
@@ -57,7 +58,7 @@ export function ReportResult({
   if (!loggedIn) {
     return (
       <section className="rr" id="uitslag">
-        <h3 className="rr-h">🏁 Wedstrijd gespeeld?</h3>
+        <h3 className="rr-h"><Ic>🏁</Ic> Wedstrijd gespeeld?</h3>
         <p className="rr-note">
           <Link href={`/inloggen?next=/match/${matchId}`}>Log in</Link> en geef als eerste de eindstand
           door — andere supporters bevestigen ze daarna.
@@ -68,7 +69,7 @@ export function ReportResult({
 
   return (
     <section className="rr" id="uitslag">
-      <h3 className="rr-h">🏁 Wedstrijd gespeeld? Geef de uitslag door</h3>
+      <h3 className="rr-h"><Ic>🏁</Ic> Wedstrijd gespeeld? Geef de uitslag door</h3>
       <form className="rr-form" onSubmit={submit}>
         <span className="rr-team">{homeName}</span>
         <input className="rr-score" type="number" min={0} max={199} inputMode="numeric" value={home} onChange={(e) => setHome(e.target.value)} placeholder="–" aria-label={`Eindstand ${homeName}`} />

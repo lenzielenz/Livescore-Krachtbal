@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { bordAantekenKnop, type AantekenRol } from '@/lib/wedstrijddag-acties'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 
+import Ic from '@/components/Ic'
 import { PushOptIn } from '@/components/PushOptIn'
 import { TeamLogo } from '@/components/TeamLogo'
 import { type ClubColors } from '@/lib/club-colors'
@@ -681,12 +682,12 @@ export function LiveBoard({
             />
             {query && (
               <button type="button" className="lb-search-clear" onClick={() => setQuery('')} aria-label="Wis zoekopdracht">
-                ✕
+                <Ic>✕</Ic>
               </button>
             )}
           </div>
           <button type="button" className="lb-filterbtn" onClick={() => setDrawerOpen(true)}>
-            🔎 Filters
+            <Ic>🔎</Ic> Filters
             {activeCount > 0 && <span className="lb-filterbadge">{activeCount}</span>}
           </button>
         </div>
@@ -698,7 +699,7 @@ export function LiveBoard({
             voor de volledige agenda (met kalender-export) blijft deze link de diepere route. */}
         {query.trim().length >= 2 && (
           <Link href={`/zoeken?ploeg=${encodeURIComponent(query.trim())}`} className="lb-wanneer">
-            📅 Wanneer speelt <b>{query.trim()}</b> nog? Bekijk de hele agenda →
+            <Ic>📅</Ic> Wanneer speelt <b>{query.trim()}</b> nog? Bekijk de hele agenda
           </Link>
         )}
 
@@ -715,16 +716,16 @@ export function LiveBoard({
             href={`/?date=${date}&view=${view === 'weekend' ? 'dag' : 'weekend'}`}
             className={`lb-sort-btn ${view === 'weekend' ? 'on' : ''}`}
           >
-            {view === 'weekend' ? '🗓 Weekend' : '🗓 Dag'}
+            <Ic>{view === 'weekend' ? '🗓 Weekend' : '🗓 Dag'}</Ic>
           </Link>
           {!dayEmpty && groups.length > 0 && (
             <>
               <button type="button" className={`lb-sort-btn ${sortBy === 'tijd' ? 'on' : ''}`} onClick={() => setSortBy('tijd')}>
-                ⏱ Tijdstip
+                <Ic>⏱</Ic> Tijdstip
               </button>
               {myClubId != null && (
                 <button type="button" className={`lb-sort-btn ${sortBy === 'thuisuit' ? 'on' : ''}`} onClick={() => setSortBy('thuisuit')}>
-                  🏠 Thuis/Uit
+                  <Ic>🏠</Ic> Thuis/Uit
                 </button>
               )}
             </>
@@ -754,12 +755,12 @@ export function LiveBoard({
                     {view === 'weekend' ? 'Volgend weekend ›' : 'Volgende dag ›'}
                   </Link>
                   <Link href="/rangschikking" className="lb-empty-btn">
-                    📊 Bekijk de stand
+                    <Ic>📊</Ic> Bekijk de stand
                   </Link>
                   {/* De demo is uit in supportersmodus: aantekenen kent iedereen intussen. */}
                   {!supportersMode && (
                     <Link href="/demo" className="lb-empty-btn">
-                      🎓 Probeer de demo
+                      <Ic>🎓</Ic> Probeer de demo
                     </Link>
                   )}
                 </div>
@@ -846,7 +847,7 @@ export function LiveBoard({
                           wedstrijdpagina zit (day-channel.ts zet m.viewers pas > 0 dan). */}
                       {live && Boolean(m.viewers) && (
                         <span className="lb-viewers" title="Kijkers nu op deze wedstrijd">
-                          👁 {m.viewers}
+                          <Ic>👁</Ic> {m.viewers}
                         </span>
                       )}
                       {/* Elke rij krijgt dezelfde "Glas"-kaart (logo's + bewegende clubkleuren +
@@ -881,7 +882,7 @@ export function LiveBoard({
                             {/* Bekerwedstrijd: altijd herkenbaar, ook in de "nu live"-lijst of bij sorteren op tijd. */}
                             {m.beker && (
                               <span className="lb-bekerbadge" title={m.beker}>
-                                🏆 Beker
+                                <Ic>🏆</Ic> Beker
                               </span>
                             )}
                             {live ? (
@@ -889,7 +890,7 @@ export function LiveBoard({
                             ) : m.status === 'finished' ? (
                               <span className="lb-donebadge">Einde</span>
                             ) : m.awaitingResult && supportersMode ? (
-                              <span className="lb-needsresult" title="Vermoedelijk gespeeld — nog geen uitslag doorgegeven">🏁 uitslag?</span>
+                              <span className="lb-needsresult" title="Vermoedelijk gespeeld — nog geen uitslag doorgegeven"><Ic>🏁</Ic> uitslag?</span>
                             ) : (
                               <span className={`lb-time${played ? '' : ' groot'}`}>{m.time}</span>
                             )}
@@ -897,13 +898,13 @@ export function LiveBoard({
                             {played && <span className="lbl-score">{`${m.score.home} – ${m.score.away}`}</span>}
                             {hasStats && (
                               <span className="lb-stats">
-                                <span title="Kruisjes">✖ {m.crosses?.home ?? 0}–{m.crosses?.away ?? 0}</span>
+                                <span title="Kruisjes"><Ic>✖</Ic> {m.crosses?.home ?? 0}–{m.crosses?.away ?? 0}</span>
                                 <span className="lb-stat-sep">·</span>
-                                <span title="Time-outs">⏱ {m.timeouts?.home ?? 0}–{m.timeouts?.away ?? 0}</span>
+                                <span title="Time-outs"><Ic>⏱</Ic> {m.timeouts?.home ?? 0}–{m.timeouts?.away ?? 0}</span>
                                 {m.refereeStops ? (
                                   <>
                                     <span className="lb-stat-sep">·</span>
-                                    <span title="Time-outs scheidsrechter">🧑‍⚖️ ⏱ {m.refereeStops}</span>
+                                    <span title="Time-outs scheidsrechter"><Ic>🧑</Ic>‍<Ic>⚖️</Ic> <Ic>⏱</Ic> {m.refereeStops}</span>
                                   </>
                                 ) : null}
                               </span>
@@ -936,31 +937,28 @@ export function LiveBoard({
                       iemandAnders: m.scorerId != null && String(m.scorerId) !== String(userId) && aantekenRol !== 'alle',
                     }) && (
                       <Link href={`/scorekeeper/${m.id}`} className="lb-score-cta">
-                        <span className="lb-score-cta-ico" aria-hidden>✏️</span>
+                        <span className="lb-score-cta-ico" aria-hidden><Ic>✏️</Ic></span>
                         <span className="lb-score-cta-txt">
                           {!supportersMode ? 'Aantekenen (officiële tafel)' : live ? 'Aantekenen — verder scoren' : 'Aantekenen — start de wedstrijd'}
                         </span>
-                        <span className="lb-score-cta-arrow" aria-hidden>→</span>
                       </Link>
                     )}
                     {/* Aftrap ruim voorbij zonder notatie? Rechtstreeks naar het uitslag-formulier
                         op de matchpagina — zo raakt elke gespeelde match toch aan zijn eindstand. */}
                     {supportersMode && open && m.awaitingResult && (
                       <Link href={`/match/${m.id}#uitslag`} className="lb-score-cta">
-                        <span className="lb-score-cta-ico" aria-hidden>🏁</span>
+                        <span className="lb-score-cta-ico" aria-hidden><Ic>🏁</Ic></span>
                         <span className="lb-score-cta-txt">Gespeeld? Geef de uitslag door</span>
-                        <span className="lb-score-cta-arrow" aria-hidden>→</span>
                       </Link>
                     )}
                     {/* Pronostiek-uitnodiging in de uitgeklapte rij: de speelweek staat open
                         (vanaf zondagmiddernacht) en er valt nog te voorspellen. */}
                     {open && !m.awaitingResult && m.status !== 'finished' && kanVoorspellen && (
                       <Link href={`/match/${m.id}`} className="lb-score-cta pronostiek">
-                        <span className="lb-score-cta-ico" aria-hidden>🔮</span>
+                        <span className="lb-score-cta-ico" aria-hidden><Ic>🔮</Ic></span>
                         <span className="lb-score-cta-txt">
                           {m.status === 'live' ? 'Voorspel de uitslag — kan nog tijdens de match' : 'Voorspel de uitslag — speel de pronostiek'}
                         </span>
-                        <span className="lb-score-cta-arrow" aria-hidden>→</span>
                       </Link>
                     )}
 
@@ -1000,7 +998,7 @@ export function LiveBoard({
           <div className="lb-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Filters">
             <div className="lb-sheet-head">
               <h3>Filters</h3>
-              <button type="button" className="lb-sheet-close" onClick={() => setDrawerOpen(false)} aria-label="Sluit">✕</button>
+              <button type="button" className="lb-sheet-close" onClick={() => setDrawerOpen(false)} aria-label="Sluit"><Ic>✕</Ic></button>
             </div>
 
             <div className="lb-sheet-body">
@@ -1016,7 +1014,7 @@ export function LiveBoard({
                     )}
                     {myClubId != null && (
                       <button type="button" className={`lb-reeks fav ${onlyMyClub ? 'on' : ''}`} onClick={() => setOnlyMyClub((v) => !v)}>
-                        <span>🏠 Mijn club</span>
+                        <span><Ic>🏠</Ic> Mijn club</span>
                         {myClubCount > 0 && <span className="lb-reeks-n">{myClubCount}</span>}
                       </button>
                     )}
@@ -1068,7 +1066,7 @@ export function LiveBoard({
               <section className="lb-sheet-section lb-sheet-section-compact">
                 <div className="lb-sheet-row">
                   <button type="button" className={`lb-reeks ${sortBy === 'reeks' ? 'on' : ''}`} onClick={() => setSortBy('reeks')}>
-                    <span>🏷 Per reeks gegroepeerd</span>
+                    <span><Ic>🏷</Ic> Per reeks gegroepeerd</span>
                   </button>
                   <button
                     type="button"
@@ -1077,7 +1075,7 @@ export function LiveBoard({
                     disabled={viewIsSaved && !viewSaveFlash}
                     title="Onthoud je dag/weekend-keuze voor je volgende bezoek"
                   >
-                    <span>{viewSaveFlash ? '✓ Bewaard' : viewIsSaved ? '✓ Standaard' : '💾 Bewaar als standaard'}</span>
+                    <span><Ic>{viewSaveFlash ? '✓ Bewaard' : viewIsSaved ? '✓ Standaard' : '💾 Bewaar als standaard'}</Ic></span>
                   </button>
                 </div>
               </section>

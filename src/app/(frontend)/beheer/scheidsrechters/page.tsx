@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -143,7 +144,7 @@ export default async function ScheidsrechtersPage() {
           <h1 className="page-title">Scheidsrechters</h1>
           <span className="sr-kop-knoppen">
             <Link className="fs-knop" href="/beheer/opleiding">
-              🎓 <span className="sr-knop-tekst">Opleiding</span>
+              <Ic>🎓</Ic> <span className="sr-knop-tekst">Opleiding</span>
             </Link>
             {isFederationLevel(me) && <ScheidsrechterKnop />}
           </span>

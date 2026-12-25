@@ -4,11 +4,10 @@
 /* Lid toevoegen op e-mail */
 .ct-add {
   padding: 14px 16px;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
   background:
-    radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%),
-    var(--panel-grad, var(--panel));
+    var(--panel);
   margin-bottom: 16px;
 }
 .ct-add-title {
@@ -43,9 +42,9 @@
   justify-content: space-between;
   gap: 10px 14px;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--r-card);
   border: 1px solid var(--line);
-  background: var(--panel-grad, var(--panel));
+  background: var(--panel);
 }
 .ct-id {
   display: flex;
@@ -74,7 +73,7 @@
 }
 .ct-chip {
   padding: 6px 12px;
-  border-radius: 99px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: transparent;
   color: var(--dim);
@@ -104,7 +103,7 @@
 }
 .ct-select {
   padding: 6px 10px;
-  border-radius: 9px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--txt, #fff);
@@ -125,7 +124,7 @@
   font-weight: 700;
   color: #e0a23d;
   background: color-mix(in srgb, #e0a23d 16%, transparent);
-  border-radius: 99px;
+  border-radius: var(--r-tag);
   padding: 1px 7px;
 }
 .ct-actions-row {
@@ -137,7 +136,7 @@
 }
 .ct-remove {
   padding: 6px 10px;
-  border-radius: 9px;
+  border-radius: var(--r-control);
   border: 1px solid color-mix(in srgb, #e0533d 40%, var(--line));
   background: transparent;
   color: #e0533d;

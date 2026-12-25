@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { AGE_CATEGORIES } from '@/lib/age-categories'
@@ -49,7 +50,7 @@ export default async function LedenPage({ searchParams }: { searchParams: Promis
           <p className="empty">
             Enkel de federatie/admin beheert het ledenregister.{' '}
             <Link href="/inloggen" style={{ color: 'var(--accent)' }}>
-              Inloggen →
+              Inloggen
             </Link>
           </p>
         </div>
@@ -88,7 +89,7 @@ export default async function LedenPage({ searchParams }: { searchParams: Promis
           <strong>{beleid === 'blokkeren' ? 'blokkeert de opstelling' : 'geeft een waarschuwing in de opstelling'}</strong>
           {beleid === 'waarschuwen' && t.verlopen > 0 ? ` — blokkeren zou nu ${t.verlopen} speler${t.verlopen === 1 ? '' : 's'} raken` : ''} (
           <Link href="/admin/globals/settings">instelling</Link>). De medische kaart draagt een QR-code:{' '}
-          <Link href="/medische-kaart/opladen">📷 kaarten opladen</Link> in een stapel zet elke kaart bij het juiste lid.
+          <Link href="/medische-kaart/opladen"><Ic>📷</Ic> kaarten opladen</Link> in een stapel zet elke kaart bij het juiste lid.
         </p>
 
         <nav className="led-tegels" aria-label="Tellingen">
@@ -201,7 +202,7 @@ async function Register({ sp, filter, clubs }: { sp: Record<string, string | str
         {r.totaal.toLocaleString('nl-BE')} {r.totaal === 1 ? 'lid' : 'leden'}
         {r.paginas > 1 ? ` — pagina ${r.pagina} van ${r.paginas}` : ''} ·{' '}
         <a href={csv} download>
-          ⬇ Exporteren (CSV)
+          <Ic>⬇</Ic> Exporteren (CSV)
         </a>
       </p>
       {r.rijen.length === 0 ? (
@@ -261,7 +262,7 @@ async function Register({ sp, filter, clubs }: { sp: Record<string, string | str
           <span>
             {r.pagina} / {r.paginas}
           </span>
-          {r.pagina < r.paginas && <Link href={q({ pagina: r.pagina + 1 })}>Volgende →</Link>}
+          {r.pagina < r.paginas && <Link href={q({ pagina: r.pagina + 1 })}>Volgende</Link>}
         </nav>
       )}
     </section>

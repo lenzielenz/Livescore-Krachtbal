@@ -4,6 +4,7 @@ import { Award, Check, FileText, Plus, Search, Star, X } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { Blad } from '@/components/Blad'
 import { Evaluaties, EvalueerBlad, SrWeg } from '@/components/SrDossier'
 import { formatDateBE } from '@/lib/datetime'
@@ -61,7 +62,7 @@ export function Opleiding({ begin, open }: { begin: OpleidingBeeld; open: number
       <div className="vk-chips">
         {LUIKEN.map((l) => (
           <button key={l.k} type="button" className="vk-chip" aria-pressed={l.k === luik} onClick={() => setLuik(l.k)}>
-            <span aria-hidden>{l.i}</span> {l.t} {tel.get(l.k)! > 0 && <i>{tel.get(l.k)}</i>}
+            <span aria-hidden><Ic>{l.i}</Ic></span> {l.t} {tel.get(l.k)! > 0 && <i>{tel.get(l.k)}</i>}
           </button>
         ))}
       </div>
@@ -73,7 +74,7 @@ export function Opleiding({ begin, open }: { begin: OpleidingBeeld; open: number
 
       {luik === 'clubs' && zonderClub > 0 && (
         <button type="button" className="vk-meld" style={{ border: 0, font: 'inherit', fontWeight: 700, textAlign: 'left', cursor: 'pointer' }} onClick={() => setLuik('brevet')}>
-          ⚠️ {zonderClub} {zonderClub === 1 ? 'scheidsrechter heeft' : 'scheidsrechters hebben'} nog geen club. Vul die eerst aan.
+          <Ic>⚠️</Ic> {zonderClub} {zonderClub === 1 ? 'scheidsrechter heeft' : 'scheidsrechters hebben'} nog geen club. Vul die eerst aan.
         </button>
       )}
       {luik === 'clubs' ? (
@@ -94,7 +95,7 @@ export function Opleiding({ begin, open }: { begin: OpleidingBeeld; open: number
                   <span className="vk-pil oranje">Boete gegeven</span>
                 ) : b.magBoete ? (
                   <button type="button" className="vk-knop klein rood" onClick={() => (setClub(c), setFout(''))}>
-                    💶 Boete
+                    <Ic>💶</Ic> Boete
                   </button>
                 ) : (
                   <span className="vk-pil rood">Geen</span>
@@ -110,11 +111,11 @@ export function Opleiding({ begin, open }: { begin: OpleidingBeeld; open: number
               <button type="button" className="vk-rij los" onClick={() => (setWie(x.id), setFout(''))}>
                 <span className="wie">
                   {x.naam}
-                  <small>{[x.clubNaam, x.begeleider ? `🧑‍🏫 ${x.begeleider}` : ''].filter(Boolean).join(' · ')}</small>
+                  <small><Ic>{[x.clubNaam, x.begeleider ? `🧑‍🏫 ${x.begeleider}` : ''].filter(Boolean).join(' · ')}</Ic></small>
                 </span>
                 {luik === 'stage' && (
                   <span className="vk-pil goud">
-                    ⭐ {x.gunstig}/{x.loopbaan!.stageDoel}
+                    <Ic>⭐</Ic> {x.gunstig}/{x.loopbaan!.stageDoel}
                   </span>
                 )}
                 {luik === 'brevet' && <Stand d={x} />}
@@ -150,7 +151,7 @@ function Stand({ d }: { d: SrDossier }) {
   if (d.club == null) return <span className="vk-pil oranje">Club?</span>
   if (d.lid === false) return <span className="vk-pil rood">Geen vergunning</span>
   if (d.oproepen.teVeel) return <span className="vk-pil oranje">{Math.round((100 * d.oproepen.nee) / (d.oproepen.ja + d.oproepen.nee))}% neen</span>
-  if (d.evaluaties[0]) return <span className="vk-pil goud">⭐ {String(d.evaluaties[0].cijfer).replace('.', ',')}</span>
+  if (d.evaluaties[0]) return <span className="vk-pil goud"><Ic>⭐</Ic> {String(d.evaluaties[0].cijfer).replace('.', ',')}</span>
   return null
 }
 

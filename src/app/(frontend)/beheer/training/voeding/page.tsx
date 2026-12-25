@@ -21,7 +21,7 @@ export default async function TrainingVoedingPage() {
           <h1 className="page-title">Voedingsplan <span className="brand">·</span> op maat</h1>
           <p className="empty">
             Enkel voor admin/federatie of club-beheerders.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>

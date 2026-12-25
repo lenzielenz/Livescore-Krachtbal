@@ -11,8 +11,8 @@
 .mi-item {
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--panel-grad, var(--panel));
+  border-radius: var(--r-card);
+  background: var(--panel);
   box-shadow: var(--card-shadow, 0 10px 30px rgba(0, 0, 0, 0.3));
 }
 .mi-item-top {
@@ -27,13 +27,11 @@
 .mi-status {
   flex: none;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   border: 1px solid var(--line);
   color: var(--dim);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 .mi-status-reviewing,
 .mi-status-planned {

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import type { DeelnameRij } from '@/lib/deelname'
 
@@ -51,7 +52,7 @@ export function DeelnameBevestigen({ matchId, kanten, bekend, vergrendeld }: { m
   return (
     <details className="sr-uitzondering" id="deelname" open={!bekend}>
       <summary>
-        👥 Wie speelde{bekend ? `: ${gekozen.home.size} + ${gekozen.away.size}` : '? Duid aan'}
+        <Ic>👥</Ic> Wie speelde{bekend ? `: ${gekozen.home.size} + ${gekozen.away.size}` : '? Duid aan'}
       </summary>
       <div className="wb-grid">
         {kanten.map((k) => (

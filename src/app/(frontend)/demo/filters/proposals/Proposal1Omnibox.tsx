@@ -1,5 +1,6 @@
 'use client'
 
+import Ic from '@/components/Ic'
 import { DateNav, FavPopover, MatchGroups, ReeksSelect, useDemoFilters } from '../shared'
 import type { DayMatch } from '../../../live/LiveBoard'
 import type { Speeldag } from '@/lib/speeldagen'
@@ -27,7 +28,7 @@ export function Proposal1Omnibox({
       <DateNav date={date} today={today} speeldagen={speeldagen} basePath="/demo/filters" />
 
       <div className="fp1-search">
-        <span className="fp1-search-ico" aria-hidden>🔍</span>
+        <span className="fp1-search-ico" aria-hidden><Ic>🔍</Ic></span>
         <input
           type="search"
           value={filters.query}
@@ -36,7 +37,7 @@ export function Proposal1Omnibox({
           aria-label="Zoek een ploeg, club of reeks"
         />
         {filters.query && (
-          <button type="button" className="lb-search-clear" onClick={() => filters.setQuery('')} aria-label="Wis zoekopdracht">✕</button>
+          <button type="button" className="lb-search-clear" onClick={() => filters.setQuery('')} aria-label="Wis zoekopdracht"><Ic>✕</Ic></button>
         )}
       </div>
 
@@ -50,7 +51,7 @@ export function Proposal1Omnibox({
         )}
         {myClubId != null && (
           <button type="button" className={`lb-reeks fav ${filters.onlyMyClub ? 'on' : ''}`} onClick={() => filters.setOnlyMyClub((v) => !v)}>
-            <span>🏠 Mijn club</span>
+            <span><Ic>🏠</Ic> Mijn club</span>
             {filters.myClubCount > 0 && <span className="lb-reeks-n">{filters.myClubCount}</span>}
           </button>
         )}

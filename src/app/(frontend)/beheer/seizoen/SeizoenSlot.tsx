@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Flag, Minus, Scale, Trophy, Undo2 } from 'lucide-re
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { Blad } from '@/components/Blad'
 import { formatDateTimeBE } from '@/lib/datetime'
 import { reeksNaam } from '@/lib/reeksen'
@@ -98,7 +99,7 @@ export function SeizoenSlot({ begin }: { begin: SeizoenBeeld }) {
 
       {!b.reeksen.length ? (
         <p className="vk-leeg">
-          <span aria-hidden>🗓️</span>Nog geen wedstrijden dit seizoen
+          <span aria-hidden><Ic>🗓️</Ic></span>Nog geen wedstrijden dit seizoen
         </p>
       ) : (
         <>
@@ -108,7 +109,7 @@ export function SeizoenSlot({ begin }: { begin: SeizoenBeeld }) {
               return (
                 <button key={g.k} type="button" className="vk-chip" aria-pressed={g.k === huidig?.k} onClick={() => setGroep(g.k)}>
                   {g.t}
-                  {n > 0 && <i>⚖️ {n}</i>}
+                  {n > 0 && <i><Ic>⚖️</Ic> {n}</i>}
                 </button>
               )
             })}
@@ -327,7 +328,7 @@ function TestBlad({ b, reeks, test, fout, bezig, doe, dicht }: BladProps & { tes
           <div className="vk-chips wrap">
             {test.ploegen.map((p) => (
               <button key={p} type="button" className="vk-chip" disabled={bezig} onClick={() => doe({ actie: 'kampioen', reeks, ploeg: p })}>
-                🏆 {b.namen[p]}
+                <Ic>🏆</Ic> {b.namen[p]}
               </button>
             ))}
           </div>

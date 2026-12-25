@@ -1,6 +1,7 @@
 import { regelReeks } from '@/lib/beker'
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { FlowNietNodig } from '@/components/FlowNietNodig'
 import { MatchDayNav } from '@/components/MatchDayNav'
 import { SiteHeader } from '@/components/SiteHeader'
@@ -223,7 +224,7 @@ export default async function AftekenenPage({ params }: { params: Promise<{ matc
         {/* Kwetsuren horen op het blad: geef ze door vóór het aftekenen. */}
         {blessureKantenLijst.length > 0 && afgelopen && sheet.status !== 'ingediend' && (
           <details className="aft-blessure">
-            <summary>🚑 Blessure doorgeven</summary>
+            <summary><Ic>🚑</Ic> Blessure doorgeven</summary>
             <BlessureMelden matchId={matchId} kanten={blessureKantenLijst} />
           </details>
         )}
@@ -267,8 +268,8 @@ export default async function AftekenenPage({ params }: { params: Promise<{ matc
         )}
         {magPdf && (
           <div className="aft-hero-pdf">
-            <a className="wb-btn" href={`/api/matchsheet/${matchId}/pdf`} target="_blank" rel="noreferrer">📄 PDF</a>
-            <a className="wb-btn" href={`/api/matchsheet/${matchId}/pdf?download=1`}>⬇ Download</a>
+            <a className="wb-btn" href={`/api/matchsheet/${matchId}/pdf`} target="_blank" rel="noreferrer"><Ic>📄</Ic> PDF</a>
+            <a className="wb-btn" href={`/api/matchsheet/${matchId}/pdf?download=1`}><Ic>⬇</Ic> Download</a>
           </div>
         )}
 

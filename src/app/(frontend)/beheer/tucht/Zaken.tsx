@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { Blad } from '@/components/Blad'
 import { formatDateBE, formatDateTimeBE } from '@/lib/datetime'
 import { INSTANTIE_LABEL } from '@/lib/tucht'
@@ -59,7 +60,7 @@ export function Zaken({ rijen, fed }: { rijen: ZaakRij[]; fed: boolean }) {
               <li key={z.id}>
                 <Link className="vk-rij los" href={`${fed ? '/beheer' : ''}/tucht/${z.id}`}>
                   <span className="vk-rond" aria-hidden>
-                    {g === 'zitting' ? '📅' : g === 'doen' ? (z.instantie === 'comite' ? '🟥' : '📣') : '⚖️'}
+                    <Ic>{g === 'zitting' ? '📅' : g === 'doen' ? (z.instantie === 'comite' ? '🟥' : '📣') : '⚖️'}</Ic>
                   </span>
                   <span className="wie">
                     {z.naam}

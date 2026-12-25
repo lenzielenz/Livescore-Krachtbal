@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import type { PlanSession } from '@/lib/training-plan'
+import Ic from '@/components/Ic'
 
 // Zet de drie planweek-sessies om in echte, geplande trainingen (Trainingen) op gekozen dagen.
 function nextMonday(): string {
@@ -65,7 +66,7 @@ export function PlanWeek({ club, reeks, sessions }: { club: number; reeks: strin
         <input type="date" value={start} onChange={(e) => setStart(e.target.value)} aria-label="Startdag van de trainingsweek" />
       </label>
       <button type="button" className="tp-save" onClick={plan} disabled={busy}>
-        {busy ? '⏳ Bezig…' : '🗓️ Plan deze week in'}
+        <Ic>{busy ? '⏳ Bezig…' : '🗓️ Plan deze week in'}</Ic>
       </button>
       {msg && <span className="tp-savemsg">{msg}</span>}
     </span>

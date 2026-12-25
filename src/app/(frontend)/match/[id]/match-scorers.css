@@ -10,14 +10,13 @@
 .msc-col {
   background: rgba(255, 255, 255, 0.025);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   padding: 12px 14px;
   min-width: 0;
 }
 .msc-team {
   font-weight: 800;
   font-size: 0.95rem;
-  letter-spacing: 0.01em;
   padding-bottom: 8px;
   margin-bottom: 6px;
   border-bottom: 2px solid currentColor;
@@ -83,11 +82,9 @@
   justify-content: flex-end;
 }
 .msc-pts-u {
-  font-size: 0.6rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--dim);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .msc-none {
   color: var(--dim);

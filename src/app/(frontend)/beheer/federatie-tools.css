@@ -9,7 +9,7 @@
 .ft-rij input {
   padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-control);
   background: var(--panel);
   color: var(--txt);
   font: inherit;
@@ -19,11 +19,7 @@
 .ft-zoek { flex: 1 1 180px; }
 .ft-btn {
   padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--txt);
-  font: inherit;
+  font-family: inherit;
   font-size: 0.86rem;
   cursor: pointer;
   white-space: nowrap;
@@ -40,22 +36,22 @@
   align-items: center;
   padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-control);
   background: var(--panel);
 }
 .ft-rij.ft-gewijzigd { border-color: var(--accent); }
 .ft-rij.ft-conflict { border-color: #e0533d; }
-.ft-rij.ft-leeg { border-left: 4px solid #f6c544; }
+.ft-rij.ft-leeg { background: color-mix(in srgb, #f6c544 9%, var(--panel)); }
 .ft-wedstrijd { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ft-wedstrijd strong { font-size: 0.9rem; overflow-wrap: anywhere; }
 .ft-wedstrijd small { color: var(--dim); font-size: 0.76rem; }
 .ft-fout { color: #e0533d; font-size: 0.76rem; font-weight: 700; }
 .ft-stat { font-size: 0.82rem; color: var(--dim); }
-.ft-kaart { padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); display: flex; flex-direction: column; gap: 8px; }
+.ft-kaart { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); display: flex; flex-direction: column; gap: 8px; }
 .ft-kaart h2, .ft-kaart h3 { margin: 0; font-size: 0.98rem; }
 .ft-veld { display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; color: var(--dim); }
 .ft-velden { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-.ft-link { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 8px; border: 1px dashed var(--accent); border-radius: 8px; font-size: 0.8rem; overflow-wrap: anywhere; }
+.ft-link { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 8px; border: 1px dashed var(--accent); border-radius: var(--r-control); font-size: 0.8rem; overflow-wrap: anywhere; }
 .ft-tabel { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
 .ft-tabel th, .ft-tabel td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 .ft-tabel tr.ft-bestaat td { color: var(--dim); text-decoration: line-through; }
@@ -75,7 +71,7 @@
 
 /* Reglementbeheer: lijst links, formulier rechts op een laptop. */
 .rb-kolommen { display: flex; flex-direction: column; gap: 14px; }
-.rb-tekst { width: 100%; min-height: 160px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--txt); font: 0.86rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+.rb-tekst { width: 100%; min-height: 160px; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--bg); color: var(--txt); font: 0.86rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
 @media (min-width: 1100px) {
   .rb-kolommen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; gap: 20px; }
   .rb-kolommen > .ft-kaart { position: sticky; top: 70px; }
@@ -83,26 +79,26 @@
 
 /* ── Klachten (beheer/klachten) ── */
 .kl-lijst { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.kl-kaart { border: 1px solid var(--line); border-left: 4px solid #f0b04a; border-radius: 14px; background: var(--panel); padding: 14px; display: grid; gap: 10px; }
+.kl-kaart { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); padding: 14px; display: grid; gap: 10px; }
 .kl-kaart.heropend { border-left-color: #4cc9f0; }
 .kl-kaart.afgewezen { border-left-color: var(--line); opacity: 0.85; }
 .kl-kop { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .kl-kop > div { display: grid; gap: 3px; }
 .kl-sub { font-size: 0.8rem; color: var(--dim); }
-.kl-status { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, #f0b04a 18%, transparent); color: #f0b04a; white-space: nowrap; }
+.kl-status { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: var(--r-tag); background: color-mix(in srgb, #f0b04a 18%, transparent); color: #f0b04a; white-space: nowrap; }
 .kl-status.heropend { background: color-mix(in srgb, #4cc9f0 18%, transparent); color: #4cc9f0; }
 .kl-status.afgewezen { background: color-mix(in srgb, var(--txt) 8%, transparent); color: var(--dim); }
-.kl-reden { margin: 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--txt) 4%, transparent); white-space: pre-line; }
+.kl-reden { margin: 0; padding: 10px 12px; border-radius: var(--r-control); background: color-mix(in srgb, var(--txt) 4%, transparent); white-space: pre-line; }
 .kl-links { display: flex; gap: 14px; font-size: 0.86rem; }
 .kl-links a { color: var(--accent); font-weight: 700; text-decoration: none; }
 .kl-beslis { display: grid; gap: 8px; }
-.kl-beslis textarea { width: 100%; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 8px 10px; font: inherit; }
+.kl-beslis textarea { width: 100%; border-radius: var(--r-control); border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 8px 10px; font: inherit; }
 .kl-knoppen { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
 /* ── Bulkacties (boetes en andere lijsten) ── */
 .bt-groepkop { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .bt-alles { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--dim); font-weight: 600; cursor: pointer; }
-.bt-bulk { position: sticky; top: 64px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; margin: 8px 0; border-radius: 12px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
+.bt-bulk { position: sticky; top: 64px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; margin: 8px 0; border-radius: var(--r-card); border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
 .bt-bulk .ft-zoek { flex: 1 1 200px; margin: 0; }
 .bt-vink { width: 18px; height: 18px; margin-right: 8px; accent-color: var(--accent); flex: 0 0 auto; }
 .od-kaart.bt-gekozen { box-shadow: 0 0 0 2px var(--accent); }

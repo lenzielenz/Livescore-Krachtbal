@@ -135,6 +135,8 @@ Dit project heeft een externe pre-rollout-audit gehad (`AUDIT-2026-06.md`). Resp
 - **DB-schema**: productie via migraties (`src/migrations/`, Railway draait
   `payload migrate`). Lokaal (SQLite) maakt dev-push het schema vanzelf aan. Bij
   schemawijzigingen voor prod: genereer een migratie i.p.v. handmatig te editen.
+- **Knoppen, kaarten, iconen**: volg `docs/AFWERKING.md` (vlak, één volle knop per scherm, lijniconen via
+  `<Ic>`, geen kapitalen, geen pijltje achter een knop). `tests/unit/afwerking.unit.spec.ts` bewaakt het.
 - **Stijl**: Prettier (`.prettierrc.json`) + ESLint (`eslint.config.mjs`). Volg de
   bestaande bestanden (geen puntkomma's, single quotes).
 - **Commits**: Nederlands, beschrijvend — *wat verandert er en waarom*, vaak met

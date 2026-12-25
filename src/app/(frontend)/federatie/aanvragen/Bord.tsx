@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { TaakDialoog } from '@/components/fed-shell/SnelMenu'
 import { toast } from '@/components/Toaster'
@@ -183,7 +184,7 @@ export function Bord({ begin, behandelaars, ik, focus, beginBron }: Props) {
           </button>
           {bronnen.map(([b, n]) => (
             <button key={b} type="button" className={`bd-chip ${bron === b ? 'on' : ''}`} onClick={() => setBron(bron === b ? null : b)}>
-              {BRON_META[b].icoon} {BRON_META[b].meervoud} <span className="bd-chip-n">{n}</span>
+              <Ic>{BRON_META[b].icoon}</Ic> {BRON_META[b].meervoud} <span className="bd-chip-n">{n}</span>
             </button>
           ))}
           <button type="button" className={`bd-chip bd-chip-mijn ${mijn ? 'on' : ''}`} onClick={() => setMijn((v) => !v)}>
@@ -278,7 +279,7 @@ function Kaart({ a, ik, open, onSleep, slepend }: { a: Aanvraag; ik: Behandelaar
     >
       <div className="bd-kaart-kop">
         <span className="bd-soort">
-          <span aria-hidden>{meta.icoon}</span> {meta.label}
+          <span aria-hidden><Ic>{meta.icoon}</Ic></span> {meta.label}
         </span>
         <span className="bd-sinds" title={formatDateTimeBE(a.sinds)}>
           {a.open ? ouderdom(a.sinds) : a.afgeslotenOp ? formatDateBE(a.afgeslotenOp, { day: 'numeric', month: 'short' }) : ''}
@@ -373,7 +374,7 @@ function Detail({
     <aside className="bd-detail" aria-label={`Dossier: ${a.titel}`}>
       <header className="bd-detail-kop">
         <span className="bd-soort">
-          <span aria-hidden>{meta.icoon}</span> {meta.label} · {a.status}
+          <span aria-hidden><Ic>{meta.icoon}</Ic></span> {meta.label} · {a.status}
         </span>
         <button type="button" className="fs-icoonknop" onClick={onClose} aria-label="Sluiten">
           <X className="fs-icon" aria-hidden />
@@ -423,11 +424,11 @@ function Detail({
                 x.href?.startsWith('/api/') ? (
                   // Een document (PDF): in een nieuw tabblad, het bord blijft open.
                   <a key={x.id} href={x.href} target="_blank" rel="noopener noreferrer" className="fs-knop">
-                    📄 {x.label}
+                    <Ic>📄</Ic> {x.label}
                   </a>
                 ) : x.href ? (
                   <Link key={x.id} href={x.href} className="fs-knop fs-knop-primair">
-                    {x.label} →
+                    {x.label}
                   </Link>
                 ) : (
                   <button key={x.id} type="button" className={`fs-knop ${x.stijl === 'primair' ? 'fs-knop-primair' : x.stijl === 'gevaar' ? 'fs-knop-gevaar' : ''}`} disabled={bezig != null} onClick={() => klik(x)}>

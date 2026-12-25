@@ -1,9 +1,9 @@
 .sz-stand { gap: 4px; }
 .sz-stand .vk-rij { min-height: 46px; padding: 5px 10px; }
 .sz-stand .vk-rij:disabled { opacity: 1; cursor: default; }
-.sz-stand .vk-rij.goud { background: linear-gradient(90deg, #f6c54438, var(--panel-2) 70%); }
+.sz-stand .vk-rij.goud { background: #f6c54438; }
 .sz-ptn { flex: 0 0 30px; font-size: 1.05rem; font-weight: 900; font-variant-numeric: tabular-nums; text-align: right; }
-.sz-test { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #f6a5341f; }
+.sz-test { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-card); background: #f6a5341f; }
 .sz-test > svg { flex: 0 0 auto; color: #ffc163; }
 .sz-test > span { flex: 1; min-width: 0; font-size: 0.92rem; font-weight: 700; }
 .sz-test b { display: block; color: #ffc163; font-size: 0.8rem; }

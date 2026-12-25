@@ -3,6 +3,7 @@ import { Banknote, CalendarCheck, ClipboardList, GraduationCap, Hand, QrCode, ty
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { hasRole, isFederationLevel, userOfficialId } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -98,7 +99,7 @@ export default async function RefereePortaalPage({ searchParams }: { searchParam
         <h2>Vergoedingen</h2>
         <p className="wb-sub">Je kwitantie bundelt al je gefloten wedstrijden van een periode: €13 per wedstrijd plus de kilometers.</p>
         <Link href="/vergoedingen" className="wb-btn wb-btn-primary">
-          💶 Kwitantie opmaken →
+          <Ic>💶</Ic> Kwitantie opmaken
         </Link>
       </section>
     )

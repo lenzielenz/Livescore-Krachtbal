@@ -1,6 +1,7 @@
 import { regelReeks } from '@/lib/beker'
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { FlowNietNodig } from '@/components/FlowNietNodig'
 import { MatchDayNav } from '@/components/MatchDayNav'
 import { SiteHeader } from '@/components/SiteHeader'
@@ -92,7 +93,7 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
         <div className="site">
           <h1 className="page-title">{String(match.title ?? 'Wedstrijd')}</h1>
           <p className="empty">Enkel voor de scheidsrechter en de twee ploegen.</p>
-          {user ? <Link href={`/match/${matchId}`}>← Naar de wedstrijd</Link> : <Link href="/inloggen">Log in →</Link>}
+          {user ? <Link href={`/match/${matchId}`}>← Naar de wedstrijd</Link> : <Link href="/inloggen">Log in</Link>}
         </div>
       </>
     )
@@ -253,7 +254,7 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
         {FASEN.map((f) => (
           <Link key={f.k} href={`/scheidsrechter/${matchId}?fase=${f.k}`} className={`ctab${f.k === fase ? ' actief' : ''}`} aria-current={f.k === fase ? 'page' : undefined}>
             <span className="ctab-icoon" aria-hidden>
-              {klaar[f.k] ? '✓' : FASEN.indexOf(f) + 1}
+              <Ic>{klaar[f.k] ? '✓' : FASEN.indexOf(f) + 1}</Ic>
             </span>
             <span className="ctab-tekst">{f.label}</span>
             {!klaar[f.k] && teDoen[f.k].length > 0 ? <span className="ctab-teller">{teDoen[f.k].length}</span> : null}
@@ -265,13 +266,13 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
           <strong>Nog te doen:</strong> {teDoen[fase].join(' · ')}
         </p>
       ) : (
-        <p className="sr-volgende sr-klaar">✓ {fase === 'voor' ? 'Alles klaar vóór de wedstrijd.' : fase === 'tijdens' ? (status === 'finished' ? 'De wedstrijd is gespeeld.' : 'De wedstrijd is nog niet begonnen.') : 'Het blad is ingediend.'}</p>
+        <p className="sr-volgende sr-klaar"><Ic>✓</Ic> {fase === 'voor' ? 'Alles klaar vóór de wedstrijd.' : fase === 'tijdens' ? (status === 'finished' ? 'De wedstrijd is gespeeld.' : 'De wedstrijd is nog niet begonnen.') : 'Het blad is ingediend.'}</p>
       )}
 
       {/* Afgelast (terrein, weer)? Dan ligt de wedstrijd stil tot de federatie herplant. */}
       {afgelasting ? (
         <section className="wb-card" style={{ marginBottom: 16, borderColor: '#e0a23d' }}>
-          <h2>⛈️ Afgelast — {afgelasting.reden}</h2>
+          <h2><Ic>⛈️</Ic> Afgelast — {afgelasting.reden}</h2>
           <p className="wb-sub">
             {afgelasting.status === 'gemeld'
               ? 'De federatie plant een nieuwe datum. Tot dan kan de wedstrijd niet starten.'
@@ -340,7 +341,7 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
 
       {fase === 'tijdens' && magControleren && (
         <details className="sr-uitzondering" open={aantalOnregelmatig > 0}>
-          <summary>⚖️ Voorbehoud of uitsluiting{aantalOnregelmatig ? ` (${aantalOnregelmatig} genoteerd)` : ' noteren'}</summary>
+          <summary><Ic>⚖️</Ic> Voorbehoud of uitsluiting{aantalOnregelmatig ? ` (${aantalOnregelmatig} genoteerd)` : ' noteren'}</summary>
         <VoorbehoudPaneel
           matchId={matchId}
           ploegen={{ thuis: liveState?.teams.home.name ?? 'Thuis', uit: liveState?.teams.away.name ?? 'Uit' }}
@@ -374,7 +375,7 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
 
       {fase === 'tijdens' && liveState && liveState.match.status !== 'finished' && (
         <details className="sr-uitzondering">
-          <summary>📝 Toestel uitgevallen? Noodblad</summary>
+          <summary><Ic>📝</Ic> Toestel uitgevallen? Noodblad</summary>
           <p className="wb-sub">
             Valt het aantekentoestel uit en kan niemand overnemen?{' '}
             <a href={`/api/matchsheet/${matchId}/pdf?nood=1`} target="_blank" rel="noreferrer">
@@ -387,7 +388,7 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
 
       {fase === 'tijdens' && blessureKantenLijst.length > 0 && (
         <details className="sr-uitzondering">
-          <summary>🚑 Blessure doorgeven</summary>
+          <summary><Ic>🚑</Ic> Blessure doorgeven</summary>
           <BlessureMelden matchId={matchId} kanten={blessureKantenLijst} />
         </details>
       )}

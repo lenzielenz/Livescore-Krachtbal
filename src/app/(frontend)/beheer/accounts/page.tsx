@@ -24,7 +24,7 @@ export default async function AccountsPage() {
           <h1 className="page-title"><span className="brand">Accounts</span></h1>
           <p className="empty">
             Enkel een admin kan accounts beheren.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>

@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Check, FileText, Pencil, Play, Plus, Send, Trash2 }
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { Blad } from '@/components/Blad'
 import { NODIG, OPROEP_DAGEN, PUNT_LABEL, PUNT_SOORTEN, type PuntSoort } from '@/lib/algemene-vergadering'
 import type { AvBeeld, Mandaat, PuntBeeld } from '@/lib/algemene-vergadering-server'
@@ -90,7 +91,7 @@ export function AvZaal({ begin, organen, mandaten }: { begin: AvBeeld; organen: 
       {!blad && melding}
 
       {open && av.stemVoor.length > 0 && <Stem key={open.id} p={open} av={av} naam={naam} bezig={bezig} doe={doe} />}
-      {av.status === 'bezig' && !open && av.stemVoor.length > 0 && !av.fed && <p className="vk-meld">⏳ De volgende stemming verschijnt hier vanzelf</p>}
+      {av.status === 'bezig' && !open && av.stemVoor.length > 0 && !av.fed && <p className="vk-meld"><Ic>⏳</Ic> De volgende stemming verschijnt hier vanzelf</p>}
       {av.status === 'opgeroepen' && av.eigen.map((k) => <Komt key={k} lid={k} av={av} naam={naam} bezig={bezig} doe={doe} />)}
 
       {av.fed && av.status === 'voorbereiding' && (
@@ -107,10 +108,10 @@ export function AvZaal({ begin, organen, mandaten }: { begin: AvBeeld; organen: 
 
       <div className="vk-chips av-tabs">
         <button type="button" className="vk-chip" aria-pressed={luik === 'agenda'} onClick={() => setLuik('agenda')}>
-          📋 Agenda <i>{av.punten.length}</i>
+          <Ic>📋</Ic> Agenda <i>{av.punten.length}</i>
         </button>
         <button type="button" className="vk-chip" aria-pressed={luik === 'leden'} onClick={() => setLuik('leden')}>
-          👥 Leden <i>{av.leden.length}</i>
+          <Ic>👥</Ic> Leden <i>{av.leden.length}</i>
         </button>
       </div>
 
@@ -129,7 +130,7 @@ export function AvZaal({ begin, organen, mandaten }: { begin: AvBeeld; organen: 
           {av.fed && av.status === 'voorbereiding' && <Verkiezingen av={av} mandaten={mandaten} organen={organen} bezig={bezig} doe={doe} />}
           {av.voorstellen.length > 0 && av.status !== 'gesloten' && (
             <>
-              <h2 className="vk-titel">💡 Voorstellen van leden</h2>
+              <h2 className="vk-titel"><Ic>💡</Ic> Voorstellen van leden</h2>
               <ul className="vk-lijst">
                 {av.voorstellen.map((v) => (
                   <li key={v.id}>
@@ -147,7 +148,7 @@ export function AvZaal({ begin, organen, mandaten }: { begin: AvBeeld; organen: 
           )}
           {!av.fed && av.status === 'opgeroepen' && (
             <button type="button" className="vk-knop" onClick={() => setBlad({ soort: 'voorstel' })}>
-              💡 Punt voorstellen
+              <Ic>💡</Ic> Punt voorstellen
             </button>
           )}
           {av.status !== 'voorbereiding' && (
@@ -162,12 +163,12 @@ export function AvZaal({ begin, organen, mandaten }: { begin: AvBeeld; organen: 
           )}
           {av.fed && tweede && (
             <button type="button" className="vk-knop vol" onClick={() => setBlad({ soort: 'tweede' })}>
-              🔁 Tweede vergadering plannen
+              <Ic>🔁</Ic> Tweede vergadering plannen
             </button>
           )}
           {av.fed && av.status === 'gesloten' && !av.boeteGegeven && av.leden.some((l) => l.club && !telt(av, l.k)) && (
             <button type="button" className="vk-knop" onClick={() => setBlad({ soort: 'boetes' })}>
-              💶 Boete voor afwezige clubs
+              <Ic>💶</Ic> Boete voor afwezige clubs
             </button>
           )}
           {av.fed && av.status === 'voorbereiding' && (
@@ -221,9 +222,9 @@ function Stem({ p, av, naam, bezig, doe }: { p: PuntBeeld; av: AvBeeld; naam: (k
   return (
     <section className="av-stem" aria-live="polite">
       <h2>
-        {PUNT_LABEL[p.soort].i} {p.t}
+        <Ic>{PUNT_LABEL[p.soort].i}</Ic> {p.t}
         <small>
-          {p.geheim ? '🔒 Geheim · ' : ''}
+          <Ic>{p.geheim ? '🔒 Geheim · ' : ''}</Ic>
           {p.extra ? 'Eenparig' : NODIG[p.soort]}
         </small>
       </h2>
@@ -283,7 +284,7 @@ function Kies({ p, lid, titel, klaar, bezig, doe }: { p: PuntBeeld; lid: string;
     <div className="vk" style={{ gap: 10, paddingBottom: 0 }}>
       {kop}
       <div className="av-keuzes">
-        {(
+        <Ic>{(
           [
             ['voor', '👍', 'Voor'],
             ['tegen', '👎', 'Tegen'],
@@ -294,7 +295,7 @@ function Kies({ p, lid, titel, klaar, bezig, doe }: { p: PuntBeeld; lid: string;
             <span aria-hidden>{i}</span>
             {t}
           </button>
-        ))}
+        ))}</Ic>
       </div>
       {knop}
     </div>
@@ -311,15 +312,15 @@ function Komt({ lid, av, naam, bezig, doe }: { lid: string; av: AvBeeld; naam: (
       </header>
       <div className="vk-knoppen">
         <button type="button" className={`vk-knop${l.komt === 'ja' ? ' vol' : ''}`} aria-pressed={l.komt === 'ja'} disabled={bezig} onClick={() => doe('komt', { lid, antwoord: 'ja' })}>
-          👍 Ja
+          <Ic>👍</Ic> Ja
         </button>
         <button type="button" className={`vk-knop${l.komt === 'nee' ? ' rood' : ''}`} aria-pressed={l.komt === 'nee'} disabled={bezig} onClick={() => doe('komt', { lid, antwoord: 'nee' })}>
-          ✋ Neen
+          <Ic>✋</Ic> Neen
         </button>
       </div>
       {l.komt === 'nee' && (
         <label className="vk-veld">
-          ✍️ Volmacht aan
+          <Ic>✍️</Ic> Volmacht aan
           <select value={l.volmachtAan ?? ''} disabled={bezig} onChange={(e) => doe('volmacht', { lid, aan: e.target.value || null })}>
             <option value="">Niemand</option>
             {av.leden
@@ -332,7 +333,7 @@ function Komt({ lid, av, naam, bezig, doe }: { lid: string; av: AvBeeld; naam: (
           </select>
         </label>
       )}
-      {l.volmachtVan && <p className="vk-meld goed">✍️ Je stemt ook voor {naam(l.volmachtVan)}</p>}
+      {l.volmachtVan && <p className="vk-meld goed"><Ic>✍️</Ic> Je stemt ook voor {naam(l.volmachtVan)}</p>}
     </section>
   )
 }
@@ -347,7 +348,7 @@ function Punt({ p, i, av, naam, bezig, loopt, doe, bewerk, hand }: { p: PuntBeel
     <li className={`av-punt ${p.status}`}>
       <header>
         <span className="nr" aria-hidden>
-          {PUNT_LABEL[p.soort].i}
+          <Ic>{PUNT_LABEL[p.soort].i}</Ic>
         </span>
         <span className="wat">
           {i + 1}. {p.t}
@@ -425,7 +426,7 @@ function Punt({ p, i, av, naam, bezig, loopt, doe, bewerk, hand }: { p: PuntBeel
             {Object.entries(p.wie).map(([k, v]) => (
               <li key={k}>
                 {naam(k)}
-                <b>{v === 'voor' ? '👍' : v === 'tegen' ? '👎' : '✋'}</b>
+                <b><Ic>{v === 'voor' ? '👍' : v === 'tegen' ? '👎' : '✋'}</Ic></b>
               </li>
             ))}
           </ul>
@@ -442,10 +443,10 @@ function Punt({ p, i, av, naam, bezig, loopt, doe, bewerk, hand }: { p: PuntBeel
             <>
               {!p.genoeg && <p className="vk-meld" style={{ flex: '1 1 100%' }}>{p.extra ? 'Kan enkel als alle leden er zijn' : 'Te weinig leden voor een geldig besluit'}</p>}
               <button type="button" className="vk-knop vol" disabled={bezig || loopt} onClick={() => doe('stemopen', { punt: p.id })}>
-                🗳️ Stemmen
+                <Ic>🗳️</Ic> Stemmen
               </button>
               <button type="button" className="vk-knop" disabled={bezig || loopt || !av.zaal.stemmen} onClick={hand}>
-                ✋ In de zaal geteld
+                <Ic>✋</Ic> In de zaal geteld
               </button>
             </>
           )}
@@ -455,7 +456,7 @@ function Punt({ p, i, av, naam, bezig, loopt, doe, bewerk, hand }: { p: PuntBeel
                 Sluiten ({p.gestemd}/{av.zaal.stemmen})
               </button>
               <button type="button" className="vk-knop" disabled={bezig} onClick={hand}>
-                ✋ In de zaal geteld
+                <Ic>✋</Ic> In de zaal geteld
               </button>
             </>
           )}
@@ -471,7 +472,7 @@ function Punt({ p, i, av, naam, bezig, loopt, doe, bewerk, hand }: { p: PuntBeel
           )}
           {p.status === 'dicht' && p.soort !== 'info' && (
             <button type="button" className="vk-knop klein" disabled={bezig || loopt} onClick={() => (u?.herstemming.length || confirm('De uitslag wissen en opnieuw stemmen?')) && doe('opnieuw', { punt: p.id })}>
-              {u?.herstemming.length ? '🔁 Herstemming' : 'Opnieuw stemmen'}
+              <Ic>{u?.herstemming.length ? '🔁 Herstemming' : 'Opnieuw stemmen'}</Ic>
             </button>
           )}
         </div>
@@ -493,7 +494,7 @@ function Leden({ av, naam, bezig, loopt, doe }: { av: AvBeeld; naam: (k: string 
   return (
     <>
       <h2 className="vk-titel">
-        👥 Werkende leden <b>{av.leden.length}</b>
+        <Ic>👥</Ic> Werkende leden <b>{av.leden.length}</b>
       </h2>
       <ul className="vk-lijst">
         {av.leden.map((l) => {
@@ -501,7 +502,7 @@ function Leden({ av, naam, bezig, loopt, doe }: { av: AvBeeld; naam: (k: string 
           const sub = l.volmachtAan ? `✍️ volmacht aan ${naam(l.volmachtAan)}` : l.volmachtVan ? `✍️ stemt ook voor ${naam(l.volmachtVan)}` : av.status === 'opgeroepen' && l.komt ? (l.komt === 'nee' ? 'komt niet' : 'komt') : voor && av.fed && !l.club && !l.u ? 'geen account' : ''
           const inhoud = (
             <>
-              {av.status !== 'voorbereiding' && <i aria-hidden>{av.status === 'opgeroepen' ? (l.komt === 'nee' ? '✕' : l.komt ? '✓' : '') : l.aanwezig ? <Check size={20} /> : l.volmachtAan && er ? '✍️' : ''}</i>}
+              {av.status !== 'voorbereiding' && <i aria-hidden><Ic>{av.status === 'opgeroepen' ? (l.komt === 'nee' ? '✕' : l.komt ? '✓' : '') : l.aanwezig ? <Check size={20} /> : l.volmachtAan && er ? '✍️' : ''}</Ic></i>}
               <span>
                 {l.n}
                 {sub && <small>{sub}</small>}
@@ -563,7 +564,7 @@ function Verkiezingen({ av, mandaten, organen, bezig, doe }: { av: AvBeeld; mand
   if (!per.length) return null
   return (
     <>
-      <h2 className="vk-titel">⏳ Mandaten lopen af</h2>
+      <h2 className="vk-titel"><Ic>⏳</Ic> Mandaten lopen af</h2>
       <ul className="vk-lijst">
         {per.map((o) => (
           <li key={o.code}>
@@ -597,7 +598,7 @@ function PuntBlad({ p, tekst, voorbereiding, organen, bezig, melding, dicht, bew
       <div className="av-soorten">
         {PUNT_SOORTEN.filter((s) => voorbereiding || s === 'info' || s === 'gewoon').map((s) => (
           <button key={s} type="button" aria-pressed={soort === s} onClick={() => setSoort(s)}>
-            <span aria-hidden>{PUNT_LABEL[s].i}</span>
+            <span aria-hidden><Ic>{PUNT_LABEL[s].i}</Ic></span>
             {PUNT_LABEL[s].t}
           </button>
         ))}

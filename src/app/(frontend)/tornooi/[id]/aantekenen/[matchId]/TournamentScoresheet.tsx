@@ -14,6 +14,7 @@ import {
 import type { Side } from '@/lib/tournament'
 import type { TMatchState, TournamentState } from '@/lib/tournament-engine'
 import { useLiveStream } from '@/lib/use-live-stream'
+import Ic from '@/components/Ic'
 import { fmtClock, useTicking } from '../../../useTournament'
 import '@/app/(frontend)/scorekeeper/[id]/simple-scorekeeper.css'
 
@@ -139,16 +140,16 @@ export function TournamentScoresheet({
         <nav className="trn-topnav">
           {/* Eén tik en alles staat op één scherm (geen browserbalk meer). */}
           <button type="button" className="trn-toplink" onClick={wisselFullscreen}>
-            {fullscreen ? '✕ Verlaten' : '⛶ Volledig scherm'}
+            <Ic>{fullscreen ? '✕ Verlaten' : '⛶ Volledig scherm'}</Ic>
           </button>
-          <Link href={`/tornooi/${id}/veld/${matchId}`} className="trn-toplink">Veldscherm →</Link>
+          <Link href={`/tornooi/${id}/veld/${matchId}`} className="trn-toplink">Veldscherm</Link>
         </nav>
       </header>
 
       <div className="ts-meta">
         <span className="ts-round">{m.label}</span>
         <span className={`ts-status ${m.status}`}>
-          {finished ? 'AFGELOPEN' : m.status === 'live' ? `LIVE · H${half}` : 'NOG NIET GESTART'}
+          {finished ? 'Afgelopen' : m.status === 'live' ? `LIVE · H${half}` : 'Nog niet gestart'}
         </span>
       </div>
 
@@ -157,7 +158,7 @@ export function TournamentScoresheet({
         <span className="ts-clock-half">Helft {half} · doel {Math.round(halfDurationSeconds / 60)} min</span>
         {/* Zonder deze regel is de rust niet van een storing te onderscheiden: een klok die op
             nul staat en niet loopt, terwijl er niets uitlegt waarom. */}
-        {rust && <span className="ts-clock-rust">⏸ Rust · eerste helft afgesloten, de tweede moet nog beginnen</span>}
+        {rust && <span className="ts-clock-rust"><Ic>⏸</Ic> Rust · eerste helft afgesloten, de tweede moet nog beginnen</span>}
       </div>
       {/* Klok vergeten te starten of te laat getikt? Per minuut bijstellen, zoals bij de competitie. */}
       {m.status === 'live' && !finished && (
@@ -195,7 +196,7 @@ export function TournamentScoresheet({
                 )}
                 <div className="ts-stats">
                   <div className="ts-stat">
-                    <span className="ts-stat-lbl">✖ Kruisjes</span>
+                    <span className="ts-stat-lbl"><Ic>✖</Ic> Kruisjes</span>
                     <span className="ts-stat-ctrl">
                       {!finished && <button type="button" className="ts-stat-btn" onClick={() => act({ action: 'cross', side, delta: -1 })} aria-label="Kruisje min">−</button>}
                       <span className="ts-stat-n">{m.crosses[side]}</span>
@@ -203,7 +204,7 @@ export function TournamentScoresheet({
                     </span>
                   </div>
                   <div className="ts-stat">
-                    <span className="ts-stat-lbl">⏱ Minuten</span>
+                    <span className="ts-stat-lbl"><Ic>⏱</Ic> Minuten</span>
                     <span className="ts-stat-ctrl">
                       {!finished && <button type="button" className="ts-stat-btn" onClick={() => act({ action: 'timeout', side, delta: -1 })} aria-label="Minuut min">−</button>}
                       <span className="ts-stat-n">{m.timeouts[side]}</span>
@@ -235,7 +236,7 @@ export function TournamentScoresheet({
                       doe: () => act({ action: 'start' }),
                     })
                   }
-                >▶ Start</button>
+                ><Ic>▶</Ic> Start</button>
               ) : (
                 // Geen pauzeknop: aan een tornooitafel wordt de klok nooit stilgezet, en een knop
                 // die niemand gebruikt staat alleen maar in de weg van de knoppen die wél tellen.
@@ -279,7 +280,7 @@ export function TournamentScoresheet({
                   })
                 }
               >
-                ⏹ Einde
+                <Ic>⏹</Ic> Einde
               </button>
               )}
               {/* Te vroeg gestart terwijl deze reeks nog moest beginnen? Terug naar niet-gestart. */}
@@ -354,7 +355,7 @@ export function TournamentScoresheet({
 
           {finished && (
             <div className="trn-champion small">
-              ✅ Afgelopen — winnaar: <strong>{m.winner === 'home' ? m.home : m.away}</strong>
+              <Ic>✅</Ic> Afgelopen — winnaar: <strong>{m.winner === 'home' ? m.home : m.away}</strong>
               <div className="ts-after">
                 <Link href={`/tornooi/${id}`} className="trn-btn">Terug naar schema</Link>
                 {/* Score toch fout genoteerd? Heropen kan zolang de volgende ronde niet bezig is
@@ -373,7 +374,7 @@ export function TournamentScoresheet({
                     })
                   }
                 >
-                  🔓 Score aanpassen
+                  <Ic>🔓</Ic> Score aanpassen
                 </button>
                 )}
               </div>

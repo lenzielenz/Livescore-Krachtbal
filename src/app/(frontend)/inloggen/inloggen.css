@@ -8,26 +8,15 @@
   padding: 28px 16px 72px;
   isolation: isolate;
 }
-/* Premium ambient achter de kaart. */
-.login-wrap::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(70% 50% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
-    radial-gradient(60% 50% at 0% 100%, color-mix(in srgb, var(--home) 12%, transparent), transparent 60%),
-    radial-gradient(60% 50% at 100% 100%, color-mix(in srgb, var(--away) 12%, transparent), transparent 60%);
-}
 
 .login-card {
   width: 100%;
   max-width: 400px;
-  background: var(--panel-grad);
+  background: var(--panel);
   border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
-  border-radius: 20px;
+  border-radius: var(--r-card);
   padding: 30px 26px;
-  box-shadow: var(--card-shadow), 0 0 50px -18px color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: var(--card-shadow);
 }
 .login-brand {
   font-family: var(--font-display), var(--font-body), sans-serif;
@@ -35,9 +24,6 @@
   font-weight: 900;
   letter-spacing: -0.01em;
   text-align: center;
-}
-.login-brand .brand {
-  filter: drop-shadow(0 2px 16px color-mix(in srgb, var(--accent) 45%, transparent));
 }
 .login-sub {
   text-align: center;
@@ -55,10 +41,8 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
   color: var(--dim);
 }
 .login-input {
@@ -82,18 +66,8 @@
   padding: 14px;
   /* Zelfde radius als .login-input: knop en velden staan in één kolom uitgelijnd,
      dus 12px vs. 11px viel daar juist op. */
-  border-radius: var(--r-control);
-  border: none;
-  background: var(--grad-accent);
-  color: #06140d;
-  font-weight: 800;
   font-size: 1.02rem;
   cursor: pointer;
-  transition: transform var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft);
-}
-.login-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 .login-btn:disabled {
   opacity: 0.6;
@@ -139,7 +113,7 @@
 .pw-klaar {
   margin: 6px 0 0;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   background: rgba(6, 214, 160, 0.12);
   border: 1px solid rgba(6, 214, 160, 0.35);
   color: #06d6a0;
@@ -151,7 +125,7 @@
 .login-oauth { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 2px; }
 .login-oauth-btn {
   display: flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #dadce0;
+  min-height: 44px; padding: 0 14px; border-radius: var(--r-control); border: 1px solid #dadce0;
   background: #fff; color: #1f1f1f; font-weight: 600; font-size: 0.95rem; text-decoration: none;
 }
 .login-oauth-btn:hover { filter: brightness(0.96); }

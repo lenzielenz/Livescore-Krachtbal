@@ -9,7 +9,7 @@
   padding: 16px 18px;
   border: 1px solid var(--line);
   border-radius: var(--r-card);
-  background: var(--panel-grad, var(--panel));
+  background: var(--panel);
   box-shadow: var(--card-shadow);
 }
 .wb-beheer-h {
@@ -32,10 +32,8 @@
 .wb-beheer-lbl {
   display: block;
   margin-bottom: 8px;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--dim-strong, #cad2dc);
 }
 .wb-beheer-velden {
@@ -65,7 +63,7 @@
   padding: 10px 12px;
   border-radius: var(--r-control);
   border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
-  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 88%, #fff 12%), var(--panel));
+  background: var(--panel-2);
   color: var(--txt);
   font: inherit;
   /* Minstens 16px: Safari op iOS zoomt de pagina in zodra een veld met kleinere tekst focus krijgt. */
@@ -91,12 +89,9 @@
   transition: border-color var(--dur-1) var(--ease-soft), transform var(--dur-1) var(--ease-out);
 }
 .wb-beheer-btn.primair {
-  background: var(--grad-accent, var(--accent));
+  background: var(--accent);
   border-color: transparent;
   color: #06140d;
-}
-.wb-beheer-btn:not(:disabled):hover {
-  transform: translateY(-1px);
 }
 .wb-beheer-btn:disabled {
   opacity: 0.5;
@@ -171,7 +166,7 @@
   padding: 10px 12px;
   border-radius: var(--r-control);
   border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
-  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 88%, #fff 12%), var(--panel));
+  background: var(--panel-2);
   color: var(--txt);
   font: inherit;
   /* Minstens 16px: Safari op iOS zoomt de pagina in zodra een veld met kleinere tekst focus krijgt. */
@@ -221,7 +216,7 @@
 .wb-beheer-optie {
   padding: 8px 14px;
   border: 1px solid var(--line);
-  border-radius: var(--r-pill, 999px);
+  border-radius: var(--r-tag);
   background: var(--panel);
   color: var(--txt);
   font: inherit;

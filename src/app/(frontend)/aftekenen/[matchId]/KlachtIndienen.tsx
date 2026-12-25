@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { formatDateTimeBE } from '@/lib/datetime'
+import Ic from '@/components/Ic'
 
 export type KlachtInfo = {
   id: number
@@ -55,7 +56,7 @@ export function KlachtIndienen({ matchId, klachten, magIndienen, weigering }: { 
   if (!klachten.length && !magIndienen) return null
   return (
     <section className="aft-klacht">
-      <h3>⚖️ Klacht over dit blad</h3>
+      <h3><Ic>⚖️</Ic> Klacht over dit blad</h3>
       {klachten.map((k) => (
         <div key={k.id} className={`aft-klacht-item ${k.status}`}>
           <div className="aft-klacht-kop">

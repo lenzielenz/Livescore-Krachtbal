@@ -67,7 +67,7 @@
 .kb-verder .hoofd svg { color: #06121f; }
 
 .kb-niveau { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.kb-niveau button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 190px; padding: 18px 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel-grad); color: var(--txt); font: inherit; text-align: center; cursor: pointer; }
+.kb-niveau button { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 190px; padding: 18px 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--txt); font: inherit; text-align: center; cursor: pointer; }
 .kb-niveau button:hover { border-color: var(--accent); }
 .kb-niveau svg { color: var(--accent); }
 .kb-niveau b { font-size: 1.25rem; }

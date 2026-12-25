@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import Ic from '@/components/Ic'
 import { FieldSchema, type FieldMarker } from '@/components/FieldSchema'
 import { freeThrowNorm, goalLineNorm } from '@/lib/field'
 import type { ShotPoint } from '@/lib/match-engine'
@@ -585,8 +586,8 @@ export function FlowReplay({
       {/* Toon beide ploegen, of speel enkel thuis / enkel uit af. */}
       <div className="shotmap-controls replay-teams">
         <button type="button" className={team === 'both' ? 'on' : ''} onClick={() => { setTeam('both'); setElapsed(0); setPlaying(true) }}>Beide</button>
-        <button type="button" className={`side-home ${team === 'home' ? 'on' : ''}`} onClick={() => { setTeam('home'); setElapsed(0); setPlaying(true) }}>🏠 {teams.home}</button>
-        <button type="button" className={`side-away ${team === 'away' ? 'on' : ''}`} onClick={() => { setTeam('away'); setElapsed(0); setPlaying(true) }}>🚌 {teams.away}</button>
+        <button type="button" className={`side-home ${team === 'home' ? 'on' : ''}`} onClick={() => { setTeam('home'); setElapsed(0); setPlaying(true) }}><Ic>🏠</Ic> {teams.home}</button>
+        <button type="button" className={`side-away ${team === 'away' ? 'on' : ''}`} onClick={() => { setTeam('away'); setElapsed(0); setPlaying(true) }}><Ic>🚌</Ic> {teams.away}</button>
       </div>
       {/* Welke worpen tonen (alle/1e/2e/3e) + enkel doelpunten — geldt ook voor de download. */}
       <div className="shotmap-controls replay-filters">
@@ -598,18 +599,18 @@ export function FlowReplay({
       {/* "Net veld": na elk doelpunt verdwijnen de lijnen en gaat het verder. */}
       <div className="shotmap-controls replay-filters">
         <button type="button" className={clearOnGoal ? 'on' : ''} onClick={() => setClearOnGoal((c) => !c)}>
-          🧹 Veld leegmaken na doelpunt
+          <Ic>🧹</Ic> Veld leegmaken na doelpunt
         </button>
       </div>
       <div className="shotmap-controls replay-controls">
         <button type="button" className="replay-play" onClick={() => (playing ? setPlaying(false) : play())} disabled={total === 0}>
-          {playing ? '⏸ Pauze' : elapsed >= totalMs ? '↻ Opnieuw' : '▶ Speel af'}
+          <Ic>{playing ? '⏸ Pauze' : elapsed >= totalMs ? '↻ Opnieuw' : '▶ Speel af'}</Ic>
         </button>
         {([0.5, 1, 2, 3] as const).map((sp) => (
           <button key={sp} type="button" className={speed === sp ? 'on' : ''} onClick={() => setSpeed(sp)}>{sp}×</button>
         ))}
         <button type="button" className="replay-dl" onClick={recordVideo} disabled={recording || total === 0}>
-          {recording ? `⏺ Opnemen… ${recPct}%` : '⬇ Download'}
+          <Ic>{recording ? `⏺ Opnemen… ${recPct}%` : '⬇ Download'}</Ic>
         </button>
       </div>
       <input
@@ -644,38 +645,38 @@ export function FlowReplay({
             <div className="replay-rec-card" onClick={(e) => e.stopPropagation()}>
               {recording ? (
                 <>
-                  <p className="replay-rec-title">🎥 Video opnemen… {recPct}%</p>
+                  <p className="replay-rec-title"><Ic>🎥</Ic> Video opnemen… {recPct}%</p>
                   <div className="replay-rec-bar"><span style={{ width: `${recPct}%` }} /></div>
                   <p className="replay-rec-tip">Even geduld en blijf op deze pagina.</p>
                 </>
               ) : recReady ? (
                 <>
-                  <p className="replay-rec-title">✅ Je video is klaar</p>
+                  <p className="replay-rec-title"><Ic>✅</Ic> Je video is klaar</p>
                   {phoneShare ? (
                     <>
                       <p className="replay-rec-tip">Haal de video binnen met de downloadknop, open ze in de speler, of scan de QR met een ander toestel.</p>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img className="replay-rec-qr" src={phoneShare.qr} alt="QR-code naar de video" width={200} height={200} />
                       <div className="replay-rec-actions">
-                        <a className="replay-rec-save" href={downloadUrl(phoneShare.url)}>⬇ Download video</a>
-                        <a className="replay-rec-save" href={phoneShare.url} target="_blank" rel="noopener noreferrer">▶ Open de video</a>
-                        <button type="button" className="replay-rec-close" onClick={() => { void navigator.clipboard?.writeText(phoneShare.url) }}>🔗 Kopieer link</button>
+                        <a className="replay-rec-save" href={downloadUrl(phoneShare.url)}><Ic>⬇</Ic> Download video</a>
+                        <a className="replay-rec-save" href={phoneShare.url} target="_blank" rel="noopener noreferrer"><Ic>▶</Ic> Open de video</a>
+                        <button type="button" className="replay-rec-close" onClick={() => { void navigator.clipboard?.writeText(phoneShare.url) }}><Ic>🔗</Ic> Kopieer link</button>
                       </div>
                       <button type="button" className="replay-rec-alt" onClick={closeReady}>Sluiten</button>
                     </>
                   ) : (
                     <>
                       <p className="replay-rec-tip">
-                        ⬇ Downloaden zet ze klaar als mp4 (werkt overal, ook WhatsApp) en haalt ze binnen als
+                        <Ic>⬇</Ic> Downloaden zet ze klaar als mp4 (werkt overal, ook WhatsApp) en haalt ze binnen als
                         bestand. Of bewaar/deel ze via je toestel, of toon een link/QR.
                       </p>
                       <div className="replay-rec-actions">
                         <button type="button" className="replay-rec-save" onClick={downloadOnDevice} disabled={phoneBusy}>
-                          {phoneBusy ? '⏳ Bezig…' : '⬇ Downloaden'}
+                          <Ic>{phoneBusy ? '⏳ Bezig…' : '⬇ Downloaden'}</Ic>
                         </button>
-                        <button type="button" className="replay-rec-save" onClick={saveVideo}>📥 Bewaren / delen</button>
+                        <button type="button" className="replay-rec-save" onClick={saveVideo}><Ic>📥</Ic> Bewaren / delen</button>
                         <button type="button" className="replay-rec-save" onClick={sendToPhone} disabled={phoneBusy}>
-                          {phoneBusy ? '⏳ Bezig…' : '📲 Link & QR'}
+                          <Ic>{phoneBusy ? '⏳ Bezig…' : '📲 Link & QR'}</Ic>
                         </button>
                         <button type="button" className="replay-rec-close" onClick={closeReady}>Sluiten</button>
                       </div>

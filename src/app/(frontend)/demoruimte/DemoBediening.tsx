@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { wisselRol } from '@/components/DemoRolWissel'
 
 export function CodeInvoer() {
@@ -62,11 +63,11 @@ export function Klaarzetten({ klaar, beheer = false }: { klaar: boolean; beheer?
           }
         }}
       >
-        {bezig ? '⏳ Bezig met klaarzetten… (± 1 minuut)' : klaar ? '↻ Opnieuw klaarzetten' : '▶ Demo klaarzetten'}
+        <Ic>{bezig ? '⏳ Bezig met klaarzetten… (± 1 minuut)' : klaar ? '↻ Opnieuw klaarzetten' : '▶ Demo klaarzetten'}</Ic>
       </button>
       {verslag && (
         <div className={verslag.ok ? 'dr-verslag' : 'dr-verslag dr-fout'} role="status">
-          <strong>{verslag.ok ? `✅ Klaar in ${Math.round(verslag.duurMs / 1000)} s` : `⚠️ ${verslag.fout}`}</strong>
+          <strong><Ic>{verslag.ok ? `✅ Klaar in ${Math.round(verslag.duurMs / 1000)} s` : `⚠️ ${verslag.fout}`}</Ic></strong>
           <ul>
             {verslag.stappen.map((s) => (
               <li key={s}>{s}</li>
@@ -109,11 +110,11 @@ export function ReferendumReset({ beheer = false }: { beheer?: boolean }) {
           }
         }}
       >
-        {bezig ? '⏳ Bezig…' : '↻ Referendum resetten'}
+        <Ic>{bezig ? '⏳ Bezig…' : '↻ Referendum resetten'}</Ic>
       </button>
       {melding && (
         <span className={melding.ok ? 'dr-reset-ok' : 'dr-reset-fout'} role="status">
-          {melding.ok ? '✅ ' : '⚠️ '}
+          <Ic>{melding.ok ? '✅ ' : '⚠️ '}</Ic>
           {melding.tekst}
         </span>
       )}
@@ -138,13 +139,13 @@ export function RolKiezer({ huidig, rollen }: { huidig: string | null; rollen: {
       <div className="dr-rollen">
         {rollen.map((r) => (
           <button key={r.sleutel} type="button" className={`dr-rol ${huidig === r.sleutel ? 'aan' : ''}`} disabled={bezig != null} onClick={() => void kies(r.sleutel, r.start)}>
-            <span className="dr-rol-icoon">{r.icoon}</span>
+            <span className="dr-rol-icoon"><Ic>{r.icoon}</Ic></span>
             <span className="dr-rol-label">{r.label}</span>
             <span className="dr-rol-naam">{bezig === r.sleutel ? 'Even…' : r.naam}</span>
           </button>
         ))}
         <button type="button" className={`dr-rol ${huidig === 'publiek' ? 'aan' : ''}`} disabled={bezig != null} onClick={() => void kies('publiek', '/')}>
-          <span className="dr-rol-icoon">👤</span>
+          <span className="dr-rol-icoon"><Ic>👤</Ic></span>
           <span className="dr-rol-label">Niet ingelogd</span>
           <span className="dr-rol-naam">bezoeker</span>
         </button>

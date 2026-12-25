@@ -1,6 +1,6 @@
 /* Spelers verdelen over de ploegen (/club/ploegen). */
 .pv-rooster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; gap: 14px; margin-top: 14px; }
-.pv-ploeg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; padding: 14px; border: 2px solid var(--line); border-radius: 22px; background: var(--panel); scroll-margin-top: 90px; transition: border-color 0.12s, opacity 0.12s; }
+.pv-ploeg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; padding: 14px; border: 2px solid var(--line); border-radius: var(--r-card); background: var(--panel); scroll-margin-top: 90px; transition: border-color 0.12s, opacity 0.12s; }
 .pv-ploeg.doel { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 .pv-ploeg.boven { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
 .pv-ploeg.niet { opacity: 0.5; }
@@ -8,26 +8,26 @@
 .pv-ploeg > header > div { flex: 1; min-width: 0; }
 .pv-ploeg h2 { margin: 0; font-size: 1.15rem; line-height: 1.2; overflow-wrap: anywhere; }
 .pv-ploeg header small { color: var(--dim-strong); font-size: 0.85rem; }
-.pv-tel { display: grid; place-items: center; min-width: 42px; height: 42px; padding: 0 10px; border-radius: 13px; background: var(--panel-2); font-size: 1.2rem; }
+.pv-tel { display: grid; place-items: center; min-width: 42px; height: 42px; padding: 0 10px; border-radius: var(--r-card); background: var(--panel-2); font-size: 1.2rem; }
 .pv-coaches { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-.pv-coach { display: inline-flex; align-items: center; gap: 8px; padding: 4px 13px 4px 4px; border-radius: 99px; background: var(--panel-2); font-size: 0.92rem; font-weight: 700; }
+.pv-coach { display: inline-flex; align-items: center; gap: 8px; padding: 4px 13px 4px 4px; border-radius: var(--r-tag); background: var(--panel-2); font-size: 0.92rem; font-weight: 700; }
 .pv-coach i, .pv-accounts i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #f6c544; color: #1d1503; font-size: 0.78rem; font-style: normal; font-weight: 800; }
-.pv-plus { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 42px; height: 42px; padding: 0 12px; border: 1px dashed var(--line); border-radius: 99px; background: transparent; color: var(--dim-strong); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+.pv-plus { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 42px; height: 42px; padding: 0 12px; border: 1px dashed var(--line); border-radius: var(--r-tag); background: transparent; color: var(--dim-strong); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
 .pv-plus.geen { border: 0; background: #f6c544; color: #1d1503; padding: 0 16px; }
 .pv-geen { color: #f6c544; font-size: 0.92rem; font-weight: 700; }
 .pv-ploeg > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.pv-speler { position: relative; display: grid; justify-items: center; align-content: start; gap: 5px; min-height: 92px; padding: 9px 3px 7px; border: 2px solid transparent; border-radius: 15px; background: var(--panel-2); text-align: center; user-select: none; }
+.pv-speler { position: relative; display: grid; justify-items: center; align-content: start; gap: 5px; min-height: 92px; padding: 9px 3px 7px; border: 2px solid transparent; border-radius: var(--r-card); background: var(--panel-2); text-align: center; user-select: none; }
 .pv-speler[role='button'] { cursor: grab; }
 .pv-speler > b { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #06121f; font-size: 1.1rem; font-weight: 800; }
 .pv-speler > span { max-width: 100%; overflow: hidden; font-size: 0.82rem; font-weight: 700; line-height: 1.2; text-overflow: ellipsis; }
-.pv-speler em { padding: 1px 7px; border-radius: 99px; font-size: 0.68rem; font-style: normal; font-weight: 800; }
+.pv-speler em { padding: 1px 7px; border-radius: var(--r-tag); font-size: 0.68rem; font-style: normal; font-weight: 800; }
 .pv-speler em.wacht { background: #f6c544; color: #1d1503; }
 .pv-speler em.fout { background: #ff6b6b; color: #240404; }
 .pv-speler.nieuw { border-color: #2fd18b; }
 .pv-speler.nieuw > b { background: #2fd18b; }
 .pv-speler.aan { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 24%, var(--panel-2)); }
 .pv-vink { position: absolute; top: 5px; right: 5px; padding: 2px; border-radius: 50%; background: var(--accent); color: #06121f; }
-.pv-leeg { grid-column: 1 / -1; padding: 18px; border: 1px dashed var(--line); border-radius: 15px; color: var(--dim-strong); text-align: center; }
+.pv-leeg { grid-column: 1 / -1; padding: 18px; border: 1px dashed var(--line); border-radius: var(--r-card); color: var(--dim-strong); text-align: center; }
 .pv-ploeg > footer { display: flex; align-items: center; gap: 10px; padding-top: 11px; border-top: 1px solid var(--line); }
 .pv-ploeg > footer > div { flex: 1; display: grid; gap: 2px; min-width: 0; }
 .pv-ploeg footer b { font-size: 0.96rem; }
@@ -40,22 +40,22 @@
 .pv-komt .ja { color: #2fd18b; }
 .pv-komt .nee { color: #ff8f8f; }
 .pv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.pv-juist { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-top: 14px; padding: 8px 10px 8px 16px; border: 0; border-radius: 17px; background: #f6c544; color: #1d1503; font: inherit; text-align: left; cursor: pointer; }
+.pv-juist { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin-top: 14px; padding: 8px 10px 8px 16px; border: 0; border-radius: var(--r-card); background: #f6c544; color: #1d1503; font: inherit; text-align: left; cursor: pointer; }
 .pv-juist b { flex: 1; }
-.pv-juist span { padding: 9px 15px; border-radius: 12px; background: #1d1503; color: #f6c544; font-weight: 800; }
+.pv-juist span { padding: 9px 15px; border-radius: var(--r-card); background: #1d1503; color: #f6c544; font-weight: 800; }
 /* Blijft onderaan in beeld, binnen de werkruimte (niet over de zijbalk). */
-.pv-balk { position: sticky; bottom: 12px; z-index: 30; display: grid; gap: 10px; margin-top: 16px; padding: 12px; border: 1px solid var(--accent); border-radius: 20px; background: var(--bg-2, #10141b); box-shadow: 0 14px 40px #000a; }
+.pv-balk { position: sticky; bottom: 12px; z-index: 30; display: grid; gap: 10px; margin-top: 16px; padding: 12px; border: 1px solid var(--accent); border-radius: var(--r-card); background: var(--bg-2, #10141b); box-shadow: 0 14px 40px #000a; }
 body:has(.pv-balk) .toaster { bottom: calc(92px + env(safe-area-inset-bottom)); }
 body:has(.pv-doelen) .toaster { bottom: calc(154px + env(safe-area-inset-bottom)); }
 .pv-balk-kop { display: flex; align-items: center; gap: 9px; }
 .pv-balk-kop b { flex: 1; padding-left: 5px; font-size: 1.04rem; }
-.pv-balk-kop > button:not(.db-knop) { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--panel-2); color: var(--txt); cursor: pointer; }
+.pv-balk-kop > button:not(.db-knop) { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--r-card); background: var(--panel-2); color: var(--txt); cursor: pointer; }
 .pv-doelen { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.pv-doelen button { flex: 0 0 auto; display: grid; align-content: center; min-height: 52px; padding: 6px 17px; border: 0; border-radius: 14px; background: var(--accent); color: #06121f; font: inherit; font-weight: 800; cursor: pointer; }
+.pv-doelen button { flex: 0 0 auto; display: grid; align-content: center; min-height: 52px; padding: 6px 17px; border: 0; border-radius: var(--r-control); background: var(--accent); color: #06121f; font: inherit; font-weight: 800; cursor: pointer; }
 .pv-doelen button:disabled { background: var(--panel-2); color: var(--dim-strong); cursor: default; }
 .pv-doelen small { font-size: 0.75rem; font-weight: 600; }
 .pv-accounts { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
-.pv-accounts button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 7px 14px 7px 9px; border: 2px solid transparent; border-radius: 15px; background: var(--panel); color: var(--txt); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.pv-accounts button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 7px 14px 7px 9px; border: 2px solid transparent; border-radius: var(--r-control); background: var(--panel); color: var(--txt); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
 .pv-accounts button span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .pv-accounts [aria-pressed='true'] { border-color: #2fd18b; }
 .pv-accounts [aria-pressed='true'] > svg { color: #2fd18b; }

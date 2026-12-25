@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { formatDateTimeBE } from '@/lib/datetime'
 import type { ImportSamenvatting, TeamMappingActie, TeamMappings } from '@/lib/season-import'
@@ -135,7 +136,7 @@ export function PlanningImport({ teams }: { teams: PlanningTeam[] }) {
               setKlaar(null)
             }}
           />
-          <span className="pi-file-btn">📄 Excel of CSV kiezen</span>
+          <span className="pi-file-btn"><Ic>📄</Ic> Excel of CSV kiezen</span>
           <span className="pi-file-naam">{bestand ? bestand.name : 'Geen bestand gekozen'}</span>
         </label>
 
@@ -159,7 +160,7 @@ export function PlanningImport({ teams }: { teams: PlanningTeam[] }) {
 
       <details className="pi-wipe" open={wipe}>
         <summary onClick={(e) => { e.preventDefault(); setWipe((v) => !v) }}>
-          <input type="checkbox" checked={wipe} readOnly /> ⚠️ Vervang het volledige speelplan (nieuwe competitie)
+          <input type="checkbox" checked={wipe} readOnly /> <Ic>⚠️</Ic> Vervang het volledige speelplan (nieuwe competitie)
         </summary>
         <div className="pi-wipe-body">
           <p className="pi-wipe-warn">
@@ -205,7 +206,7 @@ export function PlanningImport({ teams }: { teams: PlanningTeam[] }) {
 
       {klaar?.wipeMislukt != null && (
         <p className="pi-fout">
-          ⚠ Het oude speelplan is niet volledig verwijderd — er stonden nog {klaar.wipeMislukt}{' '}
+          <Ic>⚠</Ic> Het oude speelplan is niet volledig verwijderd — er stonden nog {klaar.wipeMislukt}{' '}
           wedstrijden. Er is daarom <strong>niets</strong> geïmporteerd: bovenop een half gelukte
           vervanging inladen zet de kalender dubbel. Kijk hieronder wat er misging en probeer
           opnieuw.
@@ -215,7 +216,7 @@ export function PlanningImport({ teams }: { teams: PlanningTeam[] }) {
       {res && (
         <section className={`pi-res ${klaar ? 'done' : ''}`} aria-live="polite">
           <h2 className="pi-res-title">
-            {klaar ? '✅ Import uitgevoerd' : '🔍 Controle — er is nog niets weggeschreven'}
+            <Ic>{klaar ? '✅ Import uitgevoerd' : '🔍 Controle — er is nog niets weggeschreven'}</Ic>
           </h2>
           <p className="pi-bronregel">
             Gelezen uit <strong>{res.bron}</strong>
@@ -255,7 +256,7 @@ export function PlanningImport({ teams }: { teams: PlanningTeam[] }) {
               kalender op 00:00 belanden terwijl datums, ploegen en reeksen klopten en het er dus
               geslaagd uitzag. Nu staat het er, vóór de knop. */}
           {res.uurWaarschuwing && (
-            <p className="pi-uur-waarschuwing">🕑 {res.uurWaarschuwing}</p>
+            <p className="pi-uur-waarschuwing"><Ic>🕑</Ic> {res.uurWaarschuwing}</p>
           )}
 
           {!klaar && res.voorbeeld.length > 0 && (

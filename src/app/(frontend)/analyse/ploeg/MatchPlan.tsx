@@ -1,5 +1,6 @@
 'use client'
 
+import Ic from '@/components/Ic'
 import { PrintButton } from '@/components/PrintButton'
 import type { GamePlan } from '@/lib/gameplan'
 import { MatchPlanShare } from './MatchPlanShare'
@@ -22,7 +23,7 @@ export function MatchPlan({ plan }: { plan: GamePlan }) {
     <section className="mp" id="matchplan">
       <div className="mp-top">
         <div className="mp-titlewrap">
-          <span className="mp-kicker">📋 Matchplan</span>
+          <span className="mp-kicker"><Ic>📋</Ic> Matchplan</span>
           <h2 className="mp-title">tegen {plan.opponent}</h2>
         </div>
         <div className="mp-actions">
@@ -49,7 +50,7 @@ export function MatchPlan({ plan }: { plan: GamePlan }) {
           return (
             <div className={`mp-col mp-col-${col.tone}`} key={col.key}>
               <h3 className="mp-col-head">
-                <span aria-hidden>{col.ico}</span> {col.title}
+                <span aria-hidden><Ic>{col.ico}</Ic></span> {col.title}
                 <span className="mp-col-hint">{col.hint}</span>
               </h3>
               <ul className="mp-list">

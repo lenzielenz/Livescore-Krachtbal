@@ -3,6 +3,7 @@
 import { FileText, Star } from 'lucide-react'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { Evaluaties, EvalueerBlad, SrWeg } from '@/components/SrDossier'
 import { formatDateBE } from '@/lib/datetime'
 import type { mijnLoopbaan, TeBeoordelen } from '@/lib/sr-loopbaan-server'
@@ -40,7 +41,7 @@ export function MijnDossier({ begin }: { begin: Mijn }) {
     <div className="vk">
       {m.beoordelen.length > 0 && (
         <>
-          <h2 className="vk-titel">🧑‍🏫 Jij beoordeelt</h2>
+          <h2 className="vk-titel"><Ic>🧑</Ic>‍<Ic>🏫</Ic> Jij beoordeelt</h2>
           <ul className="vk-lijst">
             {m.beoordelen.map((b) => (
               <li key={b.match}>
@@ -67,7 +68,7 @@ export function MijnDossier({ begin }: { begin: Mijn }) {
             <div className="vk-knoppen">
               {ANTWOORDEN.map((a) => (
                 <button key={a.k} type="button" className={`vk-knop${d.volgend === a.k ? ' vol' : ''}`} aria-pressed={d.volgend === a.k} disabled={bezig} onClick={() => doe({ actie: 'seizoen', antwoord: a.k })}>
-                  <span aria-hidden>{a.i}</span> {a.t}
+                  <span aria-hidden><Ic>{a.i}</Ic></span> {a.t}
                 </button>
               ))}
             </div>

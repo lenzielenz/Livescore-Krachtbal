@@ -114,7 +114,7 @@ export function DemoTutorial({ matchId }: { matchId: number }) {
             </button>
           ) : (
             <button type="button" className="sk-btn primary" onClick={() => setStep((n) => n + 1)}>
-              Volgende →
+              Volgende
             </button>
           )}
         </div>

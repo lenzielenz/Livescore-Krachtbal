@@ -3,6 +3,7 @@
 import { Star } from 'lucide-react'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { Blad } from '@/components/Blad'
 import { formatDateBE } from '@/lib/datetime'
 import { CRITERIA, CRITERIUM, type Criterium, type Scores, SR_FASEN, type SrFase } from '@/lib/sr-loopbaan'
@@ -27,7 +28,7 @@ export function SrWeg({ d }: { d: SrDossier }) {
         const hier = !klaar && (d.fase === w.k || (d.fase === 'toekennen' && w.k === 'brevet'))
         return (
           <li key={w.k} className={klaar ? 'klaar' : hier ? 'nu' : ''} aria-current={hier ? 'step' : undefined}>
-            <span aria-hidden>{w.i}</span>
+            <span aria-hidden><Ic>{w.i}</Ic></span>
             {w.t}
             {w.k === 'stage' && d.loopbaan?.gestart && !d.loopbaan.brevetOp ? ` ${d.gunstig}/${d.loopbaan.stageDoel}` : ''}
           </li>
@@ -56,7 +57,7 @@ export function Evaluaties({ lijst }: { lijst: Evaluatie[] }) {
             {CRITERIA.map((c) => (
               <span key={c} title={CRITERIUM[c].t}>
                 <i aria-hidden style={{ fontStyle: 'normal' }}>
-                  {CRITERIUM[c].i}
+                  <Ic>{CRITERIUM[c].i}</Ic>
                 </i>
                 {e.scores[c] ?? '–'}
               </span>
@@ -98,7 +99,7 @@ export function EvalueerBlad({ naam, stage, wedstrijden, bezig, fout, onDicht, o
         {CRITERIA.map((c: Criterium) => (
           <div key={c} role="group" aria-label={CRITERIUM[c].t}>
             <b>
-              <span aria-hidden>{CRITERIUM[c].i}</span> {CRITERIUM[c].t}
+              <span aria-hidden><Ic>{CRITERIUM[c].i}</Ic></span> {CRITERIUM[c].t}
             </b>
             <span className="sd-punten">
               {[1, 2, 3, 4, 5].map((n) => (
@@ -113,10 +114,10 @@ export function EvalueerBlad({ naam, stage, wedstrijden, bezig, fout, onDicht, o
       {stage && (
         <div className="sd-oordeel">
           <button type="button" className="ja" aria-pressed={gunstig === true} onClick={() => setGunstig(true)}>
-            👍 Gunstig
+            <Ic>👍</Ic> Gunstig
           </button>
           <button type="button" className="nee" aria-pressed={gunstig === false} onClick={() => setGunstig(false)}>
-            👎 Nog niet
+            <Ic>👎</Ic> Nog niet
           </button>
         </div>
       )}

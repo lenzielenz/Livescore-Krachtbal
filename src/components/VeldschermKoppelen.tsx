@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 // Koppel de gestarte wedstrijd aan een fysiek veldscherm via de 6-cijferige code die op dat
 // scherm staat. Zelfde flow als in SimpleScorekeeper (/scorekeeper/[id]), maar hier ook
@@ -81,18 +82,18 @@ export function VeldschermKoppelen({ matchId }: { matchId: number }) {
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open ? 'true' : 'false'}
         >
-          📡 {paired ? (queued ? 'In wachtrij voor veldscherm' : 'Veldscherm gekoppeld') : 'Veldscherm koppelen'}
+          <Ic>📡</Ic> {paired ? (queued ? 'In wachtrij voor veldscherm' : 'Veldscherm gekoppeld') : 'Veldscherm koppelen'}
         </button>
       </div>
       {open && paired && (
         <div className="veld-koppel-form" role="group" aria-label="Veldscherm ontkoppelen">
           <span className="veld-koppel-msg ok">
-            {queued
+            <Ic>{queued
               ? '📋 In de wachtrij! Springt automatisch over zodra het veld vrijkomt.'
-              : '✓ Veldscherm gekoppeld!'}
+              : '✓ Veldscherm gekoppeld!'}</Ic>
           </span>
           <button type="button" className="veld-koppel-submit ontkoppel" disabled={busy} onClick={() => void ontkoppel()}>
-            {busy ? 'Bezig…' : queued ? '✕ Wachtrij annuleren' : '✕ Ontkoppelen'}
+            <Ic>{busy ? 'Bezig…' : queued ? '✕ Wachtrij annuleren' : '✕ Ontkoppelen'}</Ic>
           </button>
           {msg && !msg.ok && <span className="veld-koppel-msg err">{msg.text}</span>}
         </div>

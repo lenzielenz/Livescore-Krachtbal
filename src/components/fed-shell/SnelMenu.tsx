@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { FedDialoog } from './FedDialoog'
 
@@ -275,7 +276,7 @@ export function BerichtDialoog({ onClose }: { onClose: () => void }) {
               </option>
             ))}
           </select>
-          {groep && <small>{groep.uitleg}; als melding (🔔) en push.</small>}
+          {groep && <small>{groep.uitleg}; als melding (<Ic>🔔</Ic>) en push.</small>}
         </label>
         <label>
           Titel

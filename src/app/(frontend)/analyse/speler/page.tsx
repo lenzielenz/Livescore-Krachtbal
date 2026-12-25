@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { canAnalyse } from '@/lib/access'
 import { analyseOwnWhere } from '@/lib/analyse-access'
@@ -29,7 +30,7 @@ export default async function SpelerDossierPage({ searchParams }: { searchParams
           <h1 className="page-title"><span className="brand">Spelerdossier</span></h1>
           <p className="empty">
             Je hebt geen toegang tot de analyse.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>
@@ -101,7 +102,7 @@ export default async function SpelerDossierPage({ searchParams }: { searchParams
               <span className={`dos-score ${p.score < 0 ? 'an-neg' : ''}`}>{p.score > 0 ? `+${p.score}` : p.score}<small>score</small></span>
             </div>
 
-            {prevP && <p className="dos-cmp-note">↕ verschil t.o.v. seizoen {prevSeason}</p>}
+            {prevP && <p className="dos-cmp-note"><Ic>↕</Ic> verschil t.o.v. seizoen {prevSeason}</p>}
             <div className="rep-cards an-summary">
               <div className="rep-card"><span className="rep-num">{p.matches}</span><span className="rep-lbl">Wedstrijden</span></div>
               <div className="rep-card"><span className="rep-num">{p.points}</span><span className="rep-lbl">Punten</span>{delta(p.points, prevP?.points)}</div>
@@ -128,7 +129,7 @@ export default async function SpelerDossierPage({ searchParams }: { searchParams
               <TeamForm form={p.trend.map((t) => ({ date: t.date, points: t.points, conversion: t.conversion }))} />
             )}
 
-            <h2 className="an-sub" style={{ marginTop: 18 }}>🔥 Gevaarzone</h2>
+            <h2 className="an-sub" style={{ marginTop: 18 }}><Ic>🔥</Ic> Gevaarzone</h2>
             {danger == null || danger.attempts === 0 ? (
               <p className="empty">Nog geen doelpogingen van {p.name} in deze reeks.</p>
             ) : (

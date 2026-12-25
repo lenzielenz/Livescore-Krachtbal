@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { formatDateTimeBE } from '@/lib/datetime'
 import type { Ondertekenaar } from '@/lib/wedstrijdblad-toegang'
 import { type OfficialFunctie, officialFieldStatus } from '@/lib/officials-rules'
+import Ic from '@/components/Ic'
 import { TekenBlad } from './TekenBlad'
 import { type Gekozen, type KantSpelers, OfficialsBlad, SpeeldeBlad } from './VoorafBladen'
 
@@ -139,7 +140,7 @@ export function AftekenenPanel({
           stappen.map((s) => (
             <li key={s.key} className={s.klaar ? 'ja' : ''}>
               <button type="button" disabled={!leidt} onClick={() => setOpen(s.key)}>
-                <i aria-hidden>{s.klaar ? <Check size={20} /> : s.icoon}</i>
+                <i aria-hidden><Ic>{s.klaar ? <Check size={20} /> : s.icoon}</Ic></i>
                 <span>
                   <b>{s.titel}</b>
                   <small>{s.info}</small>
@@ -168,7 +169,7 @@ export function AftekenenPanel({
       </ul>
       {leidt && eerst[0] && !ingediend && (
         <button type="button" className="aft-groot" onClick={() => setOpen(eerst[0].key)}>
-          {eerst[0].icoon} {eerst[0].titel}
+          <Ic>{eerst[0].icoon}</Ic> {eerst[0].titel}
         </button>
       )}
       {hierVolgende && !(leidt && eerst.length) && !ingediend && (
