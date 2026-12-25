@@ -673,3 +673,19 @@ De samenhang over de modules staat getest in `tests/int/samenhang.int.spec.ts`.
   standaardtekst in `src/lib/paginas.ts`; past de federatie ze aan op `/beheer/paginas`, dan geldt haar tekst.
 - **Contact** (`/contact`): het secretariaat (global `secretariaat`).
 - Tekst die iemand schreef gaat altijd door `src/lib/tekst-html.ts`: lichte opmaak, nooit rauwe HTML.
+
+## Vergaderingen, verslagen en documenten
+
+- **Comités** (`/beheer/comites`): de vaste lijst staat in `src/lib/organen.ts`; de federatie vult in wie erin zit en
+  koppelt een account met zijn e-mailadres. Wie zo gekoppeld is, hoort bij de vergaderingen van dat comité, ook zonder
+  andere rechten. De namen staan op `/contact`, tenzij het comité op "Niet publiek" staat.
+- **Vergaderingen** (`/vergaderingen`): van een comité of van een club (haar staf). Eén scherm voor agenda, aanwezigen,
+  verslag, beslissingen en taken; alles bewaart zichzelf en twee mensen kunnen samen schrijven. Een open taak komt bij
+  de volgende vergadering vanzelf terug tot ze klaar is. Code: `src/lib/vergaderingen-server.ts`.
+- **Verslag klaar**: kies wie het leest (enkel wij, alle clubs of de leden, iedereen). Die mensen krijgen een melding en
+  de PDF. Aanpassen kan daarna enkel na *Heropen*.
+- **Documenten** (`/documenten`): verslagen, formulieren, reglementen en folders op één plek, met dezelfde keuze wie wat
+  ziet (`magZien` in `src/lib/documenten.ts`). Wat van een club is, ziet de federatie niet, tenzij het voor iedereen is.
+- **Overnemen van krachtbal.be**: de knop neemt formulieren, folders, reglementen en alle verslagen sinds 2020-2021 over.
+  Het bestand zelf wordt opgehaald bij de eerste keer openen en blijft dan hier staan. Daarna kijkt de dagelijkse taak
+  (`/api/cron/recap`) elke dag of er nieuwe verslagen zijn. Verbergen blijft verborgen.

@@ -158,6 +158,9 @@ export interface Config {
     'virtuele-metingen': VirtueleMetingen;
     'analyse-notities': AnalyseNotity;
     paginas: Pagina;
+    organen: Organen;
+    vergaderingen: Vergaderingen;
+    documenten: Documenten;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -256,6 +259,9 @@ export interface Config {
     'virtuele-metingen': VirtueleMetingenSelect<false> | VirtueleMetingenSelect<true>;
     'analyse-notities': AnalyseNotitiesSelect<false> | AnalyseNotitiesSelect<true>;
     paginas: PaginasSelect<false> | PaginasSelect<true>;
+    organen: OrganenSelect<false> | OrganenSelect<true>;
+    vergaderingen: VergaderingenSelect<false> | VergaderingenSelect<true>;
+    documenten: DocumentenSelect<false> | DocumentenSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -3622,6 +3628,84 @@ export interface Pagina {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organen".
+ */
+export interface Organen {
+  id: number;
+  code: string;
+  naam: string;
+  kort?: string | null;
+  leden?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  publiek?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vergaderingen".
+ */
+export interface Vergaderingen {
+  id: number;
+  orgaan?: string | null;
+  club?: (number | null) | Club;
+  titel: string;
+  datum: string;
+  plaats?: string | null;
+  status: 'open' | 'klaar';
+  zicht: 'intern' | 'clubs' | 'leden' | 'iedereen';
+  aanwezig?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  punten?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  door?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documenten".
+ */
+export interface Documenten {
+  id: number;
+  titel: string;
+  soort: 'verslag' | 'formulier' | 'reglement' | 'draaiboek' | 'folder' | 'ander';
+  orgaan?: string | null;
+  club?: (number | null) | Club;
+  datum?: string | null;
+  seizoen?: string | null;
+  zicht: 'intern' | 'clubs' | 'leden' | 'iedereen';
+  ext: string;
+  bestand?: string | null;
+  grootte?: number | null;
+  bron?: string | null;
+  door?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -4007,6 +4091,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'paginas';
         value: number | Pagina;
+      } | null)
+    | ({
+        relationTo: 'organen';
+        value: number | Organen;
+      } | null)
+    | ({
+        relationTo: 'vergaderingen';
+        value: number | Vergaderingen;
+      } | null)
+    | ({
+        relationTo: 'documenten';
+        value: number | Documenten;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -5966,6 +6062,57 @@ export interface PaginasSelect<T extends boolean = true> {
   icoon?: T;
   tekst?: T;
   zichtbaar?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organen_select".
+ */
+export interface OrganenSelect<T extends boolean = true> {
+  code?: T;
+  naam?: T;
+  kort?: T;
+  leden?: T;
+  publiek?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vergaderingen_select".
+ */
+export interface VergaderingenSelect<T extends boolean = true> {
+  orgaan?: T;
+  club?: T;
+  titel?: T;
+  datum?: T;
+  plaats?: T;
+  status?: T;
+  zicht?: T;
+  aanwezig?: T;
+  punten?: T;
+  door?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documenten_select".
+ */
+export interface DocumentenSelect<T extends boolean = true> {
+  titel?: T;
+  soort?: T;
+  orgaan?: T;
+  club?: T;
+  datum?: T;
+  seizoen?: T;
+  zicht?: T;
+  ext?: T;
+  bestand?: T;
+  grootte?: T;
+  bron?: T;
+  door?: T;
   updatedAt?: T;
   createdAt?: T;
 }

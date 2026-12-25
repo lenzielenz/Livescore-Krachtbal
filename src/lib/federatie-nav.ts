@@ -59,6 +59,8 @@ export type FedIcon =
   | 'qr'
   // Info en communicatie van de federatie.
   | 'info'
+  | 'vergadering'
+  | 'documenten'
 
 export type FedNavItem = {
   /** Stabiele sleutel (ook voor testen en voor het onthouden van ingeklapte groepen). */
@@ -140,6 +142,9 @@ export const FED_NAV: FedNavGroup[] = [
     key: 'communicatie',
     titel: 'Info & communicatie',
     items: [
+      { key: 'vergaderingen', label: 'Vergaderingen', hint: 'Agenda, aanwezigen, verslag en taken per comité', href: '/vergaderingen', icon: 'vergadering', zoek: ['verslag', 'agenda', 'comité', 'notulen', 'taken'] },
+      { key: 'documenten', label: 'Documenten', hint: 'Verslagen, formulieren, reglementen en folders', href: '/documenten', icon: 'documenten', zoek: ['verslag', 'formulier', 'pdf', 'opladen', 'bestand', 'krachtbal.be'] },
+      { key: 'comites', label: 'Comités', hint: 'Wie zit waar in: bestuur, sportcomité, scheidsrechterscomités', href: '/beheer/comites', icon: 'accounts', zoek: ['bestuur', 'leden', 'commissie', 'contact'] },
       { key: 'paginas', label: "Infopagina's", hint: 'Opleidingen, tarieven, ethisch sporten: de teksten op de site', href: '/beheer/paginas', icon: 'info', zoek: ['tekst', 'site', 'tarieven', 'opleiding', 'uitleg'] },
     ],
   },

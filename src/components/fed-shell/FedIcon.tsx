@@ -17,6 +17,7 @@ import {
   Dumbbell,
   Euro,
   FileText,
+  FolderOpen,
   FileUp,
   Handshake,
   HeartPulse,
@@ -27,6 +28,7 @@ import {
   type LucideIcon,
   MessagesSquare,
   Monitor,
+  NotebookPen,
   PenLine,
   QrCode,
   Receipt,
@@ -99,6 +101,8 @@ const ICONEN: Record<FedIconNaam, LucideIcon> = {
   fluiten: Volleyball,
   qr: QrCode,
   info: Info,
+  vergadering: NotebookPen,
+  documenten: FolderOpen,
 }
 
 export function FedIcon({ naam, className = 'fs-icon' }: { naam: FedIconNaam; className?: string }) {

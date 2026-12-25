@@ -1,5 +1,7 @@
 import type { Payload } from 'payload'
 
+import { uitOrganen } from './organen-server'
+
 // Wat er met een account mee weg moet vóór het account zelf verwijderd wordt. Deze collecties verwijzen
 // VERPLICHT naar een gebruiker (de kolom mag niet leeg): zolang er nog één rij naar het account wijst,
 // weigert de databank het verwijderen (NOT NULL / foreign key). Het zijn persoonlijke bijzaken zonder
@@ -27,6 +29,7 @@ export async function persoonlijkeBijzakenWissen(
   payload: Payload,
   userId: number | string,
 ): Promise<void> {
+  await uitOrganen(payload, Number(userId)).catch(() => {})
   for (const { collection, veld } of PERSOONLIJK) {
     await payload
       .delete({

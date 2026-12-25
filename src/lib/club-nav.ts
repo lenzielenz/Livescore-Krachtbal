@@ -96,6 +96,8 @@ export const CLUB_NAV: ClubNavGroup[] = [
     key: 'club',
     titel: 'Club & supporters',
     items: [
+      { key: 'vergaderingen', label: 'Vergaderingen', hint: 'Agenda, verslag en taken van het bestuur', href: '/vergaderingen', icon: 'vergadering', staf: true, prive: true, zoek: ['verslag', 'agenda', 'bestuur', 'notulen', 'taken'] },
+      { key: 'documenten', label: 'Documenten', hint: 'Bestanden van de club en van de federatie', href: '/documenten', icon: 'documenten', zoek: ['verslag', 'formulier', 'pdf', 'opladen', 'bestand'] },
       { key: 'seizoen', label: 'Seizoensstatistieken', hint: 'Hoe de ploegen van de club het dit seizoen doen', href: '/club/seizoen', icon: 'statistieken', zoek: ['statistieken', 'cijfers', 'stand'] },
       { key: 'materiaal', label: 'Materiaal', hint: 'Ballen, truitjes en meer: wat er is en wie wat meekreeg', href: '/club/materiaal', icon: 'ploegen', training: true, zoek: ['ballen', 'truitjes', 'uitrusting', 'uitlenen', 'inventaris'] },
       { key: 'veldscherm', label: 'Veldscherm', hint: 'Het scorebord op een scherm langs het veld', href: '/club/veldscherm', icon: 'scherm', staf: true, zoek: ['scherm', 'scorebord'] },
