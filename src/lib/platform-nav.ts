@@ -32,6 +32,7 @@ const SCHEIDSRECHTER: FedNavItem[] = [
   { key: 'sr-wedstrijden', label: 'Mijn wedstrijden', hint: 'De wedstrijden die jij fluit, met het wedstrijdblad', href: '/scheidsrechter/portaal', icon: 'fluiten', zoek: ['fluiten', 'aanduiding', 'blad'] },
   { key: 'sr-beschikbaar', label: 'Beschikbaarheid', hint: 'Aantikken wanneer je kan fluiten', href: '/scheidsrechter/portaal?tab=beschikbaar', icon: 'aanwezigheid', zoek: ['wanneer', 'weekend', 'vrij'] },
   { key: 'sr-vrij', label: 'Vrije wedstrijden', hint: 'Wedstrijden zonder scheidsrechter: neem er zelf een op', href: '/scheidsrechter/portaal?tab=vrij', icon: 'wedstrijden', zoek: ['opnemen'] },
+  { key: 'sr-dossier', label: 'Mijn dossier', hint: 'Je opleiding, brevet en evaluaties; wie jij begeleidt', href: '/scheidsrechter/portaal?tab=dossier', icon: 'opleiding', zoek: ['brevet', 'examen', 'stage', 'evaluatie', 'begeleider'] },
   { key: 'sr-qr', label: 'Mijn QR-code', hint: 'Om een wedstrijd vrij te geven, ook voor je vervanger', href: '/scheidsrechter/portaal?tab=qr', icon: 'qr', zoek: ['code', 'vrijgeven', 'ziek'] },
   { key: 'sr-vergoeding', label: 'Vergoedingen', hint: 'Je kwitantie: wedstrijden en kilometers', href: '/vergoedingen', icon: 'geld', zoek: ['onkosten', 'kilometers', 'kwitantie'] },
 ]

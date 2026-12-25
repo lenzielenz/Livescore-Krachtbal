@@ -178,3 +178,18 @@ export async function generateTuchtPdf(d: TuchtPdfData): Promise<Uint8Array> {
   }
   return doc.save()
 }
+
+/** Het brevet van een scheidsrechter (RVIO art. 6.3 en 40). */
+export async function generateBrevetPdf(d: { naam: string; nr: string; op: string }): Promise<Uint8Array> {
+  const { doc, line, veld, witregel, grey } = await nieuwFormulier()
+  line('BREVET SCHEIDSRECHTER KRACHTBAL', { size: 16, b: true })
+  line('Koninklijke Vlaamse Krachtbalfederatie vzw', { color: grey, size: 10, gap: 28 })
+  line(d.naam, { size: 22, b: true, gap: 26 })
+  line('slaagde voor het theoretisch en praktisch examen en legde een gunstige stage af.', { size: 11 })
+  witregel()
+  if (d.nr) veld('Brevetnummer', d.nr)
+  veld('Toegekend op', d.op)
+  witregel()
+  line('Geldig samen met een vergunning voor het lopende seizoen.', { size: 9, color: grey })
+  return doc.save()
+}

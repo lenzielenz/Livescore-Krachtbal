@@ -209,3 +209,4 @@ body:has(.srp-bewaar) .toaster { bottom: calc(92px + env(safe-area-inset-bottom)
 .srp-ref small.ok { color: var(--ja); }
 .srp-ref small.wacht { color: var(--open); }
 .srp-rondvraag { width: 100%; justify-content: center; margin-bottom: 10px; }
+.sr-kop-knoppen { display: flex; gap: 8px; }

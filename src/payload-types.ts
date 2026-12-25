@@ -163,6 +163,8 @@ export interface Config {
     seizoenen: Seizoenen;
     clubwissels: Clubwissel;
     tuchtzaken: Tuchtzaken;
+    'sr-loopbanen': SrLoopbanen;
+    'sr-evaluaties': SrEvaluaty;
     documenten: Documenten;
     nieuwsbrieven: Nieuwsbrieven;
     'nieuwsbrief-abonnees': NieuwsbriefAbonnee;
@@ -273,6 +275,8 @@ export interface Config {
     seizoenen: SeizoenenSelect<false> | SeizoenenSelect<true>;
     clubwissels: ClubwisselsSelect<false> | ClubwisselsSelect<true>;
     tuchtzaken: TuchtzakenSelect<false> | TuchtzakenSelect<true>;
+    'sr-loopbanen': SrLoopbanenSelect<false> | SrLoopbanenSelect<true>;
+    'sr-evaluaties': SrEvaluatiesSelect<false> | SrEvaluatiesSelect<true>;
     documenten: DocumentenSelect<false> | DocumentenSelect<true>;
     nieuwsbrieven: NieuwsbrievenSelect<false> | NieuwsbrievenSelect<true>;
     'nieuwsbrief-abonnees': NieuwsbriefAbonneesSelect<false> | NieuwsbriefAbonneesSelect<true>;
@@ -3811,6 +3815,80 @@ export interface Tuchtzaken {
   createdAt: string;
 }
 /**
+ * Bewerken gaat via Opleiding & brevet (/beheer/opleiding).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-loopbanen".
+ */
+export interface SrLoopbanen {
+  id: number;
+  official: number | Official;
+  gestart?: string | null;
+  theorie?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  praktijk?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  stageDoel?: number | null;
+  begeleider?: (number | null) | Official;
+  club?: (number | null) | Club;
+  brevetNr?: string | null;
+  brevetOp?: string | null;
+  inactief?: boolean | null;
+  seizoenen?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-evaluaties".
+ */
+export interface SrEvaluaty {
+  id: number;
+  official: number | Official;
+  match?: (number | null) | Match;
+  sleutel: string;
+  wat?: string | null;
+  door?: (number | null) | User;
+  doorNaam?: string | null;
+  op: string;
+  stage?: boolean | null;
+  gunstig?: boolean | null;
+  scores?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  tekst?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "documenten".
  */
@@ -6081,6 +6159,44 @@ export interface TuchtzakenSelect<T extends boolean = true> {
   rondes?: T;
   verweer?: T;
   boete?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-loopbanen_select".
+ */
+export interface SrLoopbanenSelect<T extends boolean = true> {
+  official?: T;
+  gestart?: T;
+  theorie?: T;
+  praktijk?: T;
+  stageDoel?: T;
+  begeleider?: T;
+  club?: T;
+  brevetNr?: T;
+  brevetOp?: T;
+  inactief?: T;
+  seizoenen?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-evaluaties_select".
+ */
+export interface SrEvaluatiesSelect<T extends boolean = true> {
+  official?: T;
+  match?: T;
+  sleutel?: T;
+  wat?: T;
+  door?: T;
+  doorNaam?: T;
+  op?: T;
+  stage?: T;
+  gunstig?: T;
+  scores?: T;
+  tekst?: T;
   updatedAt?: T;
   createdAt?: T;
 }

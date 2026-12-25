@@ -79,6 +79,7 @@ import { Paginas } from './collections/Paginas'
 import { Documenten, Organen, Vergaderingen } from './collections/Vergaderingen'
 import { Clubwissels } from './collections/Clubwissels'
 import { Seizoenen } from './collections/Seizoenen'
+import { SrEvaluaties, SrLoopbanen } from './collections/SrLoopbanen'
 import { Tuchtzaken } from './collections/Tuchtzaken'
 import { NieuwsbriefAbonnees, Nieuwsbrieven } from './collections/Nieuwsbrieven'
 import { Activiteiten, ActiviteitInschrijvingen, Artikelen, Bestellingen } from './collections/Agenda'
@@ -254,6 +255,8 @@ export default buildConfig({
     Seizoenen,
     Clubwissels,
     Tuchtzaken,
+    SrLoopbanen,
+    SrEvaluaties,
     Documenten,
     Nieuwsbrieven,
     NieuwsbriefAbonnees,
