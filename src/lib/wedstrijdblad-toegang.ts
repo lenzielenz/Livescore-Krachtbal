@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isClubStaff, isFederationLevel, userClubId, userPlayerId } from './access'
+import { hasRole, isClubStaff, isFederationLevel, userClubId, userPlayerId, userRoles } from './access'
+import { isAssignedReferee, type AuthedUser } from './api-auth'
 import { magOpstellingVoor } from './club-functies'
 
 // Wie mag het wedstrijdblad (de PDF) van een wedstrijd bekijken en afdrukken? Wie bij die wedstrijd
@@ -42,4 +43,15 @@ export async function magWedstrijdbladZien(payload: Payload, user: unknown, matc
     .map((r) => relId(r.player))
     .filter((x): x is number => x != null)
   return magWedstrijdbladZienVoor(user, { home: team(match.homeTeam), away: team(match.awayTeam), spelers })
+}
+
+/**
+ * Mag deze gebruiker de opmerkingen op het blad lezen? Daar staan kwetsuren met naam in. Wie het blad mag zien, behalve
+ * een scheidsrechter van een andere wedstrijd (tenzij hij ook speler of staf van een van beide ploegen is).
+ */
+export async function magOpmerkingenZien(payload: Payload, user: unknown, matchId: number | string): Promise<boolean> {
+  if (!user) return false
+  if (isFederationLevel(user) || !hasRole(user, 'scheidsrechter')) return magWedstrijdbladZien(payload, user, matchId)
+  if (await isAssignedReferee(payload, user as AuthedUser, matchId)) return true
+  return magWedstrijdbladZien(payload, { ...(user as object), roles: userRoles(user).filter((r) => r !== 'scheidsrechter') }, matchId)
 }

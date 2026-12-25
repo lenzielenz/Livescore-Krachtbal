@@ -20,7 +20,7 @@ import { TeamLogo } from '@/components/TeamLogo'
 import { validateOfficials } from '@/lib/officials-rules'
 import { buildMatchSheetPdfData } from '@/lib/submit'
 import { scorersVan } from '@/lib/submit/pdf'
-import { magWedstrijdbladZien } from '@/lib/wedstrijdblad-toegang'
+import { magOpmerkingenZien, magWedstrijdbladZien } from '@/lib/wedstrijdblad-toegang'
 import '../../wedstrijdblad.css'
 import './aftekenen.css'
 
@@ -110,6 +110,7 @@ export default async function AftekenenPage({ params }: { params: Promise<{ matc
   // Dezelfde gegevens als de PDF: wat de kapitein hier ziet, is exact wat er op het blad staat.
   const blad = await buildMatchSheetPdfData(payload, matchId).catch(() => null)
   const magPdf = await magWedstrijdbladZien(payload, user, matchId)
+  if (blad && !(await magOpmerkingenZien(payload, user, matchId))) blad.opmerkingen = undefined
   const ff = String((sheet.forfait as { uitslag?: string } | undefined)?.uitslag ?? 'geen')
   const nietNodig = [...(ff === 'thuis' || ff === 'dubbel' ? ['kapiteinThuis' as const] : []), ...(ff === 'uit' || ff === 'dubbel' ? ['kapiteinUit' as const] : [])]
   // Wat de scheidsrechter vóór het indienen nog moet doen (dezelfde controles als bij het indienen,
