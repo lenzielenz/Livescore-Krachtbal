@@ -46,7 +46,8 @@ export function Ploegen({ ploegen, spelers, accounts, verdeelt, ik }: Verdeling)
     const niet = l.filter((s) => !past(s, p).mag)
     if (niet.length) toast('error', niet.map((s) => `${kortNaam(s.naam)}: ${past(s, p).let!.toLowerCase()}`).join(', '))
     setNaar((o) => ({ ...o, ...Object.fromEntries(kan.map((s) => [s.id, p.id])) }))
-    setGekozen([])
+    // Wie niet mee kon, blijft aangetikt: die krijgt meteen een andere ploeg.
+    setGekozen(kan.length ? niet.map((s) => s.id) : [])
   }
   // Wie maar in één andere ploeg past, gaat er meteen heen; voor de rest kies je zelf.
   const zetJuist = () => {
@@ -56,15 +57,18 @@ export function Ploegen({ ploegen, spelers, accounts, verdeelt, ik }: Verdeling)
   }
   const bewaar = async () => {
     setBezig(true)
+    let gelukt = false
     try {
       const r = await post<{ nieuwNummer: { naam: string; nr: number }[] }>('/api/club/ploegen', { actie: 'verdeel', wissels: wissels.map((s) => ({ speler: s.id, van: s.ploeg, naar: plek(s) })) })
       toast('success', r.nieuwNummer.length ? `Bewaard. Nieuw rugnummer: ${r.nieuwNummer.map((x) => `${kortNaam(x.naam)} ${x.nr}`).join(', ')}` : 'Bewaard')
+      gelukt = true
     } catch (err) {
       toast('error', (err as Error).message)
     }
     setBezig(false)
+    // Lukte het niet, dan blijft de verdeling staan, naast wat een collega intussen wijzigde.
     start(() => {
-      setNaar({})
+      if (gelukt) setNaar({})
       router.refresh()
     })
   }
@@ -227,7 +231,10 @@ export function Ploegen({ ploegen, spelers, accounts, verdeelt, ik }: Verdeling)
               <div className="pv-doelen">
                 {ploegen
                   .filter((p) => p.verdeelt && !keuze.every((s) => plek(s) === p.id))
-                  .map((p) => ({ p, redenen: [...new Set(keuze.map((s) => past(s, p).let).filter(Boolean))].join(', '), kan: keuze.some((s) => past(s, p).mag) }))
+                  .map((p) => {
+                    const mee = keuze.filter((s) => past(s, p).mag).length
+                    return { p, kan: mee > 0, redenen: mee && mee < keuze.length ? `${mee} van ${keuze.length}` : [...new Set(keuze.map((s) => past(s, p).let).filter(Boolean))].join(', ') }
+                  })
                   // Wat zonder opmerking past eerst, wat niet kan laatst.
                   .sort((a, b) => Number(b.kan) - Number(a.kan) || Number(Boolean(a.redenen)) - Number(Boolean(b.redenen)))
                   .map(({ p, redenen, kan }) => {

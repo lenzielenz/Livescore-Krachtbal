@@ -45,6 +45,8 @@
 .pv-juist span { padding: 9px 15px; border-radius: 12px; background: #1d1503; color: #f6c544; font-weight: 800; }
 /* Blijft onderaan in beeld, binnen de werkruimte (niet over de zijbalk). */
 .pv-balk { position: sticky; bottom: 12px; z-index: 30; display: grid; gap: 10px; margin-top: 16px; padding: 12px; border: 1px solid var(--accent); border-radius: 20px; background: var(--bg-2, #10141b); box-shadow: 0 14px 40px #000a; }
+body:has(.pv-balk) .toaster { bottom: calc(92px + env(safe-area-inset-bottom)); }
+body:has(.pv-doelen) .toaster { bottom: calc(154px + env(safe-area-inset-bottom)); }
 .pv-balk-kop { display: flex; align-items: center; gap: 9px; }
 .pv-balk-kop b { flex: 1; padding-left: 5px; font-size: 1.04rem; }
 .pv-balk-kop > button:not(.db-knop) { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--panel-2); color: var(--txt); cursor: pointer; }
