@@ -152,7 +152,7 @@ export function takenBronnen(user: unknown, blokken: PlatformBlok[]): string[] {
 /** Wat het vaakst nodig is, per blok, voor op de startpagina. */
 const SNEL: Partial<Record<BlokSleutel, string[]>> = {
   scheidsrechter: ['sr-wedstrijden', 'sr-beschikbaar', 'sr-vrij', 'sr-vergoeding'],
-  club: ['club-wedstrijden', 'club-wie-komt', 'club-leden', 'club-geld', 'club-training', 'club-trainingskalender', 'club-aanwezigheid'],
+  club: ['club-wedstrijden', 'club-ploegen', 'club-wie-komt', 'club-leden', 'club-geld', 'club-training', 'club-trainingskalender', 'club-aanwezigheid'],
   federatie: ['aanvragen', 'planner', 'scheidsrechters', 'leden'],
 }
 

@@ -217,7 +217,7 @@ export async function buildRoster(
       ? vastspelenVoorClub(payload, Number(clubId)).catch(() => new Map<number, VastStatus>())
       : Promise.resolve(new Map<number, VastStatus>()),
   ])
-  const usage = await teamLineupUsage(payload, team.id)
+  const [usage, zonderFederatie] = await Promise.all([teamLineupUsage(payload, team.id), isSupportersMode(payload)])
   const suggested = new Set(suggestedIds)
   const drempel = (settings as { knipjesDrempel?: number } | null)?.knipjesDrempel ?? 3
 
@@ -255,6 +255,7 @@ export async function buildRoster(
         knipjesGeblokkeerd: isKnipjesBlocked(knipjesPerPlayer.get(p.id as number) ?? 0, drempel),
         medischeKeuringOp: (p as { medischeKeuringOp?: string | null }).medischeKeuringOp ?? null,
         keuringBeleid: (settings as { keuringVerlopen?: 'waarschuwen' | 'blokkeren' } | null)?.keuringVerlopen ?? 'waarschuwen',
+        zonderFederatie,
       },
       team.category,
       seasonStartYear,

@@ -213,18 +213,22 @@ puur en getest: **`lib/wedstrijddag-acties.ts`** (`clubActies` + `primaireActie`
 
 Concreet:
 
-- `/club` toont dan enkel *Aantekenen* (primair) + *Bekijk*, geen *Opstelling* en geen
-  «⏳ Wacht op scheidsrechter». Die laatste was een **doodlopende straat**: het
+- `/club` toont dan *Aantekenen* (primair) + *Opstelling* (vóór de wedstrijd, mag maar
+  hoeft niet) + *Bekijk*, en geen «⏳ Wacht op scheidsrechter». Die laatste was een **doodlopende straat**: het
   wedstrijdblad blijft in supporters-modus op `concept` staan, dus
   `sheetOpenForScoring()` werd nooit waar en een geplande thuiswedstrijd viel er niet
   te starten.
-- `/opstelling/[matchId]`, `/scheidsrechter/[matchId]` en `/aftekenen/[matchId]` tonen
-  een korte «niet nodig in supporters-modus»-pagina met één knop naar het aantekenen
+- `/opstelling/[matchId]` blijft er voor wie de ploeg leidt: zijn eerste vier staan dan op
+  het veld als de wedstrijd start. Vergunning, attest en geboortedatum tellen niet (de
+  federatie doet niet mee, `playerSelectability({ zonderFederatie })`), en tijdens de
+  wedstrijd kan er enkel nog iemand bij. Kijken maakt geen wedstrijdblad aan, bewaren wel;
+  zo'n blad geeft geen boete voor een laat blad (`boetes.ts`).
+- `/scheidsrechter/[matchId]`, `/aftekenen/[matchId]` en (voor alle anderen)
+  `/opstelling/[matchId]` tonen een korte «niet nodig in supporters-modus»-pagina met één knop naar het aantekenen
   (`components/FlowNietNodig.tsx`). Ze stoppen **vóór** `getOrCreateMatchSheet()`, want
   anders maakte het louter openen van zo'n pagina een wedstrijdblad aan voor een
   wedstrijd die er geen hoort te hebben.
-- `MatchDayNav` (de vier genummerde stappen) heeft daardoor geen eigen uitzondering
-  nodig: die drie pagina's zijn de enige rendersites ervan.
+- `MatchDayNav` (de vier genummerde stappen) staat er dan nergens.
 - Analyse-opnames (`match.analyseOnly`) houden hun opstellingscontrole altijd — zonder
   opstelling kan een worp niet aan een speler gekoppeld worden.
 - Wat **niet** wegvalt: de scheidsrechter-*aanduiding*. `/api/scheidsrechter/wedstrijd/[matchId]`

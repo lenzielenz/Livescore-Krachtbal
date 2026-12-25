@@ -4,7 +4,9 @@ import { magOpstellingVoor } from '@/lib/club-functies'
 import { SELECTIE_MAX } from '@/lib/match-readiness'
 import { clubsMayEditLineup, type MatchSheetStatus } from '@/lib/matchsheet-workflow'
 import { buildRoster, getOrCreateMatchSheet, type Side } from '@/lib/matchsheet-data'
+import { komtVoor, meldSelectie, wedstrijdStand } from '@/lib/opstelling'
 import { getPayloadClient } from '@/lib/payload-client'
+import { isSupportersMode } from '@/lib/score-mode'
 
 const sideOf = (v: string | null): Side => (v === 'away' ? 'away' : 'home')
 
@@ -40,11 +42,16 @@ async function geenToegang(payload: Payload, user: User, matchId: string, side: 
  * Mag de club (coach, clubstaf) de opstelling nog wijzigen? Tot de scheidsrechter de wedstrijd
  * vrijgeeft: daarna controleerde hij precies deze lijsten, dus wijzigt enkel hij (of de federatie)
  * nog — bv. een speler die laat toekomt. Geeft de reden terug als het niet meer mag.
+ *
+ * In supportersmodus is er geen scheidsrechter die dat kan: daar vult de coach zelf nog aan terwijl er gespeeld wordt
+ * (zie `enkelErbij`), tot de wedstrijd afgelopen is.
  */
-function clubSlot(sheet: Record<string, unknown>, matchStatus: unknown): string | null {
-  if (matchStatus === 'live' || matchStatus === 'finished') return 'De wedstrijd is al begonnen; enkel de scheidsrechter kan nog een speler toevoegen.'
+function clubSlot(sheet: Record<string, unknown>, matchStatus: unknown, supporters: boolean, aantal: number): string | null {
+  if (matchStatus === 'finished') return 'De wedstrijd is gespeeld.'
+  if (supporters) return matchStatus === 'live' && !aantal ? 'De wedstrijd is al bezig.' : null
+  if (matchStatus === 'live') return 'De wedstrijd is bezig: enkel de scheidsrechter voegt nog iemand toe.'
   if ((sheet.wedstrijdstart as { akkoord?: boolean } | undefined)?.akkoord) {
-    return 'De scheidsrechter gaf de wedstrijd al vrij; vraag hem om de opstelling aan te passen.'
+    return 'Vrijgegeven: enkel de scheidsrechter wijzigt nog iets.'
   }
   if (!clubsMayEditLineup(sheet.status as MatchSheetStatus)) {
     return 'De opstelling is vergrendeld; enkel scheidsrechter/federatie kan nu nog wijzigen.'
@@ -63,7 +70,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ matchId:
     if (fout) return fout
     const roster = await buildRoster(payload, matchId, side)
     if (!roster) return Response.json({ error: 'Wedstrijd of ploeg niet gevonden.' }, { status: 404 })
-    const sheet = await getOrCreateMatchSheet(payload, matchId)
+    // Enkel kijken maakt in supportersmodus geen blad aan: daar hoort er maar een te zijn als de coach er iets op zet.
+    const supporters = await isSupportersMode(payload)
+    const sheet = supporters
+      ? ((await payload.find({ collection: 'matchsheets', where: { match: { equals: Number(matchId) } }, depth: 0, limit: 1, overrideAccess: true })).docs[0] ?? ({ status: 'concept' } as Awaited<ReturnType<typeof getOrCreateMatchSheet>>))
+      : await getOrCreateMatchSheet(payload, matchId)
     const lineupKey = side === 'home' ? 'homeLineup' : 'awayLineup'
     const confirmKey = side === 'home' ? 'homeLineupConfirmed' : 'awayLineupConfirmed'
     const current = ((sheet[lineupKey] as { player?: number | { id: number }; rugnummer?: number }[]) ?? []).map(
@@ -75,9 +86,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ matchId:
     const match = await payload.findByID({ collection: 'matches', id: matchId, depth: 0 }).catch(() => null)
     const kap = match ? (side === 'home' ? match.homeCaptain : match.awayCaptain) : null
     const referee = await isScheidsrechterVan(payload, user, matchId)
-    const slot = clubSlot(sheet as unknown as Record<string, unknown>, match?.status)
+    const slot = clubSlot(sheet as unknown as Record<string, unknown>, match?.status, supporters, current.length)
+    const [komt, stand] = await Promise.all([komtVoor(payload, Number(matchId)), wedstrijdStand(payload, user, Number(matchId))])
     return Response.json({
       ...roster,
+      players: roster.players.map((p) => ({ ...p, komt: komt.get(p.id) ?? null })),
+      stand,
       status: sheet.status,
       current,
       confirmed: Boolean(sheet[confirmKey]),
@@ -139,7 +153,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
     // ook later (override) — bv. een speler die laat toekomt.
     const referee = await isScheidsrechterVan(payload, user, matchId)
     const wedstrijd = await payload.findByID({ collection: 'matches', id: matchId, depth: 0 }).catch(() => null)
-    const slot = clubSlot(sheet as unknown as Record<string, unknown>, wedstrijd?.status)
+    const lineupKey = side === 'home' ? 'homeLineup' : 'awayLineup'
+    const confirmKey = side === 'home' ? 'homeLineupConfirmed' : 'awayLineupConfirmed'
+    const vorigeRijen = (sheet[lineupKey] as { player?: number | { id: number }; deelgenomen?: boolean; ibGecontroleerd?: boolean }[]) ?? []
+    const spelerVan = (r: { player?: number | { id: number } }) => (typeof r.player === 'object' ? r.player?.id : r.player)
+    const slot = clubSlot(sheet as unknown as Record<string, unknown>, wedstrijd?.status, await isSupportersMode(payload), vorigeRijen.length)
     if (slot && !referee) return Response.json({ error: slot }, { status: 409 })
     if (wedstrijd?.status === 'finished' && !isFederationLevel(user)) {
       return Response.json({ error: 'De wedstrijd is afgelopen; de opstelling ligt vast.' }, { status: 409 })
@@ -152,6 +170,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
       deelgenomen: false,
       ibGecontroleerd: false,
     }))
+    // De eerste vier staan op het veld: terwijl er gespeeld wordt, komt er enkel iemand achteraan bij.
+    if (wedstrijd?.status === 'live' && !referee && vorigeRijen.some((r, i) => rows[i]?.player !== spelerVan(r))) {
+      return Response.json({ error: 'De wedstrijd is bezig: je kan enkel nog iemand toevoegen.' }, { status: 409 })
+    }
     // Reglement §4: 4 veldspelers + max. 4 wisselspelers.
     if (rows.length > SELECTIE_MAX) {
       return Response.json({ error: `Maximaal ${SELECTIE_MAX} spelers op het blad (4 veldspelers en 4 wissels).` }, { status: 400 })
@@ -184,8 +206,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
       }
     }
 
-    const lineupKey = side === 'home' ? 'homeLineup' : 'awayLineup'
-    const confirmKey = side === 'home' ? 'homeLineupConfirmed' : 'awayLineupConfirmed'
     // De opstelling bewaren én — indien meegegeven — de bevestiging (lock) zetten of weghalen.
     // Het bevestigen is een bewuste extra stap bovenop het bewaren, zodat zichtbaar is dat de
     // club de opstelling als definitief beschouwt (zonder dat ze daarna nog vastligt: ontgrendelen kan).
@@ -194,12 +214,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
       return Response.json({ error: 'De kapitein moet in de opstelling staan.' }, { status: 400 })
     }
     // Wie al speelde, behoudt zijn deelname-markering (een scheidsrechter die laat iemand toevoegt).
-    const vorige = new Map(
-      ((sheet[lineupKey] as { player?: number | { id: number }; deelgenomen?: boolean; ibGecontroleerd?: boolean }[]) ?? []).map((r) => [
-        typeof r.player === 'object' ? r.player?.id : r.player,
-        r,
-      ]),
-    )
+    const vorige = new Map(vorigeRijen.map((r) => [spelerVan(r), r]))
     for (const r of rows) {
       const v = vorige.get(r.player)
       if (v) {
@@ -248,7 +263,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
       }
     }
 
-    return Response.json({ ok: true, saved: rows.length, status, roles, favoritesSaved, confirmed: typeof body.confirmed === 'boolean' ? body.confirmed : undefined })
+    // Klaar: de spelers (of hun ouders) horen dat ze spelen. Een bericht dat niet vertrekt, houdt het bewaren niet tegen.
+    const bericht = body.confirmed === true ? await meldSelectie(payload, Number(matchId), side, rows.map((r) => r.player)).catch(() => 0) : 0
+
+    return Response.json({ ok: true, saved: rows.length, status, roles, bericht, stand: await wedstrijdStand(payload, user, Number(matchId)), favoritesSaved, confirmed: typeof body.confirmed === 'boolean' ? body.confirmed : undefined })
   } catch (err) {
     return Response.json({ error: (err as Error).message }, { status: 400 })
   }
