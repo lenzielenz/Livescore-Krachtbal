@@ -2,7 +2,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
-import { buildConfig } from 'payload'
+import { buildConfig, type CollectionConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
@@ -134,6 +134,14 @@ const db = isPostgres
     })
   : sqliteAdapter({ client: { url: databaseUrl } })
 
+/**
+ * Payload houdt per document bij wie het in /admin openheeft, in één tabel met een kolom per collection. Postgres
+ * kan daar maar honderd kolommen tegelijk van lezen: met meer collections ging in /admin geen enkel document nog open.
+ * Dus enkel een slot op wat in /admin echt met de hand bewerkt wordt; al de rest loopt via de eigen schermen.
+ */
+const MET_SLOT = new Set(['clubs', 'teams', 'players', 'users', 'matches', 'matchsheets', 'tournaments', 'news', 'kampioenen', 'bekerwinnaars'])
+const slotEnkelWaarNodig = (lijst: CollectionConfig[]): CollectionConfig[] => lijst.map((c) => (MET_SLOT.has(c.slug) ? c : { ...c, lockDocuments: false }))
+
 export default buildConfig({
   admin: {
     user: Users.slug,
@@ -147,7 +155,7 @@ export default buildConfig({
       beforeNavLinks: ['/components/admin/BackToSite#BackToSite'],
     },
   },
-  collections: [
+  collections: slotEnkelWaarNodig([
     Clubs,
     Teams,
     Players,
@@ -249,7 +257,7 @@ export default buildConfig({
     ActiviteitInschrijvingen,
     Artikelen,
     Bestellingen,
-  ],
+  ]),
   globals: [Season, Settings, Secretariaat],
   /**
    * GraphQL staat uit.
