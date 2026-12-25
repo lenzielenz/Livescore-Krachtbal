@@ -433,3 +433,12 @@
   text-overflow: clip;
   overflow-wrap: anywhere;
 }
+
+/* Seizoen naast de reeks, en ▲▼ zodra de federatie stijgers en dalers vastlegde. */
+.rang-picker.rang-seizoen { flex: 0 0 auto; }
+.rang-gevolg { margin-left: 6px; font-size: 0.72em; font-weight: 800; }
+.rang-gevolg.stijgt { color: #34c759; }
+.rang-gevolg.daalt { color: #ff5b50; }
+.rang-test { display: grid; gap: 3px; margin: 12px 0; padding: 12px 14px; border-radius: 14px; background: #f6a5341f; color: var(--txt); font-weight: 700; text-decoration: none; }
+.rang-test b { color: #ffc163; font-size: 0.86rem; }
+.rang-test small { color: var(--dim-strong); }

@@ -104,6 +104,27 @@ describe('computeStandings (winst 4 · gelijk 3 · verlies 2 · forfait 0)', () 
     expect(t2).toMatchObject({ forfaits: 1, points: 0, lost: 0 })
   })
 
+  it('gelijke punten: eerst de meeste zeges, dan pas het doelverschil (RVIO art. 29)', () => {
+    const w = (homeId: number, awayId: number, homeGoals: number, awayGoals: number) => ({ homeId, awayId, homeGoals, awayGoals, forfait: 'none' as const })
+    // Ploeg 1: 1 zege, 1 verlies = 6 punten. Ploeg 2: 2 gelijke = 6 punten, met een beter doelverschil.
+    const t = computeStandings([w(1, 3, 10, 9), w(1, 4, 0, 30), w(2, 3, 5, 5), w(2, 4, 8, 8)])
+    expect(t.filter((r) => r.points === 6).map((r) => r.teamId)).toEqual([1, 2])
+  })
+
+  it('nacompetitie: gelijke punten met de onderlinge duels (RCVK item 35)', () => {
+    const w = (homeId: number, awayId: number, homeGoals: number, awayGoals: number) => ({ homeId, awayId, homeGoals, awayGoals, forfait: 'none' as const })
+    // 1 en 2 staan gelijk op zes; 2 won het onderlinge duel, 1 heeft het beste doelverschil.
+    const m = [w(2, 1, 6, 5), w(1, 3, 40, 0), w(4, 2, 9, 1), w(4, 3, 2, 1)]
+    expect(computeStandings(m).map((r) => r.teamId)).toEqual([4, 1, 2, 3])
+    expect(computeStandings(m, [], { gelijk: 'nacompetitie' }).map((r) => r.teamId)).toEqual([4, 2, 1, 3])
+  })
+
+  it('trekt strafpunten af', () => {
+    const t = computeStandings([{ homeId: 1, awayId: 2, homeGoals: 9, awayGoals: 1, forfait: 'none' }], [], { strafpunten: new Map([[1, 6]]) })
+    expect(t.map((r) => [r.teamId, r.points])).toEqual([[2, 2], [1, -2]])
+    expect(t[1]!.strafpunten).toBe(6)
+  })
+
   it('sorteert op punten, dan doelsaldo, dan doelpunten voor', () => {
     // 1 en 3 winnen (4 ptn): 1 heeft beter saldo (+8 vs +2). 2 en 4 verliezen (2 ptn):
     // 4 heeft beter saldo (−2 vs −8). Dus: 1, 3, 4, 2.

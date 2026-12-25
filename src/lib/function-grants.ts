@@ -1,5 +1,7 @@
 import type { Payload, Where } from 'payload'
 
+import { TEST_FUNCTIE } from './testspelers'
+
 // Fijnmazige toekenning per functie (veldscherm, kantinescherm, vergoedingen, ...): federatie/admin
 // kan zo één specifieke gebruiker toegang geven tot één specifieke functie, zonder hem de volledige
 // rol (club-medewerker, scheidsrechter, federatie) te geven. Zie collections/FunctionGrants.ts voor
@@ -40,6 +42,7 @@ export const FUNCTIES: FunctieDef[] = [
   { value: 'beheer/scheidsrechters', label: '🧑‍⚖️ Scheidsrechters verdelen', groep: 'federatie', clubGebonden: false },
   { value: 'knipjes', label: '✂️ Knipjes', groep: 'federatie', clubGebonden: false },
   { value: 'bekerfinale', label: '🏆 Bekerfinale', groep: 'federatie', clubGebonden: false },
+  { value: TEST_FUNCTIE, label: '🧪 Aantekenen met testspelers', groep: 'federatie', clubGebonden: false },
 ]
 
 export const FUNCTIE_OPTIONS = FUNCTIES.map((f) => ({ label: `${f.label} (${f.groep})`, value: f.value }))

@@ -2,6 +2,7 @@ import { hasRole, isFederationLevel, userClubId, userOfficialId, userPlayerId } 
 import { CLUB_NAV, clubNavVoor, clubRechtenVan, clubRolLabel } from './club-nav'
 import { FED_NAV, navVoor, type FedNavGroup, type FedNavItem } from './federatie-nav'
 import { verborgenInDemo } from './omgeving'
+import { TEST_FUNCTIE } from './testspelers'
 
 // Eén platform voor iedereen die inlogt: "Mijn Krachtbal". Het menu is opgebouwd uit BLOKKEN. Elk blok
 // hoort bij een recht en komt er gewoon onder bij; wat je al had, blijft op zijn plaats staan. Wie van
@@ -31,6 +32,7 @@ const SCHEIDSRECHTER: FedNavItem[] = [
   { key: 'sr-wedstrijden', label: 'Mijn wedstrijden', hint: 'De wedstrijden die jij fluit, met het wedstrijdblad', href: '/scheidsrechter/portaal', icon: 'fluiten', zoek: ['fluiten', 'aanduiding', 'blad'] },
   { key: 'sr-beschikbaar', label: 'Beschikbaarheid', hint: 'Aantikken wanneer je kan fluiten', href: '/scheidsrechter/portaal?tab=beschikbaar', icon: 'aanwezigheid', zoek: ['wanneer', 'weekend', 'vrij'] },
   { key: 'sr-vrij', label: 'Vrije wedstrijden', hint: 'Wedstrijden zonder scheidsrechter: neem er zelf een op', href: '/scheidsrechter/portaal?tab=vrij', icon: 'wedstrijden', zoek: ['opnemen'] },
+  { key: 'sr-dossier', label: 'Mijn dossier', hint: 'Je opleiding, brevet en evaluaties; wie jij begeleidt', href: '/scheidsrechter/portaal?tab=dossier', icon: 'opleiding', zoek: ['brevet', 'examen', 'stage', 'evaluatie', 'begeleider'] },
   { key: 'sr-qr', label: 'Mijn QR-code', hint: 'Om een wedstrijd vrij te geven, ook voor je vervanger', href: '/scheidsrechter/portaal?tab=qr', icon: 'qr', zoek: ['code', 'vrijgeven', 'ziek'] },
   { key: 'sr-vergoeding', label: 'Vergoedingen', hint: 'Je kwitantie: wedstrijden en kilometers', href: '/vergoedingen', icon: 'geld', zoek: ['onkosten', 'kilometers', 'kwitantie'] },
 ]
@@ -73,12 +75,14 @@ function fluitZelf(user: unknown): boolean {
   return (Array.isArray(rollen) && rollen.includes('scheidsrechter')) || (isFederationLevel(user) && userOfficialId(user) != null)
 }
 
+const TESTEN: FedNavItem = { key: 'testspelers', label: 'Aantekenen testen', hint: 'Een testwedstrijd, of een echte met vijf testspelers per ploeg', href: '/scorekeeper', icon: 'aantekenaars', zoek: ['test', 'testspelers', 'wissel', 'doelpunt', 'oefenen'] }
+
 /** De menu-items van losse toegekende functies ("beheer/scheidsrechters" → Scheidsrechters). */
 function taakItems(functies: string[], al: Set<string>): FedNavItem[] {
   const alle = [...FED_NAV, ...CLUB_NAV].flatMap((g) => g.items)
   const uit: FedNavItem[] = []
   for (const f of new Set(functies)) {
-    const i = alle.find((x) => x.href === `/${f}`)
+    const i = f === TEST_FUNCTIE ? TESTEN : alle.find((x) => x.href === `/${f}`)
     if (i && !al.has(i.href) && !verborgenInDemo(i.href)) uit.push({ key: `taak-${i.key}`, label: i.label, hint: i.hint, href: i.href, icon: i.icon, zoek: i.zoek, ook: i.ook })
   }
   return uit
@@ -152,7 +156,7 @@ export function takenBronnen(user: unknown, blokken: PlatformBlok[]): string[] {
 /** Wat het vaakst nodig is, per blok, voor op de startpagina. */
 const SNEL: Partial<Record<BlokSleutel, string[]>> = {
   scheidsrechter: ['sr-wedstrijden', 'sr-beschikbaar', 'sr-vrij', 'sr-vergoeding'],
-  club: ['club-wedstrijden', 'club-wie-komt', 'club-leden', 'club-geld', 'club-training', 'club-trainingskalender', 'club-aanwezigheid'],
+  club: ['club-wedstrijden', 'club-ploegen', 'club-wie-komt', 'club-leden', 'club-geld', 'club-training', 'club-trainingskalender', 'club-aanwezigheid'],
   federatie: ['aanvragen', 'planner', 'scheidsrechters', 'leden'],
 }
 

@@ -5,6 +5,7 @@ import { agendaDagelijks } from '@/lib/agenda-server'
 import { documentenBijwerken } from '@/lib/documenten-server'
 import { nieuwsbrievenDagelijks } from '@/lib/nieuwsbrief-server'
 import { basisUrl } from '@/lib/oauth'
+import { opstellingHerinneringen } from '@/lib/opstelling'
 import { getPayloadClient } from '@/lib/payload-client'
 import { pushConfigured, sendPushToAll } from '@/lib/push'
 import { settleFinishedMatches } from '@/lib/score-trust-store'
@@ -20,7 +21,8 @@ export const dynamic = 'force-dynamic'
 //   2. de termijnen van het reglement: boetevoorstellen en herinneringen (voorbehoud, ongeval,
 //      scheidsrechtersrapport, uitlening — lib/termijnen.ts);
 //   3. nieuwe verslagen op krachtbal.be erbij nemen (enkel als de federatie ooit iets overnam);
-//      wie morgen een activiteit heeft, krijgt een herinnering (agenda-server.ts);
+//      wie morgen een activiteit heeft, krijgt een herinnering (agenda-server.ts), en een coach zonder
+//      opstelling voor vandaag of morgen ook (opstelling.ts);
 //      een nieuwsbrief die bleef steken verder versturen;
 //   4. op MAANDAG de recap van de voorbije speelweek pushen — het wekelijkse ritueel.
 //
@@ -61,6 +63,7 @@ async function run(req: Request) {
 
   const documenten = dry ? 0 : await documentenBijwerken(payload).catch(() => 0)
   if (!dry) await agendaDagelijks(payload).catch(() => 0)
+  if (!dry) await opstellingHerinneringen(payload).catch(() => 0)
   if (!dry) await nieuwsbrievenDagelijks(payload, basisUrl(req)).catch(() => 0)
 
   // 4. De recap — enkel op maandag versturen, tenzij expliciet geforceerd.

@@ -25,7 +25,7 @@ export default async function EindrondePage({ params }: { params: Promise<{ id: 
   const naam = new Map(ploegen.map((p) => [Number(p.id), String(p.name ?? '')]))
   const wedstrijden = await payload.find({ collection: 'matches', where: { eindronde: { equals: er.id } }, sort: 'date', depth: 0, limit: 500, pagination: false })
   const gespeeld = wedstrijden.docs.filter((m) => m.status === 'finished')
-  const { standings } = await standingsUitWedstrijden(payload, gespeeld as unknown as Record<string, unknown>[], [...naam.keys()])
+  const { standings } = await standingsUitWedstrijden(payload, gespeeld as unknown as Record<string, unknown>[], [...naam.keys()], { gelijk: 'nacompetitie' })
 
   return (
     <>

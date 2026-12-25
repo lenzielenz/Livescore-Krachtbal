@@ -667,6 +667,10 @@ body.kb-scherm .site-foot { display: none; }
 }
 
 /* ── Wedstrijddag-stappenstrook onder elke wedstrijd (Aantekenen-hub) ── */
+.mh-test { display: flex; align-items: center; gap: 14px; min-height: 62px; margin: 4px 0 20px; padding: 10px 18px; border: 1px dashed #f6c544; border-radius: 16px; background: #f6c54414; color: var(--txt); font-size: 1.2rem; text-decoration: none; }
+.mh-test > span:nth-child(2) { flex: 1; }
+.mh-test b { display: block; font-size: 1.04rem; }
+.mh-test small { color: var(--dim-strong); font-size: 0.86rem; }
 .mh-item {
   display: flex;
   flex-direction: column;

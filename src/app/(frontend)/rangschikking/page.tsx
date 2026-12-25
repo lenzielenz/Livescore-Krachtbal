@@ -5,12 +5,15 @@ import { userClubId, userTeamId, userTeamIds } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
 import { getAuthUser } from '@/lib/auth-user'
 import { clinchStatus } from '@/lib/championship'
-import { buildScoreboards, clubColors, clubLogoFit, clubLogoUrl } from '@/lib/match-engine'
+import { clubColors, clubLogoFit, clubLogoUrl } from '@/lib/match-engine'
+import { formatDateTimeBE } from '@/lib/datetime'
 import { getPayloadClient } from '@/lib/payload-client'
 import { reeksenMetData } from '@/lib/analyse-season'
 import { isAdultReeks, type Reeks } from '@/lib/reeksen'
 import { buildSuperstars } from '@/lib/superstars'
-import { computeStandings, resolveForfait, type StandingsMatch } from '@/lib/standings'
+import { buildReeksStandings, seizoenenVanReeks } from '@/lib/reeks-standings'
+import { besluitVan } from '@/lib/seizoen-server'
+import { computeStandings } from '@/lib/standings'
 import { RangTable, type RangRow } from './RangTable'
 import { ReeksPicker } from './ReeksPicker'
 import './rangschikking.css'
@@ -24,8 +27,8 @@ const rel = (v: unknown): number | null =>
 
 const clubIdOf = (team: unknown): number | null => rel((team as { club?: unknown })?.club)
 
-export default async function RangschikkingPage({ searchParams }: { searchParams: Promise<{ reeks?: string }> }) {
-  const { reeks: reeksParam } = await searchParams
+export default async function RangschikkingPage({ searchParams }: { searchParams: Promise<{ reeks?: string; seizoen?: string }> }) {
+  const { reeks: reeksParam, seizoen: seizoenParam } = await searchParams
   const payload = await getPayloadClient()
 
   // Enkel reeksen waarin effectief een ploeg speelt. De federatie-indeling telt 27 reeksen; wie
@@ -71,71 +74,24 @@ export default async function RangschikkingPage({ searchParams }: { searchParams
     reeks = bekend(r) ? r : reeksen[0].value
   }
 
-  // Ploegen van de reeks: namen/logo's + zorgt dat ploegen zonder wedstrijden ook in de tabel staan.
-  const teamsRes = await payload
-    .find({ collection: 'teams', where: { and: [{ reeks: { equals: reeks } }, competitionWhere()] }, depth: 2, limit: 200 })
-    .catch(() => ({ docs: [] as { id: number; name: string }[] }))
+  // De stand van één seizoen: standaard het lopende, in de zomer nog de eindstand van het vorige.
+  const [stand, seizoenen] = await Promise.all([buildReeksStandings(payload, reeks, /^\d{4}-\d{4}$/.test(seizoenParam ?? '') ? seizoenParam : null), seizoenenVanReeks(payload, reeks)])
+  const { seizoen, standings: table, remaining } = stand
+  const { fixtures, results: standingsMatches } = stand.clinchCtx
+  if (!seizoenen.includes(seizoen)) seizoenen.unshift(seizoen)
+  const vorigSeizoen = seizoen !== seizoenen[0]
+  const [teamsRes, besluit] = await Promise.all([
+    table.length
+      ? payload.find({ collection: 'teams', where: { id: { in: table.map((r) => r.teamId) } }, depth: 2, limit: table.length, pagination: false }).catch(() => ({ docs: [] as { id: number; name: string }[] }))
+      : { docs: [] as { id: number; name: string }[] },
+    besluitVan(payload, seizoen),
+  ])
   const teamInfo = new Map<number, TeamInfo>()
   for (const t of teamsRes.docs) {
-    teamInfo.set(t.id, { name: t.name, logoUrl: clubLogoUrl(t), logoFit: clubLogoFit(t), colors: clubColors(t), clubId: clubIdOf(t) })
+    teamInfo.set(Number(t.id), { name: t.name, logoUrl: clubLogoUrl(t), logoFit: clubLogoFit(t), colors: clubColors(t), clubId: clubIdOf(t) })
   }
+  const teamIds = table.map((r) => r.teamId)
 
-  // Afgelopen wedstrijden van de reeks → stand (gebatcht) + forfait van het wedstrijdblad.
-  const matchRes = await payload
-    .find({ collection: 'matches', where: { and: [{ reeks: { equals: reeks } }, { status: { equals: 'finished' } }, { analyseOnly: { not_equals: true } }] }, depth: 0, limit: 1000 })
-    .catch(() => ({ docs: [] as Record<string, unknown>[] }))
-  const finished = matchRes.docs
-  const cards = await buildScoreboards(payload, finished as Parameters<typeof buildScoreboards>[1])
-
-  const matchIds = finished.map((m) => (m as { id: number }).id)
-  const sheetsRes = matchIds.length
-    ? await payload.find({ collection: 'matchsheets', where: { match: { in: matchIds } }, depth: 0, pagination: false }).catch(() => ({ docs: [] }))
-    : { docs: [] }
-  const ffByMatch = new Map<number, string>()
-  for (const s of sheetsRes.docs) {
-    const mid = rel((s as { match?: unknown }).match)
-    const u = (s as { forfait?: { uitslag?: string } }).forfait?.uitslag
-    if (mid != null && u) ffByMatch.set(mid, u)
-  }
-
-  const standingsMatches: StandingsMatch[] = []
-  for (const mtch of finished) {
-    const id = (mtch as { id: number }).id
-    const c = cards.get(id)
-    if (!c) continue
-    const homeId = rel((mtch as { homeTeam?: unknown }).homeTeam)
-    const awayId = rel((mtch as { awayTeam?: unknown }).awayTeam)
-    if (homeId == null || awayId == null) continue
-    if (!teamInfo.has(homeId)) teamInfo.set(homeId, { name: c.teams.home.name, logoUrl: c.teams.home.logoUrl, logoFit: c.teams.home.logoFit, colors: c.teams.home.colors, clubId: c.teams.home.clubId })
-    if (!teamInfo.has(awayId)) teamInfo.set(awayId, { name: c.teams.away.name, logoUrl: c.teams.away.logoUrl, logoFit: c.teams.away.logoFit, colors: c.teams.away.colors, clubId: c.teams.away.clubId })
-    const date = String((mtch as { date?: unknown }).date ?? '')
-    standingsMatches.push({ homeId, awayId, homeGoals: c.score.home, awayGoals: c.score.away, forfait: resolveForfait(ffByMatch.get(id), c.score.home, c.score.away), date })
-  }
-
-  const teamIds = [...teamInfo.keys()]
-  const table = computeStandings(standingsMatches, teamIds)
-
-  // Titelstrijd: hoeveel wedstrijden heeft elke ploeg nog te spelen? Daarmee weet je of de leider
-  // al wiskundig kampioen is, of hoeveel zeges ze nog nodig heeft (src/lib/championship.ts).
-  const openRes = await payload
-    .find({
-      collection: 'matches',
-      where: { and: [{ reeks: { equals: reeks } }, { status: { not_equals: 'finished' } }, { analyseOnly: { not_equals: true } }] },
-      depth: 0,
-      limit: 1000,
-    })
-    .catch(() => ({ docs: [] as Record<string, unknown>[] }))
-  const remaining = new Map<number, number>()
-  const fixtures: { homeId: number; awayId: number; date: string | null }[] = []
-  for (const m of openRes.docs) {
-    const homeId = rel((m as Record<string, unknown>).homeTeam)
-    const awayId = rel((m as Record<string, unknown>).awayTeam)
-    for (const id of [homeId, awayId]) {
-      if (id != null) remaining.set(id, (remaining.get(id) ?? 0) + 1)
-    }
-    const date = (m as Record<string, unknown>).date
-    if (homeId != null && awayId != null) fixtures.push({ homeId, awayId, date: typeof date === 'string' ? date : null })
-  }
   const leaderId = table[0]?.teamId ?? null
   const titelCtx = { fixtures, results: standingsMatches }
   // Enkel om de leider in goud te zetten zodra die wiskundig kampioen is.
@@ -145,6 +101,7 @@ export default async function RangschikkingPage({ searchParams }: { searchParams
   // krachtbal zakt enkel de allerlaatste van de reeks — de zone is dus altijd één ploeg groot.
   const RELEGATION = 1
   const adult = isAdultReeks(reeks as Reeks)
+  const kampioen = besluit?.kampioen[reeks] ?? (titel?.clinched ? leaderId : null)
   const dangerFrom = adult && table.length >= 6 ? table.length - RELEGATION : -1
 
   // Positie t.o.v. een week geleden: rangschikking uit de wedstrijden van vóór 7 dagen.
@@ -152,6 +109,12 @@ export default async function RangschikkingPage({ searchParams }: { searchParams
   const prevMatches = standingsMatches.filter((m) => m.date && new Date(m.date).getTime() < weekAgo)
   const prevTable = computeStandings(prevMatches, teamIds)
   const prevRank = new Map(prevTable.map((r, i) => [r.teamId, i]))
+
+  // Alles gespeeld en samen bovenaan: een testwedstrijd beslist (RVIO art. 29).
+  const samen = titel?.testwedstrijd.length && leaderId != null && !besluit ? [leaderId, ...titel.testwedstrijd] : []
+  const test = samen.length
+    ? (await payload.find({ collection: 'matches', where: { and: [{ testVoor: { equals: reeks } }, { seizoen: { equals: seizoen } }] }, sort: '-date', depth: 0, limit: 1 }).catch(() => ({ docs: [] }))).docs[0]
+    : null
 
   // Rijen voor de (client) tabel: serialiseerbaar, met positieverloop t.o.v. vorige week.
   const rows: RangRow[] = table.map((r, i) => {
@@ -178,15 +141,18 @@ export default async function RangschikkingPage({ searchParams }: { searchParams
       points: r.points,
       moveCls,
       delta,
-      danger: dangerFrom >= 0 && i >= dangerFrom,
-      champion: i === 0 && Boolean(titel?.clinched),
+      danger: besluit ? besluit.daalt.has(r.teamId) : dangerFrom >= 0 && i >= dangerFrom,
+      champion: r.teamId === kampioen,
+      gevolg: besluit?.stijgt.has(r.teamId) ? 'stijgt' : besluit?.daalt.has(r.teamId) ? 'daalt' : null,
+      straf: r.strafpunten ?? 0,
     }
   })
 
   // Topscorers van dezelfde reeks: je kijkt hier tóch al naar deze reeks, dus dat hoort hier —
   // geen extra pagina of klik voor. Telt zowel worp-events als snelscore-doelpunten mee.
-  const topscorers = (await buildSuperstars(payload, reeks).catch(() => [])).slice(0, 5)
+  const topscorers = (await buildSuperstars(payload, reeks, seizoen).catch(() => [])).slice(0, 5)
 
+  const metSeizoen = vorigSeizoen ? `&seizoen=${seizoen}` : ''
   // Snel bladeren door de reeksen-rangschikkingen (prev/next).
   const idx = reeksen.findIndex((o) => o.value === reeks)
   const prevReeks = idx > 0 ? reeksen[idx - 1].value : null
@@ -199,13 +165,13 @@ export default async function RangschikkingPage({ searchParams }: { searchParams
         <h1 className="page-title rang-title"><span className="brand">Rangschikking</span></h1>
         <div className="rang-nav">
           {prevReeks ? (
-            <Link href={`/rangschikking?reeks=${prevReeks}`} className="rang-arrow" aria-label="Vorige reeks">‹</Link>
+            <Link href={`/rangschikking?reeks=${prevReeks}${metSeizoen}`} className="rang-arrow" aria-label="Vorige reeks">‹</Link>
           ) : (
             <span className="rang-arrow disabled" aria-hidden>‹</span>
           )}
-          <ReeksPicker reeks={reeks} options={reeksen} />
+          <ReeksPicker reeks={reeks} options={reeksen} seizoen={seizoen} seizoenen={seizoenen} />
           {nextReeks ? (
-            <Link href={`/rangschikking?reeks=${nextReeks}`} className="rang-arrow" aria-label="Volgende reeks">›</Link>
+            <Link href={`/rangschikking?reeks=${nextReeks}${metSeizoen}`} className="rang-arrow" aria-label="Volgende reeks">›</Link>
           ) : (
             <span className="rang-arrow disabled" aria-hidden>›</span>
           )}
@@ -214,7 +180,15 @@ export default async function RangschikkingPage({ searchParams }: { searchParams
         {rows.length === 0 ? (
           <p className="empty">Nog geen ploegen of wedstrijden in deze reeks.</p>
         ) : (
-          <RangTable rows={rows} showMove={adult} />
+          <RangTable rows={rows} showMove={adult && !vorigSeizoen && !besluit} />
+        )}
+
+        {samen.length > 0 && (
+          <Link href={test ? `/match/${test.id}` : '/live'} className="rang-test">
+            <b>⚖️ Testwedstrijd om de titel</b>
+            {samen.map((t) => teamInfo.get(t)?.name).join(' – ')}
+            {test && <small>{formatDateTimeBE(String(test.date))}{test.plaats ? ` · ${test.plaats}` : ''}</small>}
+          </Link>
         )}
 
         {topscorers.length > 0 && (

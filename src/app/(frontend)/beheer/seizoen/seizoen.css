@@ -1,0 +1,14 @@
+.sz-stand { gap: 4px; }
+.sz-stand .vk-rij { min-height: 46px; padding: 5px 10px; }
+.sz-stand .vk-rij:disabled { opacity: 1; cursor: default; }
+.sz-stand .vk-rij.goud { background: linear-gradient(90deg, #f6c54438, var(--panel-2) 70%); }
+.sz-ptn { flex: 0 0 30px; font-size: 1.05rem; font-weight: 900; font-variant-numeric: tabular-nums; text-align: right; }
+.sz-test { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #f6a5341f; }
+.sz-test > svg { flex: 0 0 auto; color: #ffc163; }
+.sz-test > span { flex: 1; min-width: 0; font-size: 0.92rem; font-weight: 700; }
+.sz-test b { display: block; color: #ffc163; font-size: 0.8rem; }
+.sz-test small { display: block; color: var(--dim-strong); font-size: 0.82rem; }
+.sz-voet { position: sticky; bottom: 0; z-index: 4; margin: 0 -14px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 26%); }
+.sz-kol { flex-direction: column; }
+@media (min-width: 900px) { .sz-voet { justify-content: flex-end; } .sz-voet > .vk-knop { flex: 0 0 auto; } }
+.sz-voorlopig { opacity: 0.5; }

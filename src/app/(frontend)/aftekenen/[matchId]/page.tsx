@@ -8,19 +8,27 @@ import { BlessureMelden } from '@/components/BlessureMelden'
 import type { AuthedUser } from '@/lib/api-auth'
 import { getAuthUser } from '@/lib/auth-user'
 import { blessureKanten } from '@/lib/blessure'
-import { buildMatchSheet, clubLogoFit, clubLogoUrl } from '@/lib/match-engine'
+import { DEFAULT_AWAY_COLOR, DEFAULT_HOME_COLOR } from '@/lib/club-colors'
+import { buildMatchSheet, buildMatchState, clubColors, clubLogoFit, clubLogoUrl } from '@/lib/match-engine'
 import { getOrCreateMatchSheet } from '@/lib/matchsheet-data'
 import { getPayloadClient } from '@/lib/payload-client'
 import { isSupportersMode } from '@/lib/score-mode'
-import { AftekenenPanel, type SignatureData } from './AftekenenPanel'
+import { readSimpleScore } from '@/lib/simple-score'
+import { TEKENAARS, testData, testNaam, testSpeler } from '@/lib/testspelers'
+import { testRecht } from '@/lib/testspelers-server'
+import { AftekenenPanel, type SignatureData, type Vooraf } from './AftekenenPanel'
+import { SpeeldeWijzigen } from './VoorafBladen'
 import { KlachtIndienen, type KlachtInfo } from './KlachtIndienen'
+import { TestVerloop } from '../../scorekeeper/[id]/TestVerloop'
 import { hasRole, isFederationLevel, userClubId } from '@/lib/access'
 import { klachtWeigering } from '@/lib/klacht'
 import { TeamLogo } from '@/components/TeamLogo'
-import { validateOfficials } from '@/lib/officials-rules'
+import { deelnameRijen, deelnameVoorstel, wieSpeelde } from '@/lib/deelname'
+import { korteNamen } from '@/lib/korte-namen'
+import { OFFICIAL_FUNCTIE_KEYS, requiredOfficials } from '@/lib/officials-rules'
 import { buildMatchSheetPdfData } from '@/lib/submit'
 import { scorersVan } from '@/lib/submit/pdf'
-import { magWedstrijdbladZien } from '@/lib/wedstrijdblad-toegang'
+import { magOpmerkingenZien, magTekenenVoor, magWedstrijdbladZien, ONDERTEKENAARS } from '@/lib/wedstrijdblad-toegang'
 import '../../wedstrijdblad.css'
 import './aftekenen.css'
 
@@ -44,16 +52,47 @@ export default async function AftekenenPage({ params }: { params: Promise<{ matc
     )
   }
 
-  // Supportersmodus: er is geen wedstrijdblad om af te tekenen en niets in te dienen. Stop hier,
-  // vóór getOrCreateMatchSheet — anders maakt het openen van deze pagina alsnog een blad aan.
+  // Supportersmodus: er is geen wedstrijdblad om af te tekenen en niets in te dienen. Stop hier, vóór
+  // getOrCreateMatchSheet — anders maakt het openen van deze pagina alsnog een blad aan. Wie met testspelers mag
+  // aantekenen, oefent het aftekenen; dat blijft bij de test (lib/testspelers.ts).
   if (await isSupportersMode(payload)) {
+    if (!(await testRecht(payload, await getAuthUser()))) return <FlowNietNodig stap="Aftekenen" matchId={matchId} wedstrijd={String(match.title ?? '')} uitleg="De eindstand staat vast zodra de wedstrijd afgelopen is." />
+    const [state, data] = [await buildMatchState(payload, Number(matchId)), testData(readSimpleScore(match))]
+    const kapitein = (side: 'home' | 'away') => testNaam(testSpeler(data.stand, side, data.stand[side].kapitein))
+    const t = data.stand.tekens
     return (
-      <FlowNietNodig
-        stap="Aftekenen"
-        matchId={matchId}
-        wedstrijd={String(match.title ?? '')}
-        uitleg="Het platform staat op vrije livescore: er is geen wedstrijdblad om af te tekenen. De eindstand staat vast zodra de wedstrijd afgelopen is; andere supporters bevestigen of betwisten ze op de wedstrijdpagina."
-      />
+      <>
+        <SiteHeader active="clubs" />
+        <div className="site aft">
+          <Uitslag thuis={state.teams.home} uit={state.teams.away} stand={`${state.score.home} – ${state.score.away}`} kop="🧪 Test" />
+          {match.status === 'finished' ? (
+            <AftekenenPanel
+              matchId={matchId}
+              test
+              initialStatus="concept"
+              uitslag={{ thuis: state.teams.home.name, uit: state.teams.away.name, stand: `${state.score.home} – ${state.score.away}` }}
+              kleuren={{ thuis: state.teams.home.colors?.primary ?? DEFAULT_HOME_COLOR, uit: state.teams.away.colors?.primary ?? DEFAULT_AWAY_COLOR }}
+              defaultNames={{ kapiteinThuis: kapitein('home'), kapiteinUit: kapitein('away') }}
+              signatures={Object.fromEntries(TEKENAARS.filter((w) => t[w]).map((w) => [w, { naam: t[w]!.naam, handtekening: t[w]!.beeld, akkoord: true, tijdstip: t[w]!.op }]))}
+            />
+          ) : (
+            <Link href={`/scorekeeper/${matchId}`} className="aft-groot">
+              Eerst de wedstrijd afsluiten
+            </Link>
+          )}
+          <TestVerloop data={data} thuis={state.teams.home.name} uit={state.teams.away.name} />
+          {match.status === 'finished' && (
+            <div className="aft-hero-pdf">
+              <Link className="wb-btn" href={`/scorekeeper/${matchId}`}>
+                Terug naar de tafel
+              </Link>
+              <Link className="wb-btn" href="/demo" prefetch={false}>
+                Nieuwe testwedstrijd
+              </Link>
+            </div>
+          )}
+        </div>
+      </>
     )
   }
 
@@ -110,24 +149,33 @@ export default async function AftekenenPage({ params }: { params: Promise<{ matc
   // Dezelfde gegevens als de PDF: wat de kapitein hier ziet, is exact wat er op het blad staat.
   const blad = await buildMatchSheetPdfData(payload, matchId).catch(() => null)
   const magPdf = await magWedstrijdbladZien(payload, user, matchId)
+  if (blad && !(await magOpmerkingenZien(payload, user, matchId))) blad.opmerkingen = undefined
   const ff = String((sheet.forfait as { uitslag?: string } | undefined)?.uitslag ?? 'geen')
   const nietNodig = [...(ff === 'thuis' || ff === 'dubbel' ? ['kapiteinThuis' as const] : []), ...(ff === 'uit' || ff === 'dubbel' ? ['kapiteinUit' as const] : [])]
-  // Wat de scheidsrechter vóór het indienen nog moet doen (dezelfde controles als bij het indienen,
-  // lib/submit/index.ts): vooraf tonen, met een knop ernaartoe, i.p.v. een fout na het klikken.
-  const voorwaarden: { tekst: string; href: string }[] = []
-  if (ff === 'geen' && ![sheet.homeLineup, sheet.awayLineup].every((rows) => (Array.isArray(rows) ? rows : []).some((r) => (r as { deelgenomen?: boolean }).deelgenomen))) {
-    voorwaarden.push({ tekst: 'De scheidsrechter bevestigt wie er speelde.', href: `/scheidsrechter/${matchId}#deelname` })
-  }
-  if (match.reeks) {
-    const check = validateOfficials(regelReeks(match), (sheet.officials ?? {}) as Record<string, string>)
-    if (!check.ok) voorwaarden.push({ tekst: `Officials aanvullen: ${check.errors.join(' ')}`, href: `/scheidsrechter/${matchId}#officials` })
-  }
   const thuis = built?.teams.home.name ?? blad?.homeTeam ?? 'Thuis'
   const uit = built?.teams.away.name ?? blad?.awayTeam ?? 'Uit'
   const score = blad?.score ?? built?.totals
-  const uitslag = score ? `${thuis} ${score.home} – ${score.away} ${uit}` : `${thuis} – ${uit}`
+  const kleur = { home: clubColors(match.homeTeam)?.primary ?? DEFAULT_HOME_COLOR, away: clubColors(match.awayTeam)?.primary ?? DEFAULT_AWAY_COLOR }
+  const mag = await magTekenenVoor(payload, user, match, sheet)
+  // Wie speelde, weet het systeem uit het veld en de wissels (lib/deelname.ts). Enkel na een wedstrijd op papier is het een
+  // stap voor de scheidsrechter; anders kan hij het bij "Kijk het blad na" verbeteren als er een wissel vergeten werd. De
+  // namen gaan enkel mee naar wie dit blad mag zien.
+  const metSpelers = refereeRes?.docs[0]
+  const speelde = ff === 'geen' && afgelopen && magPdf && metSpelers && sheet.status !== 'ingediend' ? await wieSpeelde(payload, matchId, metSpelers) : null
+  const kanten = (['home', 'away'] as const).map((side) => {
+    const rijen = deelnameRijen(side === 'home' ? metSpelers?.homeLineup : metSpelers?.awayLineup)
+    const kort = korteNamen(rijen.map((r) => r.naam))
+    return { side, ploeg: side === 'home' ? thuis : uit, kleur: kleur[side], spelers: rijen.map(({ id, naam, rugnummer }, i) => ({ id, naam, rugnummer, kort: kort[i] })) }
+  })
+  const officials = (sheet.officials ?? {}) as Record<string, string>
+  const verplicht = match.reeks ? requiredOfficials(regelReeks(match)) : []
+  const vooraf: Vooraf = {
+    speelde: speelde && !speelde.bekend ? { kanten, gekozen: { home: deelnameVoorstel(speelde.home, kanten[0].spelers), away: deelnameVoorstel(speelde.away, kanten[1].spelers) } } : null,
+    officials: magPdf && verplicht.length ? { velden: OFFICIAL_FUNCTIE_KEYS.filter((k) => verplicht.includes(k) || officials[k]?.trim()), namen: officials } : null,
+  }
   const ploegBlok = (side: 'home' | 'away') => {
     const lineup = side === 'home' ? (blad?.homeLineup ?? []) : (blad?.awayLineup ?? [])
+    const iemand = lineup.some((r) => r.deelgenomen)
     const scorers = blad?.goals ? scorersVan(blad.goals, side) : []
     return (
       <div className="aft-ploegblok">
@@ -137,7 +185,7 @@ export default async function AftekenenPage({ params }: { params: Promise<{ matc
         ) : (
           <ul className="aft-lijst">
             {lineup.map((r) => (
-              <li key={`${r.rugnummer}-${r.name}`}>
+              <li key={`${r.rugnummer}-${r.name}`} className={iemand && !r.deelgenomen ? 'bank' : undefined}>
                 <span className="aft-rug">{r.rugnummer ?? '–'}</span>
                 <span className="aft-speler">
                   {r.name}
@@ -158,52 +206,55 @@ export default async function AftekenenPage({ params }: { params: Promise<{ matc
       <div className="site aft">
         <MatchDayNav matchId={matchId} current="aftekenen" />
 
-        <section className="aft-hero" aria-label="Uitslag">
-          <div className="aft-hero-kop">
-            <span>Wedstrijdblad · aftekenen</span>
-            {blad?.status && <span className="aft-status">{blad.status.label}</span>}
-          </div>
-          <div className="aft-hero-score">
-            <div className="aft-hero-ploeg">
-              <TeamLogo name={thuis} logoUrl={clubLogoUrl(match.homeTeam)} logoFit={clubLogoFit(match.homeTeam)} size={44} />
-              <strong>{thuis}</strong>
-            </div>
-            <div className="aft-hero-uitslag">
-              <span className="aft-hero-cijfers">{score ? `${score.home} – ${score.away}` : '–'}</span>
-              {blad?.forfait ? <small>Forfait: {blad.forfait}</small> : blad?.halfScores ? <small>Rust {blad.halfScores.home[0]}–{blad.halfScores.away[0]}</small> : null}
-            </div>
-            <div className="aft-hero-ploeg">
-              <TeamLogo name={uit} logoUrl={clubLogoUrl(match.awayTeam)} logoFit={clubLogoFit(match.awayTeam)} size={44} />
-              <strong>{uit}</strong>
-            </div>
-          </div>
-          {blad && (
-            <p className="aft-hero-meta">
-              {blad.datum}
-              {blad.terrein ? ` · ${blad.terrein}` : ''}
-              {blad.scheidsrechter ? ` · SR ${blad.scheidsrechter}` : ''}
-            </p>
-          )}
-          {magPdf && (
-            <div className="aft-hero-pdf">
-              <a className="wb-btn" href={`/api/matchsheet/${matchId}/pdf`} target="_blank" rel="noreferrer">📄 Wedstrijdblad bekijken (PDF)</a>
-              <a className="wb-btn" href={`/api/matchsheet/${matchId}/pdf?download=1`}>⬇ Downloaden om te printen</a>
-            </div>
-          )}
-        </section>
+        <Uitslag
+          thuis={{ name: thuis, logoUrl: clubLogoUrl(match.homeTeam), logoFit: clubLogoFit(match.homeTeam) }}
+          uit={{ name: uit, logoUrl: clubLogoUrl(match.awayTeam), logoFit: clubLogoFit(match.awayTeam) }}
+          stand={score ? `${score.home} – ${score.away}` : '–'}
+          kop={blad?.status?.label}
+          onder={blad?.forfait ? `Forfait: ${blad.forfait}` : blad?.halfScores ? `Rust ${blad.halfScores.home[0]} – ${blad.halfScores.away[0]}` : undefined}
+        />
 
-        {!afgelopen && <p className="aft-melding fout">De wedstrijd is nog niet afgelopen. Aftekenen kan na het eindsignaal.</p>}
+        {!afgelopen && (
+          <Link href={`/scorekeeper/${matchId}`} className="aft-groot">
+            Eerst de wedstrijd afsluiten
+          </Link>
+        )}
+
+        {/* Kwetsuren horen op het blad: geef ze door vóór het aftekenen. */}
+        {blessureKantenLijst.length > 0 && afgelopen && sheet.status !== 'ingediend' && (
+          <details className="aft-blessure">
+            <summary>🚑 Blessure doorgeven</summary>
+            <BlessureMelden matchId={matchId} kanten={blessureKantenLijst} />
+          </details>
+        )}
+
+        <AftekenenPanel
+          matchId={matchId}
+          initialStatus={(sheet.status as string) ?? 'concept'}
+          afgelopen={afgelopen}
+          uitslag={{ thuis, uit, stand: score ? `${score.home} – ${score.away}` : '–' }}
+          kleuren={{ thuis: kleur.home, uit: kleur.away }}
+          nietNodig={nietNodig}
+          mag={mag}
+          vooraf={vooraf}
+          defaultNames={defaultNames}
+          // Het beeld van een handtekening enkel voor wie ook het blad mag zien; een ander ziet dát er getekend is.
+          signatures={Object.fromEntries(
+            ONDERTEKENAARS.map((w) => {
+              const s = (sheet[w] ?? {}) as SignatureData
+              return [w, { naam: s.naam, akkoord: s.akkoord, tijdstip: s.tijdstip, handtekening: magPdf ? s.handtekening : null }]
+            }),
+          )}
+        />
 
         {blad && (
-          <details className="aft-samenvatting" open>
-            <summary>
-              <span>Wat je tekent</span>
-              <small>opstellingen, doelpunten, kruisjes en time-outs</small>
-            </summary>
+          <details className="aft-samenvatting">
+            <summary>Kijk het blad na</summary>
             <div className="aft-ploegen">
               {ploegBlok('home')}
               {ploegBlok('away')}
             </div>
+            {speelde?.bekend && mag.includes('scheidsrechter') && <SpeeldeWijzigen matchId={matchId} kanten={kanten} begin={{ home: speelde.home, away: speelde.away }} />}
             {!blad.forfait && (
               <dl className="aft-tellers">
                 <div><dt>Kruisjes</dt><dd>{blad.crosses ? `${blad.crosses.home} – ${blad.crosses.away}` : '–'}</dd></div>
@@ -214,36 +265,38 @@ export default async function AftekenenPage({ params }: { params: Promise<{ matc
             {blad.opmerkingen && <p className="aft-opm"><strong>Opmerkingen en kwetsuren:</strong> {blad.opmerkingen}</p>}
           </details>
         )}
-
-        {/* Kwetsuren horen op het blad: geef ze door vóór het aftekenen. */}
-        {blessureKantenLijst.length > 0 && afgelopen && sheet.status !== 'ingediend' && (
-          <details className="aft-blessure">
-            <summary>🚑 Blessure doorgeven (vóór het aftekenen)</summary>
-            <BlessureMelden matchId={matchId} kanten={blessureKantenLijst} />
-          </details>
+        {magPdf && (
+          <div className="aft-hero-pdf">
+            <a className="wb-btn" href={`/api/matchsheet/${matchId}/pdf`} target="_blank" rel="noreferrer">📄 PDF</a>
+            <a className="wb-btn" href={`/api/matchsheet/${matchId}/pdf?download=1`}>⬇ Download</a>
+          </div>
         )}
-
-        <AftekenenPanel
-          matchId={matchId}
-          initialStatus={(sheet.status as string) ?? 'concept'}
-          afgelopen={afgelopen}
-          homeTeam={thuis}
-          awayTeam={uit}
-          uitslag={uitslag}
-          nietNodig={nietNodig}
-          voorwaarden={voorwaarden}
-          defaultNames={defaultNames}
-          signatures={{
-            kapiteinThuis: sheet.kapiteinThuis as SignatureData | undefined,
-            kapiteinUit: sheet.kapiteinUit as SignatureData | undefined,
-            scheidsrechter: sheet.scheidsrechter as SignatureData | undefined,
-          }}
-        />
 
         {sheet.status === 'ingediend' || klachtLijst.length > 0 ? (
           <KlachtIndienen matchId={matchId} klachten={klachtLijst} magIndienen={klachtMag} weigering={klachtReden} />
         ) : null}
       </div>
     </>
+  )
+}
+
+type PloegKop = { name: string; logoUrl: string | null; logoFit: Parameters<typeof TeamLogo>[0]['logoFit'] }
+function Uitslag({ thuis, uit, stand, kop, onder }: { thuis: PloegKop; uit: PloegKop; stand: string; kop?: string; onder?: string }) {
+  const ploeg = (p: PloegKop) => (
+    <div className="aft-hero-ploeg">
+      <TeamLogo name={p.name} logoUrl={p.logoUrl} logoFit={p.logoFit} size={48} />
+      <strong>{p.name}</strong>
+    </div>
+  )
+  return (
+    <section className="aft-hero" aria-label="Uitslag">
+      {ploeg(thuis)}
+      <div className="aft-hero-uitslag">
+        {kop && <span className="aft-status">{kop}</span>}
+        <b className="aft-hero-cijfers">{stand}</b>
+        {onder && <small>{onder}</small>}
+      </div>
+      {ploeg(uit)}
+    </section>
   )
 }

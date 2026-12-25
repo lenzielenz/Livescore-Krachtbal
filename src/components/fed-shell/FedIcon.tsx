@@ -1,6 +1,7 @@
 import {
   Activity,
   ArrowLeftRight,
+  ArrowRightLeft,
   Award,
   BookOpen,
   Building2,
@@ -19,6 +20,9 @@ import {
   FileText,
   FolderOpen,
   FileUp,
+  Flag,
+  Gavel,
+  GraduationCap,
   Handshake,
   HeartPulse,
   House,
@@ -50,12 +54,19 @@ import {
   UserRound,
   Users,
   Volleyball,
+  Vote,
   Wallet,
 } from 'lucide-react'
 
 import type { FedIcon as FedIconNaam } from '@/lib/federatie-nav'
 
 const ICONEN: Record<FedIconNaam, LucideIcon> = {
+  seizoen: Flag,
+  ledenbestand: FileUp,
+  clubwissel: ArrowRightLeft,
+  tucht: Gavel,
+  opleiding: GraduationCap,
+  stemmen: Vote,
   dashboard: LayoutDashboard,
   bord: SquareKanban,
   berichten: MessagesSquare,

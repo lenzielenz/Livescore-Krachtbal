@@ -20,6 +20,14 @@ const deriveSeizoen: FieldHook = ({ value, siblingData }) => {
   return Number.isNaN(d.getTime()) ? value : seasonFromDate(d)
 }
 
+type VrijeReeks = { reeks?: string; testVoor?: string | null; status?: string }
+/**
+ * Moet de ploeg in de reeks van de wedstrijd zitten? Niet bij eindronde, beker en testwedstrijden (ploegen
+ * uit verschillende reeksen), en niet bij een gespeelde wedstrijd: die ploeg kan intussen gestegen of
+ * gezakt zijn, en een oude wedstrijd moet dan nog altijd bewaard kunnen worden.
+ */
+const vrijeReeks = (m: VrijeReeks) => m.reeks === EINDRONDE_REEKS || m.reeks === BEKER_REEKS || Boolean(m.testVoor) || m.status === 'finished'
+
 export const MATCH_STATUS_OPTIONS = [
   { label: 'Gepland', value: 'scheduled' },
   { label: 'Live', value: 'live' },
@@ -343,6 +351,21 @@ export const Matches: CollectionConfig = {
       admin: { condition: (d) => d?.reeks === EINDRONDE_REEKS, description: 'Aangemaakt uit een eindronde-regel.' },
     },
     {
+      // Testwedstrijd of stijgingsduel (RVIO art. 29, RCVK item 35 en 46): voor welke reeks ze beslist. De
+      // reeks van de wedstrijd zelf is 'andere', zodat ze niet in de rangschikking telt (lib/seizoen-server.ts).
+      name: 'testVoor',
+      label: 'Testwedstrijd voor reeks',
+      type: 'text',
+      index: true,
+      admin: { position: 'sidebar', condition: (d) => Boolean(d?.testVoor) },
+    },
+    {
+      name: 'plaats',
+      label: 'Neutraal terrein',
+      type: 'text',
+      admin: { position: 'sidebar', condition: (d) => Boolean(d?.testVoor || d?.plaats) },
+    },
+    {
       name: 'seizoen',
       label: 'Seizoen',
       type: 'text',
@@ -364,14 +387,13 @@ export const Matches: CollectionConfig = {
           // Toon enkel ploegen uit de gekozen reeks (kies dus eerst de reeks) en nooit de ploeg die
           // al als uitploeg gekozen is — een ploeg kan niet tegen zichzelf spelen.
           filterOptions: ({ siblingData }) => {
-            const sd = siblingData as { reeks?: string; awayTeam?: unknown; analyseOnly?: boolean }
+            const sd = siblingData as VrijeReeks & { awayTeam?: unknown; analyseOnly?: boolean }
             if (!sd?.reeks) return false
             const other = sd.awayTeam
             const otherId = other && typeof other === 'object' ? (other as { id?: unknown }).id : other
             // Analyse-wedstrijd → enkel analyse-ploegen; competitie-wedstrijd → enkel competitie-ploegen.
-            // Eindronde en beker: ploegen uit verschillende reeksen — dan niet op reeks filteren.
             const and: Where[] = [
-              ...(sd.reeks === EINDRONDE_REEKS || sd.reeks === BEKER_REEKS ? [] : [{ reeks: { equals: sd.reeks } }]),
+              ...(vrijeReeks(sd) ? [] : [{ reeks: { equals: sd.reeks } }]),
               { analyseOnly: sd.analyseOnly ? { equals: true } : { not_equals: true } },
             ]
             if (otherId != null) and.push({ id: { not_equals: otherId } })
@@ -386,14 +408,13 @@ export const Matches: CollectionConfig = {
           relationTo: 'teams',
           required: true,
           filterOptions: ({ siblingData }) => {
-            const sd = siblingData as { reeks?: string; homeTeam?: unknown; analyseOnly?: boolean }
+            const sd = siblingData as VrijeReeks & { homeTeam?: unknown; analyseOnly?: boolean }
             if (!sd?.reeks) return false
             const other = sd.homeTeam
             const otherId = other && typeof other === 'object' ? (other as { id?: unknown }).id : other
             // Analyse-wedstrijd → enkel analyse-ploegen; competitie-wedstrijd → enkel competitie-ploegen.
-            // Eindronde en beker: ploegen uit verschillende reeksen — dan niet op reeks filteren.
             const and: Where[] = [
-              ...(sd.reeks === EINDRONDE_REEKS || sd.reeks === BEKER_REEKS ? [] : [{ reeks: { equals: sd.reeks } }]),
+              ...(vrijeReeks(sd) ? [] : [{ reeks: { equals: sd.reeks } }]),
               { analyseOnly: sd.analyseOnly ? { equals: true } : { not_equals: true } },
             ]
             if (otherId != null) and.push({ id: { not_equals: otherId } })
@@ -690,6 +711,9 @@ export const Matches: CollectionConfig = {
       name: 'simpleScore',
       label: 'Simpele score (Starter-modus)',
       type: 'json',
+      // Bij een test staan er zelf ingetikte namen en handtekeningen in (lib/testspelers.ts). De stand zelf blijft publiek
+      // via buildMatchState.
+      access: { read: ({ req }) => isFederationLevel(req.user) },
       admin: {
         hidden: true,
         description: 'Beheerd via het simpele aantekenscherm. Niet handmatig bewerken.',

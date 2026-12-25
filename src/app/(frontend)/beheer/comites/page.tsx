@@ -22,7 +22,7 @@ export default async function ComitesPage() {
       <SiteHeader active="federatie" />
       <div className="site">
         <h1 className="page-title">Comités</h1>
-        <ComiteBeheer comites={organen.map((o) => ({ ...o, leden: o.leden.map((l) => ({ n: l.n, f: l.f, mail: (l.u != null && mail.get(l.u)) || '' })) }))} />
+        <ComiteBeheer comites={organen.map((o) => ({ ...o, leden: o.leden.map((l) => ({ n: l.n, f: l.f, s: l.s ? String(l.s) : '', mail: (l.u != null && mail.get(l.u)) || '' })) }))} />
       </div>
     </>
   )

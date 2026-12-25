@@ -10,6 +10,7 @@ import { reeksNaam } from './reeksen'
 import { beoordeel, LEEG_PROFIEL, type Beschikbaarheid, type PlanScheidsrechter, type PlanWedstrijd, type SrProfiel } from './scheidsrechter-planning'
 import { blokVan } from './sr-beschikbaarheid'
 import { bewaarBeschikbaarheid, laadBeschikbaarheid, laadProfielen } from './sr-beschikbaarheid-server'
+import { srStand } from './sr-loopbaan-server'
 import { srVerantwoordelijken } from './sr-toegang'
 
 // Van aanduiding tot fluitsignaal: wie fluit welke wedstrijd, en weet iedereen het?
@@ -66,6 +67,7 @@ export async function laadPersoneel(payload: Payload, van: string, tot: string):
       overrideAccess: true,
     }),
   ])
+  const stand = await srStand(payload, officials.docs)
   const per = new Map<number, PlanWedstrijd[]>()
   for (const s of bladen.docs) {
     const m = s.match && typeof s.match === 'object' ? (s.match as unknown as Wedstrijd) : null
@@ -76,7 +78,8 @@ export async function laadPersoneel(payload: Payload, van: string, tot: string):
   return {
     personen: officials.docs.map((o) => {
       const user = o.user && typeof o.user === 'object' ? (o.user as { id?: unknown; club?: unknown }) : null
-      return { id: Number(o.id), naam: String(o.name ?? ''), club: relId(user?.club), user: relId(o.user), profiel: profielen.get(Number(o.id)) ?? LEEG_PROFIEL }
+      const s = stand.get(Number(o.id))
+      return { id: Number(o.id), naam: String(o.name ?? ''), club: relId(user?.club) ?? s?.club ?? null, user: relId(o.user), profiel: profielen.get(Number(o.id)) ?? LEEG_PROFIEL, beletsel: s?.beletsel ?? null, stage: s?.stage ?? false }
     }),
     beschikbaar: b.antwoorden,
     van: per,

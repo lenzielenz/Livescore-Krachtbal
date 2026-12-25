@@ -6,9 +6,9 @@ import { useCallback, useState } from 'react'
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { useActie } from '@/components/use-actie'
 
-type Lid = { n: string; f: string; mail: string }
+type Lid = { n: string; f: string; mail: string; s: string }
 type Comite = { code: string; naam: string; kort: string; publiek: boolean; eigen: boolean; leden: Lid[] }
-const LEEG: Lid = { n: '', f: '', mail: '' }
+const LEEG: Lid = { n: '', f: '', mail: '', s: '' }
 
 export function ComiteBeheer({ comites }: { comites: Comite[] }) {
   const [open, setOpen] = useState<Comite | null>(null)
@@ -64,6 +64,7 @@ function Bewerk({ c, sluit }: { c: Comite; sluit: () => void }) {
               <input aria-label="Naam" placeholder="Naam" value={l.n} maxLength={80} onChange={(e) => lid(i, { n: e.target.value })} />
               <input aria-label="Functie" placeholder="Functie" value={l.f} maxLength={60} onChange={(e) => lid(i, { f: e.target.value })} />
               <input aria-label="E-mail van het account" type="email" placeholder="E-mail van het account" value={l.mail} onChange={(e) => lid(i, { mail: e.target.value })} />
+              <input aria-label="Verkozen in (jaar)" className="jaar" inputMode="numeric" placeholder="Sinds" value={l.s} maxLength={4} onChange={(e) => lid(i, { s: e.target.value.replace(/\D/g, '') })} />
               {i < v.leden.length - 1 && (
                 <button type="button" aria-label={`${l.n || 'Rij'} weghalen`} onClick={() => setV({ ...v, leden: v.leden.filter((_, k) => k !== i) })}>
                   <X size={19} aria-hidden />

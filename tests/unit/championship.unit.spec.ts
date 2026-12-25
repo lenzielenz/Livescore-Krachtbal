@@ -97,7 +97,7 @@ describe('clinchStatus', () => {
     expect(met.winsToClinch).toBe(zonder.winsToClinch)
   })
 
-  it('beslist een gelijke stand met het onderling resultaat als de leider al twee keer won', () => {
+  it('is bij gelijke punten nooit zeker: een testwedstrijd beslist, ook na twee onderlinge zeges (RVIO art. 29)', () => {
     // Leider 20 (niets meer te spelen), rivaal 16 met nog 1 wedstrijd -> kan 20 halen.
     const standings = [row(1, 20), row(2, 16)]
     const remaining = new Map([
@@ -105,30 +105,20 @@ describe('clinchStatus', () => {
       [2, 1],
     ])
     const g = (homeId: number, awayId: number, homeGoals: number, awayGoals: number) => ({ homeId, awayId, homeGoals, awayGoals, forfait: 'none' as const })
-    // Zonder onderling resultaat blijft het open.
     expect(clinchStatus(standings, remaining, 1)!.clinched).toBe(false)
-    // Leider won beide duels (4+4 tegen 2+2): bij 20-20 wint de leider het onderling resultaat.
     const gewonnen = { fixtures: [], results: [g(1, 2, 10, 5), g(2, 1, 5, 10)] }
-    expect(clinchStatus(standings, remaining, 1, gewonnen)!.clinched).toBe(true)
-    // Eén zege en één verlies: onderling gelijk -> niet beslist.
-    const gelijk = { fixtures: [], results: [g(1, 2, 10, 5), g(2, 1, 10, 5)] }
-    expect(clinchStatus(standings, remaining, 1, gelijk)!.clinched).toBe(false)
+    expect(clinchStatus(standings, remaining, 1, gewonnen)!.clinched).toBe(false)
   })
 
-  it('houdt rekening met een nog te spelen duel bij het onderling resultaat', () => {
-    // Leider 20, rivaal 18, nog één duel te spelen. Verliest de leider dat, dan staat het 22-22.
-    // Hij won het eerste duel, maar wint de rivaal het tweede, dan staat het onderling gelijk
-    // (6-6) -> niet beslist.
-    const standings = [row(1, 20), row(2, 18)]
-    const remaining = new Map([
-      [1, 1],
-      [2, 1],
-    ])
-    const ctx = {
-      fixtures: [{ homeId: 2, awayId: 1 }],
-      results: [{ homeId: 1, awayId: 2, homeGoals: 10, awayGoals: 5, forfait: 'none' as const }],
-    }
-    expect(clinchStatus(standings, remaining, 1, ctx)!.clinched).toBe(false)
+  it('meldt de testwedstrijd als alles gespeeld is en er twee bovenaan staan', () => {
+    const standings = [{ ...row(1, 34), diff: 40 }, { ...row(2, 34), diff: 10 }, row(3, 20)]
+    const remaining = new Map<number, number>()
+    const s = clinchStatus(standings, remaining, 1)!
+    expect(s.clinched).toBe(false)
+    expect(s.testwedstrijd).toEqual([2])
+    expect(clinchStatus(standings, remaining, 3)!.testwedstrijd).toEqual([])
+    const m = titelBoodschap({ status: s, ploegNaam: 'Sint-Gillis', reeksLabel: 'LH', teamsInTable: 3, testTegen: ['Baasrode'] })
+    expect(m?.text).toBe('Sint-Gillis en Baasrode eindigen gelijk: een testwedstrijd beslist over de titel.')
   })
 
   it('geeft pointsToClinch null als het wiskundig nog niet te verzekeren valt', () => {
@@ -161,6 +151,7 @@ describe('titelBoodschap', () => {
     remaining: 3,
     clinched: false,
     leading: true,
+    testwedstrijd: [] as number[],
     pointsToClinch: 9,
     winsToClinch: 3,
     ...over,
@@ -235,13 +226,12 @@ describe('titelKansen', () => {
     expect(k.get(1)).toBe(1)
   })
 
-  it('beslist gelijke punten met het onderling resultaat', () => {
-    // A en B staan gelijk en zijn even sterk; B won het onderlinge duel. Elk speelt nog tegen C:
-    // winnen ze allebei, dan wint B de titel op het onderling resultaat.
+  it('beslist gelijke punten met een testwedstrijd: het onderling duel telt niet dubbel', () => {
+    // A en B staan gelijk en zijn even sterk; B won het onderlinge duel. Dat geeft B geen voorsprong meer.
     const results = [{ homeId: 2, awayId: 1, homeGoals: 20, awayGoals: 10, forfait: 'none' as const }]
     const stand = [r(1, 2, 0, 1), r(2, 2, 0, 1), r(3, 0, 0, 2)]
     const k = titelKansen(stand, { fixtures: [{ homeId: 1, awayId: 3 }, { homeId: 2, awayId: 3 }], results })
-    expect(k.get(2) ?? 0).toBeGreaterThan(k.get(1) ?? 0)
+    expect(Math.abs((k.get(2) ?? 0) - (k.get(1) ?? 0))).toBeLessThan(0.05)
   })
 })
 
@@ -264,7 +254,7 @@ describe('openDuels', () => {
 
 describe('titelBoodschap met titelkans', () => {
   const status = (winsToClinch: number | null, over: Partial<ReturnType<typeof clinchStatus>> = {}) => ({
-    rank: 1, points: 24, remaining: 16, clinched: false, leading: true, pointsToClinch: 0, winsToClinch, ...over,
+    rank: 1, points: 24, remaining: 16, clinched: false, leading: true, testwedstrijd: [] as number[], pointsToClinch: 0, winsToClinch, ...over,
   })
   const kansen = {
     eigen: 0.412,
@@ -302,7 +292,7 @@ describe('titelBoodschap met titelkans', () => {
 
 describe('titelBoodschap voor een ploeg die niet leidt', () => {
   const status = (over: Partial<ReturnType<typeof clinchStatus>> = {}) => ({
-    rank: 2, points: 20, remaining: 17, clinched: false, leading: false, pointsToClinch: 0, winsToClinch: 15, ...over,
+    rank: 2, points: 20, remaining: 17, clinched: false, leading: false, testwedstrijd: [] as number[], pointsToClinch: 0, winsToClinch: 15, ...over,
   })
   const kansen = { eigen: 0.3, favoriet: { naam: 'KBC Male', kans: 0.35 }, naaste: null, duels: [] }
 
