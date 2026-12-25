@@ -1,7 +1,7 @@
-// Balgewicht per categorie en geslacht — bron: KVKBF reglement 01072025, §3.
+// Balgewicht per categorie en geslacht — bron: RCVK, geldig vanaf 1/7/2026, §3.1.
 //
-// Heren : U8/U10 800 g · U12 1 kg · U14 2 kg · U16/U18 3 kg · U20/senioren 4 kg
-// Dames : U8/U10 800 g · U12/U14/U16 1 kg · U18/U20/senioren 2 kg
+// Heren : U8/U10 800 g · U12 1 kg · U14 2 kg · U16 2,5 kg · U18 3 kg · U20/senioren 4 kg
+// Dames : U8/U10 800 g · U12/U14 1 kg · U16 1,5 kg · U18/U20/senioren 2 kg
 //
 // Het geslacht zit in de reekscode: nationale/landelijke/regionale dames dragen een D
 // (1NAD, LD, RDA…), jeugdmeisjes een M (U18M, U16MA…). U12 is gemengd, maar heeft voor
@@ -14,7 +14,7 @@ export type Geslacht = 'heren' | 'dames'
 const HEREN: Record<Category, number> = {
   U12: 1,
   U14: 2,
-  U16: 3,
+  U16: 2.5,
   U18: 3,
   U20: 4,
   senioren: 4,
@@ -23,7 +23,7 @@ const HEREN: Record<Category, number> = {
 const DAMES: Record<Category, number> = {
   U12: 1,
   U14: 1,
-  U16: 1,
+  U16: 1.5,
   U18: 2,
   U20: 2,
   senioren: 2,
@@ -49,8 +49,8 @@ export function balgewichtKg(category: Category, reeks?: unknown): number {
   return (geslachtVanReeks(reeks) === 'dames' ? DAMES : HEREN)[category] ?? 4
 }
 
-/** Leesbaar, bv. "4 kg" of "800 g". */
+/** Leesbaar, bv. "4 kg", "2,5 kg" of "800 g". */
 export function balgewichtLabel(category: Category, reeks?: unknown): string {
   const kg = balgewichtKg(category, reeks)
-  return kg < 1 ? `${Math.round(kg * 1000)} g` : `${kg} kg`
+  return kg < 1 ? `${Math.round(kg * 1000)} g` : `${String(kg).replace('.', ',')} kg`
 }

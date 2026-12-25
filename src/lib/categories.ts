@@ -1,4 +1,4 @@
-// Categorie bepaalt speelduur, worpaantal en (later) balgewicht — bron: KVKBF reglement 01072025.
+// Categorie bepaalt speelduur, worpaantal en balgewicht — bron: RCVK, geldig vanaf 1/7/2026.
 // Eén bron van waarheid, gedeeld door Teams, Matches en de regellogica (fase 3).
 
 export const CATEGORIES = ['U12', 'U14', 'U16', 'U18', 'U20', 'senioren'] as const
@@ -20,8 +20,13 @@ export const TOURNAMENT_CATEGORY_OPTIONS = TOURNAMENT_CATEGORIES.map((c) => ({
   value: c,
 }))
 
-// Jeugd = U8 t/m U16 (kortere helften, één worp extra per opzet).
+// Jeugd = U8 t/m U16 (kortere helften).
 const YOUTH: ReadonlySet<TournamentCategory> = new Set<TournamentCategory>(['U8', 'U10', 'U12', 'U14', 'U16'])
+
+// Eén worp extra per opzet: U8 t/m U14. Sinds het seizoen 2026-2027 spelen ook de U16-jongens met drie worpen
+// (RCVK 2026, §6.8); de U16-meisjes deden dat al. Een balbezit onthoudt zijn eigen worpaantal (possessions.
+// throwsAllowed), dus wedstrijden van vóór de wijziging veranderen niet.
+const EXTRA_WORP: ReadonlySet<TournamentCategory> = new Set<TournamentCategory>(['U8', 'U10', 'U12', 'U14'])
 
 export type CategoryConfig = {
   /** Lengte van één helft in seconden. */
@@ -35,12 +40,13 @@ export type CategoryConfig = {
 
 export function categoryConfig(category: TournamentCategory): CategoryConfig {
   const isYouth = YOUTH.has(category)
+  const extra = EXTRA_WORP.has(category) ? 1 : 0
   return {
     // 2×20 min jeugd, 2×25 min U18/U20/senioren.
     halfDurationSeconds: (isYouth ? 20 : 25) * 60,
-    // Eigen helft: 3 worpen (4 bij jeugd). Tegenhelft: 2 (3 bij jeugd).
-    throwsFromOwnHalf: isYouth ? 4 : 3,
-    throwsFromOpponentHalf: isYouth ? 3 : 2,
+    // Eigen helft: 3 worpen (4 t/m U14). Tegenhelft: 2 (3 t/m U14).
+    throwsFromOwnHalf: 3 + extra,
+    throwsFromOpponentHalf: 2 + extra,
     isYouth,
   }
 }
