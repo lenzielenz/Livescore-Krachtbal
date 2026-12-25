@@ -57,6 +57,8 @@ export type FedIcon =
   | 'profiel'
   | 'fluiten'
   | 'qr'
+  // Info en communicatie van de federatie.
+  | 'info'
 
 export type FedNavItem = {
   /** Stabiele sleutel (ook voor testen en voor het onthouden van ingeklapte groepen). */
@@ -132,6 +134,13 @@ export const FED_NAV: FedNavGroup[] = [
       { key: 'attesten', label: 'Medische kaarten', hint: 'Kaarten opladen, nakijken en aan een lid toekennen', href: '/beheer/attesten', icon: 'leden', zoek: ['medische kaart', 'attest', 'medisch', 'keuring', 'blanco', 'arts', 'dokter', 'opladen', 'toekennen', 'scan'], ook: ['/medische-kaart/opladen'] },
       { key: 'verzekerden', label: 'Verzekerden', hint: 'Wie per seizoen aangesloten en verzekerd is; lijst voor de verzekeraar', href: '/beheer/verzekerden', icon: 'leden', zoek: ['verzekering', 'verzekeraar', 'aansluiting', 'lidmaatschap', 'ethias', 'arena'] },
       { key: 'leden', label: 'Ledenkeuring', hint: 'Aanvragen van clubs goedkeuren of afkeuren; medische kaarten', href: '/beheer/leden', icon: 'leden', zoek: ['keuring', 'spelers', 'registratie', 'kaart', 'herinnering'] },
+    ],
+  },
+  {
+    key: 'communicatie',
+    titel: 'Info & communicatie',
+    items: [
+      { key: 'paginas', label: "Infopagina's", hint: 'Opleidingen, tarieven, ethisch sporten: de teksten op de site', href: '/beheer/paginas', icon: 'info', zoek: ['tekst', 'site', 'tarieven', 'opleiding', 'uitleg'] },
     ],
   },
   {

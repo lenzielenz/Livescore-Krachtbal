@@ -21,6 +21,7 @@ import {
   Handshake,
   HeartPulse,
   House,
+  Info,
   KeyRound,
   LayoutDashboard,
   type LucideIcon,
@@ -97,6 +98,7 @@ const ICONEN: Record<FedIconNaam, LucideIcon> = {
   profiel: UserRound,
   fluiten: Volleyball,
   qr: QrCode,
+  info: Info,
 }
 
 export function FedIcon({ naam, className = 'fs-icon' }: { naam: FedIconNaam; className?: string }) {

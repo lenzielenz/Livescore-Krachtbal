@@ -157,6 +157,7 @@ export interface Config {
     'photobooth-fotos': PhotoboothFoto;
     'virtuele-metingen': VirtueleMetingen;
     'analyse-notities': AnalyseNotity;
+    paginas: Pagina;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -254,6 +255,7 @@ export interface Config {
     'photobooth-fotos': PhotoboothFotosSelect<false> | PhotoboothFotosSelect<true>;
     'virtuele-metingen': VirtueleMetingenSelect<false> | VirtueleMetingenSelect<true>;
     'analyse-notities': AnalyseNotitiesSelect<false> | AnalyseNotitiesSelect<true>;
+    paginas: PaginasSelect<false> | PaginasSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -3605,6 +3607,21 @@ export interface AnalyseNotity {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "paginas".
+ */
+export interface Pagina {
+  id: number;
+  slug: string;
+  titel: string;
+  kort?: string | null;
+  icoon?: ('info' | 'fluitje' | 'trainer' | 'hart' | 'jeugd' | 'respect' | 'euro' | 'huis' | 'beker' | 'boek') | null;
+  tekst: string;
+  zichtbaar?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -3986,6 +4003,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'analyse-notities';
         value: number | AnalyseNotity;
+      } | null)
+    | ({
+        relationTo: 'paginas';
+        value: number | Pagina;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -5936,6 +5957,20 @@ export interface AnalyseNotitiesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "paginas_select".
+ */
+export interface PaginasSelect<T extends boolean = true> {
+  slug?: T;
+  titel?: T;
+  kort?: T;
+  icoon?: T;
+  tekst?: T;
+  zichtbaar?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -6051,7 +6086,7 @@ export interface Setting {
   createdAt?: string | null;
 }
 /**
- * Contactgegevens van het federatiesecretariaat. Later de bron voor een publieke contactpagina.
+ * Contactgegevens van het federatiesecretariaat, zoals ze op /contact staan.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "secretariaat".

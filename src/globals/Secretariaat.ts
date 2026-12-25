@@ -4,13 +4,13 @@ import { isFederationLevel } from '../lib/access'
 
 // Contactgegevens van het federatiesecretariaat, overgenomen van de officiële KVKBF-site
 // (krachtbal.be/secretariaat.php). Eén vaste record (zoals Settings) — geen archief, dit is de
-// huidige stand van zaken. Later te tonen op een publieke contactpagina.
+// huidige stand van zaken. Staat op /contact.
 export const Secretariaat: GlobalConfig = {
   slug: 'secretariaat',
   label: 'Secretariaat',
   admin: {
     group: 'Federatie',
-    description: 'Contactgegevens van het federatiesecretariaat. Later de bron voor een publieke contactpagina.',
+    description: 'Contactgegevens van het federatiesecretariaat, zoals ze op /contact staan.',
   },
   access: {
     read: () => true,

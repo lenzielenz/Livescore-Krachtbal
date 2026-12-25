@@ -168,6 +168,7 @@ import * as migration_20261225_190000_berichten from './20261225_190000_berichte
 import * as migration_20261225_210000_inschrijven_compleet from './20261225_210000_inschrijven_compleet';
 import * as migration_20261225_230000_berichten_plus from './20261225_230000_berichten_plus';
 import * as migration_20261226_090000_official_account from './20261226_090000_official_account';
+import * as migration_20261226_120000_paginas from './20261226_120000_paginas';
 
 export const migrations = [
   {
@@ -1014,5 +1015,10 @@ export const migrations = [
     up: migration_20261226_090000_official_account.up,
     down: migration_20261226_090000_official_account.down,
     name: '20261226_090000_official_account',
+  },
+  {
+    up: migration_20261226_120000_paginas.up,
+    down: migration_20261226_120000_paginas.down,
+    name: '20261226_120000_paginas',
   },
 ];

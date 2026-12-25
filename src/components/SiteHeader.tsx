@@ -37,10 +37,12 @@ const VOLGEN: { href: string; label: string }[] = [
 // en op een tv zetten (de pagina zelf werkt voor iedereen, ook zonder account).
 const ONTDEKKEN: { href: string; label: string }[] = [
   { href: '/recap', label: '🗞️ Weekoverzicht' },
+  { href: '/krachtbal', label: '🏐 Zo speel je krachtbal' },
   { href: '/nieuws', label: '📣 Nieuws' },
   { href: '/erelijst', label: '🥇 Erelijst' },
   { href: '/kantine', label: '📺 Kantinescherm' },
   { href: '/virtueel', label: '🥽 Virtueel krachtbal' },
+  { href: '/info', label: 'ℹ️ Info & contact' },
 ]
 
 // Het Meer-menu licht op zodra je op een van deze secties zit. Het vroegere "Coach"-luik

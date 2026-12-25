@@ -75,6 +75,7 @@ import { VirtueleSporen } from './collections/VirtueleSporen'
 import { PhotoboothFotos } from './collections/PhotoboothFotos'
 import { VirtueleMetingen } from './collections/VirtueleMetingen'
 import { AnalyseNotities } from './collections/AnalyseNotities'
+import { Paginas } from './collections/Paginas'
 import { Season } from './globals/Season'
 import { Settings } from './globals/Settings'
 import { Secretariaat } from './globals/Secretariaat'
@@ -233,6 +234,7 @@ export default buildConfig({
     PhotoboothFotos,
     VirtueleMetingen,
     AnalyseNotities,
+    Paginas,
   ],
   globals: [Season, Settings, Secretariaat],
   /**

@@ -46,6 +46,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
           <a href="/privacy">Privacybeleid</a>
           <a href="/account-verwijderen">Account verwijderen</a>
           <a href="/reglement">Reglement</a>
+          <a href="/contact">Contact</a>
           <a href="/app">Android-app</a>
         </footer>
         <Toaster />

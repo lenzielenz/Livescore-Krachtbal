@@ -662,3 +662,14 @@ valt, wordt berekend uit de aftrapuren (minstens 75 minuten ertussen) en niet be
 Verplaatst, afgelast, een ander uur of forfait: één lijst (`betrokkenen` in `src/lib/aftrap.ts`) beslist wie het hoort.
 Dat zijn de staf van beide clubs, de scheidsrechter, en de spelers van beide ploegen met hun ouders.
 De samenhang over de modules staat getest in `tests/int/samenhang.int.spec.ts`.
+
+## Info over de sport en de federatie
+
+- **De sport** (`/krachtbal`): zes bewegende taferelen op het veld, de twee worpen en de bal per leeftijd. De cijfers
+  komen uit dezelfde modules als de live telling (`categories.ts`, `balgewicht.ts`). Code: `src/lib/spel-uitleg.ts`.
+- **Test je kennis** (`/krachtbal/quiz`): tien vragen, beginner of kenner. Een regel gewijzigd? Pas ook de vraag aan in
+  `src/lib/quiz.ts`. De beste score staat enkel op het toestel zelf.
+- **Infopagina's** (`/info`): opleidingen, ethisch sporten, Jeugdsportfonds, tarieven… Elke pagina heeft een
+  standaardtekst in `src/lib/paginas.ts`; past de federatie ze aan op `/beheer/paginas`, dan geldt haar tekst.
+- **Contact** (`/contact`): het secretariaat (global `secretariaat`).
+- Tekst die iemand schreef gaat altijd door `src/lib/tekst-html.ts`: lichte opmaak, nooit rauwe HTML.
