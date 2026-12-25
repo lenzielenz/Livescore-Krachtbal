@@ -16,6 +16,7 @@ import { isForwardPass, passGainM } from './pass-rules'
 import { sanitizeTrust, trustView, type TrustView } from './score-trust'
 import { isOfficialScore } from './score-trust-store'
 import { readSimpleScore } from './simple-score'
+import { testNaam, testZicht, type TestZicht } from './testspelers'
 import { hoortBijKant, toegelatenSpelers, wedstrijdSelectie } from './wedstrijd-selectie'
 import type { ResetImpact } from './match-reset-policy'
 import {
@@ -1314,6 +1315,8 @@ export interface MatchState {
    * bij één ploeg rechtzet zonder de andere aan te raken.
    */
   lastSimpleGoalBySide: { home: SimpleGoalView | null; away: SimpleGoalView | null }
+  /** Testspelers in de supportersmodus (lib/testspelers.ts); null als niemand ermee aantekende. */
+  test: TestZicht | null
   /** Rust: de huidige helft is beëindigd, de volgende nog niet gestart. */
   atHalfTime: boolean
   /** Hoe betrouwbaar deze stand is: 🟢 officieel/bevestigd, 🟡 nog niet bevestigd, 🔴 betwist. */
@@ -1987,7 +1990,7 @@ export async function buildMatchState(payload: Payload, matchId: number): Promis
     if (!huidig || g.ts >= huidig.ts) laatsteVan[kant] = g
   }
   const zicht = (g: (typeof simple.goals)[number] | null): SimpleGoalView | null =>
-    g ? { side: g.side as TeamSide, points: g.points, half: g.half, clock: g.clock, scorer: g.scorerName ?? null } : null
+    g ? { side: g.side as TeamSide, points: g.points, half: g.half, clock: g.clock, scorer: g.scorerName ?? (g.test ? testNaam(g.side, g.test) : null) } : null
   const lastSimpleGoalBySide = { home: zicht(laatsteVan.home), away: zicht(laatsteVan.away) }
   // De gedeelde ondoen-knop neemt het jongste van de twee.
   const jongste =
@@ -2107,6 +2110,7 @@ export async function buildMatchState(payload: Payload, matchId: number): Promis
     refereeStops,
     lastSimpleGoal,
     lastSimpleGoalBySide,
+    test: testZicht(simple),
     atHalfTime,
     trust: trustView(sanitizeTrust((match as { scoreTrust?: unknown }).scoreTrust), { official, live: match.status === 'live' }),
     possession,

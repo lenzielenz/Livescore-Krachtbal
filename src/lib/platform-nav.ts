@@ -2,6 +2,7 @@ import { hasRole, isFederationLevel, userClubId, userOfficialId, userPlayerId } 
 import { CLUB_NAV, clubNavVoor, clubRechtenVan, clubRolLabel } from './club-nav'
 import { FED_NAV, navVoor, type FedNavGroup, type FedNavItem } from './federatie-nav'
 import { verborgenInDemo } from './omgeving'
+import { TEST_FUNCTIE } from './testspelers'
 
 // Eén platform voor iedereen die inlogt: "Mijn Krachtbal". Het menu is opgebouwd uit BLOKKEN. Elk blok
 // hoort bij een recht en komt er gewoon onder bij; wat je al had, blijft op zijn plaats staan. Wie van
@@ -73,12 +74,14 @@ function fluitZelf(user: unknown): boolean {
   return (Array.isArray(rollen) && rollen.includes('scheidsrechter')) || (isFederationLevel(user) && userOfficialId(user) != null)
 }
 
+const TESTEN: FedNavItem = { key: 'testspelers', label: 'Aantekenen testen', hint: 'Een testwedstrijd, of een echte met vijf testspelers per ploeg', href: '/scorekeeper', icon: 'aantekenaars', zoek: ['test', 'testspelers', 'wissel', 'doelpunt', 'oefenen'] }
+
 /** De menu-items van losse toegekende functies ("beheer/scheidsrechters" → Scheidsrechters). */
 function taakItems(functies: string[], al: Set<string>): FedNavItem[] {
   const alle = [...FED_NAV, ...CLUB_NAV].flatMap((g) => g.items)
   const uit: FedNavItem[] = []
   for (const f of new Set(functies)) {
-    const i = alle.find((x) => x.href === `/${f}`)
+    const i = f === TEST_FUNCTIE ? TESTEN : alle.find((x) => x.href === `/${f}`)
     if (i && !al.has(i.href) && !verborgenInDemo(i.href)) uit.push({ key: `taak-${i.key}`, label: i.label, hint: i.hint, href: i.href, icon: i.icon, zoek: i.zoek, ook: i.ook })
   }
   return uit

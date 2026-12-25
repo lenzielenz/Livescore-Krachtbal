@@ -13,6 +13,7 @@ import { mayScoreMatch, refereeMayHandleMatch, type AuthedUser } from '@/lib/api
 import { getPayloadClient } from '@/lib/payload-client'
 import { reeksNaam } from '@/lib/reeksen'
 import { isSupportersMode } from '@/lib/score-mode'
+import { testRecht } from '@/lib/testspelers-server'
 import { wedstrijdSelectie } from '@/lib/wedstrijd-selectie'
 import { Overnemen } from './Overnemen'
 import { Scorekeeper } from './Scorekeeper'
@@ -93,8 +94,10 @@ export default async function ScorekeeperPage({
   const isAnalyse = Boolean((matchDoc as { analyseOnly?: boolean } | null)?.analyseOnly)
   // Globale supporters-modus (één knop voor alle wedstrijden) — geldt niet voor privé-analyse.
   const supportersMode = !isAnalyse && (await isSupportersMode(payload))
-  // In supportersmodus staat de demo uit (zie demo/page.tsx) — ook via een oude link.
-  if (isDemo && supportersMode) redirect('/')
+  // Vijf testspelers per ploeg voor wie dat recht kreeg (lib/testspelers.ts).
+  const testspelers = supportersMode ? await testRecht(payload, user) : null
+  // In supportersmodus staat de demo verder uit (zie demo/page.tsx) — ook via een oude link.
+  if (isDemo && supportersMode && !testspelers) redirect('/')
 
   // Niet ingelogd: aantekenen vraagt altijd een account (api-auth.ts weigert een anonieme
   // mutatie). Toon een nette inlog-uitnodiging i.p.v. een scorebord waarvan elke tik mislukt.
@@ -228,6 +231,7 @@ export default async function ScorekeeperPage({
         reeks={reeks}
         exitHref={exitHref}
         supportersMode={supportersMode}
+        testspelers={isDemo && testspelers ? 'aan' : testspelers}
         startKlaar={startKlaar}
       />
     )

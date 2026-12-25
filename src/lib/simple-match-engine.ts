@@ -10,6 +10,7 @@ import {
   type SimpleScoreState,
   type SimpleSide,
 } from './simple-score'
+import { startStand, vanTestId, zetVeld } from './testspelers'
 
 // Engine voor de SIMPELE aantekenmodus (snelscoremodus). Werkt op een gewone
 // `matches`-record maar zonder het worp-/balbezit-model: doelpunten worden als
@@ -125,8 +126,12 @@ export async function recordSimpleGoal(
   points: 1 | 2,
   scorer?: SimpleScorer,
   at?: number,
+  /** Rugnummer van een testspeler (lib/testspelers.ts); het recht ervoor controleert de route. */
+  test?: number,
 ) {
   const { match, score, half } = await loadSimpleMatch(payload, matchId)
+  // Zonder deze controle zette een doelpunt een afgelopen wedstrijd terug live (hieronder), voor elk ingelogd account.
+  eisNietAfgelopen(match)
   const moment = tikMoment(at, match.clockUpdatedAt)
   const goalClock = Math.floor(liveClockSeconds(match, moment))
   const teamId = side === 'home' ? relId(match.homeTeam) : relId(match.awayTeam)
@@ -139,7 +144,7 @@ export async function recordSimpleGoal(
     if (!player || teamId == null || !(await hoortBijKant(payload, matchId, side, teamId, player))) {
       throw new Error('Die speler hoort niet bij de scorende ploeg.')
     }
-  } else if (!(await isSupportersMode(payload))) {
+  } else if (test == null && !(await isSupportersMode(payload))) {
     // Geen scorer gekozen: dat mag enkel als de ploeg nóg geen spelers heeft (dan kan je
     // toch al aantekenen en de spelers later aanvullen). Heeft de ploeg wél spelers, dan
     // moet er een gekozen worden — zo blijft de scorerregistratie sluitend bij echte ploegen.
@@ -166,6 +171,7 @@ export async function recordSimpleGoal(
     half,
     clock: goalClock,
     ts: moment,
+    ...(test != null ? { test } : {}),
     ...(player ? { scorerId: player.id } : {}),
     ...(player
       ? {
@@ -203,6 +209,27 @@ export async function undoSimpleGoal(payload: Payload, matchId: number, side?: S
   if (index < 0) return buildMatchState(payload, matchId)
   score.goals.splice(index, 1)
   return writeSimpleScore(payload, matchId, score)
+}
+
+/** De vier testspelers op het veld van één ploeg. Tijdens de wedstrijd telt elk verschil als wissel. */
+export async function zetTestVeld(payload: Payload, matchId: number, side: SimpleSide, ids: unknown[], at?: number) {
+  const { match, score, half } = await loadSimpleMatch(payload, matchId)
+  eisNietAfgelopen(match)
+  const nrs = ids.map((id) => vanTestId(id))
+  if (nrs.some((x) => x?.side !== side)) throw new Error('Die testspelers horen niet bij deze ploeg.')
+  const ts = tikMoment(at, match.clockUpdatedAt)
+  const nu = { live: match.status === 'live', half, clock: Math.floor(liveClockSeconds(match, ts)), ts }
+  return writeSimpleScore(payload, matchId, { ...score, test: zetVeld(score.test ?? startStand(), side, nrs.map((x) => x!.nr), nu) })
+}
+
+/** De testkapitein van één ploeg. */
+export async function zetTestKapitein(payload: Payload, matchId: number, side: SimpleSide, id: unknown) {
+  const { match, score } = await loadSimpleMatch(payload, matchId)
+  eisNietAfgelopen(match)
+  const x = vanTestId(id)
+  if (x?.side !== side) throw new Error('Die testspeler hoort niet bij deze ploeg.')
+  const test = score.test ?? startStand()
+  return writeSimpleScore(payload, matchId, { ...score, test: { ...test, [side]: { ...test[side], kapitein: x.nr } } })
 }
 
 /** Pas het aantal kruisjes aan (+1 / −1, niet onder 0). */

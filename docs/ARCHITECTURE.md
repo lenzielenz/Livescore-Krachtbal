@@ -229,6 +229,11 @@ Concreet:
   anders maakte het louter openen van zo'n pagina een wedstrijdblad aan voor een
   wedstrijd die er geen hoort te hebben.
 - `MatchDayNav` (de vier genummerde stappen) staat er dan nergens.
+- **Testspelers** (`lib/testspelers.ts`): wie op `/beheer/rechten` het recht *Aantekenen met testspelers* kreeg, heeft in
+  supporters-modus bij elke ploeg vijf vaste namen. Hij kiest dan wie scoorde, wisselt en duidt een nieuwe kapitein aan,
+  zoals in de federatieflow. Een admin zonder dat recht zet ze zelf aan. Ze staan niet in de databank: hun id is negatief
+  en alles zit in `matches.simpleScore`. Voor het publiek blijft het doelpunt anoniem en geen enkele statistiek leest ze.
+  Dezelfde mensen krijgen op `/scorekeeper` een *Testwedstrijd* (`/demo`, die na een uur verdwijnt).
 - Analyse-opnames (`match.analyseOnly`) houden hun opstellingscontrole altijd — zonder
   opstelling kan een worp niet aan een speler gekoppeld worden.
 - Wat **niet** wegvalt: de scheidsrechter-*aanduiding*. `/api/scheidsrechter/wedstrijd/[matchId]`

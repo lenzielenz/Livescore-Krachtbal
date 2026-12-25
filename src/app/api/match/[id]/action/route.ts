@@ -42,7 +42,11 @@ import {
   reportFinalResult,
   startSimpleMatch,
   undoSimpleGoal,
+  zetTestKapitein,
+  zetTestVeld,
 } from '@/lib/simple-match-engine'
+import { vanTestId } from '@/lib/testspelers'
+import { testRecht } from '@/lib/testspelers-server'
 
 /** Acties die de wedstrijd live zetten, afsluiten, heropenen of terugzetten. */
 const STATUS_ACTIES = new Set(['start', 'finish', 'reopen', 'reset', 'simplestart', 'simplegoal', 'simplehalf', 'half', 'reportresult', 'papierenuitslag'])
@@ -74,6 +78,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         { error: user ? 'Geen rechten om deze wedstrijd aan te tekenen.' : 'Niet ingelogd.' },
         { status: user ? 403 : 401 },
       )
+    }
+
+    // Testspelers (negatief id, lib/testspelers.ts) zijn er enkel voor wie dat recht kreeg.
+    const metTest = Number(body.playerId) < 0 || (Array.isArray(body.playerIds) && body.playerIds.some((x) => Number(x) < 0))
+    if (metTest && (await testRecht(payload, user)) == null) {
+      return Response.json({ error: 'Je mag niet met testspelers aantekenen.' }, { status: 403 })
     }
 
     // Hartslag en overnemen raken de wedstrijd zelf niet (enkel wie aantekent): buiten het
@@ -242,6 +252,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         result = await substitute(payload, matchId, body.side === 'away' ? 'away' : 'home', Number(body.outPlayerId), Number(body.inPlayerId))
         break
       case 'setlineup':
+        if (metTest) {
+          result = await zetTestVeld(payload, matchId, body.side === 'away' ? 'away' : 'home', body.playerIds as unknown[], typeof body.at === 'number' ? body.at : undefined)
+          break
+        }
         result = await setLineup(
           payload,
           matchId,
@@ -250,7 +264,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         )
         break
       case 'setcaptain':
-        result = await setCaptain(payload, matchId, body.side === 'away' ? 'away' : 'home', Number(body.playerId))
+        result = await (metTest ? zetTestKapitein : setCaptain)(payload, matchId, body.side === 'away' ? 'away' : 'home', Number(body.playerId))
         break
       // ── Simpele aantekenmodus (snelscoremodus): +1/+2 zonder veldschema ──
       case 'simplestart': {
@@ -272,11 +286,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           if (nietKlaar) return nietKlaar
         }
         const goalSide = body.side === 'away' ? 'away' : 'home'
-        const res = await recordSimpleGoal(payload, matchId, goalSide, body.points === 2 ? 2 : 1, {
+        const test = metTest ? vanTestId(body.playerId) : null
+        if (metTest && test?.side !== goalSide) return Response.json({ error: 'Die testspeler hoort niet bij deze ploeg.' }, { status: 400 })
+        const res = await recordSimpleGoal(payload, matchId, goalSide, body.points === 2 ? 2 : 1, test ? undefined : {
           id: Number(body.playerId),
           number: body.shirtNumber !== undefined ? Number(body.shirtNumber) : undefined,
           name: typeof body.playerName === 'string' ? body.playerName : undefined,
-        }, typeof body.at === 'number' ? body.at : undefined)
+        }, typeof body.at === 'number' ? body.at : undefined, test?.nr)
         notifyGoalScored({ matchId, side: goalSide })
         result = res
         break

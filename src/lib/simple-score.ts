@@ -5,8 +5,9 @@
 // (matches.simpleScore, een JSON-veld). buildMatchState telt ze mee in de
 // stand zodat het publieke scorebord en de matchpagina ze tonen.
 //
-// Pure module zonder externe imports — gedeeld door de match-engine en de
-// simple-match-engine (voorkomt een circulaire import).
+// Pure module — gedeeld door de match-engine en de simple-match-engine (voorkomt een circulaire import).
+
+import { leesTestStand, TEST_AANTAL, type TestStand } from './testspelers'
 
 export type SimpleSide = 'home' | 'away'
 
@@ -31,11 +32,15 @@ export interface SimpleGoal {
   /** Rugnummer + naam van de scorer, bewaard voor weergave op blad/tijdlijn. */
   scorerNumber?: number
   scorerName?: string
+  /** Rugnummer van de testspeler (lib/testspelers.ts). Voor het publiek blijft het doelpunt anoniem. */
+  test?: number
 }
 
 export interface SimpleScoreState {
   goals: SimpleGoal[]
   crosses: { home: number; away: number }
+  /** Opstelling en wissels van de testspelers; ontbreekt als niemand ermee aantekende. */
+  test?: TestStand
 }
 
 export const EMPTY_SIMPLE_SCORE: SimpleScoreState = {
@@ -62,13 +67,15 @@ export function readSimpleScore(match: { simpleScore?: unknown } | null | undefi
             : {}),
           ...(Number.isFinite(Number(g.scorerNumber)) ? { scorerNumber: Number(g.scorerNumber) } : {}),
           ...(typeof g.scorerName === 'string' && g.scorerName ? { scorerName: g.scorerName } : {}),
+          ...(Number.isInteger(g.test) && g.test! >= 1 && g.test! <= TEST_AANTAL ? { test: g.test } : {}),
         }))
     : []
   const crosses = {
     home: Math.max(0, Number(obj.crosses?.home) || 0),
     away: Math.max(0, Number(obj.crosses?.away) || 0),
   }
-  return { goals, crosses }
+  const test = leesTestStand(obj.test)
+  return { goals, crosses, ...(test ? { test } : {}) }
 }
 
 /**

@@ -3473,7 +3473,8 @@ export interface FunctionGrant {
     | 'beheer/planning'
     | 'beheer/scheidsrechters'
     | 'knipjes'
-    | 'bekerfinale';
+    | 'bekerfinale'
+    | 'testspelers';
   /**
    * Verplicht voor clubgebonden functies (veldscherm, kantinescherm, ...) — leeg voor scheidsrechter-/federatiefuncties.
    */
