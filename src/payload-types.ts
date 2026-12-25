@@ -165,6 +165,7 @@ export interface Config {
     tuchtzaken: Tuchtzaken;
     'sr-loopbanen': SrLoopbanen;
     'sr-evaluaties': SrEvaluaty;
+    'algemene-vergaderingen': AlgemeneVergaderingen;
     documenten: Documenten;
     nieuwsbrieven: Nieuwsbrieven;
     'nieuwsbrief-abonnees': NieuwsbriefAbonnee;
@@ -277,6 +278,7 @@ export interface Config {
     tuchtzaken: TuchtzakenSelect<false> | TuchtzakenSelect<true>;
     'sr-loopbanen': SrLoopbanenSelect<false> | SrLoopbanenSelect<true>;
     'sr-evaluaties': SrEvaluatiesSelect<false> | SrEvaluatiesSelect<true>;
+    'algemene-vergaderingen': AlgemeneVergaderingenSelect<false> | AlgemeneVergaderingenSelect<true>;
     documenten: DocumentenSelect<false> | DocumentenSelect<true>;
     nieuwsbrieven: NieuwsbrievenSelect<false> | NieuwsbrievenSelect<true>;
     'nieuwsbrief-abonnees': NieuwsbriefAbonneesSelect<false> | NieuwsbriefAbonneesSelect<true>;
@@ -3890,6 +3892,84 @@ export interface SrEvaluaty {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "algemene-vergaderingen".
+ */
+export interface AlgemeneVergaderingen {
+  id: number;
+  datum: string;
+  plaats?: string | null;
+  soort: 'gewoon' | 'buitengewoon' | 'tweede';
+  status: 'voorbereiding' | 'opgeroepen' | 'bezig' | 'gesloten';
+  opgeroepenOp?: string | null;
+  leden?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  punten?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  komt?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  aanwezig?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  volmachten?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  stemmen?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  voorstellen?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  boeteOp?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "documenten".
  */
 export interface Documenten {
@@ -6197,6 +6277,27 @@ export interface SrEvaluatiesSelect<T extends boolean = true> {
   gunstig?: T;
   scores?: T;
   tekst?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "algemene-vergaderingen_select".
+ */
+export interface AlgemeneVergaderingenSelect<T extends boolean = true> {
+  datum?: T;
+  plaats?: T;
+  soort?: T;
+  status?: T;
+  opgeroepenOp?: T;
+  leden?: T;
+  punten?: T;
+  komt?: T;
+  aanwezig?: T;
+  volmachten?: T;
+  stemmen?: T;
+  voorstellen?: T;
+  boeteOp?: T;
   updatedAt?: T;
   createdAt?: T;
 }
