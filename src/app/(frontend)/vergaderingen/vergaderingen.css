@@ -1,7 +1,7 @@
 /* Vergaderingen (/vergaderingen): de lijst, en één vergadering met agenda, verslag en taken. */
 .vg-blok { margin-top: 18px; }
 .vg-blok h2 { margin: 0 0 8px; color: var(--dim-strong); font-size: 0.95rem; }
-.vg-dag { flex: 0 0 auto; display: grid; justify-items: center; width: 58px; padding: 6px 0; border-radius: var(--r-card); background: var(--accent); color: #06121f; line-height: 1.1; }
+.vg-dag { flex: 0 0 auto; display: grid; justify-items: center; width: 58px; padding: 6px 0; border-radius: var(--r-card); background: var(--accent); color: var(--knop-txt); line-height: 1.1; }
 .vg-dag b { font-size: 1.4rem; }
 .vg-dag small { margin: 0 !important; color: #12304f !important; font-size: 0.8rem !important; font-weight: 700; }
 .vg-lijst { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -19,7 +19,7 @@
 .vg-blok .vg-taken li { border: 1px solid var(--line); background: var(--panel); }
 .vg-taken li > :is(button, div):first-child { flex: 1; display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 48px; padding: 7px 12px; border: 0; background: transparent; color: var(--txt); font: inherit; font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; }
 .vg-taken i { flex: 0 0 auto; display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--dim); border-radius: var(--r-control); }
-.vg-taken .klaar i { border-color: #2fd18b; background: #2fd18b; color: #04150d; }
+.vg-taken .klaar i { border-color: light-dark(#1db576, #2fd18b); background: #2fd18b; color: #04150d; }
 .vg-taken .klaar span { color: var(--dim-strong); text-decoration: line-through; }
 .vg-taken span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .vg-taken small { display: block; color: var(--dim-strong); font-size: 0.82rem; font-weight: 500; }
@@ -38,13 +38,13 @@
 .vg-hoofd p { margin: 2px 0 0; color: var(--dim-strong); }
 .vg-knoppen { display: flex; flex-wrap: wrap; gap: 8px; }
 .vg-knoppen a { text-decoration: none; }
-.vg-klaar { margin: 0; padding: 10px 14px; border-radius: var(--r-card); background: color-mix(in srgb, #2fd18b 16%, var(--panel)); color: #7be8bb; font-weight: 700; }
+.vg-klaar { margin: 0; padding: 10px 14px; border-radius: var(--r-card); background: color-mix(in srgb, #2fd18b 16%, var(--panel)); color: light-dark(#047151, #7be8bb); font-weight: 700; }
 .vg-wie { display: flex; flex-wrap: wrap; gap: 7px; }
 .vg-wie > :is(button, span) { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-tag); background: var(--panel); color: var(--txt); font: inherit; font-size: 0.9rem; font-weight: 700; }
 .vg-wie > button { cursor: pointer; }
 .vg-wie i { font-size: 0.8rem; font-style: normal; font-weight: 800; }
-.vg-wie > .ja { border-color: #2fd18b; background: #2fd18b; color: #04150d; }
-.vg-wie > .verontschuldigd { border-color: #f6c544; background: #f6c544; color: #1d1503; }
+.vg-wie > .ja { border-color: light-dark(#1db576, #2fd18b); background: #2fd18b; color: #04150d; }
+.vg-wie > .verontschuldigd { border-color: light-dark(#c5991a, #f6c544); background: #f6c544; color: #1d1503; }
 .vg-wie > .nee { border-color: #ff6b6b; background: color-mix(in srgb, #ff6b6b 22%, var(--panel)); }
 .vg-erbij { display: flex; border: 1.5px dashed var(--line); border-radius: var(--r-card); }
 .vg-erbij:focus-within { border-color: var(--accent); }
@@ -68,7 +68,7 @@
 .vg-orde button:disabled { opacity: 0.25; }
 .vg-orde .zeker { padding: 0 9px; background: #ff6b6b; color: #1d0505; }
 .vg-beslis { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px 9px 13px; border-radius: var(--r-control); background: color-mix(in srgb, #f6c544 11%, transparent); font-weight: 700; }
-.vg-beslis svg { flex: 0 0 auto; margin-top: 13px; color: #f6c544; }
+.vg-beslis svg { flex: 0 0 auto; margin-top: 13px; color: light-dark(#7d600c, #f6c544); }
 .vg-beslis:has(p) svg { margin-top: 2px; }
 .vg-beslis textarea { background: transparent; font-weight: 700; }
 .vg-punt footer { display: flex; gap: 8px; }

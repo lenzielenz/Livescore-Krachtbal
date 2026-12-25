@@ -9,9 +9,9 @@ import { formatDateBE, formatDateTimeBE } from '@/lib/datetime'
 import type { Dossier, OngevalRol } from '@/lib/ongeval-dossier'
 
 const STATUS: Record<string, { label: string; kleur: string }> = {
-  gemeld: { label: '📝 Documenten te bezorgen', kleur: '#e0a23d' },
+  gemeld: { label: '📝 Documenten te bezorgen', kleur: 'var(--let-op)' },
   ingediend: { label: '⏳ Bij de federatie', kleur: '#5aa9e6' },
-  afgehandeld: { label: '✅ Afgehandeld', kleur: '#2a9d6a' },
+  afgehandeld: { label: '✅ Afgehandeld', kleur: 'var(--goed)' },
 }
 const SOORT: Record<string, string> = { aangifte: 'Aangifte', getuigschrift: 'Geneeskundig getuigschrift', ander: 'Ander document' }
 

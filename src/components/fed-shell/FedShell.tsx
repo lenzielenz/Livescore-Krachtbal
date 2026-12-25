@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { Fragment, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { ThemaKeuze } from '@/components/ThemaKeuze'
 import { actiefItem, type FedNavGroup, groepVan, tellersPerItem } from '@/lib/federatie-nav'
 import type { BlokSleutel } from '@/lib/platform-nav'
 import { uitloggen, zetKijkmodus } from '@/lib/sessie-client'
@@ -283,6 +284,7 @@ function ShellBinnen({ groepen, blokken, naam, rolLabel, takenUrls, children }: 
                 <ChevronDown className="fs-chev fs-alleen-breed" aria-hidden />
               </summary>
               <div className="fs-gebruiker-menu">
+                <ThemaKeuze />
                 <Link href="/profiel">
                   <UserRound className="fs-icon" aria-hidden /> Mijn profiel
                 </Link>

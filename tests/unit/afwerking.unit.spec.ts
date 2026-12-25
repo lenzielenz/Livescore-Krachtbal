@@ -54,6 +54,14 @@ describe('afwerking', () => {
     expect(fout.map((f) => f.waar)).toEqual([])
   })
 
+  // Losse kleuren die er al stonden (op een vol vlak, of op een scherm dat altijd donker is). Dit getal mag
+  // enkel zakken: een nieuwe tekstkleur is een token of light-dark(licht, donker), anders is ze in één van
+  // de twee thema's onleesbaar.
+  it('geen nieuwe losse tekstkleur', () => {
+    const n = css.reduce((t, { s }) => t + [...s.matchAll(/(?:^|[\s;{])color:\s*#[0-9a-fA-F]{3,8}\b/g)].length, 0)
+    expect(n).toBeLessThanOrEqual(295)
+  })
+
   it('elk icoon in de tabel staat in het lettertype', () => {
     const tabel = JSON.parse(fs.readFileSync('scripts/iconen.json', 'utf8')) as Record<string, string>
     expect(Object.keys(ICONEN)).toEqual(Object.keys(tabel))

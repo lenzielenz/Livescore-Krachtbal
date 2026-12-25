@@ -2,7 +2,7 @@
 .an-lijst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .an-kaart { display: grid; grid-template-columns: 150px 1fr; gap: 14px; padding: 12px; border-radius: var(--r-card, 14px); border: 1px solid var(--line); background: var(--panel); }
 @media (max-width: 620px) { .an-kaart { grid-template-columns: 1fr; } }
-.an-beeld { display: grid; place-items: center; min-height: 120px; border-radius: var(--r-control); overflow: hidden; background: #000; border: 1px solid var(--line); color: var(--accent); text-decoration: none; }
+.an-beeld { display: grid; place-items: center; min-height: 120px; border-radius: var(--r-control); overflow: hidden; background: light-dark(#f3f5f8, #000); border: 1px solid var(--line); color: var(--accent); text-decoration: none; }
 .an-beeld img { width: 100%; height: 100%; max-height: 210px; object-fit: contain; }
 .an-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .an-kop strong { font-size: 1.05rem; }
@@ -17,5 +17,5 @@
 .an-zoek ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .an-zoek button { width: 100%; text-align: left; padding: 6px 10px; border-radius: var(--r-control); border: 1px solid var(--line); background: var(--bg); color: var(--txt); font: inherit; cursor: pointer; }
 .an-zoek button[aria-pressed='true'] { border-color: var(--accent); }
-.an-gekozen { margin: 4px 0 0; color: #35c46a; font-weight: 700; font-size: 0.9rem; }
-.an-rood { border-color: #e0533d !important; color: #ff8a75 !important; }
+.an-gekozen { margin: 4px 0 0; color: light-dark(#0d7337, #35c46a); font-weight: 700; font-size: 0.9rem; }
+.an-rood { border-color: #e0533d !important; color: light-dark(#ac402e, #ff8a75) !important; }

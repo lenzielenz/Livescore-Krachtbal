@@ -89,7 +89,7 @@ button.trn-toplink {
 }
 .trn-btn.danger {
   border-color: #b9523f;
-  color: #ffb9a8;
+  color: light-dark(#915346, #ffb9a8);
 }
 .trn-btn.big {
   font-size: 1.05rem;
@@ -102,8 +102,8 @@ button.trn-toplink {
   cursor: not-allowed;
 }
 .trn-error {
-  color: #ffb9a8;
-  background: #2a1410;
+  color: light-dark(#915346, #ffb9a8);
+  background: light-dark(#f3f5f8, #2a1410);
   border: 1px solid #b9523f;
   border-radius: var(--r-control);
   padding: 10px 14px;
@@ -158,7 +158,7 @@ button.trn-toplink {
 .trn-hub-card.finished::before { background: var(--accent); }
 .trn-hub-card:hover {
   border-color: var(--accent);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 10px 26px light-dark(#1018281a, rgba(0, 0, 0, 0.32));
 }
 /* Een lopende reeks mag opvallen: groene rand en een zachte gloed. */
 .trn-hub-card.live {
@@ -183,7 +183,7 @@ button.trn-toplink {
   pointer-events: none;
   user-select: none;
 }
-.trn-hub-card.live .trn-hub-watermerk { color: #6ee7a0; opacity: 0.1; }
+.trn-hub-card.live .trn-hub-watermerk { color: light-dark(#0b7343, #6ee7a0); opacity: 0.1; }
 
 /* Het kloppende bolletje naast LIVE — hetzelfde teken als op het scorebord. */
 .trn-hub-dot {
@@ -227,11 +227,11 @@ button.trn-toplink {
   border-radius: var(--r-tag);
 }
 .trn-hub-status.live {
-  background: #14361f;
-  color: #6ee7a0;
+  background: light-dark(#d6f4dd, #14361f);
+  color: light-dark(#0b7343, #6ee7a0);
 }
 .trn-hub-status.finished {
-  background: #2a2416;
+  background: light-dark(#ffffff, #2a2416);
   color: var(--accent);
 }
 
@@ -447,13 +447,13 @@ button.trn-toplink {
 .trn-champion {
   position: relative;
   overflow: hidden;
-  background: #3a2f10;
-  border: 1px solid #e0b64a;
+  background: light-dark(#f7eaca, #3a2f10);
+  border: 1px solid light-dark(#c39a26, #e0b64a);
   border-radius: var(--r-card);
   padding: 12px 16px;
   margin-bottom: 16px;
   font-size: 1.1rem;
-  color: #f4d489;
+  color: light-dark(#7c5e05, #f4d489);
   box-shadow: 0 0 0 1px rgba(224, 182, 74, 0.12), 0 8px 30px rgba(224, 182, 74, 0.16);
   animation: trn-goud-adem 3.2s ease-in-out infinite;
 }
@@ -466,7 +466,7 @@ button.trn-toplink {
     115deg,
     transparent 35%,
     rgba(255, 240, 200, 0.28) 48%,
-    rgba(255, 255, 255, 0.42) 51%,
+    light-dark(#10182850, rgba(255, 255, 255, 0.42)) 51%,
     rgba(255, 240, 200, 0.28) 54%,
     transparent 67%
   );
@@ -587,9 +587,9 @@ button.trn-toplink {
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
-  color: var(--ink, #f1f5f2);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--ink, var(--txt));
+  background: light-dark(#1018280b, rgba(255, 255, 255, 0.06));
+  border: 1px solid light-dark(#1018282b, rgba(255, 255, 255, 0.16));
 }
 .trn-zoom { width: 100%; }
 .trn-zoom.is-fit { cursor: zoom-in; }
@@ -631,7 +631,7 @@ button.trn-toplink {
 /* De finale krijgt extra nadruk. */
 .trn-center .trn-match {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 10px 26px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 10px 26px light-dark(#10182821, rgba(0, 0, 0, 0.4));
 }
 /* Rechterhelft spiegelt de elleboog-connectoren naar links (⊂ i.p.v. ⊃). */
 .trn-side-right .trn-col .trn-pair::after {
@@ -656,7 +656,7 @@ button.trn-toplink {
 }
 .trn-match.live {
   border-color: #2c7a4b;
-  box-shadow: 0 0 0 1px #2c7a4b55, 0 8px 22px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 1px #2c7a4b55, 0 8px 22px light-dark(#1018281d, rgba(0, 0, 0, 0.35));
 }
 .trn-match.finished {
   border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
@@ -677,7 +677,7 @@ button.trn-toplink {
   border-radius: var(--r-tag);
   font-size: 0.62rem;
   font-weight: 700;
-  color: var(--accent, #ffd873);
+  color: var(--accent, light-dark(#7b6009, #ffd873));
   background: color-mix(in srgb, var(--accent, #ffd873) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent, #ffd873) 35%, transparent);
 }
@@ -695,11 +695,11 @@ button.trn-toplink {
   white-space: nowrap;
 }
 .trn-match-badge.live {
-  background: #14361f;
-  color: #6ee7a0;
+  background: light-dark(#d6f4dd, #14361f);
+  color: light-dark(#0b7343, #6ee7a0);
 }
 .trn-match-badge.finished {
-  background: #2a2416;
+  background: light-dark(#ffffff, #2a2416);
   color: var(--accent);
 }
 
@@ -791,7 +791,7 @@ button.trn-toplink {
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   overflow: hidden;
-  box-shadow: var(--card-shadow, 0 10px 30px rgba(0, 0, 0, 0.35));
+  box-shadow: var(--card-shadow, 0 10px 30px light-dark(#1018281d, rgba(0, 0, 0, 0.35)));
 }
 .trn-table th,
 .trn-table td {
@@ -803,7 +803,7 @@ button.trn-toplink {
 .trn-table th {
   color: var(--dim);
   font-size: 0.8rem;
-  background: #10141a;
+  background: light-dark(#f3f5f8, #10141a);
 }
 .trn-table th.l,
 .trn-table td.l {
@@ -858,8 +858,8 @@ button.trn-toplink {
   color: var(--dim);
 }
 .ts-status.live {
-  background: #14361f;
-  color: #6ee7a0;
+  background: light-dark(#d6f4dd, #14361f);
+  color: light-dark(#0b7343, #6ee7a0);
 }
 .ts-clock {
   text-align: center;
@@ -1049,7 +1049,7 @@ button.trn-toplink {
   color: var(--dim);
   font-weight: 700;
 }
-.trn-btn.zacht:hover { color: #ef476f; border-color: #ef476f; }
+.trn-btn.zacht:hover { color: light-dark(#c4104d, #ef476f); border-color: #ef476f; }
 
 /* Bevestigingskaart vóór starten, beëindigen, heropenen of terugzetten. */
 /* De bevestiging is een pop-up midden op het scherm: op een gsm viel ze onderaan de tafel
@@ -1168,7 +1168,7 @@ button.trn-toplink {
   color: var(--dim);
 }
 .tf-status.live {
-  color: #6ee7a0;
+  color: light-dark(#0b7343, #6ee7a0);
 }
 .tf-clock {
   font-size: clamp(2rem, 9vw, 6rem);
@@ -1213,7 +1213,7 @@ button.trn-toplink {
   margin-bottom: 8px;
 }
 .kn-live-clock {
-  color: #6ee7a0;
+  color: light-dark(#0b7343, #6ee7a0);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
@@ -1276,8 +1276,8 @@ button.trn-toplink {
   color: var(--dim);
 }
 .kn-mini-tag.live {
-  background: #14361f;
-  color: #6ee7a0;
+  background: light-dark(#d6f4dd, #14361f);
+  color: light-dark(#0b7343, #6ee7a0);
 }
 
 @media (max-width: 560px) {
@@ -1299,8 +1299,8 @@ button.trn-toplink {
 
 /* Bekerwedstrijden-hub kop. */
 .trn-hub-head { margin: 8px 0 6px; }
-.trn-hub-title { font-size: 1.5rem; font-weight: 800; margin: 0 0 6px; color: var(--txt, #e8f5ee); }
-.trn-hub-intro { font-size: 0.92rem; color: var(--dim, #9fb6aa); max-width: 640px; margin: 0; }
+.trn-hub-title { font-size: 1.5rem; font-weight: 800; margin: 0 0 6px; color: var(--txt, var(--txt)); }
+.trn-hub-intro { font-size: 0.92rem; color: var(--dim, light-dark(#3c4942, #9fb6aa)); max-width: 640px; margin: 0; }
 
 /* Clublogo's in de bracket-rijen + champion + round-robin. */
 .trn-row { justify-content: flex-start; }
@@ -1339,7 +1339,7 @@ button.trn-toplink {
   cursor: pointer;
   filter: grayscale(1) opacity(0.5);
 }
-.trn-seed.on { filter: none; border-color: #f6c544; background: color-mix(in srgb, #f6c544 14%, transparent); }
+.trn-seed.on { filter: none; border-color: light-dark(#c5991a, #f6c544); background: color-mix(in srgb, #f6c544 14%, transparent); }
 .trn-seed:disabled { opacity: 0.3; cursor: default; }
 .trn-preview-note { font-size: 0.74rem; color: var(--dim); font-weight: 400; }
 
@@ -2008,7 +2008,7 @@ button.trn-toplink {
 }
 .trn-hub-del:hover {
   border-color: #ef476f;
-  color: #ef476f;
+  color: light-dark(#c4104d, #ef476f);
   background: color-mix(in srgb, #ef476f 10%, transparent);
 }
 .trn-hub-del:disabled { opacity: 0.5; cursor: default; }
@@ -2234,11 +2234,11 @@ button.trn-toplink {
   font-size: 0.95rem;
 }
 .trn-plan-ok {
-  color: #6ee7a0;
+  color: light-dark(#0b7343, #6ee7a0);
   font-weight: 800;
 }
 .trn-plan-fout {
-  color: #ffb9a8;
+  color: light-dark(#915346, #ffb9a8);
   font-weight: 800;
 }
 
@@ -2415,7 +2415,7 @@ button.trn-toplink {
 .dp-corrigeren:hover { color: var(--accent); border-color: var(--accent); }
 .dp-reeks { font-size: 0.8rem; font-weight: 700; color: var(--dim); }
 .dp-status { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 0.82rem; color: var(--dim); }
-.dp-status.live { color: #6ee7a0; }
+.dp-status.live { color: light-dark(#0b7343, #6ee7a0); }
 .dp-status.finished { color: var(--txt); }
 .dp-veldkeuze {
   background: var(--bg);
@@ -2443,7 +2443,7 @@ button.trn-toplink {
    wat kan starten (uur verstreken) en wat er per veld als volgende klaarstaat. */
 .dp-status.nu,
 .dp-veld-status.nu {
-  color: #ffd166;
+  color: light-dark(#7f5f00, #ffd166);
   animation: dp-nu-pols 1.6s ease-in-out infinite;
 }
 @keyframes dp-nu-pols {
@@ -2582,10 +2582,10 @@ button.trn-toplink {
   font-weight: 700;
 }
 .fo-melding.ok {
-  color: #6ee7a0;
+  color: light-dark(#0b7343, #6ee7a0);
 }
 .fo-melding.fout {
-  color: #ffb4a2;
+  color: light-dark(#945242, #ffb4a2);
 }
 .tf-raster {
   list-style: none;
@@ -2606,7 +2606,7 @@ button.trn-toplink {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  background: #0b0e12;
+  background: light-dark(#f3f5f8, #0b0e12);
 }
 .tf-meta {
   display: flex;
@@ -2659,7 +2659,7 @@ button.trn-toplink {
 }
 .tf-weg {
   border-color: rgba(239, 71, 111, 0.6);
-  color: #ff9db4;
+  color: light-dark(#9e475f, #ff9db4);
 }
 .tf-weg:disabled {
   opacity: 0.5;
@@ -2873,7 +2873,7 @@ button.trn-toplink {
 
 /* Hub-badge voor een tornooi dat er nog aankomt (niets gespeeld): neutraal, geen groen. */
 .trn-hub-status.pending {
-  background: #1c2028;
+  background: light-dark(#f3f5f8, #1c2028);
   color: var(--dim);
 }
 
@@ -3038,7 +3038,7 @@ button.trn-toplink {
   background: color-mix(in srgb, var(--accent) 10%, var(--panel));
 }
 .dp-datum.vandaag {
-  color: #6ee7a0;
+  color: light-dark(#0b7343, #6ee7a0);
   border-color: color-mix(in srgb, #6ee7a0 55%, transparent);
   background: color-mix(in srgb, #6ee7a0 12%, var(--panel));
 }
@@ -3060,7 +3060,7 @@ button.trn-toplink {
   font-size: 0.95rem;
   text-transform: capitalize;
 }
-.dp-dagkop.vandaag .dp-dagkop-naam { color: #6ee7a0; }
+.dp-dagkop.vandaag .dp-dagkop-naam { color: light-dark(#0b7343, #6ee7a0); }
 .dp-dagkop-telling { font-size: 0.8rem; color: var(--dim); }
 
 /* ── Pronostiek: supersimpele invoer + stand ──────────────────────────────────────────────── */
@@ -3107,7 +3107,7 @@ button.trn-toplink {
 .tp-knop:disabled { opacity: 0.6; cursor: wait; }
 .tp-gespeeld { font-size: 0.85rem; color: var(--dim); white-space: nowrap; }
 .tp-gespeeld b { color: var(--accent); }
-.tp-fout { font-size: 0.78rem; color: #ffb9a8; }
+.tp-fout { font-size: 0.78rem; color: light-dark(#915346, #ffb9a8); }
 
 .tp-stand { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .tp-stand li {
@@ -3234,7 +3234,7 @@ button.trn-toplink {
   color: var(--dim);
 }
 .trn-trust-tel .ok {
-  color: #16a34a;
+  color: light-dark(#0b7432, #16a34a);
 }
 .trn-trust-tel .nok {
   color: #dc2626;

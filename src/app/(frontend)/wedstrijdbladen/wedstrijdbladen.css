@@ -13,9 +13,9 @@
 .wbl-teams strong { margin: 0 6px; font-variant-numeric: tabular-nums; }
 .wbl-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .wbl-badge { font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: var(--r-tag); }
-.wbl-badge.ok { background: color-mix(in srgb, #2ec27e 18%, transparent); color: #2ec27e; }
-.wbl-badge.wacht { background: color-mix(in srgb, #f0b04a 18%, transparent); color: #f0b04a; }
-.wbl-badge.klacht { background: color-mix(in srgb, #ff6b6b 18%, transparent); color: #ff8a8a; }
+.wbl-badge.ok { background: color-mix(in srgb, #2ec27e 18%, transparent); color: light-dark(#077246, #2ec27e); }
+.wbl-badge.wacht { background: color-mix(in srgb, #f0b04a 18%, transparent); color: light-dark(#875a00, #f0b04a); }
+.wbl-badge.klacht { background: color-mix(in srgb, #ff6b6b 18%, transparent); color: light-dark(#ab3e43, #ff8a8a); }
 .wbl-acties { display: flex; gap: 6px; }
 .wbl-acties .wb-btn { text-decoration: none; }
 .wbl-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

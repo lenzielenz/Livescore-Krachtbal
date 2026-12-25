@@ -7,7 +7,7 @@
   margin: 0 0 16px;
   border: 1px solid var(--line);
   background: var(--panel);
-  box-shadow: var(--card-shadow, 0 16px 36px -26px rgba(0, 0, 0, 0.55));
+  box-shadow: var(--card-shadow, 0 16px 36px -26px light-dark(#1018282d, rgba(0, 0, 0, 0.55)));
 }
 .fan-h2 { margin: 0 0 12px; font-size: 1.02rem; font-weight: 900; }
 .fan-h2-sub { font-size: 0.8rem; font-weight: 600; color: var(--dim); margin-left: 6px; }
@@ -44,7 +44,7 @@
 .fan-rank { width: 1.8em; text-align: center; font-weight: 900; color: var(--dim); font-variant-numeric: tabular-nums; flex: none; }
 .fan-ava {
   width: 36px; height: 36px; border-radius: 50%; flex: none;
-  display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; color: #0a1020;
+  display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; color: var(--knop-txt);
   background: var(--accent);
 }
 .fan-id { flex: 1; min-width: 0; display: flex; flex-direction: column; }

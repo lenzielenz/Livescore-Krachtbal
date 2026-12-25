@@ -34,7 +34,7 @@
   margin-bottom: 8px;
   font-size: 0.8rem;
   font-weight: 800;
-  color: var(--dim-strong, #cad2dc);
+  color: var(--dim-strong, light-dark(#2f353d, #cad2dc));
 }
 .wb-beheer-velden {
   display: flex;
@@ -62,7 +62,7 @@
 .wb-beheer-veld select {
   padding: 10px 12px;
   border-radius: var(--r-control);
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   background: var(--panel-2);
   color: var(--txt);
   font: inherit;
@@ -91,7 +91,7 @@
 .wb-beheer-btn.primair {
   background: var(--accent);
   border-color: transparent;
-  color: #06140d;
+  color: var(--knop-txt);
 }
 .wb-beheer-btn:disabled {
   opacity: 0.5;
@@ -111,7 +111,7 @@
 .wb-beheer-tip {
   margin: 8px 0 0;
   font-size: 0.8rem;
-  color: var(--dim-strong, #cad2dc);
+  color: var(--dim-strong, light-dark(#2f353d, #cad2dc));
   line-height: 1.45;
 }
 .wb-beheer-tip.dim {
@@ -159,13 +159,13 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--r-control);
-  background: color-mix(in srgb, var(--panel) 70%, #000 6%);
+  background: color-mix(in srgb, var(--panel) 70%, light-dark(#fff, #000) 6%);
 }
 .wb-club-zoek input {
   width: 100%;
   padding: 10px 12px;
   border-radius: var(--r-control);
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   background: var(--panel-2);
   color: var(--txt);
   font: inherit;

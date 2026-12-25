@@ -8,12 +8,12 @@
   border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
   background:
     var(--panel);
-  box-shadow: var(--card-shadow, 0 18px 40px -26px rgba(0, 0, 0, 0.6));
+  box-shadow: var(--card-shadow, 0 18px 40px -26px light-dark(#10182831, rgba(0, 0, 0, 0.6)));
   animation: bg-progress-pulse 3s var(--ease-soft, ease-in-out) infinite;
 }
 @keyframes bg-progress-pulse {
-  0%, 100% { box-shadow: var(--card-shadow, 0 18px 40px -26px rgba(0, 0, 0, 0.6)), 0 0 0 0 transparent; }
-  50% { box-shadow: var(--card-shadow, 0 18px 40px -26px rgba(0, 0, 0, 0.6)), 0 0 30px -8px color-mix(in srgb, var(--accent) 50%, transparent); }
+  0%, 100% { box-shadow: var(--card-shadow, 0 18px 40px -26px light-dark(#10182831, rgba(0, 0, 0, 0.6))), 0 0 0 0 transparent; }
+  50% { box-shadow: var(--card-shadow, 0 18px 40px -26px light-dark(#10182831, rgba(0, 0, 0, 0.6))), 0 0 30px -8px color-mix(in srgb, var(--accent) 50%, transparent); }
 }
 /* Trage lichtstreep over de hele kaart — zelfde grammatica als de bonusrad-teaser. */
 .bg-progress::after {
@@ -21,7 +21,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent 40%, #ffffff10 48%, #ffffff22 50%, #ffffff10 52%, transparent 60%);
+  background: linear-gradient(115deg, transparent 40%, light-dark(#1018280c, #ffffff10) 48%, light-dark(#1018281a, #ffffff22) 50%, light-dark(#1018280c, #ffffff10) 52%, transparent 60%);
   background-size: 260% 260%;
   background-position: 120% -20%;
   animation: bg-progress-sheen 7s var(--ease-soft, ease-in-out) 1s infinite;
@@ -49,7 +49,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  background: linear-gradient(90deg, transparent, light-dark(#10182869, rgba(255, 255, 255, 0.55)), transparent);
   animation: bg-barsheen 2.4s var(--ease-soft, ease-in-out) infinite;
 }
 @keyframes bg-barsheen {
@@ -93,7 +93,7 @@
   100% { transform: scale(1.55); opacity: 0; }
 }
 .bg-next-copy { flex: 1; min-width: 0; }
-.bg-next-kicker { display: block; font-size: 0.8rem; font-weight: 900; color: #ffd166; margin-bottom: 2px; }
+.bg-next-kicker { display: block; font-size: 0.8rem; font-weight: 900; color: light-dark(#7f5f00, #ffd166); margin-bottom: 2px; }
 .bg-next-title { font-weight: 800; font-size: 0.9rem; margin: 0 0 4px; }
 .bg-next-bar { height: 5px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, #ffb703 15%, var(--line)); }
 .bg-next-bar > span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffb703, #ffd166); }
@@ -132,7 +132,7 @@
   content: "";
   position: absolute; inset: 0; border-radius: var(--r-card);
   clip-path: inset(0 round 16px);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  background: linear-gradient(90deg, transparent, light-dark(#1018281f, rgba(255, 255, 255, 0.16)), transparent);
   background-size: 60% 100%; background-repeat: no-repeat; background-position: -60% 0;
   animation: bg-card-sheen 6s var(--ease-soft, ease-in-out) infinite;
   pointer-events: none;
@@ -180,7 +180,7 @@
 .bg-card.is-close .bg-prog-bar > i::after {
   content: "";
   position: absolute; inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  background: linear-gradient(90deg, transparent, light-dark(#10182873, rgba(255, 255, 255, 0.6)), transparent);
   animation: bg-barsheen 1.8s var(--ease-soft, ease-in-out) infinite;
 }
 
@@ -339,7 +339,7 @@
   96% { opacity: 1; transform: scale(1.1); }
   100% { opacity: 0; transform: scale(2.1); }
 }
-.lens-glint { position: absolute; top: 8px; left: -20px; width: 14px; height: 3px; background: rgba(255, 255, 255, 0.85); transform: rotate(-30deg); opacity: 0; animation: lens-sweep 4.6s var(--ease-soft, ease-in-out) infinite; }
+.lens-glint { position: absolute; top: 8px; left: -20px; width: 14px; height: 3px; background: light-dark(#10182899, rgba(255, 255, 255, 0.85)); transform: rotate(-30deg); opacity: 0; animation: lens-sweep 4.6s var(--ease-soft, ease-in-out) infinite; }
 @keyframes lens-sweep {
   0%, 30% { opacity: 0; left: -20px; }
   40% { opacity: 0.9; }
@@ -367,7 +367,7 @@
 }
 .diamond-fx .fx-spark.d1 { top: -4px; left: -4px; --fx: #cdeeff; animation-delay: 0.2s; }
 .diamond-fx .fx-spark.d2 { bottom: -2px; right: -4px; --fx: #eaf7ff; animation-delay: 1.4s; }
-.facet { position: absolute; top: 6px; left: -22px; width: 16px; height: 2px; background: rgba(255, 255, 255, 0.9); transform: rotate(-25deg); opacity: 0; animation: lens-sweep 3.2s var(--ease-soft, ease-in-out) infinite; }
+.facet { position: absolute; top: 6px; left: -22px; width: 16px; height: 2px; background: light-dark(#10182899, rgba(255, 255, 255, 0.9)); transform: rotate(-25deg); opacity: 0; animation: lens-sweep 3.2s var(--ease-soft, ease-in-out) infinite; }
 
 /* superfan — 📣 Superfan: schuine geluidsbogen die uit de megafoon "schallen", tot buiten de
    kaart, plus een schreeuw-kantel op het icoon. */
@@ -430,11 +430,11 @@
   font-weight: 900;
   line-height: 1.5;
 }
-.bg-rarity.r-brons { color: #d79a63; background: rgba(215, 154, 99, 0.1); }
-.bg-rarity.r-zilver { color: #c9d3df; background: rgba(201, 211, 223, 0.1); }
-.bg-rarity.r-goud { color: #ffd166; background: rgba(255, 209, 102, 0.12); }
+.bg-rarity.r-brons { color: light-dark(#8e571c, #d79a63); background: rgba(215, 154, 99, 0.1); }
+.bg-rarity.r-zilver { color: light-dark(#2d353e, #c9d3df); background: light-dark(#10182813, rgba(201, 211, 223, 0.1)); }
+.bg-rarity.r-goud { color: light-dark(#7f5f00, #ffd166); background: rgba(255, 209, 102, 0.12); }
 .bg-rarity.r-legende {
-  color: #f0b3ff;
+  color: light-dark(#8a2fa8, #f0b3ff);
   background: linear-gradient(90deg, rgba(240, 179, 255, 0.16), rgba(120, 200, 255, 0.16));
   box-shadow: 0 0 12px rgba(240, 179, 255, 0.25);
 }

@@ -1,5 +1,5 @@
 .fs-belvak { position: relative; flex: 0 0 auto; }
-.fs-belmenu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: min(380px, calc(100vw - 24px)); max-height: min(70dvh, 560px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); }
+.fs-belmenu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: min(380px, calc(100vw - 24px)); max-height: min(70dvh, 560px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); box-shadow: 0 18px 50px light-dark(#1018282d, rgba(0, 0, 0, 0.55)); }
 .fs-belmenu p { margin: 0; padding: 22px; text-align: center; color: var(--dim-strong); }
 .fs-belmenu ul { margin: 0; padding: 6px; list-style: none; }
 .fs-belmenu li > :is(a, div) { display: grid; gap: 2px; padding: 11px 12px; border-radius: var(--r-control); color: var(--txt); text-decoration: none; }

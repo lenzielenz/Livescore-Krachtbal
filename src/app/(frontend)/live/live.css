@@ -46,7 +46,7 @@
 .lb-reeks-select {
   width: 100%;
   padding: 12px 12px;
-  border: 1px solid color-mix(in srgb, #fff 9%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 9%, var(--line));
   background: var(--panel-2);
   color: var(--txt);
   border-radius: var(--r-card);
@@ -55,7 +55,7 @@
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 2px light-dark(#10182814, rgba(0, 0, 0, 0.25));
   transition: border-color var(--dur-1, 0.15s) ease, box-shadow var(--dur-1, 0.15s) ease;
 }
 .lb-reeks-select:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
@@ -92,12 +92,12 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--dim);
-  background: color-mix(in srgb, #fff 8%, var(--bg, #0b0e12));
+  background: color-mix(in srgb, var(--txt) 8%, var(--bg, light-dark(#fff, #0b0e12)));
   border-radius: var(--r-tag);
   padding: 1px 7px;
 }
 .lb-reeks.on .lb-reeks-n {
-  color: #06140d;
+  color: var(--knop-txt);
   background: var(--accent);
 }
 .lb-reeks.fav.on .lb-reeks-n {
@@ -130,7 +130,7 @@
   padding-top: 12px;
 }
 .lb-reeks.fav.on {
-  color: #ffd873;
+  color: light-dark(#7b6009, #ffd873);
   border-color: color-mix(in srgb, #ffd873 60%, var(--line));
   background: color-mix(in srgb, #ffd873 20%, var(--panel));
 }
@@ -163,9 +163,9 @@
   /* In de kaartkleur i.p.v. pikzwart (oogde als een gat), met een lichtrand bovenaan, een fijne
      omtrek en een zachte schaduw eronder — zelfde familie als de kaarten. */
   background: var(--panel-2);
-  border: 1px solid color-mix(in srgb, #fff 7%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 7%, var(--line));
   box-shadow:
-    0 12px 26px -12px rgba(0, 0, 0, 0.7);
+    0 12px 26px -12px light-dark(#10182839, rgba(0, 0, 0, 0.7));
 }
 .lb-datebtn {
   width: 38px;
@@ -173,7 +173,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   border-radius: var(--r-card);
   font-size: 1.3rem;
   color: var(--txt);
@@ -215,7 +215,7 @@
 
 /* Pijl uit: er is geen vorige/volgende speeldag meer in die richting. */
 .lb-datebtn.uit { opacity: 0.28; cursor: default; }
-.lb-datebtn.uit:hover { transform: none; border-color: color-mix(in srgb, #fff 8%, var(--line)); }
+.lb-datebtn.uit:hover { transform: none; border-color: color-mix(in srgb, var(--txt) 8%, var(--line)); }
 
 /* Het dag/weekend-keuzeknopje zit gewoon in .lb-sort-btn (de Sorteer-rij) — geen eigen stijl. */
 
@@ -248,7 +248,7 @@
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   background: var(--panel);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 18px 40px light-dark(#10182829, rgba(0, 0, 0, 0.5));
 }
 .lb-dag {
   display: flex;
@@ -261,7 +261,7 @@
   text-decoration: none;
   font-size: 0.86rem;
 }
-.lb-dag:hover { background: rgba(255, 255, 255, 0.07); }
+.lb-dag:hover { background: light-dark(#1018280d, rgba(255, 255, 255, 0.07)); }
 .lb-dag.nu { background: color-mix(in srgb, var(--accent) 18%, transparent); font-weight: 800; }
 .lb-dag.leeg { color: var(--dim); }
 .lb-dag-naam { text-transform: capitalize; }
@@ -269,7 +269,7 @@
   min-width: 22px;
   padding: 1px 6px;
   border-radius: var(--r-tag);
-  background: rgba(255, 255, 255, 0.08);
+  background: light-dark(#1018280f, rgba(255, 255, 255, 0.08));
   color: var(--dim);
   font-size: 0.74rem;
   font-weight: 800;
@@ -308,17 +308,17 @@
   width: 100%;
   padding: 12px 40px 12px 16px;
   border-radius: var(--r-card);
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
-  background: color-mix(in srgb, var(--panel) 90%, #000 10%);
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
+  background: color-mix(in srgb, var(--panel) 90%, light-dark(#fff, #000) 10%);
   color: var(--txt);
   font-size: 0.95rem;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 3px light-dark(#1018281d, rgba(0, 0, 0, 0.35));
   transition: border-color var(--dur-1, 0.15s) ease, box-shadow var(--dur-1, 0.15s) ease;
 }
 .lb-search input:focus {
   outline: none;
   border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: inset 0 1px 3px light-dark(#1018281d, rgba(0, 0, 0, 0.35)), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .lb-search-clear {
   position: absolute;
@@ -343,11 +343,11 @@
 .lb-group {
   background:
     var(--panel);
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   border-radius: var(--r-card);
   overflow: hidden;
   margin-bottom: 12px;
-  box-shadow: 0 16px 38px -20px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 16px 38px -20px light-dark(#10182831, rgba(0, 0, 0, 0.6));
 }
 /* Reeks-kop: rustig en terughoudend — een label, geen blikvanger. De wedstrijden zelf
    (en het live-accent) mogen de aandacht trekken, niet de groepstitel. Tegelijk een
@@ -362,7 +362,7 @@
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--dim);
-  background: rgba(255, 255, 255, 0.035);
+  background: light-dark(#10182807, rgba(255, 255, 255, 0.035));
   border: none;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
@@ -452,6 +452,7 @@
 }
 /* Ster: subtiele overlay links in de glas-kaart, uitgelijnd met de logo's. */
 .lb-row.live .lb-star {
+  color: rgba(255, 255, 255, 0.72);
   position: absolute;
   left: 0;
   top: 11px;
@@ -533,7 +534,7 @@
   background: color-mix(in srgb, var(--pop-2, #b07bff) 22%, transparent);
   border-color: var(--pop-2, #b07bff);
 }
-.lb-score-cta.pronostiek .lb-score-cta-arrow { color: var(--pop-2, #b07bff); }
+.lb-score-cta.pronostiek .lb-score-cta-arrow { color: var(--pop-2, light-dark(#7d45c4, #b07bff)); }
 .lb-score-cta-arrow {
   color: var(--accent);
   font-size: 1.1rem;
@@ -564,8 +565,8 @@
   transition: border-color 0.14s ease, color 0.14s ease;
 }
 .lb-follow-chip.on {
-  border-color: #ffd873;
-  color: #ffd873;
+  border-color: light-dark(#c09b30, #ffd873);
+  color: light-dark(#7b6009, #ffd873);
 }
 .lb-follow-chip:hover {
   border-color: var(--accent);
@@ -580,7 +581,7 @@
   cursor: pointer;
 }
 .lb-star.on {
-  color: #ffd873;
+  color: light-dark(#7b6009, #ffd873);
 }
 .lb-match {
   flex: 1;
@@ -603,7 +604,7 @@
   font-size: 0.68rem;
   font-weight: 900;
   color: #fff;
-  background: var(--pop);
+  background: var(--live);
   padding: 3px 9px;
   border-radius: var(--r-tag);
 }
@@ -611,7 +612,7 @@
 .lb-donebadge {
   font-size: 0.8rem;
   font-weight: 900;
-  color: var(--dim-strong, #cbd5d1);
+  color: var(--dim-strong, light-dark(#2e3633, #cbd5d1));
   background: color-mix(in srgb, #fff 8%, transparent);
   border: 1px solid var(--line);
   padding: 2px 9px;
@@ -1215,7 +1216,7 @@
   align-items: center;
   justify-content: center;
   border: none;
-  border-left: 1px solid color-mix(in srgb, #fff 7%, var(--line));
+  border-left: 1px solid color-mix(in srgb, var(--txt) 7%, var(--line));
   background: transparent;
   color: var(--dim);
   font-size: 1.05rem;
@@ -1223,11 +1224,11 @@
   transition: color var(--dur-1, 0.15s) ease, background-color var(--dur-1, 0.15s) ease;
 }
 .lb-group-star:hover {
-  color: #ffd873;
+  color: light-dark(#7b6009, #ffd873);
   background: color-mix(in srgb, #ffd873 8%, transparent);
 }
 .lb-group-star.on {
-  color: #ffd873;
+  color: light-dark(#7b6009, #ffd873);
   background: color-mix(in srgb, #ffd873 10%, transparent);
 }
 .lb-group.collapsed .lb-group-head-row {
@@ -1255,7 +1256,7 @@
   align-items: center;
   gap: 6px;
   padding: 12px 16px;
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   border-radius: var(--r-control);
   background: var(--panel-2);
   color: var(--txt);
@@ -1277,7 +1278,7 @@
   padding: 0 5px;
   border-radius: var(--r-tag);
   background: var(--accent);
-  color: #06140d;
+  color: var(--knop-txt);
   font-size: 0.7rem;
   font-weight: 900;
 }
@@ -1300,7 +1301,7 @@
   background: var(--panel);
   border: 1px solid var(--line);
   border-bottom: none;
-  box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 -18px 48px light-dark(#1018282d, rgba(0, 0, 0, 0.55));
 }
 .lb-sheet-head {
   display: flex;
@@ -1412,9 +1413,9 @@
 }
 .lb-sort-btn {
   padding: 6px 12px;
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   border-radius: var(--r-control);
-  background: rgba(255, 255, 255, 0.06);
+  background: light-dark(#1018280b, rgba(255, 255, 255, 0.06));
   color: var(--dim);
   font: inherit;
   font-size: 0.8rem;
@@ -1461,12 +1462,12 @@
   background: linear-gradient(135deg, #fde68a, #f5b301);
   padding: 2px 8px;
   border-radius: var(--r-tag);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 0 0 1px light-dark(#10182814, rgba(0, 0, 0, 0.25));
 }
 .lb-group.beker .lb-group-name {
-  color: #fcd34d;
+  color: light-dark(#7a6106, #fcd34d);
 }
 .lb-group.beker .lb-group-head-row {
-  border-left: 3px solid #f5b301;
+  border-left: 3px solid light-dark(#cc9617, #f5b301);
   padding-left: 6px;
 }

@@ -27,6 +27,18 @@ Kort lijstje, zodat elk nieuw scherm bij de rest past. De kleuren en maten staan
 - Gewone letters, geen KAPITALEN met uitgerekte spatie. ⚙️
 - Titels zijn wit. Een kleur in de tekst betekent iets: in orde, let op, fout.
 
+## Licht en donker
+
+De gebruiker kiest zelf (accountmenu of menu "Meer"): donker, licht of automatisch. Donker is de gewone
+stand. De keuze staat per toestel in `localStorage` (`src/lib/thema.ts`).
+
+- Gebruik de tokens (`--txt`, `--panel`, `--line`, `--goed`, `--let-op`, `--fout`, `--accent` …). Die
+  kloppen in beide thema's.
+- Een eigen kleur schrijf je als `light-dark(licht, donker)`, nooit als losse hex voor tekst. ⚙️
+- Tekst op een vol vlak: `--knop-txt` op `--accent`, wit op `--live`.
+- Altijd donker: scorebord, wedstrijdkaart, kantine-tv, veldscherm, uitgebreid aantekenen, 3D en rad. Zo'n
+  scherm krijgt de klas `donker` (of staat in de lijst bovenaan `styles.css`).
+
 ## Iconen
 
 - `<Ic>📋</Ic>` tekent een lijnicoon in de kleur van de tekst (`src/components/Ic.tsx`), op elk

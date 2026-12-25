@@ -18,11 +18,11 @@
 .rd-tellers button { display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 18px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--panel); color: var(--txt); font: inherit; font-weight: 600; cursor: pointer; }
 .rd-tellers svg { color: var(--accent); }
 .rd-tellers b { font-size: 1.4rem; }
-.rd-let { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 11px 14px; border-radius: var(--r-card); background: color-mix(in srgb, #f6c544 15%, var(--panel)); color: #ffe39b; font-weight: 600; line-height: 1.35; }
+.rd-let { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 11px 14px; border-radius: var(--r-card); background: color-mix(in srgb, #f6c544 15%, var(--panel)); color: light-dark(#7a6013, #ffe39b); font-weight: 600; line-height: 1.35; }
 .rd-let svg { flex: 0 0 auto; }
 .rd-lezers { display: grid; gap: 4px; max-height: 46vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .rd-lezers li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-left: 12px; border-radius: var(--r-control); background: var(--panel); overflow-wrap: anywhere; }
-.rd-lezers button { flex: 0 0 44px; display: grid; place-items: center; height: 44px; border: 0; background: transparent; color: #ff8f8f; cursor: pointer; }
+.rd-lezers button { flex: 0 0 44px; display: grid; place-items: center; height: 44px; border: 0; background: transparent; color: light-dark(#a94246, #ff8f8f); cursor: pointer; }
 .rd-ja { display: flex !important; align-items: center; gap: 11px !important; min-height: 46px; color: var(--txt) !important; font-size: 0.95rem !important; }
 .rd-ja input { width: 22px; height: 22px; accent-color: var(--accent); }
 
@@ -45,10 +45,10 @@
 .rd-balk > span { color: var(--dim-strong); font-size: 0.86rem; }
 .rd-stuur { justify-items: center; text-align: center; }
 .rd-stuur p { margin: -8px 0 6px; color: var(--dim-strong); }
-.rd-stuur .rd-let { margin: 0; color: #ffe39b; text-align: left; }
+.rd-stuur .rd-let { margin: 0; color: light-dark(#7a6013, #ffe39b); text-align: left; }
 .rd-stuur button { width: 100%; justify-content: center; min-height: 50px; }
 .rd-groot { font-size: 3.4rem; line-height: 1; }
-.rd-stuur progress { width: 100%; height: 12px; accent-color: #2fd18b; }
+.rd-stuur progress { width: 100%; height: 12px; accent-color: light-dark(#0b7e50, #2fd18b); }
 @media (max-width: 900px) {
   .rd-tabs { display: flex; }
   .rd-werk { grid-template-columns: minmax(0, 1fr); }
@@ -64,10 +64,10 @@
 .nb-in form { display: grid; gap: 12px; }
 .nb-in input[type='email'] { width: 100%; min-height: 54px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--bg-2); color: var(--txt); font: inherit; font-size: 1.05rem; }
 .nb-in select { width: 100%; min-height: 50px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--bg-2); color: var(--txt); font: inherit; font-size: 1rem; }
-.nb-groot { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 54px; padding: 0 22px; border: 0; border-radius: var(--r-card); background: var(--accent); color: #06121f; font: inherit; font-size: 1.02rem; font-weight: 800; text-decoration: none; cursor: pointer; }
+.nb-groot { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 54px; padding: 0 22px; border: 0; border-radius: var(--r-card); background: var(--accent); color: var(--knop-txt); font: inherit; font-size: 1.02rem; font-weight: 800; text-decoration: none; cursor: pointer; }
 .nb-groot:disabled { opacity: 0.6; }
 .nb-klaar { display: grid; justify-items: center; gap: 8px; margin: 0; padding: 12px; text-align: center; font-size: 1.05rem; font-weight: 700; }
-.nb-klaar svg { color: #2fd18b; }
+.nb-klaar svg { color: light-dark(#0e7249, #2fd18b); }
 .nb-klein { margin: 0; color: var(--dim-strong); font-size: 0.86rem; }
 .nb-een { max-width: 660px; margin: 8px auto 0; }
 .nb-mid { display: grid; justify-items: center; gap: 16px; max-width: 460px; margin: 30px auto; text-align: center; }

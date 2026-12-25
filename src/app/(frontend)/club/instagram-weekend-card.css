@@ -18,8 +18,8 @@
 .ig-weekend-kicker { color: var(--accent); font-size: .72rem; font-weight: 900; }
 .ig-weekend-download { display: inline-flex; margin-right: 12px; }
 .ig-weekend-copy small { display: block; margin-top: 9px; color: var(--dim); }
-.ig-weekend-preview { display: block; border-radius: var(--r-card); overflow: hidden; transform: none; box-shadow: 0 18px 45px rgba(0,0,0,.42); transition: transform .18s ease; }
-.ig-weekend-preview img { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #111722; }
+.ig-weekend-preview { display: block; border-radius: var(--r-card); overflow: hidden; transform: none; box-shadow: 0 18px 45px light-dark(#10182822, rgba(0,0,0,.42)); transition: transform .18s ease; }
+.ig-weekend-preview img { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: light-dark(#f3f5f8, #111722); }
 @media (max-width: 620px) {
   .ig-weekend { grid-template-columns: 1fr; align-items: start; }
 }
@@ -39,19 +39,19 @@
   color: var(--dim);
   border: 1px dashed var(--line);
   border-radius: var(--r-card);
-  background: #07120d;
+  background: light-dark(#f3f5f8, #07120d);
 }
 .ig-weekend-preview-error > span { font-size: 2rem; }
 .ig-weekend-preview-error strong { color: var(--text); font-size: .9rem; }
 .ig-weekend-preview-error .btn { padding: 9px 12px; font-size: .8rem; }
 
-.download-image-error { display: block; margin-top: 9px; color: #ff9aa8; font-size: .82rem; font-weight: 700; }
+.download-image-error { display: block; margin-top: 9px; color: light-dark(#a14757, #ff9aa8); font-size: .82rem; font-weight: 700; }
 
 .ig-weekend-pages { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
 .ig-weekend-pages p { font-size: .9rem; margin-bottom: 12px; }
 .ig-weekend-pages > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .ig-weekend-pages button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--panel); color: var(--text); cursor: pointer; font: inherit; font-weight: 700; }
-.ig-weekend-pages button[aria-pressed="true"] { background: #80baff; color: #101826; border-color: #80baff; }
+.ig-weekend-pages button[aria-pressed="true"] { background: #80baff; color: #101826; border-color: light-dark(#68a1e4, #80baff); }
 .ig-weekend-pages button:focus-visible, .ig-weekend-preview:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 @media (max-width: 620px) { .ig-weekend-preview { max-width: 360px; width: 100%; margin-inline: auto; } }
 @media (prefers-reduced-motion: reduce) { .ig-weekend-preview { transition: none; } .ig-weekend-preview:hover { transform: none; } }

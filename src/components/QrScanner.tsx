@@ -82,7 +82,7 @@ export function QrScanner({
           </button>
         )}
       </div>
-      {error && <p className="wb-msg" style={{ color: '#e0533d' }}>{error}</p>}
+      {error && <p className="wb-msg" style={{ color: 'var(--fout)' }}>{error}</p>}
     </div>
   )
 }

@@ -13,7 +13,7 @@
   padding: 10px 12px;
   border-radius: var(--r-control);
   border: 1px solid var(--line);
-  background: rgba(0, 0, 0, 0.25);
+  background: light-dark(#1018280e, rgba(0, 0, 0, 0.25));
   color: var(--txt);
   font: inherit;
   min-width: 0;
@@ -29,7 +29,7 @@
 }
 .zk-knop.klein { padding: 6px 12px; font-size: 0.8rem; }
 .zk-knop.zacht { border-color: var(--line); background: transparent; color: var(--dim); }
-.zk-knop.zacht:hover { color: var(--txt); background: rgba(255, 255, 255, 0.06); }
+.zk-knop.zacht:hover { color: var(--txt); background: light-dark(#1018280b, rgba(255, 255, 255, 0.06)); }
 
 .zk-gevonden { font-size: 0.84rem; color: var(--dim); margin: 0 0 14px; }
 
@@ -124,4 +124,4 @@
   font: inherit;
   line-height: 1;
 }
-.zk-mijne-weg:hover { color: var(--txt); background: rgba(255, 255, 255, 0.06); }
+.zk-mijne-weg:hover { color: var(--txt); background: light-dark(#1018280b, rgba(255, 255, 255, 0.06)); }

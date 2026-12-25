@@ -1,34 +1,61 @@
 :root {
-  /* Neutraal, high-end "antraciet + ijsblauw" thema (geen groen meer in de chrome). De
-     ploeg-kleuren (--home/--away) blijven functioneel behouden. */
-  --bg: #090a0c;
-  --bg-2: #0f1116;
-  /* Grafiet-panelen die duidelijk loskomen van de bijna-zwarte achtergrond — net iets meer
-     gelift voor scherpere scheiding (premium gevoel). */
-  --panel: #16181e;
-  --panel-2: #20242d;
-  --line: #2e333d;
-  --txt: #f7f9fc;
-  --dim: #9aa4b2;
-  /* Sterkere secundaire tekstkleur (~5.5:1 op --panel) voor kleine, informatieve labels
-     (kruisjes/minuten/stats) die met --dim onder WCAG AA zakken. Zie AUDIT §1. */
-  --dim-strong: #cad2dc;
-  /* Verfijnd, iets levendiger ijsblauw accent — popt meer zonder schreeuwerig te worden. */
-  --accent: #6fb2ff;
-  --accent-2: #4d8ff0;
-  --home: #0fe0a6;
-  --away: #4cc9f0;
-  /* Premium koraalrood-accent: gebruikt voor live, gloed, randen en flair (spaarzaam). */
-  --pop: #ff5d6c;
-  --pop-2: #b07bff;
+  /* Donker is de gewone stand. Licht of automatisch kiest de gebruiker zelf, zie lib/thema.ts. */
+  color-scheme: dark;
+}
+:root[data-thema='licht'] {
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-thema='auto'] {
+    color-scheme: light;
+  }
+}
+
+/* Elke kleur staat als light-dark(licht, donker). Welke van de twee geldt, volgt uit color-scheme.
+   Schermen die altijd donker zijn (scorebord, kantine-tv, veldscherm, 3D) herhalen de tokens met
+   color-scheme: dark, zo kloppen ze ook midden in een lichte pagina. */
+:root,
+.sb, .kt-screen, .kt-tile, .gk, .sk, .rad, .radteaser, .vk-scene, .vk-kaart-beeld, .lb-match.lb-match-live, .match-affiche, .wbr,
+.rb, .an-recap-aurora, .pan-card, .sc-card, .wr-card, .pp-card, .donker {
+  --bg: light-dark(#eef1f5, #090a0c);
+  --bg-2: light-dark(#e6eaf0, #0f1116);
+  --panel: light-dark(#ffffff, #16181e);
+  --panel-2: light-dark(#f2f5f8, #20242d);
+  --line: light-dark(#d3dae3, #2e333d);
+  --txt: light-dark(#161b22, #f7f9fc);
+  /* Twee tinten voor bijtekst. --dim-strong is voor kleine letters die je echt moet lezen. */
+  --dim: light-dark(#566173, #9aa4b2);
+  --dim-strong: light-dark(#3a4453, #cad2dc);
+  /* Donker: ijsblauw. Licht: het blauw van de federatie. */
+  --accent: light-dark(#1951a0, #6fb2ff);
+  --accent-2: light-dark(#123f80, #4d8ff0);
+  --home: light-dark(#0a7254, #0fe0a6);
+  --away: light-dark(#0f6b94, #4cc9f0);
+  /* Koraalrood: live en dringend. */
+  --pop: light-dark(#c21e35, #ff5d6c);
+  --pop-2: light-dark(#7446c4, #b07bff);
+  /* Zelfde rood als vlak onder witte letters (LIVE, een teller). */
+  --live: light-dark(#cf2e3f, #d93a4b);
+  /* Een kleur die iets betekent, als tekst of icoon. */
+  --goed: light-dark(#0b7145, #4fdc93);
+  --let-op: light-dark(#8a5a00, #ffc163);
+  --fout: light-dark(#b8322a, #ff8d85);
   /* Knoppen: één familie, zie components/knoppen.css. */
-  --knop-txt: #08131f;
-  --knop-2: #242932;
-  --knop-2-hover: #2e343f;
-  --knop-rand: #363d49;
+  --knop-txt: light-dark(#ffffff, #08131f);
+  --knop-2: light-dark(#e9edf3, #242932);
+  --knop-2-hover: light-dark(#dde3eb, #2e343f);
+  --knop-rand: light-dark(#cbd3de, #363d49);
   /* Kaarten liggen plat op de pagina. Enkel wat echt zweeft (menu, venster) krijgt een schaduw. */
   --card-shadow: none;
-  --zweef-schaduw: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --zweef-schaduw: 0 12px 32px light-dark(#10182833, rgba(0, 0, 0, 0.5));
+}
+.sb, .kt-screen, .kt-tile, .gk, .sk, .rad, .radteaser, .vk-scene, .vk-kaart-beeld, .lb-match.lb-match-live, .match-affiche, .wbr,
+.rb, .an-recap-aurora, .pan-card, .sc-card, .wr-card, .pp-card, .donker {
+  color-scheme: dark;
+  color: var(--txt);
+}
+
+:root {
   /* Motion-schaal — één bron van waarheid voor ritme & easing (de signatuur-overshoot + een zachte
      standaard). Hergebruikt overal i.p.v. hardgecodeerde cubic-beziers/duraties. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -47,34 +74,34 @@
    (toggle op de operatorschermen, bewaard in localStorage). Tilt de secundaire tekst en lijnen op. */
 @media (prefers-contrast: more) {
   :root {
-    --dim: #cdd5df;
-    --dim-strong: #eef2f6;
-    --line: #3a4150;
-    --txt: #ffffff;
+    --dim: light-dark(#3a4453, #cdd5df);
+    --dim-strong: light-dark(#1f2733, #eef2f6);
+    --line: light-dark(#9aa6b5, #3a4150);
+    --txt: light-dark(#000000, #ffffff);
   }
 }
 :root[data-theme='hc'] {
-  --dim: #cdd5df;
-  --dim-strong: #eef2f6;
-  --line: #3a4150;
-  --txt: #ffffff;
-  --panel: #11141a;
+  --dim: light-dark(#3a4453, #cdd5df);
+  --dim-strong: light-dark(#1f2733, #eef2f6);
+  --line: light-dark(#9aa6b5, #3a4150);
+  --txt: light-dark(#000000, #ffffff);
+  --panel: light-dark(#ffffff, #11141a);
 }
 
-/* De browser vertellen dát dit een donker thema is.
-   Zonder deze regel kleuren we alleen ónze eigen elementen donker, terwijl de browser het
-   document nog altijd als licht beschouwt. Alles wat de browser zélf tekent bleef dus wit: het
-   uitklapmenu van een <select>, scrollbars, datum- en tijdkiezers, en het autofill-vlak. Op de
-   rangschikking gaf dat een wit vlak met witte tekst erin — de opties waren onleesbaar (gemeld
-   2026-09-06). Eén regel, want dit is precies waarvoor color-scheme bestaat. */
-:root {
-  color-scheme: dark;
-}
+/* color-scheme (hierboven) kleurt ook wat de browser zélf tekent: het uitklapmenu van een <select>,
+   scrollbars, datum- en tijdkiezers en het autofill-vlak. Zonder die regel gaf dat op de rangschikking
+   een wit vlak met witte tekst (gemeld 2026-09-06). */
 
 /* Afdrukken gebeurt op wit papier: het wedstrijdblad en de scheidsrechters-QR zetten hun eigen
    zwart-op-wit al, en met een donker schema erbovenop gaat de browser die opnieuw bijkleuren. */
+/* Deze pagina's zijn een donker scherm op zich (3D, rad, tv, aantekenen over het hele scherm). */
+:root:has(.rad-page, .vk-scene, .kt-screen, .sk, .fs.donker, .gk) {
+  color-scheme: dark;
+}
+
 @media print {
-  :root {
+  :root,
+  :root[data-thema] {
     color-scheme: light;
   }
 }
@@ -103,7 +130,6 @@ body {
   /* Vaste donkere basiskleur: voorkomt een wit vlak in het overscroll-gebied
      (waar de 'fixed' gradient niet doorloopt) bij voorbij-scrollen op mobiel. */
   background-color: var(--bg);
-  background-image: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -311,7 +337,7 @@ body.kb-scherm .site-foot { display: none; }
 }
 .hub-livecard:hover {
   border-color: color-mix(in srgb, var(--pop) 58%, var(--line));
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 12px 28px light-dark(#10182821, rgba(0, 0, 0, 0.4));
 }
 .hub-live-reeks {
   font-size: 0.8rem;
@@ -404,7 +430,7 @@ body.kb-scherm .site-foot { display: none; }
 }
 .hub-screen:hover {
   border-color: color-mix(in srgb, var(--c) 60%, var(--line));
-  box-shadow: 0 20px 46px -12px color-mix(in srgb, var(--c) 34%, transparent), 0 14px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 20px 46px -12px color-mix(in srgb, var(--c) 34%, transparent), 0 14px 30px light-dark(#10182821, rgba(0, 0, 0, 0.4));
 }
 .hub-screen.input {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
@@ -456,7 +482,7 @@ body.kb-scherm .site-foot { display: none; }
 }
 .hub-card:hover {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 10px 24px light-dark(#1018281f, rgba(0, 0, 0, 0.38));
 }
 .hub-card strong {
   font-size: 0.98rem;
@@ -608,7 +634,7 @@ body.kb-scherm .site-foot { display: none; }
 }
 
 /* ── Wedstrijddag-stappenstrook onder elke wedstrijd (Aantekenen-hub) ── */
-.mh-test { display: flex; align-items: center; gap: 14px; min-height: 62px; margin: 4px 0 20px; padding: 10px 18px; border: 1px dashed #f6c544; border-radius: var(--r-card); background: #f6c54414; color: var(--txt); font-size: 1.2rem; text-decoration: none; }
+.mh-test { display: flex; align-items: center; gap: 14px; min-height: 62px; margin: 4px 0 20px; padding: 10px 18px; border: 1px dashed light-dark(#c5991a, #f6c544); border-radius: var(--r-card); background: #f6c54414; color: var(--txt); font-size: 1.2rem; text-decoration: none; }
 .mh-test > span:nth-child(2) { flex: 1; }
 .mh-test b { display: block; font-size: 1.04rem; }
 .mh-test small { color: var(--dim-strong); font-size: 0.86rem; }
@@ -682,23 +708,23 @@ body.kb-scherm .site-foot { display: none; }
 }
 .mh-step.gate.is-ready {
   background: var(--accent);
-  color: #06140d;
+  color: var(--knop-txt);
   border-color: color-mix(in srgb, var(--accent) 80%, #fff);
 }
 .mh-step.gate.is-ready .mh-step-num {
-  background: #06140d;
+  background: light-dark(#f3f5f8, #06140d);
   color: var(--accent);
   border-color: transparent;
 }
 .mh-step.gate.is-active {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--home) 88%, #fff 10%), var(--home));
-  color: #06140d;
+  background: var(--home);
+  color: var(--knop-txt);
   border-color: color-mix(in srgb, var(--home) 70%, var(--line));
 }
 .mh-step.gate.is-active .mh-step-num {
-  background: rgba(6, 20, 13, 0.28);
+  background: var(--knop-txt);
   border-color: transparent;
-  color: #06140d;
+  color: var(--home);
 }
 /* Start nog vergrendeld: gedempt slot tot opstelling + scheidsrechter klaar zijn. */
 .mh-step.gate.is-locked {
@@ -709,10 +735,10 @@ body.kb-scherm .site-foot { display: none; }
   display: inline-block;
   padding: 12px 20px;
   border-radius: var(--r-control);
-  border: 1px solid var(--accent, #ffd873);
+  border: 1px solid var(--accent, light-dark(#c09b30, #ffd873));
   /* Expliciet transparant: anders toont een <button> de witte UA-achtergrond. */
   background: transparent;
-  color: var(--accent, #ffd873);
+  color: var(--accent, light-dark(#7b6009, #ffd873));
   font-weight: 800;
   font-family: inherit;
   font-size: inherit;
@@ -721,7 +747,7 @@ body.kb-scherm .site-foot { display: none; }
 }
 .sk-demo-cta:hover {
   background: var(--accent, #ffd873);
-  color: #06140d;
+  color: var(--knop-txt);
 }
 .match-card {
   display: grid;
@@ -737,7 +763,7 @@ body.kb-scherm .site-foot { display: none; }
 }
 .match-card:hover {
   border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 12px 28px light-dark(#10182821, rgba(0, 0, 0, 0.4));
 }
 .match-card .home {
   display: flex;
@@ -804,7 +830,7 @@ body.kb-scherm .site-foot { display: none; }
   gap: 5px;
   font-size: 0.65rem;
   font-weight: 800;
-  background: color-mix(in srgb, var(--home) 20%, #10141a);
+  background: color-mix(in srgb, var(--home) 20%, light-dark(#fff, #10141a));
   color: var(--home);
   padding: 3px 9px;
   border-radius: var(--r-tag);
@@ -927,7 +953,7 @@ body.kb-scherm .site-foot { display: none; }
 }
 .myteams-pill-sub { font-size: 0.62rem; font-weight: 600; color: var(--dim); }
 .myteams-pill.on {
-  color: #06140d; font-weight: 800;
+  color: var(--knop-txt); font-weight: 800;
   background: var(--accent);
   border-color: var(--accent);
 }
@@ -972,7 +998,7 @@ body.kb-scherm .site-foot { display: none; }
   font-size: 0.74rem;
   font-weight: 800;
   color: var(--dim);
-  background: rgba(255, 255, 255, 0.06);
+  background: light-dark(#1018280b, rgba(255, 255, 255, 0.06));
   border: 1px solid var(--line);
   border-radius: var(--r-tag);
   padding: 1px 9px;
@@ -992,7 +1018,7 @@ body.kb-scherm .site-foot { display: none; }
   padding: 14px 18px;
   background:
     var(--panel);
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   border-radius: var(--r-card);
   box-shadow: var(--card-shadow);
   transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
@@ -1047,7 +1073,7 @@ body.kb-scherm .site-foot { display: none; }
   border-radius: var(--r-tag);
   border: 1px solid var(--line);
 }
-.club-role.home { color: #06140d; background: var(--accent); border-color: var(--accent); }
+.club-role.home { color: var(--knop-txt); background: var(--accent); border-color: var(--accent); }
 .club-role.away { color: var(--dim); background: transparent; }
 .club-badge {
   font-size: 0.66rem;
@@ -1056,7 +1082,7 @@ body.kb-scherm .site-foot { display: none; }
   border-radius: var(--r-tag);
 }
 .club-badge.live { color: var(--pop); }
-.club-badge.ready { color: #2dd4a7; }
+.club-badge.ready { color: light-dark(#087258, #2dd4a7); }
 .club-badge.todo { color: var(--dim); }
 .club-match-coach {
   margin-top: 4px;
@@ -1073,7 +1099,7 @@ body.kb-scherm .site-foot { display: none; }
   font-size: 0.8rem;
   cursor: pointer;
 }
-.club-claim.mine { background: var(--accent); color: #06140d; border-color: var(--accent); }
+.club-claim.mine { background: var(--accent); color: var(--knop-txt); border-color: var(--accent); }
 .club-claim:disabled,
 .club-claim-take:disabled { opacity: 0.6; cursor: default; }
 .club-claimed {
@@ -1093,7 +1119,7 @@ body.kb-scherm .site-foot { display: none; }
 .club-claim-take.ok {
   background: var(--accent);
   border-color: transparent;
-  color: #06140d;
+  color: var(--knop-txt);
 }
 /* Aanvraag-blokje (bij de verantwoordelijke) en "verstuurd"-status (bij de aanvrager). */
 .club-takeover-ask,
@@ -1145,7 +1171,7 @@ body.kb-scherm .site-foot { display: none; }
 }
 .plan-errors h3 {
   font-size: 0.78rem;
-  color: #e0533d;
+  color: light-dark(#bb2f1a, #e0533d);
   margin: 0 0 8px;
 }
 .plan-errors ul {
@@ -1268,7 +1294,7 @@ body.kb-scherm .site-foot { display: none; }
   padding: 7px 10px;
   border-radius: var(--r-control);
   border: 1px solid var(--line);
-  background: var(--bg2, #10161a);
+  background: var(--bg2, light-dark(#f3f5f8, #10161a));
   color: var(--txt);
   font-size: 0.9rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1279,7 +1305,7 @@ body.kb-scherm .site-foot { display: none; }
   border-radius: var(--r-control);
   border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
   background: var(--accent);
-  color: #06110c;
+  color: var(--knop-txt);
   font-weight: 800;
   font-size: 0.86rem;
   font-family: inherit;
@@ -1291,7 +1317,7 @@ body.kb-scherm .site-foot { display: none; }
 }
 .veld-koppel-submit.ontkoppel {
   background: transparent;
-  color: #ef476f;
+  color: light-dark(#c4104d, #ef476f);
   border-color: color-mix(in srgb, #ef476f 45%, var(--line));
 }
 .veld-koppel-msg {
@@ -1299,10 +1325,10 @@ body.kb-scherm .site-foot { display: none; }
   font-weight: 600;
 }
 .veld-koppel-msg.ok {
-  color: #0fe0a6;
+  color: light-dark(#057253, #0fe0a6);
 }
 .veld-koppel-msg.err {
-  color: #ef476f;
+  color: light-dark(#c4104d, #ef476f);
 }
 @media (max-width: 460px) {
   .veld-koppel-btn {
@@ -1389,7 +1415,7 @@ body.kb-scherm .site-foot { display: none; }
   border-radius: var(--r-card);
   border: 1px solid var(--line);
   background: var(--panel);
-  box-shadow: var(--card-shadow, 0 16px 36px -26px rgba(0, 0, 0, 0.55));
+  box-shadow: var(--card-shadow, 0 16px 36px -26px light-dark(#1018282d, rgba(0, 0, 0, 0.55)));
 }
 .match-report-headline {
   margin: 0 0 6px;
@@ -1419,12 +1445,12 @@ body.kb-scherm .site-foot { display: none; }
   align-items: center;
   padding: 9px 15px;
   border-radius: var(--r-tag);
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   background: var(--panel-2);
   color: var(--txt);
   font-size: 0.9rem;
   font-weight: 700;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 6px light-dark(#10182814, rgba(0, 0, 0, 0.25));
   transition: border-color 0.14s ease, color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
 }
 .ptools-link:hover {
@@ -1439,7 +1465,7 @@ body.kb-scherm .site-foot { display: none; }
 .match-fold {
   margin: 14px 0;
   border-radius: var(--r-card);
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   background: var(--panel-2);
 }
 .match-fold-kop {
@@ -1481,7 +1507,7 @@ body.kb-scherm .site-foot { display: none; }
 .match-meedoen-knoppen { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .match-meedoen-btn {
   padding: 9px 16px; border-radius: var(--r-control); font-weight: 800; font-size: 0.88rem; text-decoration: none;
-  background: var(--accent); color: #06121f;
+  background: var(--accent); color: var(--knop-txt);
 }
 .match-meedoen-btn:hover { filter: brightness(1.08); }
 .match-meedoen-link { font-size: 0.84rem; color: var(--dim-strong); text-decoration: none; }
@@ -1635,9 +1661,9 @@ body.kb-scherm .site-foot { display: none; }
   white-space: nowrap;
 }
 .match-toekomst-btn:hover { background: color-mix(in srgb, var(--accent) 26%, transparent); }
-.match-toekomst-btn.on { background: var(--accent); color: #06121f; }
+.match-toekomst-btn.on { background: var(--accent); color: var(--knop-txt); }
 .match-toekomst-btn.zacht { border-color: var(--line); background: transparent; color: var(--dim); }
-.match-toekomst-btn.zacht:hover { color: var(--txt); background: rgba(255, 255, 255, 0.06); }
+.match-toekomst-btn.zacht:hover { color: var(--txt); background: light-dark(#1018280b, rgba(255, 255, 255, 0.06)); }
 /* De agenda-links: bijzaak, dus stil. Twee volwaardige knoppen namen evenveel plaats in als de
    hoofdactie erboven, en dat leest als drie even belangrijke keuzes. */
 .match-toekomst-agenda {
@@ -1694,7 +1720,7 @@ body.kb-scherm .site-foot { display: none; }
 .demo-band-kies { min-height: 32px; border-radius: var(--r-tag); border: 0; padding: 0 10px; font-weight: 700; color: #1d1040; background: #fff; max-width: 70vw; }
 
 /* Afgelaste wedstrijd (lib/afgelasting.ts) */
-.match-afgelast { margin: 8px 0 12px; padding: 10px 14px; border-radius: var(--r-control); border: 1px solid #e0a23d; background: rgba(224, 162, 61, 0.12); font-weight: 700; }
+.match-afgelast { margin: 8px 0 12px; padding: 10px 14px; border-radius: var(--r-control); border: 1px solid light-dark(#cf9229, #e0a23d); background: rgba(224, 162, 61, 0.12); font-weight: 700; }
 
 /* ── Mijn club: tegelmenu (ClubMenu.tsx) ── */
 .cmenu { display: grid; gap: 14px; margin: 0 0 22px; }
@@ -1754,15 +1780,15 @@ body.kb-scherm .site-foot { display: none; }
   text-decoration: none;
 }
 .cdash-cijfer:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
-.cdash-cijfer.toon-goed .cdash-waarde { color: #4fdc93; }
-.cdash-cijfer.toon-let-op .cdash-waarde { color: #ffc163; }
-.cdash-cijfer.toon-actie .cdash-waarde { color: #ff8d85; }
+.cdash-cijfer.toon-goed .cdash-waarde { color: light-dark(#037243, #4fdc93); }
+.cdash-cijfer.toon-let-op .cdash-waarde { color: light-dark(#855b0b, #ffc163); }
+.cdash-cijfer.toon-actie .cdash-waarde { color: light-dark(#aa413e, #ff8d85); }
 .cdash-waarde { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .cdash-label { font-size: 0.74rem; color: var(--dim); line-height: 1.25; }
 .cdash-blok { display: grid; gap: 4px; }
 .cdash-blok-kop { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .cdash-knop { color: var(--accent); font-weight: 700; font-size: 0.85rem; text-decoration: none; }
-.cdash-rust { margin: 0; color: #2ec27e; font-weight: 600; font-size: 0.9rem; }
+.cdash-rust { margin: 0; color: light-dark(#077246, #2ec27e); font-weight: 600; font-size: 0.9rem; }
 .cdash-taken { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .cdash-taak {
   display: flex;
@@ -1787,8 +1813,8 @@ body.kb-scherm .site-foot { display: none; }
 .cdash-tabel tbody tr:last-child > * { border-bottom: none; }
 .cdash-tabel thead th { font-size: 0.8rem; color: var(--dim); font-weight: 800; }
 .cdash-tabel .getal { text-align: right; font-variant-numeric: tabular-nums; width: 3.2em; }
-.cdash-tabel td.let-op { color: #f0b04a; font-weight: 700; }
-.cdash-tabel td.actie { color: #ff8a8a; font-weight: 700; }
+.cdash-tabel td.let-op { color: light-dark(#875a00, #f0b04a); font-weight: 700; }
+.cdash-tabel td.actie { color: light-dark(#ab3e43, #ff8a8a); font-weight: 700; }
 .cdash-tabel tbody th { font-weight: 700; }
 .cdash-ploeg { display: block; }
 .cdash-reeks { display: block; font-size: 0.74rem; color: var(--dim); font-weight: 500; }
@@ -1866,7 +1892,7 @@ body.kb-scherm .site-foot { display: none; }
 }
 .ctab:hover { color: var(--txt); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .ctab.actief { background: color-mix(in srgb, var(--accent) 18%, var(--panel)); color: var(--txt); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
-.ctab-teller { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ff6b6b; color: #fff; font-size: 0.72rem; display: inline-grid; place-items: center; }
+.ctab-teller { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--live); color: #fff; font-size: 0.72rem; display: inline-grid; place-items: center; }
 .club-week { margin: 0 0 10px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
 .club-week > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 14px; font-weight: 700; }
 .club-week[open] > summary { border-bottom: 1px solid var(--line); }
@@ -1880,3 +1906,5 @@ body.kb-scherm .site-foot { display: none; }
   .ctab-icoon { font-size: 1.15rem; }
   .ctab-teller { position: absolute; top: 3px; right: 6px; min-width: 17px; height: 17px; font-size: 0.66rem; }
 }
+
+.nf-knoppen { display: flex; flex-wrap: wrap; gap: 10px; }

@@ -181,7 +181,7 @@ body:has(.fs) .site-foot {
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: var(--pop);
+  background: var(--live);
   color: #fff;
   font-size: 0.7rem;
   font-weight: 700;
@@ -347,8 +347,8 @@ body:has(.fs) .site-foot {
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
-  border-radius: var(--r-tag);
-  background: var(--pop);
+  border-radius: 999px;
+  background: var(--live);
   color: #fff;
   font-size: 0.62rem;
   font-weight: 700;
@@ -403,7 +403,7 @@ body:has(.fs) .site-foot {
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   background: var(--panel);
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--zweef-schaduw);
 }
 .fs-gebruiker-menu a,
 .fs-gebruiker-menu button {
@@ -461,7 +461,7 @@ body:has(.fs) .site-foot {
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   background: var(--panel);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 30px 80px light-dark(#10182831, rgba(0, 0, 0, 0.6));
 }
 .fs-pal-zoek {
   display: flex;
@@ -550,7 +550,7 @@ body:has(.fs) .site-foot {
     z-index: 60;
     transform: translateX(-100%);
     transition: transform var(--dur-2, 0.2s) var(--ease-out, ease-out);
-    box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0 60px light-dark(#10182831, rgba(0, 0, 0, 0.6));
   }
   .fs-side.open {
     transform: translateX(0);
@@ -610,7 +610,7 @@ body:has(.fs) .site-foot {
   white-space: nowrap;
 }
 .fs-knop:disabled { opacity: 0.5; cursor: default; }
-.fs-knop-gevaar { border-color: color-mix(in srgb, var(--pop) 45%, var(--line)); color: #ff8b7c; }
+.fs-knop-gevaar { border-color: color-mix(in srgb, var(--pop) 45%, var(--line)); color: light-dark(#ab3f34, #ff8b7c); }
 .fs-knop-gevaar:hover { background: color-mix(in srgb, var(--pop) 14%, var(--panel)); border-color: var(--pop); }
 
 .fs-snel { position: relative; }
@@ -623,7 +623,7 @@ body:has(.fs) .site-foot {
   border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
   border-radius: var(--r-control);
   background: color-mix(in srgb, var(--accent) 18%, var(--panel));
-  color: #fff;
+  color: var(--txt);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
@@ -642,7 +642,7 @@ body:has(.fs) .site-foot {
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   background: var(--panel);
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--zweef-schaduw);
 }
 .fs-snel-menu a,
 .fs-snel-menu button {
@@ -673,7 +673,7 @@ body:has(.fs) .site-foot {
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   background: var(--panel);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 30px 80px light-dark(#10182831, rgba(0, 0, 0, 0.6));
 }
 .fs-dlg-breed { width: min(720px, 100%); }
 .fs-dlg-kop {

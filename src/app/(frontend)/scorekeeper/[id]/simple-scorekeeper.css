@@ -20,10 +20,10 @@
     radial-gradient(58% 60% at 0% 42%, color-mix(in srgb, var(--home-c, #0fe0a6) 20%, transparent), transparent 62%),
     radial-gradient(58% 60% at 100% 42%, color-mix(in srgb, var(--away-c, #4cc9f0) 20%, transparent), transparent 62%),
     radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--accent, #ffd873) 7%, transparent), transparent 55%),
-    linear-gradient(180deg, #07170e, #050f0a);
+    linear-gradient(180deg, light-dark(#f3f5f8, #07170e), light-dark(#f3f5f8, #050f0a));
 }
 .ssk:fullscreen { max-width: none; padding: clamp(16px, 3vw, 40px) clamp(16px, 6vw, 120px); }
-.ssk::backdrop { background: #050f0a; }
+.ssk::backdrop { background: light-dark(#f3f5f8, #050f0a); }
 .ssk-top {
   display: flex;
   justify-content: space-between;
@@ -31,7 +31,7 @@
   font-size: 14px;
 }
 .ssk-home { font-weight: 700; text-decoration: none; }
-.ssk-home .brand { color: var(--accent, #0fe0a6); }
+.ssk-home .brand { color: var(--accent, light-dark(#057253, #0fe0a6)); }
 /* Knoppen krimpen niet mee met de kop: zodra de merknaam links plaats opeist, braken
    '⛶ Volledig scherm' en 'Veldscherm →' op de spatie, met icoon/pijl op een eigen lijn. */
 .ssk-toplinks { display: inline-flex; align-items: center; gap: 14px; flex: 0 0 auto; }
@@ -63,9 +63,9 @@
 .ssk-mode {
   font-size: 13px;
   font-weight: 700;
-  color: var(--accent, #0fe0a6);
+  color: var(--accent, light-dark(#057253, #0fe0a6));
 }
-.ssk-reeks { color: var(--accent, #6fb2ff); }
+.ssk-reeks { color: var(--accent, light-dark(#2165ac, #6fb2ff)); }
 .ssk-status {
   font-size: 12px;
   font-weight: 700;
@@ -74,7 +74,7 @@
   background: var(--panel);
   border: 1px solid var(--line);
 }
-.ssk-status.live { color: var(--pop, #ff5d6c); border-color: var(--pop, #ff5d6c); }
+.ssk-status.live { color: var(--pop, light-dark(#c21b3b, #ff5d6c)); border-color: var(--pop, #ff5d6c); }
 .ssk-status.finished { opacity: 0.7; }
 
 /* Klok geflankeerd door de clublogo's (thuis links, uit rechts). */
@@ -123,7 +123,7 @@
   cursor: pointer;
 }
 .ssk-clockadj-btn:disabled { opacity: 0.4; cursor: default; }
-.ssk-clockadj-lbl { font-size: 12px; color: var(--dim, #9aa4b2); }
+.ssk-clockadj-lbl { font-size: 12px; color: var(--dim, light-dark(#454d57, #9aa4b2)); }
 .ssk-clock {
   display: block;
   width: 100%;
@@ -139,10 +139,10 @@
 }
 .ssk-clock:disabled { cursor: default; }
 .ssk-clock.over { border-color: #ef476f; }
-.ssk-clock.running { border-color: var(--accent, #0fe0a6); }
+.ssk-clock.running { border-color: var(--accent, light-dark(#0eb485, #0fe0a6)); }
 /* Nog niet gestart: nodig uit om op de klok te tikken. */
 .ssk-clock.tostart {
-  border-color: var(--accent, #0fe0a6);
+  border-color: var(--accent, light-dark(#0eb485, #0fe0a6));
   animation: ssk-clock-pulse 1.8s ease-in-out infinite;
 }
 @keyframes ssk-clock-pulse {
@@ -153,7 +153,7 @@
   margin-top: 8px;
   font-size: 13px;
   font-weight: 700;
-  color: var(--accent, #0fe0a6);
+  color: var(--accent, light-dark(#057253, #0fe0a6));
 }
 .ssk-clock-time {
   display: block;
@@ -197,7 +197,7 @@
   gap: 12px;
   min-width: 0;
   /* Glow in de clubkleur van de ploeg. */
-  box-shadow: 0 0 26px -6px color-mix(in srgb, var(--team-color) 55%, transparent), var(--card-shadow, 0 12px 34px rgba(0, 0, 0, 0.38));
+  box-shadow: 0 0 26px -6px color-mix(in srgb, var(--team-color) 55%, transparent), var(--card-shadow, 0 12px 34px light-dark(#1018281f, rgba(0, 0, 0, 0.38)));
 }
 /* Ondoen-pijl linksboven in de ploegkaart. Buiten de gewone kolomstroom (absoluut), zodat de naam
    en de score gecentreerd blijven staan. Ruim genoeg voor een duim aan het veld. */
@@ -248,8 +248,8 @@
   text-align: center;
   /* Naam leunt naar wit (met clubtint) zodat ze altijd goed leesbaar is, ook bij donkere/zwakke
      clubkleuren; de grote score blijft volledig in de clubkleur. */
-  color: color-mix(in srgb, var(--team-ink, #fff) 55%, #ffffff);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  color: color-mix(in srgb, var(--team-ink, light-dark(#000, #fff)) 55%, light-dark(#000, #ffffff));
+  text-shadow: 0 1px 3px light-dark(#1018282d, rgba(0, 0, 0, 0.55));
   /* Vrij van de ondoen-pijl linksboven (8px + 40px), anders schuift die over de naam. */
   padding-inline: 46px;
   overflow-wrap: anywhere;
@@ -262,8 +262,7 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  color: var(--team-ink, #fff);
-  text-shadow: 0 0 26px color-mix(in srgb, var(--team-color, transparent) 45%, transparent);
+  color: light-dark(color-mix(in srgb, var(--team-ink, var(--txt)) 70%, #000), var(--team-ink, var(--txt)));
 }
 .ssk-goalbtns {
   display: grid;
@@ -279,7 +278,7 @@
   padding: 14px 4px;
   font-size: clamp(22px, 6vw, 34px);
   font-weight: 800;
-  color: #0e1014;
+  color: var(--knop-txt);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -363,16 +362,16 @@
   font-size: 15px;
   cursor: pointer;
 }
-.ssk-btn.danger { border-color: #ef476f; color: #ef476f; }
+.ssk-btn.danger { border-color: #ef476f; color: light-dark(#c4104d, #ef476f); }
 /* "Zacht": een noodrem (terugzetten, heropenen). Moet vindbaar zijn zonder de aandacht te
    trekken van de knoppen die je tijdens de wedstrijd de hele tijd gebruikt. */
 .ssk-btn.zacht {
   border-style: dashed;
-  color: var(--dim, #93a3b5);
+  color: var(--dim, light-dark(#454e58, #93a3b5));
   font-weight: 700;
   font-size: 0.92rem;
 }
-.ssk-btn.zacht:hover { color: #ef476f; border-color: #ef476f; }
+.ssk-btn.zacht:hover { color: light-dark(#c4104d, #ef476f); border-color: #ef476f; }
 .ssk-btn:active { transform: translateY(1px); }
 
 .ssk-done {
@@ -385,7 +384,7 @@
 .ssk-after { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
 .ssk-error {
   text-align: center;
-  color: #ef476f;
+  color: light-dark(#c4104d, #ef476f);
   font-size: 14px;
 }
 
@@ -418,7 +417,7 @@
 .ssk-modal-pts {
   font-size: 14px;
   font-weight: 700;
-  color: var(--accent, #0fe0a6);
+  color: var(--accent, light-dark(#057253, #0fe0a6));
 }
 .ssk-modal-team {
   margin: 0 0 14px;
@@ -479,7 +478,7 @@
   font-size: 2rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
-  color: var(--accent, #ffd873);
+  color: var(--accent, light-dark(#7b6009, #ffd873));
 }
 .ssk-confirm-note {
   color: var(--dim);
@@ -499,9 +498,9 @@
   min-height: 96px;
   justify-content: center;
   border-radius: var(--r-card);
-  background: linear-gradient(160deg, #2f7a4f 0%, #1e5235 100%);
+  background: linear-gradient(160deg, #2f7a4f 0%, light-dark(#d4f5df, #1e5235) 100%);
   border: 2px solid #56a577;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4), 0 6px 14px -8px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 3px 0 light-dark(#10182821, rgba(0, 0, 0, 0.4)), 0 6px 14px -8px light-dark(#10182829, rgba(0, 0, 0, 0.5));
 }
 .ssk-pick-num {
   display: inline-grid;
@@ -516,28 +515,28 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
   text-shadow: none;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38), inset 0 0 0 2px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 6px light-dark(#1018281f, rgba(0, 0, 0, 0.38)), inset 0 0 0 2px light-dark(#10182805, rgba(0, 0, 0, 0.06));
 }
 .ssk-pick-naam {
   max-width: 100%;
   font-size: 15px;
   font-weight: 800;
   opacity: 1;
-  color: #ffffff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  color: var(--txt);
+  text-shadow: 0 1px 2px light-dark(#10182829, rgba(0, 0, 0, 0.5));
   text-align: center;
   line-height: 1.1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ssk-pick-player:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.42); }
+.ssk-pick-player:active { transform: translateY(3px); box-shadow: 0 1px 0 light-dark(#10182822, rgba(0, 0, 0, 0.42)); }
 .ssk-pick-player.sel {
   border-color: #fff;
   background: color-mix(in srgb, var(--accent) 90%, #fff);
 }
 .ssk-pick-player.sel .ssk-pick-naam { color: #06140d; text-shadow: none; }
-.ssk-pick-player.bench { background: linear-gradient(160deg, #266040 0%, #173d28 100%); border-color: #3f8a5e; }
+.ssk-pick-player.bench { background: linear-gradient(160deg, #266040 0%, light-dark(#d4f5df, #173d28) 100%); border-color: #3f8a5e; }
 .ssk-pick-player.bench:disabled { opacity: 0.42; cursor: default; }
 /* Grotere, duidelijkere modal-knoppen (Wissel / Annuleren) */
 .ssk-modal .ssk-btn { padding: 14px 18px; font-size: 16px; font-weight: 800; border-width: 2px; }
@@ -569,7 +568,7 @@
   right: 6px;
   font-size: 0.95rem;
   line-height: 1;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 1px 2px light-dark(#10182829, rgba(0, 0, 0, 0.5)));
 }
 
 /* Offline-melding: aantekenen blijft werken, wijzigingen worden later gesynct. */
@@ -577,9 +576,9 @@
   margin: 8px 12px 0;
   padding: 9px 13px;
   border-radius: var(--r-control);
-  background: color-mix(in srgb, #f6c544 20%, var(--panel, #14161a));
+  background: color-mix(in srgb, #f6c544 20%, var(--panel, light-dark(#fff, #14161a)));
   border: 1px solid color-mix(in srgb, #f6c544 50%, var(--line, #1d3b2c));
-  color: var(--txt, #e8f5ee);
+  color: var(--txt, var(--txt));
   font-size: 0.86rem;
   font-weight: 600;
   text-align: center;
@@ -595,13 +594,13 @@
   margin: 8px 12px 0;
   padding: 9px 13px;
   border-radius: var(--r-control);
-  background: var(--panel, #14161a);
+  background: var(--panel, light-dark(#f3f5f8, #14161a));
   border: 1px solid var(--line, #1d3b2c);
 }
 .ssk-veldkoppel-input {
   width: 110px;
-  background: var(--bg, #0c0f10);
-  color: var(--txt, #e8f5ee);
+  background: var(--bg, light-dark(#f3f5f8, #0c0f10));
+  color: var(--txt, var(--txt));
   border: 1px solid var(--line, #1d3b2c);
   border-radius: var(--r-control);
   padding: 7px 10px;
@@ -611,9 +610,9 @@
 }
 .ssk-veldkoppel-btn {
   appearance: none;
-  border: 1px solid var(--accent, #ffd873);
+  border: 1px solid var(--accent, light-dark(#c09b30, #ffd873));
   background: var(--accent, #ffd873);
-  color: var(--bg, #0c0f10);
+  color: var(--bg, var(--knop-txt));
   font-weight: 700;
   font-size: 0.9rem;
   padding: 7px 14px;
@@ -623,12 +622,12 @@
 .ssk-veldkoppel-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .ssk-veldkoppel-btn.ontkoppel {
   background: transparent;
-  color: #ef476f;
+  color: light-dark(#c4104d, #ef476f);
   border-color: color-mix(in srgb, #ef476f 45%, var(--line, #1d3b2c));
 }
 .ssk-veldkoppel-msg { font-size: 0.84rem; font-weight: 600; }
-.ssk-veldkoppel-msg.ok { color: #0fe0a6; }
-.ssk-veldkoppel-msg.err { color: #ef476f; }
+.ssk-veldkoppel-msg.ok { color: light-dark(#057253, #0fe0a6); }
+.ssk-veldkoppel-msg.err { color: light-dark(#c4104d, #ef476f); }
 
 /* Federatieflow: nog niet startklaar — wat ontbreekt er, en waar regel je het. */
 .ssk-startklaar {
@@ -636,18 +635,18 @@
   gap: 6px;
   margin-top: 10px;
   padding: 12px 14px;
-  border: 1px solid #f4c542;
+  border: 1px solid light-dark(#c39916, #f4c542);
   border-radius: var(--r-card);
   background: rgba(244, 197, 66, 0.1);
   text-align: center;
   font-size: 0.9rem;
 }
-.ssk-startklaar strong { color: #f4c542; }
+.ssk-startklaar strong { color: light-dark(#7b6009, #f4c542); }
 .ssk-startklaar-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
 
 /* Testspelers in de supportersmodus (lib/testspelers.ts). */
 .ssk-testknop { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-control); background: transparent; color: var(--dim-strong); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
-.ssk-testknop.aan { border-color: #f6c544; background: #f6c54422; color: #f6c544; }
+.ssk-testknop.aan { border-color: light-dark(#c5991a, #f6c544); background: #f6c54422; color: light-dark(#7d600c, #f6c544); }
 /* Op een gsm zit alles wat je zelden nodig hebt achter één knop: de tafel krijgt de plaats. */
 .ssk-meerknop { display: none; place-items: center; width: 46px; height: 44px; border: 1px solid var(--line); border-radius: var(--r-control); background: transparent; color: var(--txt); cursor: pointer; }
 @media (max-width: 640px) {

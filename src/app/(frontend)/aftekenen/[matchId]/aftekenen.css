@@ -17,7 +17,7 @@
 .aft-wie button:disabled { cursor: default; }
 .aft-wie li:not(.ja) button:disabled em { background: none; color: var(--dim-strong); }
 .aft-wacht { margin: 0; color: var(--dim-strong); font-weight: 600; text-align: center; }
-.aft-wie i { display: grid; place-items: center; flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%; background: var(--panel-2); color: #fff; }
+.aft-wie i { display: grid; place-items: center; flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%; background: var(--panel-2); color: var(--txt); }
 .aft-wie .ja button { border-color: #2fd18b88; }
 .aft-wie .ja i { background: #2fd18b; color: #04150d; }
 .aft-wie span { flex: 1; min-width: 0; }
@@ -27,18 +27,18 @@
 .aft-wie img { width: 96px; height: 46px; padding: 4px; border-radius: var(--r-control); background: #fbfbf8; object-fit: contain; }
 .aft-groot { display: flex; align-items: center; justify-content: center; gap: 11px; min-height: 60px; padding: 0 20px; border: 0; border-radius: var(--r-card); background: #2fd18b; color: #04150d; font: inherit; font-size: 1.12rem; font-weight: 800; text-align: center; text-decoration: none; cursor: pointer; }
 .aft-groot:disabled { background: var(--panel-2); color: var(--dim-strong); cursor: default; }
-.aft-klaar { display: flex; align-items: center; gap: 14px; margin: 0; padding: 16px 18px; border: 2px solid #2fd18b; border-radius: var(--r-card); color: #2fd18b; font-size: 1.16rem; font-weight: 800; }
+.aft-klaar { display: flex; align-items: center; gap: 14px; margin: 0; padding: 16px 18px; border: 2px solid light-dark(#1db576, #2fd18b); border-radius: var(--r-card); color: light-dark(#0e7249, #2fd18b); font-size: 1.16rem; font-weight: 800; }
 .aft-klaar small { display: block; margin-top: 2px; color: var(--dim-strong); font-size: 0.9rem; font-weight: 500; }
 .aft-form { display: grid; gap: 14px; }
 .aft-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .aft-form legend { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; padding: 0; font-weight: 800; }
-.aft-form legend b { min-width: 26px; padding: 2px 8px; border-radius: var(--r-tag); background: var(--pb); color: #fff; font-size: 0.86rem; text-align: center; }
+.aft-form legend b { min-width: 26px; padding: 2px 8px; border-radius: var(--r-tag); background: var(--pb); color: var(--txt); font-size: 0.86rem; text-align: center; }
 .aft-form .pb-tegel { opacity: 0.5; }
-.aft-form .pb-tegel.speelde { border-color: #2fd18b; background: #2fd18b2b; opacity: 1; }
+.aft-form .pb-tegel.speelde { border-color: light-dark(#1db576, #2fd18b); background: #2fd18b2b; opacity: 1; }
 .aft-form label { display: grid; gap: 5px; font-size: 0.9rem; font-weight: 700; color: var(--dim-strong); }
 .aft-form label span { position: relative; display: flex; color: var(--txt); }
-.aft-form label svg { position: absolute; top: 15px; right: 14px; color: #2fd18b; }
-.aft-form label small { color: #ffb4a9; }
+.aft-form label svg { position: absolute; top: 15px; right: 14px; color: light-dark(#0e7249, #2fd18b); }
+.aft-form label small { color: light-dark(#925148, #ffb4a9); }
 
 /* Eén handtekening, het hele scherm (TekenBlad.tsx). */
 .tb { box-sizing: border-box; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); border: 0; border-top: 8px solid var(--tb); background: var(--bg); color: var(--txt); overscroll-behavior: contain; }
@@ -56,9 +56,9 @@
 .tb-naam { margin: 0; font-size: 1.16rem; font-weight: 800; }
 .tb input { height: 52px; padding: 0 16px; border: 1px solid var(--accent); border-radius: var(--r-card); background: var(--panel); color: var(--txt); font: inherit; font-size: 1.1rem; font-weight: 700; }
 .tb-vak { position: relative; flex: 1; min-height: 150px; }
-.tb-vak canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--r-card); background: linear-gradient(#0000 72%, #c9ced7 72% calc(72% + 2px), #0000 0) #fbfbf8; touch-action: none; cursor: crosshair; }
-.tb-vak span { position: absolute; inset: 0; display: grid; place-items: center; color: #8d95a3; font-size: 1.2rem; font-weight: 700; pointer-events: none; }
-.tb-fout { margin: 0; padding: 11px 15px; border-radius: var(--r-card); background: #ff6b6b26; color: #ff9b9b; font-weight: 700; }
+.tb-vak canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--r-card); background: linear-gradient(light-dark(#10182800, #0000) 72%, #c9ced7 72% calc(72% + 2px), light-dark(#10182800, #0000) 0) #fbfbf8; touch-action: none; cursor: crosshair; }
+.tb-vak span { position: absolute; inset: 0; display: grid; place-items: center; color: light-dark(#4e5460, #8d95a3); font-size: 1.2rem; font-weight: 700; pointer-events: none; }
+.tb-fout { margin: 0; padding: 11px 15px; border-radius: var(--r-card); background: #ff6b6b26; color: light-dark(#a1484a, #ff9b9b); font-weight: 700; }
 .tb footer { display: flex; gap: 10px; }
 .tb footer button { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 60px; padding: 0 20px; border: 1px solid var(--line); border-radius: var(--r-control); background: transparent; color: var(--txt); font: inherit; font-size: 1.06rem; font-weight: 800; cursor: pointer; }
 .tb footer .vol { flex: 1; border-color: transparent; background: #2fd18b; color: #04150d; }
@@ -111,8 +111,8 @@
 .aft-melding.fout { background: color-mix(in srgb, #f0b04a 16%, transparent); }
 .aft-klacht { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); padding: 14px; display: grid; gap: 10px; }
 .aft-klacht h3 { margin: 0; font-size: 1rem; }
-.aft-klacht-item { border-left: 3px solid #f0b04a; padding: 6px 10px; display: grid; gap: 4px; background: color-mix(in srgb, var(--txt) 3%, transparent); border-radius: 0 10px 10px 0; }
-.aft-klacht-item.heropend { border-left-color: #4cc9f0; }
+.aft-klacht-item { border-left: 3px solid light-dark(#d29426, #f0b04a); padding: 6px 10px; display: grid; gap: 4px; background: color-mix(in srgb, var(--txt) 3%, transparent); border-radius: 0 10px 10px 0; }
+.aft-klacht-item.heropend { border-left-color: light-dark(#23acd2, #4cc9f0); }
 .aft-klacht-item.afgewezen { border-left-color: var(--line); }
 .aft-klacht-item p { margin: 0; font-size: 0.88rem; }
 .aft-klacht-item small { color: var(--dim); font-size: 0.74rem; }

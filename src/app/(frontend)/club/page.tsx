@@ -568,7 +568,7 @@ function WedstrijdKaart({ m, supportersMode, magAantekenen, magVerplaatsen }: { 
           {m.afgelast ? (
             <>
               {' '}
-              · <strong style={{ color: '#e0a23d' }}><Ic>⛈️</Ic> Afgelast — nieuwe datum volgt</strong>
+              · <strong style={{ color: 'var(--let-op)' }}><Ic>⛈️</Ic> Afgelast — nieuwe datum volgt</strong>
             </>
           ) : null}
         </span>

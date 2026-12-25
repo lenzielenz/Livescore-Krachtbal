@@ -4,9 +4,9 @@
 .sz-stand .vk-rij.goud { background: #f6c54438; }
 .sz-ptn { flex: 0 0 30px; font-size: 1.05rem; font-weight: 900; font-variant-numeric: tabular-nums; text-align: right; }
 .sz-test { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-card); background: #f6a5341f; }
-.sz-test > svg { flex: 0 0 auto; color: #ffc163; }
+.sz-test > svg { flex: 0 0 auto; color: light-dark(#855b0b, #ffc163); }
 .sz-test > span { flex: 1; min-width: 0; font-size: 0.92rem; font-weight: 700; }
-.sz-test b { display: block; color: #ffc163; font-size: 0.8rem; }
+.sz-test b { display: block; color: light-dark(#855b0b, #ffc163); font-size: 0.8rem; }
 .sz-test small { display: block; color: var(--dim-strong); font-size: 0.82rem; }
 .sz-voet { position: sticky; bottom: 0; z-index: 4; margin: 0 -14px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 26%); }
 .sz-kol { flex-direction: column; }

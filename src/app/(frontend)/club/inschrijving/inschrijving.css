@@ -1,9 +1,9 @@
 /* Inschrijving ploegen (InschrijvingFormulier.tsx): kaarten per ploeg, grote knoppen. */
 .ins { display: grid; gap: 16px; max-width: 900px; }
-.ins-toelichting { padding: 10px 14px; border-radius: var(--r-control); background: var(--panel, rgba(255, 255, 255, 0.04)); border: 1px solid var(--line); }
+.ins-toelichting { padding: 10px 14px; border-radius: var(--r-control); background: var(--panel, light-dark(#10182808, rgba(255, 255, 255, 0.04))); border: 1px solid var(--line); }
 .ins-status { margin: 0; font-weight: 800; }
 .ins-ingediend, .ins-verwerkt { color: var(--accent, #0b7a55); }
-.ins-blok { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--panel, rgba(255, 255, 255, 0.03)); }
+.ins-blok { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--panel, light-dark(#10182806, rgba(255, 255, 255, 0.03))); }
 .ins-blok h2 { margin: 0; font-size: 1.02rem; }
 .ins-uitleg { margin: 0; font-size: 0.88rem; color: var(--dim); }
 .ins-ploegen { display: grid; gap: 10px; }
@@ -15,7 +15,7 @@
 .ins textarea { padding: 10px; width: 100%; box-sizing: border-box; }
 .ins-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r-control); overflow: hidden; }
 .ins-toggle button { min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--txt); font-weight: 700; cursor: pointer; }
-.ins-toggle button.aan { background: var(--accent, #0b7a55); color: #fff; }
+.ins-toggle button.aan { background: var(--accent); color: var(--knop-txt); }
 .ins-onb { align-items: center; }
 .ins-onb input { flex: 1 1 160px; }
 .ins-datum { font-weight: 800; min-width: 96px; }

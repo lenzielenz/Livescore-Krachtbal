@@ -1,5 +1,5 @@
 /* Scheidsrechters verdelen (/beheer/scheidsrechters): verdelen, beschikbaarheid, afspraken. */
-.srp { --ja: #2fd18b; --nee: #ff6b6b; --open: #f6c544; display: grid; gap: 14px; margin-top: 14px; padding-bottom: 90px; min-width: 0; }
+.srp { --ja: light-dark(#0e7249, #2fd18b); --nee: light-dark(#bb2a34, #ff6b6b); --open: light-dark(#7d600c, #f6c544); display: grid; gap: 14px; margin-top: 14px; padding-bottom: 90px; min-width: 0; }
 .srp > * { min-width: 0; }
 :where(.srp) :where(button) { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 :where(.srp) :where(button:disabled) { cursor: default; }
@@ -57,12 +57,12 @@
 .srp-wedstrijd.nieuw .srp-ref { box-shadow: inset 0 0 0 2px var(--accent); }
 .srp-wedstrijd.fout { border-color: var(--nee); }
 .srp-wedstrijd.fout .srp-ref { background: color-mix(in srgb, var(--nee) 20%, var(--panel)); }
-.srp-fout { grid-column: 1 / -1; font-size: 0.8rem; font-weight: 600; color: #ff8f8f; }
+.srp-fout { grid-column: 1 / -1; font-size: 0.8rem; font-weight: 600; color: light-dark(#a94246, #ff8f8f); }
 .srp-fout svg { vertical-align: -2px; }
 
 /* ── Paneel: blad op een gsm, kolom op een pc ── */
 .srp-waas { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.62); }
-.srp-paneel { position: fixed; inset: auto 0 0 0; z-index: 91; display: flex; flex-direction: column; max-height: 88dvh; border-radius: 20px 20px 0 0; background: var(--panel); box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.55); outline: none; animation: srp-op var(--dur-2) var(--ease-out); }
+.srp-paneel { position: fixed; inset: auto 0 0 0; z-index: 91; display: flex; flex-direction: column; max-height: 88dvh; border-radius: 20px 20px 0 0; background: var(--panel); box-shadow: 0 -18px 50px light-dark(#1018282d, rgba(0, 0, 0, 0.55)); outline: none; animation: srp-op var(--dur-2) var(--ease-out); }
 @keyframes srp-op { from { transform: translateY(24px); opacity: 0; } }
 .srp-paneel-kop { display: flex; justify-content: space-between; gap: 12px; padding: 16px 16px 12px; border-bottom: 1px solid var(--line); }
 .srp-paneel-kop h2 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
@@ -81,7 +81,7 @@
 .srp-kandidaat-naam { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; min-width: 0; }
 .srp-kandidaat-naam strong { font-size: 0.92rem; }
 .srp-kandidaat-naam small, .srp-last { font-size: 0.77rem; color: var(--dim-strong); font-variant-numeric: tabular-nums; }
-.srp-reden { grid-column: 1 / -1; font-size: 0.8rem; color: #ff8f8f; }
+.srp-reden { grid-column: 1 / -1; font-size: 0.8rem; color: light-dark(#a94246, #ff8f8f); }
 .srp-nota { grid-column: 1 / -1; font-size: 0.8rem; color: var(--dim-strong); }
 .srp-niemand { margin: 0 0 8px; font-size: 0.84rem; color: var(--dim-strong); }
 .srp-nee { margin-top: 14px; }
@@ -100,10 +100,10 @@
 .srp-tabel .srp-naamkolom { position: sticky; left: 0; z-index: 1; min-width: 118px; padding-left: 12px; background: var(--panel); text-align: left; }
 .srp-naamkolom small { display: block; margin-top: 2px; font-size: 0.74rem; font-weight: 500; color: var(--dim-strong); overflow-wrap: anywhere; }
 .srp-cel { position: relative; display: grid; place-items: center; width: 100%; min-width: 38px; height: 42px; border: 1.5px dashed color-mix(in srgb, var(--dim) 42%, transparent); border-radius: var(--r-control); background: transparent; }
-.srp-cel.ja { border: 0; background: color-mix(in srgb, var(--ja) 32%, var(--panel)); color: #a8f5d2; }
-.srp-cel.nee { border: 0; background: color-mix(in srgb, var(--nee) 20%, var(--panel)); color: #ff9a9a; }
+.srp-cel.ja { border: 0; background: color-mix(in srgb, var(--ja) 32%, var(--panel)); color: light-dark(#217053, #a8f5d2); }
+.srp-cel.nee { border: 0; background: color-mix(in srgb, var(--nee) 20%, var(--panel)); color: light-dark(#a1474a, #ff9a9a); }
 .srp-cel:disabled { opacity: 0.4; }
-.srp-fluit { position: absolute; top: -5px; right: -3px; padding: 1px 5px; border-radius: var(--r-control); background: var(--accent); color: #06121f; font-size: 0.68rem; font-weight: 800; }
+.srp-fluit { position: absolute; top: -5px; right: -3px; padding: 1px 5px; border-radius: var(--r-control); background: var(--accent); color: var(--knop-txt); font-size: 0.68rem; font-weight: 800; }
 .srp-tabel thead em b.krap { color: var(--nee); }
 .srp-tabel .kort { display: none; }
 .srp-verborgen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -145,7 +145,7 @@
 .srp-form-voet .srp-knop { width: 100%; }
 
 /* ── Bewaren: altijd in beeld zolang er iets te bewaren valt ── */
-.srp-bewaar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 60; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 24px); padding: 9px 9px 9px 17px; border: 1px solid var(--accent); border-radius: var(--r-card); background: var(--panel-2); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6); font-size: 0.88rem; }
+.srp-bewaar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 60; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 24px); padding: 9px 9px 9px 17px; border: 1px solid var(--accent); border-radius: var(--r-card); background: var(--panel-2); box-shadow: 0 14px 40px light-dark(#10182831, rgba(0, 0, 0, 0.6)); font-size: 0.88rem; }
 
 /* De melding hoort boven de bewaarbalk, niet erop. */
 body:has(.srp-bewaar) .toaster { bottom: calc(92px + env(safe-area-inset-bottom)); }
@@ -201,7 +201,7 @@ body:has(.srp-bewaar) .toaster { bottom: calc(92px + env(safe-area-inset-bottom)
 .srp-kandidaat.kan .srp-aantal { color: var(--ja); }
 .srp-strook { grid-column: 1 / -1; display: flex; gap: 4px; margin-top: 3px; }
 .srp-strook i { flex: 1 1 0; min-width: 0; padding: 3px 0; border-radius: var(--r-tag); background: var(--panel-2); font-size: 0.7rem; font-style: normal; text-align: center; color: var(--dim); font-variant-numeric: tabular-nums; }
-.srp-strook i.kan { background: var(--ja); color: #04150d; font-weight: 700; }
+.srp-strook i.kan { background: var(--ja); color: var(--knop-txt); font-weight: 700; }
 .srp-strook i.onbekend { background: color-mix(in srgb, var(--open) 35%, var(--panel)); color: var(--txt); font-weight: 700; }
 .srp-ref small.ok, .srp-ref small.wacht { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
 .srp-ref small.ok { color: var(--ja); }

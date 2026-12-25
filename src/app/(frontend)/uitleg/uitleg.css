@@ -15,7 +15,7 @@
   line-height: 1.6;
 }
 .tut-intro strong {
-  color: var(--text, #eaf6ee);
+  color: var(--text, var(--txt));
 }
 
 /* Rol-legende: wie doet wat. */
@@ -100,9 +100,9 @@
   place-items: center;
   font-weight: 900;
   font-size: 1.15rem;
-  color: #06140d;
+  color: var(--knop-txt);
   background: var(--accent);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 6px 16px light-dark(#10182821, rgba(0, 0, 0, 0.4));
   border: 2px solid color-mix(in srgb, var(--accent) 60%, #fff 10%);
 }
 
@@ -128,7 +128,7 @@
 .tut-title {
   font-size: 1.12rem;
   font-weight: 800;
-  color: var(--text, #eaf6ee);
+  color: var(--text, var(--txt));
 }
 .tut-who {
   font-size: 0.8rem;
@@ -146,7 +146,7 @@
   margin: 0 0 10px;
 }
 .tut-body strong {
-  color: var(--text, #eaf6ee);
+  color: var(--text, var(--txt));
 }
 
 /* Lijstje met deeltaken binnen een stap. */
@@ -244,11 +244,11 @@
 }
 .tut-hero-title { margin: 0 0 10px; font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 900; line-height: 1.1; }
 .tut-hero-sub { max-width: 640px; margin: 0 auto; color: var(--dim-strong); font-size: 1rem; line-height: 1.6; }
-.tut-hero-sub strong { color: var(--text, #eaf6ee); }
+.tut-hero-sub strong { color: var(--text, var(--txt)); }
 
 .tut-section-h {
   max-width: 860px; margin: 26px auto 12px; font-size: 1.04rem; font-weight: 900;
-  color: var(--text, #eaf6ee); display: flex; align-items: center; gap: 8px;
+  color: var(--text, var(--txt)); display: flex; align-items: center; gap: 8px;
 }
 
 .tut-features {
@@ -259,10 +259,10 @@
   --tone: var(--accent);
   position: relative; display: flex; align-items: flex-start; gap: 12px;
   padding: 14px 15px; border-radius: var(--r-card); overflow: hidden;
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   background:
     var(--panel);
-  box-shadow: var(--card-shadow), inset 0 -10px 26px rgba(0, 0, 0, 0.22);
+  box-shadow: var(--card-shadow), inset 0 -10px 26px light-dark(#10182812, rgba(0, 0, 0, 0.22));
   transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .tut-feat::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tone); }
@@ -278,13 +278,13 @@
   box-shadow: inset 0 0 18px -8px var(--tone);
 }
 .tut-feat-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.tut-feat-name { font-weight: 900; font-size: 0.98rem; color: var(--text, #eaf6ee); }
+.tut-feat-name { font-weight: 900; font-size: 0.98rem; color: var(--text, var(--txt)); }
 .tut-feat-desc { font-size: 0.82rem; color: var(--dim-strong); line-height: 1.4; }
 
 /* Glasglans + fijnere rand op de bestaande kaarten (rol, stap, slot). */
 .tut-role, .tut-card, .tut-outro {
   background:
     var(--panel);
-  border-color: color-mix(in srgb, #fff 7%, var(--line));
+  border-color: color-mix(in srgb, var(--txt) 7%, var(--line));
   box-shadow: var(--card-shadow);
 }

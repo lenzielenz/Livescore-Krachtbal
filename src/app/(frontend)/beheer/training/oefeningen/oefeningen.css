@@ -16,8 +16,8 @@
   padding: 9px 16px;
   border-radius: var(--r-control);
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--panel-2, #10141a) 60%, transparent);
-  color: var(--dim-strong, #9fb6aa);
+  background: color-mix(in srgb, var(--panel-2, light-dark(#fff, #10141a)) 60%, transparent);
+  color: var(--dim-strong, light-dark(#3c4942, #9fb6aa));
   font-weight: 700;
   font-size: 0.9rem;
   text-decoration: none;
@@ -27,7 +27,7 @@
 .oef-tab.on {
   background: var(--accent);
   border-color: var(--accent);
-  color: #06140d;
+  color: var(--knop-txt);
 }
 .oef-tab-n {
   font-size: 0.72rem;

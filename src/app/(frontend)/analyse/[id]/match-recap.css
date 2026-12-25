@@ -18,7 +18,7 @@
   margin: 6px 0 0;
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--dim-strong, #cbd5d1);
+  color: var(--dim-strong, light-dark(#2e3633, #cbd5d1));
 }
 .an-recap-logos { display: flex; gap: 10px; flex-shrink: 0; }
 .an-recap-aurora .an-mvp, .an-recap-aurora .an-recap-card {

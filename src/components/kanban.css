@@ -13,8 +13,8 @@
 .kb-kaart.sleept { opacity: 0.4; }
 .kb-kaart small { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--dim-strong); font-size: 0.76rem; }
 .kb-kaart time { display: inline-flex; align-items: center; gap: 4px; }
-.kb-kaart time.laat { color: #ff8f8f; font-weight: 700; }
-.kb-kaart i { display: grid; place-items: center; margin-left: auto; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #06121f; font-size: 0.64rem; font-style: normal; font-weight: 800; }
+.kb-kaart time.laat { color: light-dark(#a94246, #ff8f8f); font-weight: 700; }
+.kb-kaart i { display: grid; place-items: center; margin-left: auto; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--knop-txt); font-size: 0.64rem; font-style: normal; font-weight: 800; }
 :is(.kb-kaart, .kb-kleuren button).blauw { --k: #6fb2ff; }
 :is(.kb-kaart, .kb-kleuren button).groen { --k: #2fd18b; }
 :is(.kb-kaart, .kb-kleuren button).geel { --k: #f6c544; }
@@ -23,7 +23,7 @@
 .kb-erbij { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; }
 .kb-erbij input { min-width: 0; min-height: 44px; padding: 0 11px; border: 1px dashed color-mix(in srgb, var(--dim) 55%, transparent); border-radius: var(--r-control); background: transparent; color: var(--txt); font: inherit; font-size: 1rem; }
 .kb-erbij input::placeholder { font-size: 0.88rem; color: var(--dim-strong); }
-.kb-erbij button { display: grid; place-items: center; border: 0; border-radius: var(--r-control); background: var(--accent); color: #06121f; cursor: pointer; }
+.kb-erbij button { display: grid; place-items: center; border: 0; border-radius: var(--r-control); background: var(--accent); color: var(--knop-txt); cursor: pointer; }
 .kb-erbij button:disabled { background: var(--panel-2); color: var(--dim-strong); cursor: default; }
 .kb-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .kb-form label { display: grid; gap: 5px; font-size: 0.82rem; color: var(--dim-strong); }
@@ -36,13 +36,13 @@
 .kb-naar { display: flex; flex-wrap: wrap; gap: 8px; }
 .kb-naar button, .kb-plus, .kb-form footer button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 0 16px; border: 0; border-radius: var(--r-card); background: var(--panel-2); color: var(--txt); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
 .kb-naar button { flex: 1 1 auto; }
-.kb-naar button[aria-pressed='true'], .kb-form footer .kb-bewaar { background: var(--accent); color: #06121f; }
+.kb-naar button[aria-pressed='true'], .kb-form footer .kb-bewaar { background: var(--accent); color: var(--knop-txt); }
 .kb-kleuren { display: flex; gap: 10px; }
 .kb-kleuren button { width: 42px; height: 42px; border: 3px solid transparent; border-radius: 50%; background: var(--k); background-clip: padding-box; cursor: pointer; }
 .kb-kleuren button[aria-pressed='true'] { border-color: var(--txt); }
 .kb-form footer { display: flex; gap: 10px; }
 .kb-form footer .kb-bewaar { flex: 1; }
-.kb-form footer .kb-weg { color: #ff8f8f; }
+.kb-form footer .kb-weg { color: light-dark(#a94246, #ff8f8f); }
 .kb-form footer .kb-weg.zeker { background: #ff6b6b; color: #1d0505; }
 :is(.kb, .kb-form) :is(button, input, .kb-kaart):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (max-width: 640px) { .kb-kolommen { grid-template-columns: repeat(var(--n), min(78%, 280px)); } }

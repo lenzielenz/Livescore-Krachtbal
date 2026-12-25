@@ -268,7 +268,7 @@ export default async function OefeningenPage({
                           className="oef-card-dom"
                           style={{
                             background: `color-mix(in srgb, ${dom.color} 18%, transparent)`,
-                            color: dom.color,
+                            color: `color-mix(in srgb, ${dom.color} 55%, var(--txt))`,
                           }}
                         >
                           {dom.label}

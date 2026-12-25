@@ -237,5 +237,6 @@ export const ICONEN: Record<string, string> = {
   '🛍': '\ue15b', // shopping-bag
   '🎮': '\ue0df', // gamepad-2
   '🎧': '\ue0f1', // headphones
+  '🥽': '\ue20d', // glasses
   '🔋': '\ue055', // battery-full
 }

@@ -86,7 +86,7 @@
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 .tr-trend-badge.tr-trend-mid {
-  color: #d48f1a;
+  color: light-dark(#885a0e, #d48f1a);
   background: color-mix(in srgb, #d48f1a 14%, transparent);
 }
 .tr-trend-badge.tr-trend-low {

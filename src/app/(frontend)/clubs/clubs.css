@@ -13,7 +13,7 @@
   box-shadow: var(--card-shadow);
 }
 .cl-hero-id { min-width: 0; }
-.cl-name { margin: 0; font-size: clamp(1.5rem, 5vw, 2.3rem); font-weight: 900; line-height: 1.05; color: color-mix(in srgb, var(--club) 55%, #fff); }
+.cl-name { margin: 0; font-size: clamp(1.5rem, 5vw, 2.3rem); font-weight: 900; line-height: 1.05; color: color-mix(in srgb, var(--club) 55%, light-dark(#000, #fff)); }
 .cl-loc { margin: 6px 0 0; color: var(--dim); font-size: 0.9rem; }
 .cl-web { display: inline-block; margin-top: 6px; color: var(--accent); font-weight: 700; font-size: 0.88rem; }
 
@@ -36,7 +36,7 @@
 .cl-match {
   display: flex; align-items: center; gap: 12px;
   padding: 12px 14px; border-radius: var(--r-card); text-decoration: none; color: inherit;
-  border: 1px solid color-mix(in srgb, #fff 6%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 6%, var(--line));
   background: var(--panel);
   transition: border-color 0.12s ease, transform 0.12s ease;
 }
@@ -44,10 +44,10 @@
 .cl-match-date { font-size: 0.8rem; color: var(--dim); min-width: 9.5em; }
 .cl-match-teams { flex: 1; font-weight: 700; min-width: 0; }
 .cl-match-teams i { color: var(--dim); font-style: normal; margin: 0 4px; }
-.cl-score { font-weight: 900; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--club) 60%, #fff); }
+.cl-score { font-weight: 900; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--club) 60%, light-dark(#000, #fff)); }
 /* Hetzelfde koraalrood als elke andere LIVE-badge op de site; het oude #ef476f was een fractie
    donkerder en viel naast de rest op als "net niet". */
-.cl-live { font-size: 0.7rem; font-weight: 900; color: #fff; background: var(--pop); padding: 3px 9px; border-radius: var(--r-tag); }
+.cl-live { font-size: 0.7rem; font-weight: 900; color: #fff; background: var(--live); padding: 3px 9px; border-radius: var(--r-tag); }
 /* Op gsm nam de datum "25 augustus 2026 om 21:35" de halve kaart, waardoor de ploegnamen ernaast op
    drie à vier regels braken en per kaart op een andere x begonnen. Dan liever de datum als eigen
    regel bovenaan en de namen op de volle breedte. */
@@ -59,7 +59,7 @@
 .cl-news { display: flex; flex-direction: column; gap: 8px; }
 .cl-news-item {
   padding: 11px 14px; border-radius: var(--r-card); text-decoration: none; color: inherit; font-weight: 700;
-  border: 1px solid color-mix(in srgb, #fff 6%, var(--line)); background: color-mix(in srgb, #fff 3%, transparent);
+  border: 1px solid color-mix(in srgb, var(--txt) 6%, var(--line)); background: color-mix(in srgb, #fff 3%, transparent);
 }
 .cl-news-item:hover { border-color: color-mix(in srgb, var(--club) 45%, var(--line)); }
 
@@ -74,4 +74,4 @@
 .cl-lijst li > a > svg { flex: 0 0 auto; color: var(--dim-strong); }
 .cl-leeftijd { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
 .cl-leeftijd i { padding: 2px 9px; border-radius: var(--r-tag); background: var(--panel-2); font-size: 0.78rem; font-style: normal; font-weight: 700; }
-.cl-lijst .cl-lid { display: grid; place-items: center; align-self: end; min-height: 44px; border-top: 1px solid var(--line); color: #2fd18b; font-weight: 800; text-decoration: none; }
+.cl-lijst .cl-lid { display: grid; place-items: center; align-self: end; min-height: 44px; border-top: 1px solid var(--line); color: light-dark(#0e7249, #2fd18b); font-weight: 800; text-decoration: none; }

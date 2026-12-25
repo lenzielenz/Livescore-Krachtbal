@@ -64,7 +64,7 @@
 /* De link voluit, zodat ze ook zonder klembord over te typen valt. */
 .cast-uitwijk-link {
   font-size: 0.72rem;
-  color: var(--dim-strong, #cad2dc);
+  color: var(--dim-strong, light-dark(#2f353d, #cad2dc));
   word-break: break-all;
   user-select: all;
 }
@@ -80,7 +80,7 @@
 .cast-knop-tv {
   font-weight: 700;
   font-size: 0.78rem;
-  color: var(--dim-strong, #cad2dc);
+  color: var(--dim-strong, light-dark(#2f353d, #cad2dc));
   /* Een lange toestelnaam ("Chromecast van de kantine boven") mag de knop niet openbreken. */
   max-width: 12ch;
   overflow: hidden;

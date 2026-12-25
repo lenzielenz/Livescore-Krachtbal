@@ -372,7 +372,7 @@ export function FieldScreen({
   } as React.CSSProperties
 
   return (
-    <div className={`fs${theme === 'light' ? ' fs-light' : ''}`} style={fsStyle} ref={rootRef}>
+    <div className={`fs donker${theme === 'light' ? ' fs-light' : ''}`} style={fsStyle} ref={rootRef}>
       {blast && <ClubColorBlast key={blast.key} colors={blast.colors} teamName={blast.name} />}
       <div className="fs-controls">
         <button

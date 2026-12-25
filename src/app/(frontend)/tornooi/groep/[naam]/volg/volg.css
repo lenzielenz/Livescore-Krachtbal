@@ -101,10 +101,10 @@
   /* De twee clubkleuren ontmoeten elkaar in het midden — zelfde taal als de borden op de tv. */
   background: linear-gradient(
     115deg,
-    color-mix(in srgb, var(--ka, var(--accent)) 20%, #0b0f15) 0%,
-    color-mix(in srgb, var(--ka, var(--accent)) 8%, #0c1018) 44%,
-    color-mix(in srgb, var(--kb, var(--accent)) 8%, #0c1018) 56%,
-    color-mix(in srgb, var(--kb, var(--accent)) 20%, #0b0f15) 100%
+    color-mix(in srgb, var(--ka, var(--accent)) 20%, light-dark(#fff, #0b0f15)) 0%,
+    color-mix(in srgb, var(--ka, var(--accent)) 8%, light-dark(#fff, #0c1018)) 44%,
+    color-mix(in srgb, var(--kb, var(--accent)) 8%, light-dark(#fff, #0c1018)) 56%,
+    color-mix(in srgb, var(--kb, var(--accent)) 20%, light-dark(#fff, #0b0f15)) 100%
   );
 }
 /* Er is net gescoord: de kaart licht even op. Dát is wat "meeleven met de dag" voelt. */
@@ -123,7 +123,7 @@
   gap: 8px;
   flex-wrap: wrap;
   font-size: 0.72rem;
-  color: var(--dim-strong, #cad2dc);
+  color: var(--dim-strong, light-dark(#2f353d, #cad2dc));
 }
 .vg-reeks {
   font-weight: 800;
@@ -138,7 +138,7 @@
 .vg-klok {
   margin-left: auto;
   font-weight: 800;
-  color: #fff;
+  color: var(--txt);
 }
 
 .vg-kaart-body {
@@ -167,7 +167,7 @@
   font-variant-numeric: tabular-nums;
   font-size: 2.5rem;
   line-height: 1;
-  color: #fff;
+  color: var(--txt);
   white-space: nowrap;
 }
 .vg-streep {
@@ -181,7 +181,7 @@
   gap: 12px;
   flex-wrap: wrap;
   font-size: 0.74rem;
-  color: var(--dim-strong, #cad2dc);
+  color: var(--dim-strong, light-dark(#2f353d, #cad2dc));
 }
 .vg-bron {
   width: 100%;
@@ -195,7 +195,7 @@
   padding: 9px;
   border-radius: var(--r-control);
   border: 1px solid var(--line);
-  background: rgba(0, 0, 0, 0.28);
+  background: light-dark(#10182810, rgba(0, 0, 0, 0.28));
   color: var(--txt);
   font-size: 0.84rem;
   font-weight: 700;

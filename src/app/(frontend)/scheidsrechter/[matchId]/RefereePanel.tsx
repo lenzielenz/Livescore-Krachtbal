@@ -285,7 +285,7 @@ export function RefereePanel({
           ))}
         </div>
         {ffSaved !== 'geen' && (
-          <p className="wb-sub" style={{ color: '#e0533d', marginTop: 8 }}>
+          <p className="wb-sub" style={{ color: 'var(--fout)', marginTop: 8 }}>
             Forfait toegepast ({FORFAIT_OPTIES.find((o) => o.value === ffSaved)?.label}). De wedstrijd staat
             als afgelopen met de forfait-uitslag.
           </p>
@@ -455,7 +455,7 @@ export function RefereePanel({
           aantekenaar de wedstrijd openen en starten.
         </p>
         {startBlokkers.length > 0 && (
-          <p className="wb-sub" style={{ color: '#e0533d' }}>
+          <p className="wb-sub" style={{ color: 'var(--fout)' }}>
             Nog in orde te brengen vóór je vrijgeeft: {startBlokkers.join(', ')}. Op het blad staan minstens 3 spelers per ploeg (reglement §4).
           </p>
         )}
@@ -482,7 +482,7 @@ export function RefereePanel({
 
         {startAkkoord ? (
           <div className="wb-btn-row" style={{ marginTop: 0 }}>
-            <span className="wb-status" style={{ color: '#2a9d6a' }}><Ic>✓</Ic> Akkoord gegeven{startNaam ? ` — ${startNaam}` : ''}</span>
+            <span className="wb-status" style={{ color: 'var(--goed)' }}><Ic>✓</Ic> Akkoord gegeven{startNaam ? ` — ${startNaam}` : ''}</span>
             <button type="button" onClick={() => saveStartAkkoord(false)} disabled={busy} className="wb-btn">
               Akkoord intrekken
             </button>

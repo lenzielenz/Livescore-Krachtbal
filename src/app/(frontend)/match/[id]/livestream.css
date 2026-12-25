@@ -3,7 +3,7 @@
   margin: 14px 0;
   border-radius: var(--r-card);
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   background: var(--panel);
   box-shadow: var(--card-shadow);
 }
@@ -28,7 +28,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #000;
+  background: light-dark(#f3f5f8, #000);
 }
 .ls-frame iframe {
   position: absolute;
@@ -44,7 +44,7 @@
   padding: 14px 18px;
   border-radius: var(--r-card);
   font-weight: 800;
-  color: #06140d;
+  color: var(--knop-txt);
   text-decoration: none;
   background: var(--accent);
 }

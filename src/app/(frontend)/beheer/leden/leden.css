@@ -38,8 +38,8 @@
   font-size: 0.8rem;
   cursor: pointer;
 }
-.acc-chip.on { background: var(--accent); border-color: var(--accent); color: #06140d; font-weight: 700; }
-.acc-chip.danger-on { background: #e0533d; border-color: #e0533d; color: #fff; font-weight: 700; }
+.acc-chip.on { background: var(--accent); border-color: var(--accent); color: var(--knop-txt); font-weight: 700; }
+.acc-chip.danger-on { background: var(--live); border-color: var(--live); color: #fff; font-weight: 700; }
 .acc-msg { font-size: 0.82rem; color: var(--accent); }
 
 /* Laptop/desktop: clubs in kolommen naast elkaar. */
@@ -56,19 +56,19 @@
 .lo-cijfer { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
 .lo-cijfer strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
 .lo-cijfer span { font-size: 0.76rem; color: var(--dim); }
-.lo-cijfer.ok strong { color: #4fdc93; }
-.lo-cijfer.wacht strong { color: #ffc163; }
-.lo-cijfer.actie strong { color: #ff8d85; }
+.lo-cijfer.ok strong { color: light-dark(#037243, #4fdc93); }
+.lo-cijfer.wacht strong { color: light-dark(#855b0b, #ffc163); }
+.lo-cijfer.actie strong { color: light-dark(#aa413e, #ff8d85); }
 .lo-tabel-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
 .lo-tabel { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .lo-tabel th, .lo-tabel td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .lo-tabel thead th { font-size: 0.8rem; color: var(--dim); }
 .lo-tabel .getal { text-align: right; font-variant-numeric: tabular-nums; width: 3em; }
-.lo-tabel td.wacht { color: #f0b04a; font-weight: 700; }
-.lo-tabel td.actie { color: #ff8a8a; font-weight: 700; }
+.lo-tabel td.wacht { color: light-dark(#875a00, #f0b04a); font-weight: 700; }
+.lo-tabel td.actie { color: light-dark(#ab3e43, #ff8a8a); font-weight: 700; }
 .lo-sub { display: block; font-size: 0.74rem; color: var(--dim); font-weight: 500; }
 .lo-actie { text-align: right; white-space: nowrap; }
-.lo-in-orde { color: #2ec27e; font-weight: 600; font-size: 0.82rem; }
+.lo-in-orde { color: light-dark(#077246, #2ec27e); font-weight: 600; font-size: 0.82rem; }
 .lo-gekozen > * { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .lo-voorbeeld { display: grid; gap: 12px; max-width: 620px; padding: 14px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); border-radius: var(--r-card); background: var(--panel); scroll-margin: 120px; }
 .lo-voorbeeld-kop { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -78,8 +78,8 @@
   .lo-knop-tekst { display: none; }
 }
 .lo-aan { font-size: 0.88rem; }
-.lo-melding { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-card); background: #f4f5f7; color: #15191f; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); font-size: 0.88rem; }
-.lo-melding-bron { font-size: 0.72rem; color: #5b6472; font-weight: 600; }
+.lo-melding { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-card); background: #f4f5f7; color: #15191f; box-shadow: 0 6px 18px light-dark(#1018281d, rgba(0, 0, 0, 0.35)); font-size: 0.88rem; }
+.lo-melding-bron { font-size: 0.72rem; color: light-dark(#5d646f, #5b6472); font-weight: 600; }
 .lo-melding ul { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 2px; }
 .lo-melding-link { font-size: 0.76rem; color: #3060c0; font-weight: 700; margin-top: 4px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -90,9 +90,9 @@
 .led-tegel:hover { border-color: var(--accent); }
 .led-tegel-n { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .led-tegel-l { font-size: 0.74rem; color: var(--dim); }
-.led-t-ok .led-tegel-n { color: #0fe0a6; }
-.led-t-todo .led-tegel-n, .led-t-verloopt .led-tegel-n { color: #f6c544; }
-.led-t-fout .led-tegel-n, .led-t-verlopen .led-tegel-n { color: #e0533d; }
+.led-t-ok .led-tegel-n { color: light-dark(#057253, #0fe0a6); }
+.led-t-todo .led-tegel-n, .led-t-verloopt .led-tegel-n { color: light-dark(#7d600c, #f6c544); }
+.led-t-fout .led-tegel-n, .led-t-verlopen .led-tegel-n { color: light-dark(#bb2f1a, #e0533d); }
 .led-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 6px 0 12px; overflow-x: auto; }
 .led-tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; color: var(--dim); text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 600; font-size: 0.88rem; }
 .led-tab.on { color: var(--txt); border-bottom-color: var(--accent); }
@@ -103,14 +103,14 @@
 .led-dim { color: var(--dim); font-size: 0.8rem; }
 .led-nul { color: var(--dim); opacity: 0.6; }
 .led-cel { font-weight: 700; font-variant-numeric: tabular-nums; }
-.led-cel.ok { color: #0fe0a6; }
-.led-cel.let { color: #f6c544; }
-.led-cel.fout { color: #e0533d; }
+.led-cel.ok { color: light-dark(#057253, #0fe0a6); }
+.led-cel.let { color: light-dark(#7d600c, #f6c544); }
+.led-cel.fout { color: light-dark(#bb2f1a, #e0533d); }
 .led-chip { display: inline-block; padding: 2px 8px; border-radius: var(--r-control); font-size: 0.74rem; font-weight: 700; border: 1px solid var(--line); white-space: nowrap; }
-.led-chip.ok { color: #0fe0a6; border-color: color-mix(in srgb, #0fe0a6 45%, transparent); }
-.led-chip.wacht { color: #6aa8ff; border-color: color-mix(in srgb, #6aa8ff 45%, transparent); }
-.led-chip.let { color: #f6c544; border-color: color-mix(in srgb, #f6c544 45%, transparent); }
-.led-chip.fout { color: #e0533d; border-color: color-mix(in srgb, #e0533d 45%, transparent); }
+.led-chip.ok { color: light-dark(#057253, #0fe0a6); border-color: color-mix(in srgb, #0fe0a6 45%, transparent); }
+.led-chip.wacht { color: light-dark(#2662b3, #6aa8ff); border-color: color-mix(in srgb, #6aa8ff 45%, transparent); }
+.led-chip.let { color: light-dark(#7d600c, #f6c544); border-color: color-mix(in srgb, #f6c544 45%, transparent); }
+.led-chip.fout { color: light-dark(#bb2f1a, #e0533d); border-color: color-mix(in srgb, #e0533d 45%, transparent); }
 .led-chip.nul { color: var(--dim); }
 .led-paginas { display: flex; gap: 14px; justify-content: center; align-items: center; margin: 12px 0; font-size: 0.88rem; }
 .led-herinner { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }

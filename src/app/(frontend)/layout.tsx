@@ -8,6 +8,7 @@ import { SessieVerlengen } from '@/components/SessieVerlengen'
 import { TestOmgevingBand } from '@/components/TestOmgevingBand'
 import { Toaster } from '@/components/Toaster'
 import { isDemoOmgeving, isTestOmgeving } from '@/lib/omgeving'
+import { BALK, THEMA_SCRIPT } from '@/lib/thema'
 import './styles.css'
 import '@/components/knoppen.css'
 
@@ -32,14 +33,19 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#06140d',
+  themeColor: BALK.donker,
 }
 
 export default function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
 
   return (
-    <html lang="nl" className={`${display.variable} ${body.variable} ${iconen.variable}`}>
+    <html lang="nl" className={`${display.variable} ${body.variable} ${iconen.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Vóór het tekenen, anders flitst een licht thema eerst donker. suppressHydrationWarning hierboven
+            geldt enkel voor het attribuut dat dit script op <html> zet. */}
+        <script dangerouslySetInnerHTML={{ __html: THEMA_SCRIPT }} />
+      </head>
       <body>
         <TestOmgevingBand />
         <main>{children}</main>

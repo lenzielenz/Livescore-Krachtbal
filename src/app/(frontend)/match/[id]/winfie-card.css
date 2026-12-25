@@ -19,10 +19,10 @@
 .winfie-preview {
   display: block;
   overflow: hidden;
-  border: 1px solid #ffffff30;
+  border: 1px solid light-dark(#10182832, #ffffff30);
   border-radius: var(--r-card);
-  background: #0a101a;
-  box-shadow: 0 22px 48px rgba(0,0,0,.5);
+  background: light-dark(#f3f5f8, #0a101a);
+  box-shadow: 0 22px 48px light-dark(#10182829, rgba(0,0,0,.5));
 }
 .winfie-preview svg { display: block; width: 100%; height: auto; aspect-ratio: 9/16; }
 

@@ -295,8 +295,8 @@
   box-shadow: inset 0 0 0 1px var(--line);
   white-space: nowrap;
 }
-.vs-stat-badge.exact { color: color-mix(in srgb, var(--accent) 85%, #fff 15%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, var(--line)); }
-.vs-stat-badge.closest { color: #ffb37a; box-shadow: inset 0 0 0 1px color-mix(in srgb, #ff8a3d 35%, var(--line)); }
+.vs-stat-badge.exact { color: color-mix(in srgb, var(--accent) 85%, light-dark(#000, #fff) 15%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.vs-stat-badge.closest { color: light-dark(#955111, #ffb37a); box-shadow: inset 0 0 0 1px color-mix(in srgb, #ff8a3d 35%, var(--line)); }
 
 @media (max-width: 480px) {
   .vs-row-top { grid-template-columns: 22px 1fr auto; gap: 7px; }

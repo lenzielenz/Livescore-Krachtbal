@@ -1,5 +1,5 @@
 /* Vervoer en taken bij een wedstrijd */
-.sm { --ja: #2fd18b; display: grid; gap: 8px; min-width: 0; transition: opacity 0.15s; }
+.sm { --ja: light-dark(#0e7249, #2fd18b); display: grid; gap: 8px; min-width: 0; transition: opacity 0.15s; }
 .sm[aria-busy='true'] { opacity: 0.6; }
 .sm button, .sm input, .sm select { font: inherit; color: inherit; }
 .sm button { cursor: pointer; touch-action: manipulation; }
@@ -11,12 +11,12 @@
 .sm li > svg { flex: 0 0 auto; color: var(--ja); }
 .sm li > svg.vol { color: var(--dim); }
 .sm-wat { flex: 1 1 110px; min-width: 0; font-size: 0.92rem; }
-.sm-wat em { font-style: normal; font-variant-numeric: tabular-nums; color: #f6c544; }
+.sm-wat em { font-style: normal; font-variant-numeric: tabular-nums; color: light-dark(#7d600c, #f6c544); }
 .sm-wat em.klaar { color: var(--ja); }
 .sm-wat small { display: block; font-size: 0.8rem; color: var(--dim-strong); overflow-wrap: anywhere; }
 .sm-chip { display: inline-flex !important; align-items: center; gap: 5px; min-height: 42px !important; padding: 0 13px !important; border: 1px solid var(--line) !important; border-radius: var(--r-control) !important; background: var(--panel-2) !important; font-size: 0.87rem !important; font-weight: 700 !important; }
 .sm-chip[aria-pressed='true'] { border-color: var(--ja) !important; background: color-mix(in srgb, var(--ja) 24%, var(--panel)) !important; }
-.sm-chip.vol { border-color: var(--accent) !important; background: var(--accent) !important; color: #06121f !important; }
+.sm-chip.vol { border-color: var(--accent) !important; background: var(--accent) !important; color: var(--knop-txt) !important; }
 .sm-weg, .sm-dicht { display: grid; place-items: center; width: 42px; height: 42px; border: 0; background: none; color: var(--dim-strong) !important; }
 .sm-knoppen, .sm-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .sm-knoppen:empty { display: none; }

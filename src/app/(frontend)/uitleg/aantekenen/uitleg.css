@@ -4,16 +4,16 @@
 .uit-lead {
   max-width: 62ch;
   margin: 0 0 14px;
-  color: var(--dim, #9aa7b4);
+  color: var(--dim, light-dark(#434c56, #9aa7b4));
   line-height: 1.6;
 }
 .uit-snel { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 
 .uit {
   padding: 14px;
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border: 1px solid var(--line, light-dark(#10182820, rgba(255, 255, 255, 0.12)));
   border-radius: var(--r-card);
-  background: rgba(255, 255, 255, 0.04);
+  background: light-dark(#10182808, rgba(255, 255, 255, 0.04));
 }
 .uit-kop { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .uit-balk { display: flex; gap: 5px; flex: 1; }
@@ -21,39 +21,39 @@
   flex: 1;
   height: 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
+  background: light-dark(#1018281b, rgba(255, 255, 255, 0.14));
 }
 .uit-bol.klaar { background: var(--accent, #06d6a0); }
 .uit-bol.nu { background: #ef476f; }
-.uit-teller { font-size: 0.8rem; color: var(--dim, #9aa7b4); font-variant-numeric: tabular-nums; }
+.uit-teller { font-size: 0.8rem; color: var(--dim, light-dark(#434c56, #9aa7b4)); font-variant-numeric: tabular-nums; }
 
 .uit-titel { margin: 4px 0 6px; font-size: 1.15rem; }
 .uit-tekst { margin: 0 0 8px; max-width: 62ch; line-height: 1.6; }
 .uit-letop {
   margin: 0 0 8px;
   max-width: 62ch;
-  color: #ffd166;
+  color: light-dark(#7f5f00, #ffd166);
   font-size: 0.9rem;
   line-height: 1.5;
 }
-.uit-knopnaam { margin: 0 0 6px; color: #ef476f; font-size: 0.9rem; font-weight: 700; }
-.uit-mis { color: #ffd166; font-size: 0.9rem; margin: 8px 0 0; }
-.uit-ok { color: var(--accent, #06d6a0); font-size: 0.9rem; margin: 8px 0 0; font-weight: 700; }
+.uit-knopnaam { margin: 0 0 6px; color: light-dark(#c4104d, #ef476f); font-size: 0.9rem; font-weight: 700; }
+.uit-mis { color: light-dark(#7f5f00, #ffd166); font-size: 0.9rem; margin: 8px 0 0; }
+.uit-ok { color: var(--accent, light-dark(#0d7154, #06d6a0)); font-size: 0.9rem; margin: 8px 0 0; font-weight: 700; }
 
 .uit-scherm {
   position: relative;
   margin: 10px 0 4px;
   padding: 26px 12px 12px;
-  border: 1px dashed rgba(255, 255, 255, 0.22);
+  border: 1px dashed light-dark(#1018283b, rgba(255, 255, 255, 0.22));
   border-radius: var(--r-card);
-  background: rgba(0, 0, 0, 0.32);
+  background: light-dark(#10182812, rgba(0, 0, 0, 0.32));
 }
 .uit-scherm-lbl {
   position: absolute;
   top: 7px;
   left: 12px;
   font-size: 0.8rem;
-  color: var(--dim, #9aa7b4);
+  color: var(--dim, light-dark(#434c56, #9aa7b4));
 }
 .uit-acties { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
@@ -61,15 +61,15 @@
 .nm { display: grid; gap: 8px; font-size: 0.9rem; }
 .nm-knop {
   padding: 7px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid light-dark(#1018283b, rgba(255, 255, 255, 0.22));
   border-radius: var(--r-control);
-  background: rgba(255, 255, 255, 0.06);
+  background: light-dark(#1018280b, rgba(255, 255, 255, 0.06));
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
 .nm-knop small { display: block; font-size: 0.72rem; opacity: 0.75; }
-.nm-knop:hover { background: rgba(255, 255, 255, 0.12); }
+.nm-knop:hover { background: light-dark(#10182817, rgba(255, 255, 255, 0.12)); }
 /* De knop die deze stap vraagt: zichtbaar, maar niet zó dat je hem niet zelf hoeft te zoeken. */
 .nm-knop.gevraagd {
   border-color: #ef476f;
@@ -78,12 +78,12 @@
 
 .nm-login { max-width: 280px; margin: 0 auto; text-align: center; }
 .nm-titel { font-weight: 800; font-size: 1.1rem; }
-.nm-titel span { color: #ef476f; }
+.nm-titel span { color: light-dark(#c4104d, #ef476f); }
 .nm-veld {
   padding: 8px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid light-dark(#1018282b, rgba(255, 255, 255, 0.16));
   border-radius: var(--r-control);
-  color: var(--dim, #9aa7b4);
+  color: var(--dim, light-dark(#434c56, #9aa7b4));
   text-align: left;
 }
 
@@ -100,13 +100,13 @@
   align-items: center;
   gap: 4px 8px;
   padding: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid light-dark(#1018281b, rgba(255, 255, 255, 0.1));
   border-radius: var(--r-control);
 }
 .nm-rij.jouw { border-color: rgba(239, 71, 111, 0.5); background: rgba(239, 71, 111, 0.07); }
 .nm-uur { font-weight: 700; font-variant-numeric: tabular-nums; }
 .nm-ploegen { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nm-veld { color: var(--dim, #9aa7b4); font-size: 0.82rem; }
+.nm-veld { color: var(--dim, light-dark(#434c56, #9aa7b4)); font-size: 0.82rem; }
 .nm-metarij {
   grid-column: 1 / -1;
   display: flex;
@@ -117,15 +117,15 @@
 .nm-tag {
   font-size: 0.72rem;
   font-weight: 800;
-  color: var(--dim, #9aa7b4);
-  background: rgba(255, 255, 255, 0.06);
+  color: var(--dim, light-dark(#434c56, #9aa7b4));
+  background: light-dark(#1018280b, rgba(255, 255, 255, 0.06));
   border-radius: var(--r-tag);
   padding: 2px 8px;
 }
-.nm-tag.reeks { color: #cfe0ff; }
-.nm-tag.veld { color: #9fd6b4; }
+.nm-tag.reeks { color: light-dark(#56647f, #cfe0ff); }
+.nm-tag.veld { color: light-dark(#3a6e50, #9fd6b4); }
 .nm-metarij .nm-knop { margin-left: auto; }
-.nm-hint { margin: 2px 0 0; color: var(--dim, #9aa7b4); font-size: 0.8rem; }
+.nm-hint { margin: 2px 0 0; color: var(--dim, light-dark(#434c56, #9aa7b4)); font-size: 0.8rem; }
 
 /* Het nagebouwde tafelscherm. Zelfde volgorde en kleuren als de echte tornooitafel: groen voor
    de nekworp, blauw voor de rugworp, rood voor het einde. Wie hier oefent, herkent aan de tafel
@@ -134,20 +134,20 @@
 .nm-status {
   padding: 2px 8px;
   border-radius: var(--r-tag);
-  background: rgba(255, 255, 255, 0.1);
+  background: light-dark(#10182813, rgba(255, 255, 255, 0.1));
   font-weight: 700;
   font-size: 0.72rem;
 }
-.nm-status.live { background: rgba(6, 214, 160, 0.18); color: var(--accent, #06d6a0); }
+.nm-status.live { background: rgba(6, 214, 160, 0.18); color: var(--accent, light-dark(#0d7154, #06d6a0)); }
 
 .nm-klok {
   padding: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid light-dark(#1018281b, rgba(255, 255, 255, 0.1));
   border-radius: var(--r-control);
   text-align: center;
 }
 .nm-klok b { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
-.nm-klok small { color: var(--dim, #9aa7b4); font-size: 0.72rem; }
+.nm-klok small { color: var(--dim, light-dark(#434c56, #9aa7b4)); font-size: 0.72rem; }
 /* De rust: klok op nul, stil, mét de reden erbij — net als op de echte tafel. */
 .nm-klok.rust { border-color: rgba(93, 169, 255, 0.55); }
 .nm-rustlijn {
@@ -156,7 +156,7 @@
   font-style: normal;
   font-size: 0.72rem;
   font-weight: 800;
-  color: #9fc7ff;
+  color: light-dark(#416496, #9fc7ff);
 }
 
 .nm-ploegvakken { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -164,31 +164,31 @@
   display: grid;
   gap: 6px;
   padding: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid light-dark(#1018281b, rgba(255, 255, 255, 0.1));
   border-radius: var(--r-control);
 }
 .nm-vaknaam { font-weight: 700; font-size: 0.85rem; text-align: center; }
 .nm-score { font-size: 1.8rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
 .nm-goalrij { display: flex; gap: 6px; }
 .nm-goalrij .nm-knop { flex: 1; text-align: center; padding: 10px 6px; font-weight: 800; }
-.nm-nek { background: #7ee7a8; border-color: #7ee7a8; color: #08210f; }
-.nm-rug { background: #7fb2ff; border-color: #7fb2ff; color: #071427; }
+.nm-nek { background: #7ee7a8; border-color: light-dark(#47b377, #7ee7a8); color: #08210f; }
+.nm-rug { background: #7fb2ff; border-color: light-dark(#6d9feb, #7fb2ff); color: #071427; }
 .nm-nek:hover { background: #93ecb6; }
 .nm-rug:hover { background: #96c1ff; }
 
-.nm-tellerrij { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--dim, #9aa7b4); }
+.nm-tellerrij { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--dim, light-dark(#434c56, #9aa7b4)); }
 .nm-tellerrij i { flex: 1; font-style: normal; }
 .nm-tellerrij button { padding: 2px 9px; }
-.nm-tellerrij b { color: #fff; font-variant-numeric: tabular-nums; min-width: 1ch; text-align: center; }
+.nm-tellerrij b { color: var(--txt); font-variant-numeric: tabular-nums; min-width: 1ch; text-align: center; }
 
 .nm-onder { display: grid; gap: 8px; }
 .nm-rij2 { display: flex; gap: 8px; }
 .nm-rij2 .nm-knop { flex: 1; text-align: center; }
 .nm-breed { width: 100%; text-align: center; }
-.nm-blauw { background: #7fb2ff; border-color: #7fb2ff; color: #071427; font-weight: 800; }
-.nm-rood { border-color: rgba(239, 71, 111, 0.7); color: #ff9db4; }
+.nm-blauw { background: #7fb2ff; border-color: light-dark(#6d9feb, #7fb2ff); color: #071427; font-weight: 800; }
+.nm-rood { border-color: rgba(239, 71, 111, 0.7); color: light-dark(#9e475f, #ff9db4); }
 .nm-knop:disabled { opacity: 0.5; cursor: default; }
-.nm-klaar { margin: 6px 0 0; color: var(--accent, #06d6a0); font-size: 0.85rem; }
+.nm-klaar { margin: 6px 0 0; color: var(--accent, light-dark(#0d7154, #06d6a0)); font-size: 0.85rem; }
 
 @media (max-width: 560px) {
   .nm-ploegvakken { grid-template-columns: 1fr; }
@@ -206,4 +206,4 @@
 .nm-goalrij .nm-knop { flex: 1; text-align: center; }
 .nm-klok { text-align: center; }
 .nm-klok b { display: block; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
-.nm-klok small { color: var(--dim, #9aa7b4); font-size: 0.72rem; }
+.nm-klok small { color: var(--dim, light-dark(#434c56, #9aa7b4)); font-size: 0.72rem; }

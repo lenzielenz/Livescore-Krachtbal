@@ -16,12 +16,12 @@
   min-width: 0;
   padding: 12px 13px;
   border-radius: var(--r-card);
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   background: var(--panel-2);
   color: var(--txt);
   font-size: 0.95rem;
   font-weight: 700;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 6px light-dark(#10182818, rgba(0, 0, 0, 0.3));
   transition: border-color var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft);
 }
 /* De browser-focusring gaat weg, dus er moet er een voor in de plaats komen — dezelfde zachte ring
@@ -30,7 +30,7 @@
   outline: none;
   border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
   box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.3), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+    0 2px 6px light-dark(#10182818, rgba(0, 0, 0, 0.3)), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .rang-arrow {
   flex: 0 0 auto;
@@ -38,13 +38,13 @@
   align-items: center;
   justify-content: center;
   width: 46px;
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   border-radius: var(--r-card);
   background: var(--panel-2);
   color: var(--txt);
   font-size: 1.4rem;
   line-height: 1;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 6px light-dark(#10182818, rgba(0, 0, 0, 0.3));
   transition: transform 0.14s ease, border-color 0.14s ease;
 }
 .rang-arrow:not(.disabled):hover {
@@ -66,12 +66,12 @@
      wanneer JS nog niet gedraaid heeft — de rijverdichting hierboven doet het echte werk. */
   max-height: 100dvh;
   overscroll-behavior: contain;
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   border-radius: var(--r-card);
   background:
     var(--panel);
   box-shadow:
-    0 22px 50px -18px rgba(0, 0, 0, 0.68), 0 2px 10px -4px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.03);
+    0 22px 50px -18px light-dark(#10182837, rgba(0, 0, 0, 0.68)), 0 2px 10px -4px light-dark(#10182829, rgba(0, 0, 0, 0.5)), 0 0 0 1px rgba(255, 255, 255, 0.03);
 }
 .rang-table {
   width: 100%;
@@ -91,7 +91,7 @@
   font-size: 0.8rem;
   font-weight: 800;
   color: var(--dim);
-  background: linear-gradient(180deg, color-mix(in srgb, #1c222c 92%, transparent) 0%, color-mix(in srgb, #161b22 94%, transparent) 55%, color-mix(in srgb, #0f131a 96%, transparent) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, light-dark(#fff, #1c222c) 92%, transparent) 0%, color-mix(in srgb, light-dark(#fff, #161b22) 94%, transparent) 55%, color-mix(in srgb, light-dark(#fff, #0f131a) 96%, transparent) 100%);
   /* Kolomkoppen blijven staan bij het scrollen van een lange rangschikking — een vleugje matglas
      geeft dat meteen een premium gevoel i.p.v. een platte balk. */
   backdrop-filter: blur(8px);
@@ -100,13 +100,13 @@
   top: 0;
   z-index: 2;
   box-shadow:
-    inset 0 -2px 0 color-mix(in srgb, var(--accent) 45%, transparent), 0 4px 12px -2px rgba(0, 0, 0, 0.5);
+    inset 0 -2px 0 color-mix(in srgb, var(--accent) 45%, transparent), 0 4px 12px -2px light-dark(#10182829, rgba(0, 0, 0, 0.5));
 }
 .rang-table tbody tr:last-child td {
   border-bottom: none;
 }
 /* Zebra + zachte rij-overgang voor een verzorgde tabel. */
-.rang-table tbody tr.rang-row:nth-child(4n + 1) { background: rgba(255, 255, 255, 0.03); }
+.rang-table tbody tr.rang-row:nth-child(4n + 1) { background: light-dark(#10182806, rgba(255, 255, 255, 0.03)); }
 .rang-table tbody tr.rang-row { transition: background 0.16s ease, box-shadow 0.16s ease; }
 .rang-rank {
   width: 34px;
@@ -254,8 +254,8 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.rang-move.up { color: #0fe0a6; }
-.rang-move.down { color: #ef476f; }
+.rang-move.up { color: light-dark(#057253, #0fe0a6); }
+.rang-move.down { color: light-dark(#c4104d, #ef476f); }
 .rang-move.flat { color: var(--dim); opacity: 0.6; }
 
 /* Klikbare rij: tik om de extra cijfers uit te klappen. */
@@ -270,15 +270,15 @@
   flex-wrap: wrap;
   gap: 8px 18px;
   padding: 11px 14px;
-  background: color-mix(in srgb, var(--accent) 9%, #10141a);
+  background: color-mix(in srgb, var(--accent) 9%, light-dark(#fff, #10141a));
   font-size: 0.84rem;
   color: var(--dim);
   white-space: normal;
   text-align: left;
 }
 .rang-detail-item b { color: var(--txt); font-variant-numeric: tabular-nums; }
-.rang-detail-item b.pos { color: #0fe0a6; }
-.rang-detail-item b.neg { color: #ef476f; }
+.rang-detail-item b.pos { color: light-dark(#057253, #0fe0a6); }
+.rang-detail-item b.neg { color: light-dark(#c4104d, #ef476f); }
 /* Ingang naar het ploegprofiel (volledige wedstrijdhistoriek + agenda) — op een eigen regel,
    zodat hij niet verdwaalt tussen de cijfer-chips ervoor. */
 .rang-detail-link {
@@ -360,8 +360,8 @@
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r-control);
-  background: color-mix(in srgb, #fff 4%, var(--panel));
-  box-shadow: 0 4px 14px -9px rgba(0, 0, 0, 0.55);
+  background: color-mix(in srgb, var(--txt) 4%, var(--panel));
+  box-shadow: 0 4px 14px -9px light-dark(#1018282d, rgba(0, 0, 0, 0.55));
   font-size: 0.9rem;
   text-align: center;
 }
@@ -388,12 +388,12 @@
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: var(--r-control);
-  background: color-mix(in srgb, #fff 3%, var(--panel));
-  box-shadow: 0 3px 10px -7px rgba(0, 0, 0, 0.5);
+  background: color-mix(in srgb, var(--txt) 3%, var(--panel));
+  box-shadow: 0 3px 10px -7px light-dark(#10182829, rgba(0, 0, 0, 0.5));
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 .rang-top-row:hover {
-  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 8px 18px -10px light-dark(#1018282d, rgba(0, 0, 0, 0.55));
 }
 .rang-top-rank { font-weight: 800; color: var(--dim); text-align: center; }
 .rang-top-naam { display: flex; align-items: baseline; gap: 7px; min-width: 0; color: inherit; text-decoration: none; font-weight: 600; }
@@ -419,8 +419,8 @@
 /* Seizoen naast de reeks, en ▲▼ zodra de federatie stijgers en dalers vastlegde. */
 .rang-picker.rang-seizoen { flex: 0 0 auto; }
 .rang-gevolg { margin-left: 6px; font-size: 0.72em; font-weight: 800; }
-.rang-gevolg.stijgt { color: #34c759; }
-.rang-gevolg.daalt { color: #ff5b50; }
+.rang-gevolg.stijgt { color: light-dark(#0c742c, #34c759); }
+.rang-gevolg.daalt { color: light-dark(#c51c1d, #ff5b50); }
 .rang-test { display: grid; gap: 3px; margin: 12px 0; padding: 12px 14px; border-radius: var(--r-card); background: #f6a5341f; color: var(--txt); font-weight: 700; text-decoration: none; }
-.rang-test b { color: #ffc163; font-size: 0.86rem; }
+.rang-test b { color: light-dark(#855b0b, #ffc163); font-size: 0.86rem; }
 .rang-test small { color: var(--dim-strong); }

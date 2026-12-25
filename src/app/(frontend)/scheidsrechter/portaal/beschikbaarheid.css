@@ -1,5 +1,5 @@
 /* Beschikbaarheid invullen (scheidsrechtersportaal). Grote tegels: met één duim te doen. */
-.bk { --ja: #2fd18b; --nee: #ff6b6b; display: grid; gap: 14px; }
+.bk { --ja: light-dark(#0e7249, #2fd18b); --nee: light-dark(#bb2a34, #ff6b6b); display: grid; gap: 14px; }
 .bk-kop { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .bk-kop h2 { margin: 0; font-size: 1.25rem; }
 .bk-voortgang { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
@@ -12,7 +12,7 @@
 .bk-afspraak svg { flex: 0 0 auto; color: var(--accent); }
 .bk-balk { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 40px; }
 .bk-filter { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-tag); background: transparent; color: var(--txt); font: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
-.bk-filter.aan { background: var(--accent); border-color: var(--accent); color: #06121f; }
+.bk-filter.aan { background: var(--accent); border-color: var(--accent); color: var(--knop-txt); }
 .bk-status { font-size: 0.82rem; color: var(--dim-strong); }
 .bk-status.bewaard { color: var(--ja); }
 .bk-status button { border: 0; background: none; color: var(--nee); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 8px 0; }
@@ -34,9 +34,9 @@
 .bk-teken { position: absolute; bottom: 6px; right: 6px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; }
 .bk-tegel.stil { opacity: 0.62; }
 .bk-tegel.ja { border: 1.5px solid var(--ja); background: color-mix(in srgb, var(--ja) 20%, var(--panel)); }
-.bk-tegel.ja .bk-teken { background: var(--ja); color: #04150d; }
+.bk-tegel.ja .bk-teken { background: var(--ja); color: var(--knop-txt); }
 .bk-tegel.nee { border: 1.5px solid color-mix(in srgb, var(--nee) 60%, transparent); background: color-mix(in srgb, var(--nee) 13%, var(--panel)); }
-.bk-tegel.nee .bk-teken { background: var(--nee); color: #1d0505; }
+.bk-tegel.nee .bk-teken { background: var(--nee); color: var(--knop-txt); }
 .bk-tegel:focus-visible, .bk-snel button:focus-visible, .bk-filter:focus-visible, .bk-nota:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bk-eigen { margin: 0; padding: 9px 12px; border-radius: var(--r-control); background: color-mix(in srgb, #f6c544 14%, var(--panel)); font-size: 0.84rem; }
 .bk-eigen.botst { background: color-mix(in srgb, var(--nee) 18%, var(--panel)); }

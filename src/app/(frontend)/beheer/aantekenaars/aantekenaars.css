@@ -67,7 +67,7 @@
 }
 .ant-rol.supporter {
   border-color: #d97706;
-  color: #d97706;
+  color: light-dark(#995100, #d97706);
 }
 
 /* ── Per wedstrijd ───────────────────────────────────────────────────────────── */
@@ -137,7 +137,7 @@
 }
 .ant-status.finished {
   border-color: #16a34a;
-  color: #16a34a;
+  color: light-dark(#0b7432, #16a34a);
 }
 
 .ant-datum {

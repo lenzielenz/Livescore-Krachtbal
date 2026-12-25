@@ -21,7 +21,7 @@
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   padding: 18px 20px;
-  box-shadow: var(--card-shadow, 0 10px 30px rgba(0, 0, 0, 0.3));
+  box-shadow: var(--card-shadow, 0 10px 30px light-dark(#10182818, rgba(0, 0, 0, 0.3)));
 }
 .wb-card > h2 {
   margin: 0 0 4px;
@@ -32,10 +32,10 @@
   font-size: 1rem;
 }
 .wb-card.side-home {
-  border-top: 3px solid var(--home, #0fe0a6);
+  border-top: 3px solid var(--home, light-dark(#0eb485, #0fe0a6));
 }
 .wb-card.side-away {
-  border-top: 3px solid var(--away, #4cc9f0);
+  border-top: 3px solid var(--away, light-dark(#23acd2, #4cc9f0));
 }
 .wb-sub {
   color: var(--dim);
@@ -88,7 +88,7 @@
 .ops-ready.ok {
   color: #06140d;
   background: var(--home, #0fe0a6);
-  border-color: var(--home, #0fe0a6);
+  border-color: var(--home, light-dark(#0eb485, #0fe0a6));
 }
 .ops-ready.todo {
   color: var(--accent);
@@ -98,14 +98,14 @@
 .ops-ready.need { color: var(--dim-strong); background: var(--panel); }
 /* Bevestigd & vergrendeld: een duidelijk ander, "slot"-signaal (niet het groene "bewaard"). */
 .ops-ready.locked {
-  color: #fde68a;
+  color: light-dark(#74620e, #fde68a);
   background: color-mix(in srgb, #f59e0b 16%, transparent);
   border-color: color-mix(in srgb, #f59e0b 55%, var(--line));
 }
 /* De hele kaart krijgt een vergrendeld accent + de rijen voelen "vast" aan (geen klik-cursor). */
 .wb-card.ops-locked {
   border-color: color-mix(in srgb, #f59e0b 45%, var(--line));
-  box-shadow: 0 0 0 1px color-mix(in srgb, #f59e0b 30%, transparent), var(--card-shadow, 0 10px 30px rgba(0, 0, 0, 0.3));
+  box-shadow: 0 0 0 1px color-mix(in srgb, #f59e0b 30%, transparent), var(--card-shadow, 0 10px 30px light-dark(#10182818, rgba(0, 0, 0, 0.3)));
 }
 .wb-card.ops-locked .wb-row {
   cursor: default;
@@ -116,13 +116,13 @@
 }
 /* Bevestig-knop: oranje "slot"-accent, duidelijk anders dan de gewone bewaarknop. */
 .wb-btn-confirm {
-  background: color-mix(in srgb, #f59e0b 16%, #10141a);
+  background: color-mix(in srgb, #f59e0b 16%, light-dark(#fff, #10141a));
   border-color: color-mix(in srgb, #f59e0b 55%, var(--line));
-  color: #fde68a;
+  color: light-dark(#74620e, #fde68a);
 }
 .wb-btn-confirm:hover:not(:disabled) {
-  border-color: #f59e0b;
-  color: #fff7e6;
+  border-color: light-dark(#dc8d0a, #f59e0b);
+  color: var(--txt);
 }
 /* Officials-/spelersvelden: per veld direct tonen of het ingevulde ok is. */
 .off-lbl {
@@ -136,8 +136,8 @@
   font-size: 0.74rem;
   white-space: nowrap;
 }
-.off-st.ok { color: #2a9d6a; }
-.off-st.bad { color: #e0533d; }
+.off-st.ok { color: light-dark(#0a7149, #2a9d6a); }
+.off-st.bad { color: light-dark(#bb2f1a, #e0533d); }
 .wb-input.field-ok { border-color: #2a9d6a; }
 .wb-input.field-bad { border-color: #e0533d; }
 
@@ -152,7 +152,7 @@
   font-size: 0.84rem;
   color: var(--dim);
 }
-.sr-checks li.ok { color: #2a9d6a; font-weight: 600; }
+.sr-checks li.ok { color: light-dark(#0a7149, #2a9d6a); font-weight: 600; }
 
 /* Lijst van (selecteerbare) spelers */
 .wb-rows {
@@ -169,13 +169,13 @@
   gap: 10px;
   padding: 8px 10px;
   border-radius: var(--r-control);
-  background: #10141a;
+  background: light-dark(#f3f5f8, #10141a);
   border: 1px solid transparent;
   cursor: pointer;
 }
 .wb-row.on {
   border-color: var(--accent);
-  background: #11301f;
+  background: light-dark(#ffffff, #11301f);
 }
 .wb-row .num {
   width: 28px;
@@ -202,12 +202,12 @@
   font-weight: 600;
   white-space: normal;
 }
-.wb-reason.lvl-block { color: #ff8a8a; }
-.wb-reason.lvl-warn { color: #f0b04a; }
+.wb-reason.lvl-block { color: light-dark(#ab3e43, #ff8a8a); }
+.wb-reason.lvl-warn { color: light-dark(#875a00, #f0b04a); }
 /* Geblokkeerde spelers: zichtbaar maar niet aanklikbaar. */
 .wb-row.blocked {
   cursor: not-allowed;
-  background: #1b1215;
+  background: light-dark(#f3f5f8, #1b1215);
   border-color: color-mix(in srgb, #ff8a8a 22%, transparent);
 }
 .wb-row.blocked .wb-nm-name { color: var(--dim); }
@@ -229,7 +229,7 @@
   padding: 9px 10px;
   border-radius: var(--r-control);
   border: 1px solid var(--line);
-  background: #10141a;
+  background: light-dark(#f3f5f8, #10141a);
   color: var(--txt);
   font-size: 0.9rem;
   font-family: inherit;
@@ -262,7 +262,7 @@
   font-weight: 800;
   padding: 3px 9px;
   border-radius: var(--r-tag);
-  background: #11301f;
+  background: light-dark(#ffffff, #11301f);
   color: var(--accent);
   border: 1px solid var(--line);
 }
@@ -283,7 +283,7 @@
   font-size: 0.8rem;
 }
 .wb-table tr.warn td {
-  background: #2a1016;
+  background: light-dark(#f3f5f8, #2a1016);
 }
 
 /* Melding onder een actie */
@@ -349,7 +349,7 @@
   margin-top: 10px;
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--home, #0fe0a6);
+  color: var(--home, light-dark(#057253, #0fe0a6));
   display: flex;
   align-items: center;
   gap: 6px;
@@ -361,7 +361,7 @@
   max-width: 320px;
   border-radius: var(--r-card);
   border: 1px solid var(--line);
-  background: #000;
+  background: light-dark(#f3f5f8, #000);
 }
 
 /* Scheidsrechtersportaal — QR-weergave */
@@ -420,7 +420,7 @@
   padding: 12px;
   border-radius: var(--r-control);
   border: 1px solid var(--line);
-  background: #10141a;
+  background: light-dark(#f3f5f8, #10141a);
 }
 .rf-follow-lbl { margin: 0; font-size: 0.82rem; color: var(--dim); }
 .rf-follow-list {
@@ -468,7 +468,7 @@
 
 /* Scheidsrechter: wat nog moet in deze fase (scheidsrechter/[matchId]/page.tsx). */
 .sr-volgende { margin: 0 0 16px; padding: 10px 14px; border-radius: var(--r-card); border: 1px solid color-mix(in srgb, #f0b04a 50%, var(--line)); background: color-mix(in srgb, #f0b04a 10%, var(--panel)); font-size: 0.92rem; }
-.sr-volgende.sr-klaar { border-color: color-mix(in srgb, #2ec27e 50%, var(--line)); background: color-mix(in srgb, #2ec27e 10%, var(--panel)); color: #6fdc96; font-weight: 700; }
+.sr-volgende.sr-klaar { border-color: color-mix(in srgb, #2ec27e 50%, var(--line)); background: color-mix(in srgb, #2ec27e 10%, var(--panel)); color: light-dark(#09723e, #6fdc96); font-weight: 700; }
 .sr-aftekenen { display: flex; align-items: center; justify-content: center; gap: 11px; grid-column: 1 / -1; min-height: 60px; border-radius: var(--r-card); background: #2fd18b; color: #04150d; font-size: 1.12rem; font-weight: 800; text-decoration: none; }
 .sr-uitzondering { margin: 16px 0; border: 1px dashed var(--line); border-radius: var(--r-card); padding: 10px 14px; }
 .sr-uitzondering > summary { cursor: pointer; font-weight: 700; color: var(--dim); }

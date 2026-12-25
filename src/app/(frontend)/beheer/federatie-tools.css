@@ -25,7 +25,7 @@
   white-space: nowrap;
 }
 .ft-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.ft-primair { background: var(--accent); border-color: var(--accent); color: #06140d; font-weight: 700; }
+.ft-primair { background: var(--accent); border-color: var(--accent); color: var(--knop-txt); font-weight: 700; }
 .ft-dag { display: flex; flex-direction: column; gap: 6px; }
 .ft-dag h2 { margin: 6px 0 2px; font-size: 0.95rem; }
 .ft-dag h2 small { color: var(--dim); font-weight: 600; }
@@ -45,7 +45,7 @@
 .ft-wedstrijd { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ft-wedstrijd strong { font-size: 0.9rem; overflow-wrap: anywhere; }
 .ft-wedstrijd small { color: var(--dim); font-size: 0.76rem; }
-.ft-fout { color: #e0533d; font-size: 0.76rem; font-weight: 700; }
+.ft-fout { color: light-dark(#bb2f1a, #e0533d); font-size: 0.76rem; font-weight: 700; }
 .ft-stat { font-size: 0.82rem; color: var(--dim); }
 .ft-kaart { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); display: flex; flex-direction: column; gap: 8px; }
 .ft-kaart h2, .ft-kaart h3 { margin: 0; font-size: 0.98rem; }
@@ -80,13 +80,13 @@
 /* ── Klachten (beheer/klachten) ── */
 .kl-lijst { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .kl-kaart { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); padding: 14px; display: grid; gap: 10px; }
-.kl-kaart.heropend { border-left-color: #4cc9f0; }
+.kl-kaart.heropend { border-left-color: light-dark(#23acd2, #4cc9f0); }
 .kl-kaart.afgewezen { border-left-color: var(--line); opacity: 0.85; }
 .kl-kop { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .kl-kop > div { display: grid; gap: 3px; }
 .kl-sub { font-size: 0.8rem; color: var(--dim); }
-.kl-status { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: var(--r-tag); background: color-mix(in srgb, #f0b04a 18%, transparent); color: #f0b04a; white-space: nowrap; }
-.kl-status.heropend { background: color-mix(in srgb, #4cc9f0 18%, transparent); color: #4cc9f0; }
+.kl-status { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: var(--r-tag); background: color-mix(in srgb, #f0b04a 18%, transparent); color: light-dark(#875a00, #f0b04a); white-space: nowrap; }
+.kl-status.heropend { background: color-mix(in srgb, #4cc9f0 18%, transparent); color: light-dark(#106b85, #4cc9f0); }
 .kl-status.afgewezen { background: color-mix(in srgb, var(--txt) 8%, transparent); color: var(--dim); }
 .kl-reden { margin: 0; padding: 10px 12px; border-radius: var(--r-control); background: color-mix(in srgb, var(--txt) 4%, transparent); white-space: pre-line; }
 .kl-links { display: flex; gap: 14px; font-size: 0.86rem; }
@@ -98,7 +98,7 @@
 /* ── Bulkacties (boetes en andere lijsten) ── */
 .bt-groepkop { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .bt-alles { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--dim); font-weight: 600; cursor: pointer; }
-.bt-bulk { position: sticky; top: 64px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; margin: 8px 0; border-radius: var(--r-card); border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
+.bt-bulk { position: sticky; top: 64px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; margin: 8px 0; border-radius: var(--r-card); border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); box-shadow: 0 8px 24px light-dark(#10182818, rgba(0, 0, 0, 0.3)); }
 .bt-bulk .ft-zoek { flex: 1 1 200px; margin: 0; }
 .bt-vink { width: 18px; height: 18px; margin-right: 8px; accent-color: var(--accent); flex: 0 0 auto; }
 .od-kaart.bt-gekozen { box-shadow: 0 0 0 2px var(--accent); }

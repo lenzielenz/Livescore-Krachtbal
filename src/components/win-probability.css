@@ -23,9 +23,9 @@
   gap: 8px;
   font-size: 0.8rem;
   font-weight: 800;
-  color: var(--dim-strong, #b9c8c0);
+  color: var(--dim-strong, light-dark(#323e38, #b9c8c0));
 }
-.wp-exp { font-size: 0.66rem; color: var(--dim, #7e978a); }
+.wp-exp { font-size: 0.66rem; color: var(--dim, light-dark(#4d5a53, #7e978a)); }
 .wp-exp b { color: var(--txt); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .wp-bar {
@@ -34,7 +34,7 @@
   border-radius: 999px;
   overflow: hidden;
   background: color-mix(in srgb, var(--line) 45%, transparent);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0 1px 2px light-dark(#10182821, rgba(0, 0, 0, 0.4));
 }
 /* Iets ingetogen segmenten: net wat doorzichtig zodat de balk "fijn aanwezig" is i.p.v. schreeuwerig. */
 .wp-seg { height: 100%; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -53,7 +53,7 @@
 }
 .wp-lg.home { color: color-mix(in srgb, var(--wp-home) 80%, var(--dim)); }
 .wp-lg.away { color: color-mix(in srgb, var(--wp-away) 80%, var(--dim)); }
-.wp-lg.draw { color: var(--dim, #7e978a); font-weight: 500; }
+.wp-lg.draw { color: var(--dim, light-dark(#4d5a53, #7e978a)); font-weight: 500; }
 
 .wp-momentum {
   display: flex;
@@ -74,7 +74,7 @@
 }
 .wp-curve {
   fill: none;
-  stroke: var(--dim, #7e978a);
+  stroke: var(--dim, light-dark(#4d5a53, #7e978a));
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -85,6 +85,6 @@
 .wp-momentum-lbl {
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--dim, #7e978a);
+  color: var(--dim, light-dark(#4d5a53, #7e978a));
   white-space: nowrap;
 }

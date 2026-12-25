@@ -19,9 +19,9 @@
 .lb-kolommen b { overflow: hidden; font-size: 0.94rem; text-overflow: ellipsis; white-space: nowrap; }
 .lb-kolommen span { overflow: hidden; color: var(--dim-strong); font-size: 0.82rem; text-overflow: ellipsis; white-space: nowrap; }
 .lb-kolommen select { width: 100%; }
-.lb-orde input { flex: 0 0 auto; width: 26px; height: 26px; accent-color: #2fd18b; }
+.lb-orde input { flex: 0 0 auto; width: 26px; height: 26px; accent-color: light-dark(#0b7e50, #2fd18b); }
 .lb-klaar { display: grid; justify-items: center; gap: 10px; padding: 48px 16px; border-radius: var(--r-card); background: var(--panel); text-align: center; }
-.lb-klaar > svg { color: #2fd18b; }
+.lb-klaar > svg { color: light-dark(#0e7249, #2fd18b); }
 .lb-klaar > strong { font-size: 1.8rem; }
 .lb-klaar > span { color: var(--dim-strong); font-weight: 700; }
 .lb-klaar .vk-balk { width: min(420px, 100%); }

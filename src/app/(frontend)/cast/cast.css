@@ -111,7 +111,7 @@
 
 .cast-btn.stop {
   background: transparent;
-  color: #ff9b9b;
+  color: light-dark(#a1484a, #ff9b9b);
   border-color: color-mix(in srgb, #ff6b6b 50%, var(--line));
 }
 

@@ -35,7 +35,7 @@
   border-color: var(--accent);
 }
 .vb-error {
-  color: #ff9b9b;
+  color: light-dark(#a1484a, #ff9b9b);
   font-size: 13px;
   margin: 8px 0 0;
 }
@@ -135,7 +135,7 @@
 }
 .vb-btn.danger {
   background: transparent;
-  color: #ef476f;
+  color: light-dark(#c4104d, #ef476f);
   border-color: color-mix(in srgb, #ef476f 45%, var(--line));
 }
 .vb-btn.danger:hover:not(:disabled) {
@@ -191,9 +191,9 @@
   color: var(--accent);
 }
 .vb-theme-btn.light.on {
-  border-color: #f5c542;
+  border-color: light-dark(#c49916, #f5c542);
   background: color-mix(in srgb, #f5c542 20%, var(--bg-2));
-  color: #f5c542;
+  color: light-dark(#7c6009, #f5c542);
 }
 
 .vb-url-row {

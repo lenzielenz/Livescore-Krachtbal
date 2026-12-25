@@ -10,7 +10,7 @@
   border-radius: var(--r-control);
   border: 1px dashed color-mix(in srgb, var(--accent, #ffd873) 38%, rgba(255, 255, 255, 0.16));
   background: color-mix(in srgb, var(--accent, #ffd873) 9%, transparent);
-  color: var(--ink, #f1f5f2);
+  color: var(--ink, var(--txt));
   font-weight: 800;
   font-size: 0.92rem;
   cursor: pointer;
@@ -48,7 +48,7 @@
   margin: 0 0 6px;
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--dim, #9fb3a6);
+  color: var(--dim, light-dark(#3e4a42, #9fb3a6));
 }
 .ptr-strip {
   display: flex;
@@ -66,7 +66,7 @@
   height: 84px;
   border-radius: var(--r-card);
   cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid light-dark(#10182820, rgba(255, 255, 255, 0.12));
   overflow: hidden;
   position: relative;
   padding: 0;
@@ -78,7 +78,7 @@
 .ptr-add:hover:not(:disabled),
 .ptr-thumb:hover {
   border-color: color-mix(in srgb, var(--accent, #ffd873) 55%, transparent);
-  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 10px 22px -14px light-dark(#10182841, rgba(0, 0, 0, 0.8));
 }
 .ptr-add {
   display: flex;
@@ -87,11 +87,11 @@
   justify-content: center;
   gap: 6px;
   background: color-mix(in srgb, var(--accent, #ffd873) 7%, rgba(255, 255, 255, 0.03));
-  color: var(--ink, #f1f5f2);
+  color: var(--ink, var(--txt));
   border-style: dashed;
   border-color: color-mix(in srgb, var(--accent, #ffd873) 32%, rgba(255, 255, 255, 0.12));
 }
-.ptr-add-ico { color: var(--accent, #ffd873); }
+.ptr-add-ico { color: var(--accent, light-dark(#7b6009, #ffd873)); }
 .ptr-add:disabled {
   opacity: 0.6;
   cursor: default;
@@ -105,7 +105,7 @@
   font-weight: 700;
 }
 .ptr-thumb {
-  background: #0a1610;
+  background: light-dark(#f3f5f8, #0a1610);
 }
 .ptr-thumb img,
 .ptr-thumb video {
@@ -120,10 +120,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--txt);
   font-size: 1.1rem;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
-  background: rgba(0, 0, 0, 0.18);
+  text-shadow: 0 1px 3px light-dark(#10182839, rgba(0, 0, 0, 0.7));
+  background: light-dark(#1018280a, rgba(0, 0, 0, 0.18));
   pointer-events: none;
 }
 .ptr-thumb-name {
@@ -139,10 +139,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1px 2px light-dark(#10182831, rgba(0, 0, 0, 0.6));
 }
 .ptr-err {
-  color: #ef476f;
+  color: light-dark(#c4104d, #ef476f);
   font-size: 0.8rem;
   margin: 6px 0 0;
 }
@@ -179,7 +179,7 @@
   gap: 10px;
 }
 .ptr-lightbox-name {
-  color: #fff;
+  color: var(--txt);
   font-weight: 700;
 }
 .ptr-lightbox-actions {
@@ -194,11 +194,11 @@
   padding: 8px 14px;
   border-radius: var(--r-control);
   cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  border: 1px solid light-dark(#10182836, rgba(255, 255, 255, 0.2));
+  background: light-dark(#1018280f, rgba(255, 255, 255, 0.08));
+  color: var(--txt);
 }
 .ptr-del {
   border-color: rgba(239, 71, 111, 0.5);
-  color: #ff8ba3;
+  color: light-dark(#a83e5a, #ff8ba3);
 }

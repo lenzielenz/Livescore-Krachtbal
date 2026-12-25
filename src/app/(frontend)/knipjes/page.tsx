@@ -108,7 +108,7 @@ export default async function KnipjesDashboard() {
                   <td>{r.club}</td>
                   <td>
                     <strong>{r.knipjes}</strong>
-                    {r.knipjes >= drempel && <span style={{ color: '#ef476f' }}> · geblokkeerd</span>}
+                    {r.knipjes >= drempel && <span style={{ color: 'var(--fout)' }}> · geblokkeerd</span>}
                   </td>
                 </tr>
               ))}

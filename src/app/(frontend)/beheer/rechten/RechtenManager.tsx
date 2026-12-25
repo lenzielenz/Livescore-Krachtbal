@@ -115,7 +115,7 @@ function AddGrantForm({
           {saving ? 'Bezig…' : '+ Toekennen'}
         </button>
       </div>
-      {err && <p className="acc-msg" style={{ color: '#ff9b9b' }}>{err}</p>}
+      {err && <p className="acc-msg" style={{ color: 'var(--fout)' }}>{err}</p>}
     </div>
   )
 }

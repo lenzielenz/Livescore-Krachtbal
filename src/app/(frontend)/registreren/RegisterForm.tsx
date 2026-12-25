@@ -139,7 +139,7 @@ export function RegisterForm({ clubs }: { clubs: { id: number; name: string }[] 
         <button type="submit" disabled={busy} className="wb-btn wb-btn-primary">
           {busy ? 'Bezig…' : 'Account aanmaken'}
         </button>
-        {error && <p className="wb-msg" style={{ color: '#e0533d' }}>{error}</p>}
+        {error && <p className="wb-msg" style={{ color: 'var(--fout)' }}>{error}</p>}
       </form>
       <p className="wb-sub" style={{ marginTop: 14 }}>
         Al een account? <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>

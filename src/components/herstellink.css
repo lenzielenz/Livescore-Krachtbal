@@ -23,13 +23,13 @@
   overflow-wrap: anywhere;
   font-size: 0.8rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: var(--fg, #e8f0ea);
+  color: var(--fg, var(--txt));
   user-select: all;
 }
 .herstel-info {
   flex: 1 1 100%;
   font-size: 0.78rem;
-  color: var(--dim, #9fb3a6);
+  color: var(--dim, light-dark(#3e4a42, #9fb3a6));
 }
 .herstel-msg {
   font-size: 0.82rem;

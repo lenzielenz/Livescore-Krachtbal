@@ -22,7 +22,7 @@
   color: var(--txt);
   font-size: 0.9rem;
   font-weight: 600;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 14px 40px light-dark(#10182829, rgba(0, 0, 0, 0.5));
   animation: toast-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .toast-ico {
@@ -52,7 +52,7 @@
 }
 .toast.info .toast-ico {
   background: var(--accent, #ffd873);
-  color: #06140d;
+  color: var(--knop-txt);
 }
 .toast-msg {
   min-width: 0;

@@ -190,7 +190,7 @@ export function MomentumChart({
       <div className="an-mom-legend">
         <span><i className="h" style={{ background: homeC }} /> {teams.home} leidt</span>
         <span><i className="a" style={{ background: awayC }} /> {teams.away} leidt</span>
-        <span className="an-mom-leg-mark"><span style={{ color: '#f4c430' }}>★</span> rugworp (+2)</span>
+        <span className="an-mom-leg-mark"><span style={{ color: 'var(--let-op)' }}>★</span> rugworp (+2)</span>
         {timeouts.length > 0 && <span className="an-mom-leg-mark">┊ time-out</span>}
         {halfLines.length > 0 && <span className="an-mom-leg-mark" style={{ color: 'var(--accent)' }}>│ start helft</span>}
         <span className="an-mom-note">{n} doelpunten · grootste kloof {maxAbs} · eindwinst: {leader}</span>

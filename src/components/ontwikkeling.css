@@ -29,7 +29,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.07) 48%, transparent 66%);
+  background: linear-gradient(115deg, transparent 30%, light-dark(#1018280d, rgba(255, 255, 255, 0.07)) 48%, transparent 66%);
   transform: translateX(-120%);
   animation: dev-sheen 6s ease-in-out 0.6s infinite;
   pointer-events: none;
@@ -53,7 +53,7 @@
     0 0 0 4px color-mix(in srgb, var(--tier-c) 30%, transparent),
     0 10px 30px -8px color-mix(in srgb, var(--tier-c) 80%, #000),
     inset 0 2px 6px rgba(255, 255, 255, 0.45),
-    inset 0 -6px 12px rgba(0, 0, 0, 0.35);
+    inset 0 -6px 12px light-dark(#1018281d, rgba(0, 0, 0, 0.35));
   animation: dev-float 4.5s ease-in-out infinite;
 }
 @keyframes dev-float {
@@ -83,7 +83,7 @@
 .dev-medal-emoji {
   font-size: 2.6rem;
   line-height: 1;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 2px 3px light-dark(#10182825, rgba(0, 0, 0, 0.45)));
 }
 
 .dev-hero-body { position: relative; z-index: 1; flex: 1; min-width: 0; }
@@ -116,7 +116,7 @@
   transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .dev-hero-sub { margin: 0; font-size: 0.86rem; color: var(--dim); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
-.dev-hero-sub b { color: var(--txt, #fff); font-variant-numeric: tabular-nums; }
+.dev-hero-sub b { color: var(--txt, var(--txt)); font-variant-numeric: tabular-nums; }
 
 /* ── Assen: Skill + Fame met niveauring ──────────────────────────────────────── */
 .dev-axes {
@@ -175,7 +175,7 @@
 }
 .dev-axis-name { margin: 3px 0 0; font-size: 1.12rem; font-weight: 800; }
 .dev-axis-score { font-size: 0.82rem; color: var(--dim); }
-.dev-axis-score b { color: var(--txt, #fff); font-variant-numeric: tabular-nums; }
+.dev-axis-score b { color: var(--txt, var(--txt)); font-variant-numeric: tabular-nums; }
 .dev-axis-next { margin-top: 6px; font-size: 0.74rem; color: color-mix(in srgb, var(--axis-c) 70%, var(--dim)); }
 
 /* ── Badge-collectie ─────────────────────────────────────────────────────────── */

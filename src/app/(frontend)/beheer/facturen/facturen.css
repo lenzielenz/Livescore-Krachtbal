@@ -5,7 +5,7 @@
 .fa-tegel span, .fa-tegel small { color: var(--dim); font-size: 0.82rem; }
 .fa-tegel strong { font-size: 1.35rem; }
 .fa-tegel-rood { border-color: color-mix(in srgb, #e0533d 55%, var(--line)); }
-.fa-tegel-rood strong { color: #ff8a75; }
+.fa-tegel-rood strong { color: light-dark(#ac402e, #ff8a75); }
 .fa-blok h2 { margin: 0 0 4px; }
 .fa-kop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .fa-vinken { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 12px; }
@@ -18,15 +18,15 @@
 .fa-r { text-align: right !important; white-space: nowrap; }
 .fa-dim { color: var(--dim); font-size: 0.86rem; margin: 0; }
 .fa-x { background: none; border: none; color: var(--dim); cursor: pointer; font-size: 0.95rem; padding: 2px 6px; }
-.fa-x:hover { color: #ff8a75; }
+.fa-x:hover { color: light-dark(#ac402e, #ff8a75); }
 .fa-rij { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .fa-rij input, .fa-filters input, .fa-opm { min-height: 38px; border-radius: var(--r-control); border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 0 10px; font: inherit; flex: 1; min-width: 160px; }
 .fa-opm { padding: 8px 10px; width: 100%; }
 .fa-rij input.fa-klein { flex: 0 0 90px; min-width: 0; }
 .fa-knoppen { display: flex; flex-wrap: wrap; gap: 8px; }
-.fa-rood { border-color: #e0533d !important; color: #ff8a75 !important; }
+.fa-rood { border-color: #e0533d !important; color: light-dark(#ac402e, #ff8a75) !important; }
 .fa-let { padding: 10px 14px; border-radius: var(--r-control); background: color-mix(in srgb, #d39b2a 15%, transparent); border: 1px solid color-mix(in srgb, #d39b2a 45%, var(--line)); }
-.fa-let-klein { color: #e2b04a; }
+.fa-let-klein { color: light-dark(#815d05, #e2b04a); }
 .fa-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .fa-filters button { border-radius: var(--r-control); border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 5px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; }
 .fa-filters button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
@@ -36,10 +36,10 @@
 .fa-nr { font-weight: 700; font-variant-numeric: tabular-nums; }
 .fa-club { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fa-stand { justify-self: end; padding: 3px 10px; border-radius: var(--r-tag); font-size: 0.78rem; font-weight: 700; border: 1px solid var(--line); }
-.fa-stand-betaald { background: color-mix(in srgb, #2e9d57 20%, transparent); border-color: #2e9d57; color: #6fdc96; }
+.fa-stand-betaald { background: color-mix(in srgb, #2e9d57 20%, transparent); border-color: #2e9d57; color: light-dark(#09723e, #6fdc96); }
 .fa-stand-open { background: color-mix(in srgb, var(--accent) 14%, transparent); border-color: var(--accent); }
-.fa-stand-deels { background: color-mix(in srgb, #d39b2a 18%, transparent); border-color: #d39b2a; color: #e8bd62; }
-.fa-stand-vervallen { background: color-mix(in srgb, #e0533d 20%, transparent); border-color: #e0533d; color: #ff8a75; }
+.fa-stand-deels { background: color-mix(in srgb, #d39b2a 18%, transparent); border-color: #d39b2a; color: light-dark(#7f5f05, #e8bd62); }
+.fa-stand-vervallen { background: color-mix(in srgb, #e0533d 20%, transparent); border-color: #e0533d; color: light-dark(#ac402e, #ff8a75); }
 .fa-stand-geannuleerd { color: var(--dim); text-decoration: line-through; }
 .fa-detail { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }
 .fa-betalingen { margin: 0; padding-left: 18px; font-size: 0.9rem; }

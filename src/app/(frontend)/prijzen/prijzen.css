@@ -17,7 +17,7 @@
 
 .pr-tier {
   position: relative; display: flex; flex-direction: column; gap: 10px; padding: 22px 20px; border-radius: var(--r-card);
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   background: var(--panel);
   box-shadow: var(--card-shadow);
 }
@@ -31,7 +31,7 @@
 
 .pr-ribbon {
   position: absolute; top: 14px; right: -2px; padding: 4px 12px; border-radius: 8px 0 0 8px;
-  font-size: 0.7rem; font-weight: 900; color: #06140d;
+  font-size: 0.7rem; font-weight: 900; color: var(--knop-txt);
   background: var(--accent);
 }
 .pr-tier-naam { margin: 0; font-size: 1.25rem; font-weight: 900; }
@@ -61,7 +61,7 @@
 
 .pr-sponsor {
   margin: 34px 0 0; padding: 26px 22px; border-radius: var(--r-card); text-align: center;
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   background:
     var(--panel);
   box-shadow: var(--card-shadow);
@@ -74,7 +74,7 @@
 .pr-faq > h2 { text-align: center; margin: 0 0 4px; font-size: 1.4rem; }
 .pr-faq-item {
   padding: 15px 18px; border-radius: var(--r-card);
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
   background: var(--panel);
 }
 .pr-faq-item h3 { margin: 0 0 4px; font-size: 0.98rem; }

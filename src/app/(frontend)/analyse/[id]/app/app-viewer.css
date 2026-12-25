@@ -55,42 +55,42 @@
 .appx-legende span { display: inline-flex; align-items: center; gap: 5px; }
 
 /* Tactiekbord */
-.v2d { position: relative; width: 100%; border-radius: var(--r-card); overflow: hidden; background: #132a19; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); }
+.v2d { position: relative; width: 100%; border-radius: var(--r-card); overflow: hidden; background: light-dark(#ffffff, #132a19); box-shadow: 0 10px 40px light-dark(#1018281d, rgba(0, 0, 0, 0.35)); }
 .v2d-svg { display: block; width: 100%; height: 100%; aspect-ratio: 56 / 20; touch-action: none; cursor: grab; }
 .v2d-svg:active { cursor: grabbing; }
 .v2d-svg.staand { aspect-ratio: auto; height: 100%; }
-.v2d-label { fill: rgba(255, 255, 255, 0.55); font-size: 0.9px; font-weight: 800; text-anchor: middle; }
-.v2d-nr { fill: #fff; font-size: 0.75px; font-weight: 900; text-anchor: middle; pointer-events: none; }
+.v2d-label { fill: light-dark(#161b22ab, rgba(255, 255, 255, 0.55)); font-size: 0.9px; font-weight: 800; text-anchor: middle; }
+.v2d-nr { fill: var(--txt); font-size: 0.75px; font-weight: 900; text-anchor: middle; pointer-events: none; }
 .v2d-worp { cursor: pointer; }
 .v2d-knoppen { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
 .v2d-knoppen button {
-  width: 36px; height: 36px; border-radius: var(--r-control); border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(10, 12, 16, 0.75);
-  color: #fff; font-size: 1.05rem; font-weight: 800; cursor: pointer; backdrop-filter: blur(6px);
+  width: 36px; height: 36px; border-radius: var(--r-control); border: 1px solid light-dark(#10182836, rgba(255, 255, 255, 0.2)); background: rgba(10, 12, 16, 0.75);
+  color: var(--txt); font-size: 1.05rem; font-weight: 800; cursor: pointer; backdrop-filter: blur(6px);
 }
 
 /* 3D */
-.a3d { position: relative; border-radius: var(--r-card); overflow: hidden; background: #0b0f14; box-shadow: 0 14px 50px rgba(0, 0, 0, 0.45); }
+.a3d { position: relative; border-radius: var(--r-card); overflow: hidden; background: light-dark(#f3f5f8, #0b0f14); box-shadow: 0 14px 50px light-dark(#10182825, rgba(0, 0, 0, 0.45)); }
 .a3d-doek { width: 100%; height: min(72vh, 680px); min-height: 380px; touch-action: none; }
 .a3d-doek canvas { display: block; width: 100% !important; height: 100% !important; }
-.a3d-laden, .a3d-fout { display: grid; place-items: center; height: 380px; color: #a1a1aa; }
+.a3d-laden, .a3d-fout { display: grid; place-items: center; height: 380px; color: light-dark(#4c4c54, #a1a1aa); }
 .a3d-camera { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
 .a3d-camera button, .a3d-bediening button, .a3d-bediening select {
-  pointer-events: auto; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(10, 12, 16, 0.72); color: #fff;
+  pointer-events: auto; border: 1px solid light-dark(#10182830, rgba(255, 255, 255, 0.18)); background: rgba(10, 12, 16, 0.72); color: var(--txt);
   border-radius: var(--r-control); padding: 6px 10px; font-size: 0.78rem; font-weight: 800; cursor: pointer; backdrop-filter: blur(8px);
 }
 .a3d-kaart {
   position: absolute; left: 10px; top: 52px; max-width: min(360px, calc(100% - 20px)); font-size: 0.82rem; line-height: 1.4;
-  background: rgba(10, 12, 16, 0.82); color: #fff; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: var(--r-card); padding: 8px 12px;
+  background: rgba(10, 12, 16, 0.82); color: var(--txt); border: 1px solid light-dark(#1018282b, rgba(255, 255, 255, 0.16)); border-radius: var(--r-card); padding: 8px 12px;
   backdrop-filter: blur(8px);
 }
 .a3d-bediening {
   position: absolute; left: 10px; right: 10px; bottom: 40px; display: flex; align-items: center; gap: 8px;
-  background: rgba(10, 12, 16, 0.72); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: var(--r-card); padding: 6px 8px; backdrop-filter: blur(8px);
+  background: rgba(10, 12, 16, 0.72); border: 1px solid light-dark(#10182825, rgba(255, 255, 255, 0.14)); border-radius: var(--r-card); padding: 6px 8px; backdrop-filter: blur(8px);
 }
 .a3d-bediening input[type='range'] { flex: 1; accent-color: var(--accent); min-width: 0; }
 .a3d-speel { width: 38px; height: 34px; }
-.a3d-tijd { color: #fff; font-variant-numeric: tabular-nums; font-size: 0.8rem; min-width: 44px; }
-.a3d-lagen { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.76rem; color: #e5e7eb; }
+.a3d-tijd { color: var(--txt); font-variant-numeric: tabular-nums; font-size: 0.8rem; min-width: 44px; }
+.a3d-lagen { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.76rem; color: light-dark(#292a2d, #e5e7eb); }
 .a3d-lagen label { display: inline-flex; gap: 5px; align-items: center; }
 
 /* Gekozen worp */
@@ -160,15 +160,15 @@
 .appx-centrum { width: 100%; height: min(85vh, 960px); border: 0; border-radius: var(--r-card); background: #111; }
 
 /* Grafieken */
-.gr-balken h4, .gr-staafjes h4 { margin: 10px 0 6px; font-size: 0.8rem; color: var(--dim, #a1a1aa); }
+.gr-balken h4, .gr-staafjes h4 { margin: 10px 0 6px; font-size: 0.8rem; color: var(--dim, light-dark(#4c4c54, #a1a1aa)); }
 .gr-rij { display: grid; grid-template-columns: 82px minmax(0, 1fr) 64px; gap: 8px; align-items: center; font-size: 0.82rem; margin: 3px 0; }
-.gr-spoor { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.gr-spoor { height: 8px; border-radius: 99px; background: light-dark(#1018280d, rgba(255, 255, 255, 0.07)); overflow: hidden; }
 .gr-vul { display: block; height: 100%; border-radius: 99px; transition: width 0.4s ease; }
 .gr-waarde { text-align: right; font-variant-numeric: tabular-nums; }
-.gr-waarde small { color: var(--dim, #a1a1aa); }
+.gr-waarde small { color: var(--dim, light-dark(#4c4c54, #a1a1aa)); }
 .gr-staafjes svg { width: 100%; height: 90px; display: block; }
 .gr-getal { font-size: 1.6rem; font-weight: 900; margin: 0; font-variant-numeric: tabular-nums; }
-.gr-as { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--dim, #a1a1aa); }
+.gr-as { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--dim, light-dark(#4c4c54, #a1a1aa)); }
 
 @media (max-width: 520px) {
   .appx-tabs button { padding: 8px 11px; font-size: 0.85rem; }

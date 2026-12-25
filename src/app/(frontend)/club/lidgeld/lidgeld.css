@@ -1,5 +1,5 @@
 /* Lidgeld en nieuwe leden (clubstaf) */
-.lg { --ja: #2fd18b; --nee: #ff6b6b; --open: #f6c544; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; margin-top: 12px; }
+.lg { --ja: light-dark(#0e7249, #2fd18b); --nee: light-dark(#bb2a34, #ff6b6b); --open: light-dark(#7d600c, #f6c544); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; margin-top: 12px; }
 .lg button, .lg input, .lg select { font: inherit; color: inherit; }
 .lg button { cursor: pointer; touch-action: manipulation; }
 .lg button:disabled { opacity: 0.5; cursor: default; }
@@ -60,7 +60,7 @@
 .lg-kaart > .lg-acties select { flex: 1 1 auto; }
 
 /* ── Nieuwe speler: balie en de weg ernaartoe ── */
-.nl-start { display: inline-flex; align-items: center; justify-content: center; gap: 10px; justify-self: start; min-height: 60px; padding: 0 28px; border: 0; border-radius: var(--r-card); background: var(--accent); color: #06121f !important; font-size: 1.12rem !important; font-weight: 800 !important; }
+.nl-start { display: inline-flex; align-items: center; justify-content: center; gap: 10px; justify-self: start; min-height: 60px; padding: 0 28px; border: 0; border-radius: var(--r-card); background: var(--accent); color: var(--knop-txt) !important; font-size: 1.12rem !important; font-weight: 800 !important; }
 @media (max-width: 640px) { .nl-start { justify-self: stretch; } }
 .lg-h { margin: 8px 0 -4px; font-size: 1.02rem; }
 .lg-h span { color: var(--dim-strong); }
@@ -78,9 +78,9 @@
 .nl-mv input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nl-ploegen { display: flex; flex-wrap: wrap; gap: 7px; }
 .nl-ploegen button { min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-control); background: transparent; font-size: 0.87rem; font-weight: 600; color: var(--dim-strong); }
-.nl-ploegen button.past { border-color: #2fd18b; color: var(--txt); }
-.nl-fout { margin: 0; color: #ff8f8f; font-weight: 600; }
-:is(.nl-form, .nl-klaar) button.hoofd { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; border: 0; border-radius: var(--r-control); background: var(--accent); color: #06121f; font-weight: 800; }
+.nl-ploegen button.past { border-color: light-dark(#1db576, #2fd18b); color: var(--txt); }
+.nl-fout { margin: 0; color: light-dark(#a94246, #ff8f8f); font-weight: 600; }
+:is(.nl-form, .nl-klaar) button.hoofd { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; border: 0; border-radius: var(--r-control); background: var(--accent); color: var(--knop-txt); font-weight: 800; }
 :is(.nl-form, .nl-klaar) button:disabled { opacity: 0.5; cursor: default; }
 .nl-klaar { text-align: center; }
 .nl-klaar :is(p, h3) { margin: 0; }
@@ -97,10 +97,10 @@
 .nl-stappen li + li::before { content: ''; position: absolute; top: 11px; right: calc(50% + 14px); left: calc(-50% + 14px); height: 2px; background: var(--line); }
 .nl-stappen li.ok + li::before { background: var(--ja); }
 .nl-stappen i { display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--line); border-radius: 50%; }
-.nl-stappen .ok i { border-color: var(--ja); background: var(--ja); color: #04150d; }
+.nl-stappen .ok i { border-color: var(--ja); background: var(--ja); color: var(--knop-txt); }
 .nl-stappen .nu i { border-color: var(--kant); box-shadow: 0 0 0 4px color-mix(in srgb, var(--kant) 25%, transparent); }
 .nl-stappen .nu span { color: var(--txt); font-weight: 700; }
-.nl-stappen .nee i { border-color: var(--nee); background: var(--nee); color: #1d0505; }
+.nl-stappen .nee i { border-color: var(--nee); background: var(--nee); color: var(--knop-txt); }
 .nl-tekst { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--kant); }
 .nl-speler .lg-acties { flex-wrap: nowrap; }
 .nl-speler .lg-acties:empty { display: none; }

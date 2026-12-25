@@ -155,7 +155,7 @@ a.kal-ev:hover {
   border-left-color: var(--accent);
 }
 .kal-ev-match {
-  border-left-color: #e0a23d;
+  border-left-color: light-dark(#cf9229, #e0a23d);
 }
 .kal-ev-date {
   display: flex;

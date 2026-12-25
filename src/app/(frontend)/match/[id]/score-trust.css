@@ -7,7 +7,7 @@
   border: 1px solid color-mix(in srgb, var(--trust-c) 40%, var(--line));
   background:
     var(--panel);
-  box-shadow: var(--card-shadow, 0 16px 36px -26px rgba(0, 0, 0, 0.55));
+  box-shadow: var(--card-shadow, 0 16px 36px -26px light-dark(#1018282d, rgba(0, 0, 0, 0.55)));
 }
 .trust-panel.confirmed,
 .trust-panel.official { --trust-c: var(--pop); }
@@ -22,7 +22,7 @@
 .trust-counts { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 0.8rem; }
 .trust-count { font-variant-numeric: tabular-nums; }
 .trust-count.ok { color: var(--pop); }
-.trust-count.nok { color: #e4573d; }
+.trust-count.nok { color: light-dark(#bb2f15, #e4573d); }
 
 .trust-login { margin: 10px 0 0; font-size: 0.82rem; color: var(--dim); }
 .trust-login a { color: var(--accent); font-weight: 700; }
@@ -36,6 +36,6 @@
 }
 .trust-btn:disabled { opacity: 0.55; cursor: default; }
 .trust-btn.ok.on { border-color: var(--pop); color: var(--pop); }
-.trust-btn.nok.on { border-color: #e4573d; color: #e4573d; }
+.trust-btn.nok.on { border-color: #e4573d; color: light-dark(#bb2f15, #e4573d); }
 
-.trust-error { margin: 10px 0 0; font-size: 0.82rem; color: #f87171; }
+.trust-error { margin: 10px 0 0; font-size: 0.82rem; color: light-dark(#b5333b, #f87171); }

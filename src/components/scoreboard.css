@@ -114,9 +114,8 @@
    pillen (live/afgelopen/gepland) exact even hoog blijven. */
 .sb-badge { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.12em; padding: 4px 12px; border-radius: var(--r-tag); border: 1px solid transparent; }
 .sb-badge.live {
-  background: color-mix(in srgb, var(--pop) 88%, #fff);
+  background: var(--live);
   color: #fff;
-  box-shadow: 0 0 18px -3px color-mix(in srgb, var(--pop) 80%, transparent);
 }
 /* Neutrale status-pillen in de huisstijl-grijzen (zoals .kt-pick-badge en de tornooi-statuspil):
    de oude mosgroene tinten (#2a3f33/#1c3a2a) stonden buiten het antraciet/ijsblauwe palet. */

@@ -39,7 +39,7 @@
 
 /* ── Superster-spotlight: een groots, feestelijk eremoment waar jeugd naar wil toewerken ── */
 .ss-aspire {
-  text-align: center; margin: 0 0 16px; font-weight: 700; color: #ffe7a0; font-size: 0.95rem;
+  text-align: center; margin: 0 0 16px; font-weight: 700; color: light-dark(#776117, #ffe7a0); font-size: 0.95rem;
 }
 .ss-hero {
   position: relative; overflow: hidden;
@@ -49,7 +49,7 @@
   border: 1px solid color-mix(in srgb, #ffd166 40%, var(--line));
   background:
     var(--panel);
-  box-shadow: 0 22px 60px -22px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 22px 60px -22px light-dark(#10182841, rgba(0, 0, 0, 0.8));
 }
 /* Roterende spotlight-gloed achter de medaille. */
 .ss-hero-glow {
@@ -60,7 +60,7 @@
 @keyframes ss-spot { to { transform: rotate(360deg); } }
 .ss-hero-stars { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .ss-hero-star {
-  position: absolute; color: #fff7da; font-size: 0.9rem;
+  position: absolute; color: light-dark(#6a634b, #fff7da); font-size: 0.9rem;
   animation: ss-tw 2.6s ease-in-out infinite;
 }
 .ss-hero-star:nth-child(1) { left: 12%; top: 18%; }
@@ -75,29 +75,29 @@
   position: relative; z-index: 2; flex: 0 0 auto; width: 96px; height: 96px; border-radius: 999px;
   display: grid; place-items: center;
   background: radial-gradient(circle at 38% 30%, #fff6d6, #ffd166 45%, #c9962a 100%);
-  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.7), inset 0 2px 4px rgba(255, 255, 255, 0.6), inset 0 -4px 8px rgba(0, 0, 0, 0.25), 0 0 0 4px rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 28px -8px light-dark(#10182839, rgba(0, 0, 0, 0.7)), inset 0 2px 4px rgba(255, 255, 255, 0.6), inset 0 -4px 8px light-dark(#10182814, rgba(0, 0, 0, 0.25)), 0 0 0 4px rgba(255, 255, 255, 0.12);
 }
-.ss-hero-crown { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 1.5rem; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+.ss-hero-crown { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 1.5rem; filter: drop-shadow(0 2px 3px light-dark(#10182829, rgba(0, 0, 0, 0.5))); }
 .ss-hero-init { font-size: 2.2rem; font-weight: 900; color: #3a2600; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4); }
 .ss-hero-info { position: relative; z-index: 2; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.ss-hero-eyebrow { font-size: 0.8rem; font-weight: 800; color: #ffd166; }
-.ss-hero-name { font-size: clamp(1.4rem, 5vw, 2rem); font-weight: 900; color: #fff; line-height: 1.05; }
+.ss-hero-eyebrow { font-size: 0.8rem; font-weight: 800; color: light-dark(#7f5f00, #ffd166); }
+.ss-hero-name { font-size: clamp(1.4rem, 5vw, 2rem); font-weight: 900; color: var(--txt); line-height: 1.05; }
 .ss-hero-team { font-size: 0.9rem; color: var(--dim); }
 .ss-hero-stats { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
 .ss-hero-stat { font-size: 0.86rem; color: var(--dim); }
-.ss-hero-stat b { color: #fff; font-size: 1rem; font-variant-numeric: tabular-nums; }
-.ss-hero-stat.big b { color: #ffd166; font-size: 1.35rem; }
+.ss-hero-stat b { color: var(--txt); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.ss-hero-stat.big b { color: light-dark(#7f5f00, #ffd166); font-size: 1.35rem; }
 
 /* Premium reekskaarten + leider-highlight. */
 .ss-card {
   background:
     var(--panel);
-  border-color: color-mix(in srgb, #fff 8%, var(--line));
+  border-color: color-mix(in srgb, var(--txt) 8%, var(--line));
   box-shadow: var(--card-shadow);
 }
 .ss-row.ss-leader {
   background: linear-gradient(90deg, color-mix(in srgb, #ffd166 16%, transparent), transparent 55%);
   border-radius: var(--r-control);
 }
-.ss-row.ss-leader .ss-name { font-weight: 900; color: #ffe7a0; }
-.ss-row.ss-leader .ss-pts { color: #ffd166; }
+.ss-row.ss-leader .ss-name { font-weight: 900; color: light-dark(#776117, #ffe7a0); }
+.ss-row.ss-leader .ss-pts { color: light-dark(#7f5f00, #ffd166); }

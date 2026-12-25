@@ -41,7 +41,7 @@
 .ideas-honey { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ideas-submit { margin-top: 4px; }
 .ideas-note { margin: 9px 0 0; color: var(--dim); font-size: .76rem; }
-.ideas-error { color: #ff8d91; font-weight: 700; }
+.ideas-error { color: light-dark(#a84048, #ff8d91); font-weight: 700; }
 .ideas-thanks { text-align: center; padding-block: 46px; }
 .ideas-thanks > span { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); font-size: 1.8rem; font-weight: 900; }
 .ideas-thanks h2 { margin: 0 0 7px; }

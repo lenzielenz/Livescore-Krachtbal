@@ -116,7 +116,7 @@
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   padding: 6px;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 14px 40px light-dark(#10182829, rgba(0, 0, 0, 0.5));
   display: flex;
   flex-direction: column;
   transform-origin: top right;
@@ -157,32 +157,22 @@
   background: var(--bg);
   color: var(--accent);
 }
-/* Uitgelichte hoofdingang: waar een supporter standaard naartoe wil. Een gestippeld randje in
-   accentkleur viel te weinig op tussen de andere menu-items (gemeld: "blend samen in het
-   geheel") — nu dezelfde volle gradiënt-knop als de primaire CTA's elders in de app, zodat hij
-   in één oogopslag te vinden is. */
+/* Uitgelichte hoofdingang: de volle knop van het menu, zodat hij in één oogopslag te vinden is. */
 .sh-more-hoofd {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 4px;
   padding: 15px 16px;
   font-size: 1.05rem;
   font-weight: 900;
-  color: #06140d;
+  color: var(--knop-txt);
   background: var(--accent);
   border: 1px solid color-mix(in srgb, var(--accent) 80%, #fff);
-  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.15) inset;
   transition: transform var(--dur-1) var(--ease-out), filter var(--dur-1) var(--ease-soft);
 }
-.sh-more-hoofd::after {
-  content: '→';
-  font-weight: 900;
-  opacity: 0.7;
-}
 .sh-more-hoofd:hover {
-  color: #06140d;
+  color: var(--knop-txt);
   filter: brightness(1.05);
 }
 
@@ -271,9 +261,9 @@
   flex-wrap: wrap;
   gap: 8px 14px;
   padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
-  background: color-mix(in srgb, var(--pop-2, #b07bff) 22%, #0c0f15);
+  background: color-mix(in srgb, var(--pop-2, #b07bff) 22%, light-dark(#fff, #0c0f15));
   border-top: 1px solid color-mix(in srgb, var(--pop-2, #b07bff) 55%, transparent);
-  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 -8px 30px light-dark(#10182825, rgba(0, 0, 0, 0.45));
   font-size: 0.86rem;
   color: var(--txt);
 }
@@ -311,8 +301,8 @@ body:has(.site-breed) .sh-inner {
   min-width: 17px;
   height: 17px;
   padding: 0 4px;
-  border-radius: var(--r-tag);
-  background: #e0533d;
+  border-radius: 999px;
+  background: var(--live);
   color: #fff;
   font-size: 0.66rem;
   font-weight: 800;

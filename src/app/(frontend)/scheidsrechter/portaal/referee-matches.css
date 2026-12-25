@@ -2,8 +2,8 @@
 .ref-portal .wb-card {
   background:
     var(--panel);
-  border-color: color-mix(in srgb, #fff 8%, var(--line));
-  box-shadow: var(--card-shadow, 0 10px 30px rgba(0, 0, 0, 0.3));
+  border-color: color-mix(in srgb, var(--txt) 8%, var(--line));
+  box-shadow: var(--card-shadow, 0 10px 30px light-dark(#10182818, rgba(0, 0, 0, 0.3)));
 }
 /* Knoppen met diepte. */
 /* QR-kaart als een verzorgd, oplichtend paneel. */
@@ -11,7 +11,7 @@
   background:
     var(--panel);
   border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
-  box-shadow: var(--card-shadow, 0 10px 30px rgba(0, 0, 0, 0.3));
+  box-shadow: var(--card-shadow, 0 10px 30px light-dark(#10182818, rgba(0, 0, 0, 0.3)));
 }
 
 /* Vijf tabbladen op een gsm: iets kleiner, anders raken de woorden elkaar. */
