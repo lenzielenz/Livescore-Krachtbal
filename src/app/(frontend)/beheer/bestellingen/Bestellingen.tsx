@@ -16,6 +16,7 @@ const TAB: Record<BestelStatus, string> = { nieuw: 'Nieuw', klaar: 'Klaar', afge
 export function Bestellingen({ lijst, artikelen, verzending }: { lijst: BestelRij[]; artikelen: Artikel[]; verzending: number }) {
   const [tab, setTab] = useState<BestelStatus>('nieuw')
   const [prijzen, setPrijzen] = useState(false)
+  const [aantal, setAantal] = useState(50)
   const [bezig, doe] = useActie('/api/federatie/bestellingen')
   const sluit = useCallback(() => setPrijzen(false), [])
   const zien = lijst.filter((b) => b.status === tab)
@@ -34,14 +35,14 @@ export function Bestellingen({ lijst, artikelen, verzending }: { lijst: BestelRi
         {BESTEL_STATUS.map((s) => {
           const n = lijst.filter((b) => b.status === s).length
           return (
-            <button key={s} type="button" aria-pressed={tab === s} onClick={() => setTab(s)}>
+            <button key={s} type="button" aria-pressed={tab === s} onClick={() => { setTab(s); setAantal(50) }}>
               {TAB[s]} {n > 0 && n}
             </button>
           )
         })}
       </div>
       <div className="bs-beheer">
-        {zien.map((b) => (
+        {zien.slice(0, aantal).map((b) => (
           <article key={b.id}>
             <header>
               <h3>{b.club ?? b.naam}</h3>
@@ -122,6 +123,11 @@ export function Bestellingen({ lijst, artikelen, verzending }: { lijst: BestelRi
           </article>
         ))}
         {!zien.length && <p className="empty">Niets.</p>}
+        {zien.length > aantal && (
+          <button type="button" className="db-knop" onClick={() => setAantal(aantal + 100)}>
+            Toon meer
+          </button>
+        )}
       </div>
       {prijzen && <Prijzen artikelen={artikelen} verzending={verzending} sluit={sluit} />}
     </>

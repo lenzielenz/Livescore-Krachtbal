@@ -42,11 +42,12 @@ const rijVan = (d: Record<string, unknown>): BestelRij => {
 }
 const factuurSleutel = (id: number) => `bestelling:${id}`
 
-export async function alleBestellingen(payload: Payload): Promise<BestelRij[]> {
-  const res = await payload.find({ collection: 'bestellingen', sort: '-createdAt', depth: 1, limit: 300, overrideAccess: true })
+/** Alle bestellingen, of enkel die ene. Zonder bovengrens: hierop steunt ook de controle op een dubbele factuur. */
+export async function alleBestellingen(payload: Payload, enkel?: number): Promise<BestelRij[]> {
+  const res = await payload.find({ collection: 'bestellingen', ...(enkel != null ? { where: { id: { equals: enkel } } } : {}), sort: '-createdAt', depth: 1, limit: 0, pagination: false, overrideAccess: true })
   const rijen = res.docs.map((d) => rijVan(d as unknown as Record<string, unknown>))
   const clubs = [...new Set(rijen.map((r) => r.clubId).filter((c): c is number => c != null))]
-  const fact = clubs.length ? await payload.find({ collection: 'facturen', where: { and: [{ club: { in: clubs } }, { status: { not_equals: 'geannuleerd' } }] }, depth: 0, limit: 2000, pagination: false, select: { lijnen: true }, overrideAccess: true }) : { docs: [] }
+  const fact = clubs.length ? await payload.find({ collection: 'facturen', where: { and: [{ club: { in: clubs } }, { status: { not_equals: 'geannuleerd' } }] }, depth: 0, limit: 0, pagination: false, select: { lijnen: true }, overrideAccess: true }) : { docs: [] }
   const al = new Set(fact.docs.flatMap((f) => (Array.isArray(f.lijnen) ? (f.lijnen as { sleutels?: string[] }[]).flatMap((l) => l.sleutels ?? []) : [])))
   return rijen.map((r) => ({ ...r, factuur: al.has(factuurSleutel(r.id)) }))
 }
@@ -151,7 +152,7 @@ export async function winkelBeheer(payload: Payload, user: { id: unknown }, b: R
   if (b.actie === 'factuur') {
     if (r.clubId == null) return { ok: false, status: 409, error: 'Enkel een club krijgt een factuur.' }
     if (r.status === 'geannuleerd') return { ok: false, status: 409, error: 'Deze bestelling is geannuleerd.' }
-    if ((await alleBestellingen(payload)).find((x) => x.id === r.id)?.factuur) return { ok: false, status: 409, error: 'Er is al een factuur voor deze bestelling.' }
+    if ((await alleBestellingen(payload, r.id))[0]?.factuur) return { ok: false, status: 409, error: 'Er is al een factuur voor deze bestelling.' }
     const sleutels = [factuurSleutel(r.id)]
     const lijnen = lijnenUit([
       ...r.lijnen.map((l) => ({ soort: 'ander', omschrijving: `${l.naam} (bestelling ${r.id})`, aantal: l.aantal, eenheidsprijs: l.prijs, sleutels })),
