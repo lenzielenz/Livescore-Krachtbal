@@ -350,7 +350,8 @@ termijn bij het dossier zolang de speler de documenten nog moet bezorgen.
 
 **Wie ziet de aangifte?** De federatie, de scheidsrechter (of zijn vervanger) van die wedstrijd, wie ze doorgaf, de
 clubstaf van de speler, en de speler of zijn ouder. Een andere scheidsrechter niet. De opmerkingen op het openbare
-wedstrijdblad (`/match/[id]/sheet`) staan er enkel voor wie bij de wedstrijd hoort, want er staan kwetsuren met naam in.
+wedstrijdblad (`/match/[id]/sheet`), in de pdf en bij het aftekenen staan er enkel voor wie bij de wedstrijd hoort, want
+er staan kwetsuren met naam in.
 Code: `src/lib/blessure.ts`, `src/lib/ongeval-dossier.ts`.
 
 ### Boetes en scheidsrechterskosten

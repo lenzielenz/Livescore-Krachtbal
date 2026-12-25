@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { getAuthUser } from '@/lib/auth-user'
 import { buildMatchSheet } from '@/lib/match-engine'
 import { getPayloadClient } from '@/lib/payload-client'
-import { magWedstrijdbladZien } from '@/lib/wedstrijdblad-toegang'
+import { magOpmerkingenZien } from '@/lib/wedstrijdblad-toegang'
 import { SheetActions } from './SheetActions'
 import './sheet.css'
 import { formatDateTimeBE } from '@/lib/datetime'
@@ -55,7 +55,7 @@ export default async function SheetPage({ params }: { params: Promise<{ id: stri
   const voorbehoud = (ms?.voorbehoud ?? []) as Voorbehoud[]
   // Deze pagina is openbaar, maar bij de opmerkingen staan ook kwetsuren met naam: enkel voor wie bij de wedstrijd hoort.
   const tekst = ((ms?.opmerkingen as string) ?? '').trim()
-  const opmerkingen = tekst && (await magWedstrijdbladZien(payload, await getAuthUser(), matchId)) ? tekst : ''
+  const opmerkingen = tekst && (await magOpmerkingenZien(payload, await getAuthUser(), matchId)) ? tekst : ''
   const deelnameNames = (rows: unknown): Set<string> =>
     new Set(
       (Array.isArray(rows) ? rows : [])

@@ -158,10 +158,10 @@ export async function buildMatchSheetPdfData(
 }
 
 /** Genereert (regenereert) de wedstrijdblad-PDF op aanvraag — voor archief/her-export. */
-export async function renderMatchSheetPdf(payload: Payload, matchId: number | string): Promise<Uint8Array | null> {
+export async function renderMatchSheetPdf(payload: Payload, matchId: number | string, metOpmerkingen: boolean): Promise<Uint8Array | null> {
   const data = await buildMatchSheetPdfData(payload, matchId)
   if (!data) return null
-  return generateMatchSheetPdf(data)
+  return generateMatchSheetPdf(metOpmerkingen ? data : { ...data, opmerkingen: undefined })
 }
 
 /** Het noodblad (verder op papier als het toestel uitvalt), vooraf ingevuld met de huidige stand. */

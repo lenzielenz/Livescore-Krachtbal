@@ -11,6 +11,7 @@ import config from '@/payload.config'
 import { POST as actie } from '@/app/api/match/[id]/action/route'
 import { POST as afgelastenRoute } from '@/app/api/match/[id]/afgelasten/route'
 import { POST as afgelastingRoute } from '@/app/api/federatie/afgelastingen/route'
+import { magOpmerkingenZien } from '@/lib/wedstrijdblad-toegang'
 import { GET as blessureLijst, POST as blessureRoute } from '@/app/api/matchsheet/[matchId]/blessure/route'
 import { POST as deelnameRoute } from '@/app/api/matchsheet/[matchId]/deelname/route'
 import { GET as lineupGet, POST as lineupRoute } from '@/app/api/matchsheet/[matchId]/lineup/route'
@@ -184,6 +185,15 @@ describe('wedstrijddag van selectie tot indienen', () => {
     expect(await Promise.all(['ref2', 'coachA', 'vreemd', 'tafel'].map(leest))).toEqual([0, 0, 0, 0])
     const ref2 = (await payload.auth({ headers: new Headers(auth('ref2')) })).user
     await expect(payload.update({ collection: 'accidents', id: a.id, data: { opmerkingen: 'x' }, user: ref2, overrideAccess: false })).rejects.toThrow()
+    // Ook niet via de opmerkingen op het blad: de pagina en de pdf (magOpmerkingenZien) en rechtstreeks.
+    const alsWie = async (wie: string) => (await payload.auth({ headers: new Headers(auth(wie)) })).user
+    const opBlad = async (wie: string) => magOpmerkingenZien(payload, await alsWie(wie), ids.match)
+    expect(await Promise.all(['ref', 'fed', 'coachA', 'coachB', 'tafel', 'speler'].map(opBlad))).toEqual([true, true, true, true, true, true])
+    expect(await Promise.all(['ref2', 'vreemd'].map(opBlad))).toEqual([false, false])
+    expect(await magOpmerkingenZien(payload, null, ids.match)).toBe(false)
+    const rechtstreeks = async (wie: string) => (await payload.find({ collection: 'matchsheets', where: { match: { equals: ids.match } }, depth: 0, user: await alsWie(wie), overrideAccess: false })).docs[0]?.opmerkingen
+    expect(await rechtstreeks('ref')).toContain('Verzwikte enkel')
+    expect(await rechtstreeks('ref2')).toBeUndefined()
     // Een coach meldt niet voor de andere ploeg.
     expect((await blessureRoute(json('/x', 'coachB', { side: 'home', playerId: ids.spelersA[0], omschrijving: 'x' }), p(ids.match))).status).toBe(403)
   })
