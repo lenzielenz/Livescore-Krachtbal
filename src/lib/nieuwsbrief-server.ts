@@ -2,6 +2,7 @@ import { randomBytes } from 'crypto'
 
 import type { Payload, Where } from 'payload'
 
+import { komendeActiviteiten } from './agenda-server'
 import { competitionWhere } from './analyse-access'
 import { withLock } from './async-mutex'
 import { formatDateBE, formatTimeBE } from './datetime'
@@ -99,6 +100,9 @@ async function vulIn(payload: Payload, d: Doc, nu = Date.now()): Promise<Brief> 
     else if (b.k === 'nieuws') {
       const n = nieuws.get(b.nieuws)
       if (n) delen.push({ k: 'nieuws', titel: n.title, intro: n.excerpt ?? '', url: `/nieuws/${n.id}`, foto: n.coverImage && typeof n.coverImage === 'object' ? (n.coverImage.url ?? null) : null })
+    } else if (b.k === 'agenda') {
+      const l = await komendeActiviteiten(payload, club ? Number(club.id) : null, b.dagen)
+      delen.push({ k: 'lijst', titel: 'Agenda', meer: '/agenda', rijen: l.map((a) => ({ thuis: a.titel, uit: '', reeks: a.plaats, wanneer: [formatDateBE(`${a.dag}T12:00:00Z`, { weekday: 'short', day: 'numeric', month: 'short' }), a.uur].filter(Boolean).join(' ') })) })
     } else delen.push({ k: 'lijst', titel: b.k === 'uitslagen' ? 'Uitslagen' : 'Volgende wedstrijden', rijen: await wedstrijden(payload, club ? Number(club.id) : null, b.k, b.dagen, nu), meer: club ? `/clubs/${club.id}` : '/live' })
   }
   const logo = club ? logoBron((club.logo && typeof club.logo === 'object' ? (club.logo as { url?: string }).url : null) ?? club.logoUrl) : '/icon-192.png'
@@ -140,6 +144,7 @@ async function maak(payload: Payload, user: { id?: unknown }, r: Redactie, b: Re
     ...nieuws.docs.map((n) => ({ id: nieuwId(), k: 'nieuws' as const, nieuws: Number(n.id) })),
     { id: nieuwId(), k: 'uitslagen', dagen: 7 },
     { id: nieuwId(), k: 'wedstrijden', dagen: 7 },
+    { id: nieuwId(), k: 'agenda', dagen: 60 },
   ]
   const d = await payload.create({ collection: 'nieuwsbrieven', data: { club, onderwerp: `Nieuwsbrief ${formatDateBE(new Date(), { month: 'long', year: 'numeric' })}`, blokken, status: 'concept', door: relId(user.id) }, overrideAccess: true })
   return { ok: true, brief: await vers(payload, Number(d.id)) }

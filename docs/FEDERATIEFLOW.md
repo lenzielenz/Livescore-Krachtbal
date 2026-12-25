@@ -704,3 +704,19 @@ De samenhang over de modules staat getest in `tests/int/samenhang.int.spec.ts`.
   Een bestaande lijst plakken kan, enkel voor wie de brief zelf vroeg. Wie zich uitschreef, komt er zo niet meer bij.
   De lijst van een club ziet enkel die club.
 - **Mail koppelen**: `RESEND_API_KEY` en `PLATFORM_MAIL_FROM` (zie `.env.example`). Zonder kan een brief enkel online.
+
+## Agenda en bestellen
+
+- **Agenda** (`/agenda`, openbaar): instaptornooien, opleidingen en activiteiten. De federatie en elke club zetten er
+  hun eigen dingen in; niemand beheert die van een ander.
+- **Inschrijven**: per club met aantal ploegen (U8, U10, U12) of per persoon. Is het vol, dan komt men op de wachtlijst;
+  valt er iemand weg, dan schuift de volgende door en krijgt die een melding. Wie erbij is, wordt telkens berekend uit
+  de volgorde van inschrijven en nooit apart bewaard. Sluit standaard een week vooraf (instap) of de dag ervoor.
+- **Wijzigt dag, uur of plaats, of gaat het niet door**: wie ingeschreven is krijgt een melding. De dag ervoor komt er
+  een herinnering (dagelijkse taak `/api/cron/recap`).
+- **krachtbal.be**: de knop haalt de instaptornooien van de oude site, de dagelijkse taak ook. Wat hier aangepast of
+  verwijderd is, blijft zo.
+- **Ballen bestellen** (`/bestellen`, openbaar): afhalen of verzenden. Een club bestelt op factuur; anderen krijgen de
+  overschrijving met QR-code. De prijs komt altijd van de server.
+- **Bestellingen afwerken** (`/beheer/bestellingen`): klaar of verzonden (de besteller krijgt bericht), betaald, factuur
+  als concept bij *Facturen*, en de prijzen en voorraad. Code: `src/lib/agenda-server.ts`, `src/lib/winkel-server.ts`.

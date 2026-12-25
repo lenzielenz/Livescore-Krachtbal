@@ -63,6 +63,7 @@ export type FedIcon =
   | 'documenten'
   | 'nieuws'
   | 'nieuwsbrief'
+  | 'bestellen'
 
 export type FedNavItem = {
   /** Stabiele sleutel (ook voor testen en voor het onthouden van ingeklapte groepen). */
@@ -146,6 +147,8 @@ export const FED_NAV: FedNavGroup[] = [
     items: [
       { key: 'nieuws', label: 'Nieuws schrijven', hint: 'Berichten op de nieuwspagina, met foto', href: '/redactie', icon: 'nieuws', zoek: ['artikel', 'bericht', 'foto', 'publiceren'] },
       { key: 'nieuwsbrief', label: 'Nieuwsbrief', hint: 'Opmaken en versturen; wie hem krijgt', href: '/redactie/nieuwsbrief', icon: 'nieuwsbrief', zoek: ['mail', 'mailing', 'abonnees', 'versturen'] },
+      { key: 'agenda', label: 'Agenda', hint: 'Instaptornooien, opleidingen en activiteiten, met inschrijvingen', href: '/agenda', icon: 'kalender', zoek: ['tornooi', 'instap', 'opleiding', 'activiteit', 'inschrijven', 'evenement'] },
+      { key: 'bestellingen', label: 'Bestellingen', hint: 'Bestelde ballen afwerken; prijzen en voorraad', href: '/beheer/bestellingen', icon: 'bestellen', zoek: ['bal', 'ballen', 'winkel', 'shop', 'prijs', 'voorraad'] },
       { key: 'vergaderingen', label: 'Vergaderingen', hint: 'Agenda, aanwezigen, verslag en taken per comité', href: '/vergaderingen', icon: 'vergadering', zoek: ['verslag', 'agenda', 'comité', 'notulen', 'taken'] },
       { key: 'documenten', label: 'Documenten', hint: 'Verslagen, formulieren, reglementen en folders', href: '/documenten', icon: 'documenten', zoek: ['verslag', 'formulier', 'pdf', 'opladen', 'bestand', 'krachtbal.be'] },
       { key: 'comites', label: 'Comités', hint: 'Wie zit waar in: bestuur, sportcomité, scheidsrechterscomités', href: '/beheer/comites', icon: 'accounts', zoek: ['bestuur', 'leden', 'commissie', 'contact'] },

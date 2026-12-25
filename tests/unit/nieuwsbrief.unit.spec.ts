@@ -8,7 +8,7 @@ describe('nieuwsbrief', () => {
   it('leest enkel blokken die kloppen', () => {
     expect(
       leesBlokken([{ id: 'a', k: 'tekst', t: 'x' }, { id: 'a', k: 'tekst', t: 'dubbel' }, { id: 'b', k: 'uitslagen', dagen: 900 }, { id: 'c', k: 'nieuws', nieuws: '4' }, { id: 'd', k: 'raar' }, { id: '<x>', k: 'tekst' }, null]),
-    ).toEqual([{ id: 'a', k: 'tekst', t: 'x' }, { id: 'b', k: 'uitslagen', dagen: 31 }])
+    ).toEqual([{ id: 'a', k: 'tekst', t: 'x' }, { id: 'b', k: 'uitslagen', dagen: 90 }])
     expect(leesBlokken({})).toEqual([])
   })
 

@@ -1,4 +1,4 @@
-import { Brain, Building2, CalendarDays, ScrollText } from 'lucide-react'
+import { Brain, Building2, CalendarDays, CalendarHeart } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -37,9 +37,9 @@ export default function KrachtbalPage() {
             <CalendarDays aria-hidden />
             Kom kijken
           </Link>
-          <Link href="/reglement">
-            <ScrollText aria-hidden />
-            Alle regels
+          <Link href="/agenda">
+            <CalendarHeart aria-hidden />
+            Kom proberen
           </Link>
         </nav>
       </div>

@@ -39,6 +39,7 @@ const ONTDEKKEN: { href: string; label: string }[] = [
   { href: '/recap', label: '🗞️ Weekoverzicht' },
   { href: '/krachtbal', label: '🏐 Zo speel je krachtbal' },
   { href: '/nieuws', label: '📣 Nieuws' },
+  { href: '/agenda', label: '🗓️ Agenda' },
   { href: '/erelijst', label: '🥇 Erelijst' },
   { href: '/kantine', label: '📺 Kantinescherm' },
   { href: '/virtueel', label: '🥽 Virtueel krachtbal' },

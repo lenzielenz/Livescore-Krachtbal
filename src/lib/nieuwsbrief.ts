@@ -9,14 +9,15 @@ export type Blok =
   | { id: string; k: 'nieuws'; nieuws: number }
   | { id: string; k: 'uitslagen'; dagen: number }
   | { id: string; k: 'wedstrijden'; dagen: number }
+  | { id: string; k: 'agenda'; dagen: number }
   | { id: string; k: 'knop'; t: string; url: string }
 export type BlokSoort = Blok['k']
-export const BLOK_NAAM: Record<BlokSoort, string> = { tekst: 'Tekst', nieuws: 'Nieuws', uitslagen: 'Uitslagen', wedstrijden: 'Wedstrijden', knop: 'Knop' }
+export const BLOK_NAAM: Record<BlokSoort, string> = { tekst: 'Tekst', nieuws: 'Nieuws', uitslagen: 'Uitslagen', wedstrijden: 'Wedstrijden', agenda: 'Agenda', knop: 'Knop' }
 export const MAX_BLOKKEN = 25
 
 const isId = (v: unknown): v is string => typeof v === 'string' && /^[a-z0-9]{1,12}$/.test(v)
 const tekst = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\r/g, '').slice(0, max) : '')
-const dagen = (v: unknown) => Math.min(31, Math.max(1, Math.round(Number(v)) || 7))
+const dagen = (v: unknown) => Math.min(90, Math.max(1, Math.round(Number(v)) || 7))
 
 export function leesBlokken(v: unknown): Blok[] {
   const uit: Blok[] = []
@@ -24,7 +25,7 @@ export function leesBlokken(v: unknown): Blok[] {
     if (!x || !isId(x.id) || uit.some((b) => b.id === x.id)) continue
     if (x.k === 'tekst') uit.push({ id: x.id, k: 'tekst', t: tekst(x.t, 20_000) })
     else if (x.k === 'nieuws' && Number.isInteger(x.nieuws)) uit.push({ id: x.id, k: 'nieuws', nieuws: Number(x.nieuws) })
-    else if (x.k === 'uitslagen' || x.k === 'wedstrijden') uit.push({ id: x.id, k: x.k, dagen: dagen(x.dagen) })
+    else if (x.k === 'uitslagen' || x.k === 'wedstrijden' || x.k === 'agenda') uit.push({ id: x.id, k: x.k, dagen: dagen(x.dagen) })
     else if (x.k === 'knop') uit.push({ id: x.id, k: 'knop', t: tekst(x.t, 60), url: tekst(x.url, 500) })
   }
   return uit
@@ -91,7 +92,7 @@ export function briefHtml(b: Brief, basis: string): string {
     return `<h2 style="${F}margin:20px 0 8px;font-size:19px;color:#0b1220">${esc(d.titel)}</h2><table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 10px">${d.rijen
       .map(
         (r) =>
-          `<tr><td style="${F}padding:9px 8px 9px 0;border-bottom:1px solid #e4e8ee;font-size:15px;line-height:1.35;color:#1f2733"><strong>${esc(r.thuis)}</strong> - <strong>${esc(r.uit)}</strong><br><span style="font-size:13px;color:#66707f">${esc([r.reeks, r.score ? r.wanneer : ''].filter(Boolean).join(' · '))}</span></td><td align="right" style="${F}padding:9px 0;border-bottom:1px solid #e4e8ee;font-size:${r.score ? 18 : 14}px;font-weight:700;color:#0b1220;white-space:nowrap">${esc(r.score ?? r.wanneer)}</td></tr>`,
+          `<tr><td style="${F}padding:9px 8px 9px 0;border-bottom:1px solid #e4e8ee;font-size:15px;line-height:1.35;color:#1f2733"><strong>${esc(r.thuis)}</strong>${r.uit ? ` - <strong>${esc(r.uit)}</strong>` : ''}<br><span style="font-size:13px;color:#66707f">${esc([r.reeks, r.score ? r.wanneer : ''].filter(Boolean).join(' · '))}</span></td><td align="right" style="${F}padding:9px 0;border-bottom:1px solid #e4e8ee;font-size:${r.score ? 18 : 14}px;font-weight:700;color:#0b1220;white-space:nowrap">${esc(r.score ?? r.wanneer)}</td></tr>`,
       )
       .join('')}</table><p style="${F}margin:0 0 16px;font-size:14px"><a href="${esc(vol(d.meer))}" style="color:${link};font-weight:700;text-decoration:none">Alles bekijken</a></p>`
   }
@@ -105,7 +106,7 @@ export function briefTekst(b: Brief, basis: string): string {
     if (d.k === 'tekst') return d.t.trim().replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, '').replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t: string, u: string) => `${t} (${vol(u)})`)
     if (d.k === 'knop') return veiligAdres(d.url) ? `${d.t}: ${vol(d.url)}` : ''
     if (d.k === 'nieuws') return [d.titel, d.intro, vol(d.url)].filter(Boolean).join('\n')
-    return d.rijen.length ? [d.titel.toUpperCase(), ...d.rijen.map((r) => `${r.thuis} - ${r.uit}: ${[r.score, r.wanneer].filter(Boolean).join(' · ')}`)].join('\n') : ''
+    return d.rijen.length ? [d.titel.toUpperCase(), ...d.rijen.map((r) => `${[r.thuis, r.uit].filter(Boolean).join(' - ')}: ${[r.score, r.wanneer].filter(Boolean).join(' · ')}`)].join('\n') : ''
   })
   return [b.onderwerp, `${b.afzender} · ${b.datum}`, ...delen.filter(Boolean), `Uitschrijven: ${UITLINK}`].join('\n\n')
 }

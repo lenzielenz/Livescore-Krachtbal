@@ -38,7 +38,7 @@
 .rd-blok header button:disabled { opacity: 0.25; }
 .rd-blok textarea { min-height: 130px !important; }
 .rd-knop { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.rd-erbij { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.rd-erbij { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
 .rd-erbij button { display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 66px; padding: 6px 2px; border: 1.5px dashed var(--line); border-radius: 14px; background: transparent; color: var(--txt); font: inherit; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 .rd-erbij svg { color: var(--accent); }
 .rd-balk { position: sticky; z-index: 5; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-inline: -8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border: 1px solid var(--line); border-bottom: 0; border-radius: 18px 18px 0 0; background: var(--bg-2); }

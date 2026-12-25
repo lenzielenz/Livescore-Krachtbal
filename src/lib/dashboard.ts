@@ -37,6 +37,8 @@ const ALGEMEEN: [string, string, FedIcon, string][] = [
   ['info', 'Info & contact', 'info', '/info'],
   ['documenten', 'Documenten', 'documenten', '/documenten'],
   ['nieuwsbrief', 'Nieuwsbrief', 'nieuwsbrief', '/nieuwsbrief'],
+  ['agenda', 'Agenda', 'kalender', '/agenda'],
+  ['bestellen', 'Ballen bestellen', 'bestellen', '/bestellen'],
   ['uitleg', 'Zo werkt het', 'reglement', '/uitleg'],
 ]
 const ALGEMEEN_START = new Set(['kantine', 'pronostiek', 'weekendplan', 'wrapped', 'ideeenbus', 'uitleg'])

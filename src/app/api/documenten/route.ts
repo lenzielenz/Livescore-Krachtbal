@@ -1,4 +1,5 @@
 import { authUser } from '@/lib/api-auth'
+import { MAX_DOC_BYTES } from '@/lib/documenten'
 import { documentDoen, documentOpladen } from '@/lib/documenten-server'
 import { leesJson } from '@/lib/federatie-api'
 import { kijkerVan } from '@/lib/organen-server'
@@ -16,6 +17,8 @@ export async function POST(req: Request) {
     const k = await kijkerVan(payload, user)
     let r
     if (req.headers.get('content-type')?.startsWith('multipart/')) {
+      // Weigeren voor het hele bestand in het geheugen staat (de rand is voor de andere velden).
+      if (Number(req.headers.get('content-length') ?? 0) > MAX_DOC_BYTES + 100_000) return Response.json({ error: 'Dit bestand is te groot (max. 20 MB).' }, { status: 413 })
       const form = await req.formData().catch(() => null)
       const bestand = form?.get('bestand')
       if (!form || !(bestand instanceof File)) return Response.json({ error: 'Kies een bestand.' }, { status: 400 })

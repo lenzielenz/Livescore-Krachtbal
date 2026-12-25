@@ -78,6 +78,7 @@ import { AnalyseNotities } from './collections/AnalyseNotities'
 import { Paginas } from './collections/Paginas'
 import { Documenten, Organen, Vergaderingen } from './collections/Vergaderingen'
 import { NieuwsbriefAbonnees, Nieuwsbrieven } from './collections/Nieuwsbrieven'
+import { Activiteiten, ActiviteitInschrijvingen, Artikelen, Bestellingen } from './collections/Agenda'
 import { Season } from './globals/Season'
 import { Settings } from './globals/Settings'
 import { Secretariaat } from './globals/Secretariaat'
@@ -242,6 +243,10 @@ export default buildConfig({
     Documenten,
     Nieuwsbrieven,
     NieuwsbriefAbonnees,
+    Activiteiten,
+    ActiviteitInschrijvingen,
+    Artikelen,
+    Bestellingen,
   ],
   globals: [Season, Settings, Secretariaat],
   /**

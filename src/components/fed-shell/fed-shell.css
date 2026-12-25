@@ -270,6 +270,13 @@ body:has(.fs) .site-foot {
 .fs-kruimel .fs-chev {
   color: var(--dim);
 }
+/* Op de gsm is er plaats voor één naam: die van het scherm zelf. */
+@media (max-width: 560px) {
+  .fs-kruimel-groep,
+  .fs-kruimel-groep + .fs-chev {
+    display: none;
+  }
+}
 
 .fs-zoek {
   display: flex;

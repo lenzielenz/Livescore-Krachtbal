@@ -1,4 +1,4 @@
-import { FolderOpen, Mail, ScrollText, Send, Volleyball } from 'lucide-react'
+import { CalendarHeart, FolderOpen, Mail, ScrollText, Send, ShoppingCart, Volleyball } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -32,6 +32,16 @@ export default async function InfoPage() {
             <ScrollText size={26} aria-hidden />
             <b>Reglement</b>
             <small>Alle spelregels</small>
+          </Link>
+          <Link href="/agenda">
+            <CalendarHeart size={26} aria-hidden />
+            <b>Agenda</b>
+            <small>Instaptornooien en opleidingen</small>
+          </Link>
+          <Link href="/bestellen">
+            <ShoppingCart size={26} aria-hidden />
+            <b>Ballen bestellen</b>
+            <small>Van 800 gram tot 4 kg</small>
           </Link>
           <Link href="/documenten">
             <FolderOpen size={26} aria-hidden />

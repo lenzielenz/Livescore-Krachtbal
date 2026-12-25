@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowDown, ArrowUp, CalendarDays, Eye, Globe, Link2, MailCheck, Newspaper, PenLine, Send, Trash2, Trophy, Type } from 'lucide-react'
+import { ArrowDown, ArrowUp, CalendarDays, CalendarHeart, Eye, Globe, Link2, MailCheck, Newspaper, PenLine, Send, Trash2, Trophy, Type } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -14,7 +14,7 @@ import { post } from '@/lib/post'
 import { nieuwId } from '@/lib/vergadering'
 import { GeenMail } from '../Brieven'
 
-const ICOON: Record<BlokSoort, typeof Type> = { tekst: Type, nieuws: Newspaper, uitslagen: Trophy, wedstrijden: CalendarDays, knop: Link2 }
+const ICOON: Record<BlokSoort, typeof Type> = { tekst: Type, nieuws: Newspaper, uitslagen: Trophy, wedstrijden: CalendarDays, agenda: CalendarHeart, knop: Link2 }
 type Antwoord = { brief: BriefBewerk | null }
 
 export function BriefMaken({ begin, nieuws, mail }: { begin: BriefBewerk; nieuws: { id: number; titel: string }[]; mail: boolean }) {
@@ -67,7 +67,7 @@ export function BriefMaken({ begin, nieuws, mail }: { begin: BriefBewerk; nieuws
   const erbij = (k: BlokSoort) => {
     const id = nieuwId()
     const vrij = nieuws.find((n) => !blokken.some((b) => b.k === 'nieuws' && b.nieuws === n.id)) ?? nieuws[0]
-    const nieuw: Blok | null = k === 'tekst' ? { id, k, t: '' } : k === 'knop' ? { id, k, t: '', url: 'https://' } : k === 'nieuws' ? (vrij ? { id, k, nieuws: vrij.id } : null) : { id, k, dagen: 7 }
+    const nieuw: Blok | null = k === 'tekst' ? { id, k, t: '' } : k === 'knop' ? { id, k, t: '', url: 'https://' } : k === 'nieuws' ? (vrij ? { id, k, nieuws: vrij.id } : null) : { id, k, dagen: k === 'agenda' ? 60 : 7 }
     if (!nieuw) return toast('error', 'Er is nog geen nieuws.')
     pas(onderwerp, [...blokken, nieuw])
   }
@@ -117,9 +117,9 @@ export function BriefMaken({ begin, nieuws, mail }: { begin: BriefBewerk; nieuws
                     ))}
                   </select>
                 )}
-                {(b.k === 'uitslagen' || b.k === 'wedstrijden') && (
+                {(b.k === 'uitslagen' || b.k === 'wedstrijden' || b.k === 'agenda') && (
                   <div className="doc-chips" role="group" aria-label="Hoeveel dagen">
-                    {[3, 7, 14].map((n) => (
+                    {(b.k === 'agenda' ? [30, 60, 90] : [3, 7, 14]).map((n) => (
                       <button key={n} type="button" aria-pressed={b.dagen === n} onClick={() => zet(b.id, { dagen: n })}>
                         {n} dagen
                       </button>

@@ -33,7 +33,7 @@ export async function mijnNieuws(payload: Payload, r: Redactie): Promise<NieuwsR
   }))
 }
 
-const MAX_FOTO = 15 * 1024 * 1024
+export const MAX_FOTO = 15 * 1024 * 1024
 
 export async function nieuwsDoen(payload: Payload, r: Redactie, b: Record<string, unknown>, foto: File | null): Promise<Uitkomst | null> {
   const id = relId(b.id || null)

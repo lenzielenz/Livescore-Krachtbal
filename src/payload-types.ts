@@ -163,6 +163,10 @@ export interface Config {
     documenten: Documenten;
     nieuwsbrieven: Nieuwsbrieven;
     'nieuwsbrief-abonnees': NieuwsbriefAbonnee;
+    activiteiten: Activiteiten;
+    'activiteit-inschrijvingen': ActiviteitInschrijvingen;
+    artikelen: Artikelen;
+    bestellingen: Bestellingen;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -266,6 +270,10 @@ export interface Config {
     documenten: DocumentenSelect<false> | DocumentenSelect<true>;
     nieuwsbrieven: NieuwsbrievenSelect<false> | NieuwsbrievenSelect<true>;
     'nieuwsbrief-abonnees': NieuwsbriefAbonneesSelect<false> | NieuwsbriefAbonneesSelect<true>;
+    activiteiten: ActiviteitenSelect<false> | ActiviteitenSelect<true>;
+    'activiteit-inschrijvingen': ActiviteitInschrijvingenSelect<false> | ActiviteitInschrijvingenSelect<true>;
+    artikelen: ArtikelenSelect<false> | ArtikelenSelect<true>;
+    bestellingen: BestellingenSelect<false> | BestellingenSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -3753,6 +3761,97 @@ export interface NieuwsbriefAbonnee {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activiteiten".
+ */
+export interface Activiteiten {
+  id: number;
+  soort: 'instap' | 'opleiding' | 'activiteit';
+  club?: (number | null) | Club;
+  titel: string;
+  dag: string;
+  uur?: string | null;
+  tot?: string | null;
+  plaats?: string | null;
+  info?: string | null;
+  link?: string | null;
+  inschrijven: 'nee' | 'personen' | 'ploegen';
+  sluit?: string | null;
+  max?: number | null;
+  prijs?: number | null;
+  afgelast?: boolean | null;
+  bron?: string | null;
+  weg?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activiteit-inschrijvingen".
+ */
+export interface ActiviteitInschrijvingen {
+  id: number;
+  sleutel: string;
+  activiteit: number | Activiteiten;
+  club?: (number | null) | Club;
+  user?: (number | null) | User;
+  naam: string;
+  aantallen?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  personen?: number | null;
+  opmerking?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "artikelen".
+ */
+export interface Artikelen {
+  id: number;
+  code: string;
+  prijs?: number | null;
+  voorraad?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bestellingen".
+ */
+export interface Bestellingen {
+  id: number;
+  user?: (number | null) | User;
+  club?: (number | null) | Club;
+  naam: string;
+  email: string;
+  telefoon?: string | null;
+  levering: 'afhalen' | 'verzenden';
+  adres?: string | null;
+  opmerking?: string | null;
+  lijnen:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  verzendPrijs?: number | null;
+  status: 'nieuw' | 'klaar' | 'afgerond' | 'geannuleerd';
+  betaald?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -4158,6 +4257,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'nieuwsbrief-abonnees';
         value: number | NieuwsbriefAbonnee;
+      } | null)
+    | ({
+        relationTo: 'activiteiten';
+        value: number | Activiteiten;
+      } | null)
+    | ({
+        relationTo: 'activiteit-inschrijvingen';
+        value: number | ActiviteitInschrijvingen;
+      } | null)
+    | ({
+        relationTo: 'artikelen';
+        value: number | Artikelen;
+      } | null)
+    | ({
+        relationTo: 'bestellingen';
+        value: number | Bestellingen;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -6201,6 +6316,77 @@ export interface NieuwsbriefAbonneesSelect<T extends boolean = true> {
   bron?: T;
   sinds?: T;
   laatste?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activiteiten_select".
+ */
+export interface ActiviteitenSelect<T extends boolean = true> {
+  soort?: T;
+  club?: T;
+  titel?: T;
+  dag?: T;
+  uur?: T;
+  tot?: T;
+  plaats?: T;
+  info?: T;
+  link?: T;
+  inschrijven?: T;
+  sluit?: T;
+  max?: T;
+  prijs?: T;
+  afgelast?: T;
+  bron?: T;
+  weg?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activiteit-inschrijvingen_select".
+ */
+export interface ActiviteitInschrijvingenSelect<T extends boolean = true> {
+  sleutel?: T;
+  activiteit?: T;
+  club?: T;
+  user?: T;
+  naam?: T;
+  aantallen?: T;
+  personen?: T;
+  opmerking?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "artikelen_select".
+ */
+export interface ArtikelenSelect<T extends boolean = true> {
+  code?: T;
+  prijs?: T;
+  voorraad?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bestellingen_select".
+ */
+export interface BestellingenSelect<T extends boolean = true> {
+  user?: T;
+  club?: T;
+  naam?: T;
+  email?: T;
+  telefoon?: T;
+  levering?: T;
+  adres?: T;
+  opmerking?: T;
+  lijnen?: T;
+  verzendPrijs?: T;
+  status?: T;
+  betaald?: T;
   updatedAt?: T;
   createdAt?: T;
 }

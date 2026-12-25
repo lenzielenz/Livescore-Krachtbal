@@ -134,7 +134,7 @@ describe('nieuws en nieuwsbrief', () => {
   it('maken: het nieuws staat er al in; een ander ziet of raakt het concept niet', async () => {
     const b = (await brief('baas', { actie: 'maak', van: 'federatie' })).brief!
     expect(b).toMatchObject({ vanClub: true, status: 'concept', ontvangers: 1 })
-    expect(b.blokken.map((x) => x.k)).toEqual(['tekst', 'nieuws', 'uitslagen', 'wedstrijden'])
+    expect(b.blokken.map((x) => x.k)).toEqual(['tekst', 'nieuws', 'uitslagen', 'wedstrijden', 'agenda'])
     for (const n of ['ander', 'fed']) expect((await brief(n, { id: b.id, actie: 'weg' })).status).toBe(404)
     expect([(await zie('baas', b.id)).status, (await zie('fed', b.id)).status, (await zie(null, b.id)).status]).toEqual([200, 404, 404])
     expect((await zie('baas', b.id)).html).toContain(`Van A ${S}`)

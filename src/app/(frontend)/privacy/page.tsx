@@ -90,6 +90,14 @@ export default function PrivacyPage() {
               onderaan elke mail. We onthouden dan dat je hem niet meer wil.
             </li>
             <li>
+              <b>Inschrijvingen</b> voor tornooien, opleidingen en activiteiten: je naam en met hoeveel je
+              komt. Enkel de organisator ziet wie er komt.
+            </li>
+            <li>
+              <b>Bestellingen</b>: naam, e-mail, telefoon en leveradres, enkel voor de federatie, om je
+              bestelling te leveren en de boekhouding te doen.
+            </li>
+            <li>
               <b>Pushmeldingen</b>: als je ze aanzet, bewaren we het abonnement van je browser of
               toestel om je een melding te kunnen sturen.
             </li>

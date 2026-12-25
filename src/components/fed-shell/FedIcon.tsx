@@ -38,6 +38,7 @@ import {
   Scissors,
   Settings,
   Shirt,
+  ShoppingCart,
   Sparkles,
   SquareKanban,
   Stethoscope,
@@ -107,6 +108,7 @@ const ICONEN: Record<FedIconNaam, LucideIcon> = {
   documenten: FolderOpen,
   nieuws: Newspaper,
   nieuwsbrief: Send,
+  bestellen: ShoppingCart,
 }
 
 export function FedIcon({ naam, className = 'fs-icon' }: { naam: FedIconNaam; className?: string }) {

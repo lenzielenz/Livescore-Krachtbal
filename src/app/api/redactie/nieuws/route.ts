@@ -1,6 +1,6 @@
 import { authUser } from '@/lib/api-auth'
 import { getPayloadClient } from '@/lib/payload-client'
-import { nieuwsDoen, redactieVan } from '@/lib/redactie'
+import { MAX_FOTO, nieuwsDoen, redactieVan } from '@/lib/redactie'
 import { leesbareFout } from '@/lib/route-uitkomst'
 
 // Nieuws schrijven (lib/redactie.ts): de federatie, en de clubstaf voor haar club.
@@ -11,6 +11,7 @@ export async function POST(req: Request) {
   if (!user) return Response.json({ error: 'Niet ingelogd.' }, { status: 401 })
   const r = redactieVan(user)
   if (!r) return Response.json({ error: 'Dit mag je niet.' }, { status: 403 })
+  if (Number(req.headers.get('content-length') ?? 0) > MAX_FOTO + 200_000) return Response.json({ error: 'Deze foto is te groot (max. 15 MB).' }, { status: 413 })
   const form = await req.formData().catch(() => null)
   if (!form) return Response.json({ error: 'Ongeldige aanvraag.' }, { status: 400 })
   const foto = form.get('foto')
