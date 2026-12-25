@@ -17,8 +17,7 @@ Peildatum: september 2026. Codebestanden: `src/lib/field.ts`, `src/lib/krachtbal
 | --- | --- | --- |
 | §2 veldmaten: 26 m speelveld, 14 m breed, vrijeworplijn op 4 m | `field.ts` `FIELD` | Doelgebiedsdiepte is per wedstrijd instelbaar (`goalAreaDepth`, min. 10 m / 15 m nieuw); doellijn én vrijeworplijn schuiven correct mee, de middellijn blijft op 0.5. Bewuste verruiming: niet elk terrein is exact reglementair — de échte opgemeten maten zijn per wedstrijd instelbaar (`veldBreedte`/`veldSpeelveld`, leeg = reglementair 14/26) en alle geometrie (`VeldMaten`) rekent daarmee, zodat afstand en landingspunt in meters ook op afwijkende terreinen kloppen |
 | §2 afstand op schaal | `distanceM` | y-component schaalt met de échte veldlengte (26 + 2×diepte), niet met een vaste 46 m |
-| §6.3/§6.8 worpaantal per opzetplaats | `throwsAllowed` + `categoryConfig` | Eigen helft 3 (4 jeugd), tegenhelft 2 (3 jeugd) |
-| §6.8 U16-meisjes spelen met senioren-worpaantal | `matchThrowsAllowed` + `reeksUsesSeniorThrows` | Override op reeksniveau, dus niet op categorie — correct |
+| §6.3/§6.8 worpaantal per opzetplaats | `throwsAllowed` + `categoryConfig` | Eigen helft 3 (4 t/m U14), tegenhelft 2 (3 t/m U14). Sinds 1/7/2026 speelt ook U16-jongens met 3; een balbezit bewaart zijn eigen aantal, dus oudere wedstrijden blijven zoals ze waren |
 | §6.3 opzet exact op de middellijn = 2 (of 3) worpen | `isOnOwnHalf` (strikt `< 0.5`) | Een opzet óp de lijn valt op `opponent`, dus het lagere worpaantal |
 | §6.3 "de middellijn is nooit beperkend voor de voet" | — | Er wordt nergens een voetbeperking op de middellijn afgedwongen |
 | §6.6 doelpunt pas als de doellijn **volledig** overschreden is | `isInTargetGoalArea` (strikt `>`) | Bal óp de doellijn = géén doelpunt |
@@ -40,7 +39,7 @@ Peildatum: september 2026. Codebestanden: `src/lib/field.ts`, `src/lib/krachtbal
 | §6.4 werpplaats schuift terug tot op de vrijeworplijn | `projectWerpplaats` (`field.ts`), toegepast in `recordThrow` én in het veldschema | Van dichter dan 4 m werpen kan niet meer; afstandsstatistiek klopt |
 | §6.4 "de doellijn is enkel beperkend bij opzet uit het doelgebied" | `projectWerpplaats(..., { vanuitDoelgebied })` + `isOpDoellijn` | Zet een ploeg op vanaf de doellijn (bal gevangen ín het doelgebied), dan blijft de werpplaats op de doellijn staan i.p.v. door te schuiven naar de vrijeworplijn. Na een doelpunt blijft de opzet wél op de vrijeworplijn |
 | §6.6 eigen doelpunt = punt voor de tegenpartij | `deriveOutcome` (`own_goal`), `reduceTotals`, `nextSetup` | Telt enkelvoudig (ook bij een rugworp), komt op het wedstrijdblad op naam van de kapitein, en de ploeg die het maakte zet zelf opnieuw op |
-| §6.9 middellijnregel volgt het worpaantal | `isMidlineFault` (`throwsAllowed`) | Worp 2 bij 3 toegestane worpen, worp 3 bij 4 (jeugd) — zie de noot hieronder |
+| §6.9 middellijnregel volgt het worpaantal | `isMidlineFault` (`throwsAllowed`) | Worp 2 bij 3 toegestane worpen, worp 3 bij 4 (t/m U14) — zie de noot hieronder |
 | §3 balgewicht per categorie en geslacht | `balgewicht.ts`, getoond op het aftrapscherm | Geslacht wordt uit de reekscode afgeleid (1NAD/LD/RDx en U16M/U18M → dames) |
 | §6.10 de pass: verlegt de werpplaats, verbruikt geen werpbeurt | `recordPass` + `werpplaatsIn` | Registratie via de pass-modus (P) in het aantekenscherm |
 | §6.10 / Item 14.10 voorwaartse pass = fout | `isForwardPass`, `nextSetup` (`pass_fault`) | Opzet voor de tegenpartij vanaf de vórige werpplaats; in het eigen doelgebied mag voorwaarts wél |
@@ -107,18 +106,12 @@ dus de doeltijd kan in principe onbeperkt opschuiven. De **tornooitafels** houde
 
 ## 3. Openstaand of te bevestigen ⛔
 
-### 3.1 Middellijnregel bij jeugd (§6.9 / Item 14.9) — interpretatie, te bevestigen
+### 3.1 Middellijnregel bij jeugd (§6.9 / Item 14.9) — bevestigd ✅
 
-> "De **2e (of 3e)** worp na opzet uit eigen helft moet de middellijn raken/overschrijden."
+> De tweede (of derde bij U8-U10-U12-U14) worp moet de middellijn raken of overschrijden na opzetten van op de eigen speelhelft.
 
-Overal elders in het reglement betekent zo'n haakje "… bij jeugd" (vgl. §6.8: "3 werpbeurten (of 2
-bij opzet tegenhelft)"). Consistent gelezen is het telkens **de worp vlak vóór de doelworp**: nummer
-2 bij 3 toegestane worpen, nummer 3 bij 4. Zo is het nu geïmplementeerd — `isMidlineFault` leidt de
-worp af uit `throwsAllowed` i.p.v. hard op 2 te toetsen.
-
-Voor senioren verandert er niets (3 worpen → nog steeds worp 2); enkel jeugdwedstrijden met vier
-worpen worden nu op worp 3 getoetst i.p.v. op worp 2. **Laat dit bevestigen door de federatie**: als
-de andere lezing klopt, is het één regel terugdraaien (`throwNumber !== 2`).
+Zo staat het letterlijk in de RCVK van 2026 (§6.3), en zo is het geïmplementeerd: `isMidlineFault` toetst
+**de worp vlak vóór de doelworp** — nummer 2 bij 3 toegestane worpen, nummer 3 bij 4 (t/m U14).
 
 ### 3.2 De pass — geregistreerd, maar optioneel
 
@@ -175,8 +168,7 @@ gemakswaarde op het worp-record.
 2. ~~§6.4 werpplaats-projectie tot vóór de vrijeworplijn~~ — **gedaan** (`projectWerpplaats`).
 3. ~~§6.6 eigen doelpunt~~ — **gedaan** (nieuwe uitkomst `own_goal` + migratie).
 4. ~~§3 balgewicht~~ — **gedaan** (`balgewicht.ts`, zichtbaar vóór de aftrap).
-5. **§6.9 middellijnregel bij jeugd** — geïmplementeerd volgens de meest consistente lezing;
-   **nog te bevestigen bij de federatie** (§3.1 hierboven).
+5. **§6.9 middellijnregel bij jeugd** — bevestigd door de RCVK 2026 (§6.3), zie 3.1.
 6. ~~§6.10 de pass~~ — **gedaan**: pass-events, voorwaartse-pass-fout, correcte werpplaats en een
    passnetwerk op de analysepagina. Invoer is optioneel.
 7. **§3.3 fout-events** — enkel als de aantekenaar het ritme aankan; anders bewust buiten scope

@@ -13,7 +13,6 @@ import { type LogoFit, normalizeLogoFit } from './logo-fit'
 import { type AttackDir, type Point, FIELD, freeThrowNorm, isOpDoellijn, matenVanMatch, projectWerpplaats } from './field'
 import { buildPassNetwork, type PlayerPassStats } from './pass-network'
 import { isForwardPass, passGainM } from './pass-rules'
-import { reeksUsesSeniorThrows } from './reeksen'
 import { sanitizeTrust, trustView, type TrustView } from './score-trust'
 import { isOfficialScore } from './score-trust-store'
 import { readSimpleScore } from './simple-score'
@@ -154,12 +153,6 @@ async function werpplaatsIn(
   return { x: clamp01(open.setupX ?? 0.5), y: open.setupY ?? 0.5 }
 }
 
-/** Toegestane worpen voor deze wedstrijd: categorie-gebaseerd, met U16-meisjes-override (§6.8). */
-function matchThrowsAllowed(category: Category, reeks: unknown, setupSide: SetupSide): number {
-  if (reeksUsesSeniorThrows(reeks)) return setupSide === 'own' ? 3 : 2
-  return throwsAllowed(category, setupSide)
-}
-
 async function createPossession(
   payload: Payload,
   args: {
@@ -180,7 +173,7 @@ async function createPossession(
       match: args.matchId,
       team: args.teamId,
       setupSide: args.setupSide,
-      throwsAllowed: matchThrowsAllowed(args.category, args.reeks, args.setupSide),
+      throwsAllowed: throwsAllowed(args.category, args.setupSide),
       setupX: clamp01(args.point.x),
       setupY: clamp01(args.point.y),
       dir: args.dir,

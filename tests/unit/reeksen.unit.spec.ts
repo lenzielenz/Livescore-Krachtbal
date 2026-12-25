@@ -1,26 +1,25 @@
 import { describe, it, expect } from 'vitest'
 
+import { categoryConfig } from '@/lib/categories'
+import { throwsAllowed } from '@/lib/krachtbal-rules'
 import {
   isAdultReeks,
   krachtbalKleur,
   reeksCategorie,
   reeksHalfDurationSeconds,
-  reeksUsesSeniorThrows,
   voorgiftPunten,
 } from '@/lib/reeksen'
 
-describe('reeksUsesSeniorThrows (§6.8: U16-meisjes spelen senior-worpaantal)', () => {
-  it('U16-meisjes gebruiken het senior-worpaantal', () => {
-    expect(reeksUsesSeniorThrows('U16M')).toBe(true)
+describe('worpaantal per categorie (RCVK 2026, §6.8)', () => {
+  it('t/m U14 vier worpen (drie op de tegenhelft)', () => {
+    for (const c of ['U12', 'U14'] as const) expect([throwsAllowed(c, 'own'), throwsAllowed(c, 'opponent')]).toEqual([4, 3])
   })
-  it('U16-jongens en andere jeugd niet', () => {
-    expect(reeksUsesSeniorThrows('U16J')).toBe(false)
-    expect(reeksUsesSeniorThrows('U14M')).toBe(false)
-    expect(reeksUsesSeniorThrows('1NAH')).toBe(false)
+  it('vanaf U16 drie worpen (twee op de tegenhelft), jongens en meisjes', () => {
+    for (const c of ['U16', 'U18', 'U20', 'senioren'] as const) expect([throwsAllowed(c, 'own'), throwsAllowed(c, 'opponent')]).toEqual([3, 2])
   })
-  it('geldt ook voor de nieuwe U16-meisjespoules (seizoen 2026-2027)', () => {
-    expect(reeksUsesSeniorThrows('U16MA')).toBe(true)
-    expect(reeksUsesSeniorThrows('U16MB')).toBe(true)
+  it('U16 houdt wel de jeugd-speelduur van 2 × 20 minuten', () => {
+    expect(categoryConfig('U16').halfDurationSeconds).toBe(20 * 60)
+    expect(categoryConfig('U18').halfDurationSeconds).toBe(25 * 60)
   })
 })
 
