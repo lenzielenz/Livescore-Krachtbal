@@ -28,8 +28,8 @@ Elke worp is een immutable record (`Throws`). Score, balbezit, worpteller, kruis
 - Doelpunt: bal raakt grond in doelgebied van tegenstander na reglementaire worp
 - **Rugworp-doelpunt telt DUBBEL (+2); nekworp +1**
 - Aantal worpen is dynamisch naar opzetpunt:
-  - Opzet vanaf eigen helft: 3 worpen (4 bij jeugd)
-  - Opzet op tegenhelft: 2 worpen (3 bij jeugd)
+  - Opzet vanaf eigen helft: 3 worpen (4 t/m U14)
+  - Opzet op tegenhelft: 2 worpen (3 t/m U14)
 - Tweede worp (na opzet eigen helft) moet middellijn raken/overschrijden, anders opzet tegenpartij
 
 ### Time-outs

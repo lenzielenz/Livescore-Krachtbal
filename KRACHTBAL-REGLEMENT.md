@@ -1,6 +1,7 @@
 # Krachtbal — Officieel Reglement (referentie)
 
 > Bron: **RCVK — Reglementering competitie KVKBF vzw, geldig vanaf 01/07/2025** (krachtbal.be/1_RCVK.pdf).
+> Bijgewerkt met de wijzigingen **geldig vanaf 01/07/2026** (krachtbal.be/1_RCVK_2026_uitleg.pdf): U16 speelt met drie worpen en een andere bal.
 > Dit document is de gezaghebbende referentie voor alle spellogica in dit platform. Bij twijfel telt deze tekst.
 > Secties gemarkeerd met **⚙️ SYSTEEM** bevatten regels die de applicatie automatisch moet toepassen.
 
@@ -39,8 +40,8 @@ Afmetingen gemeten van midden tot midden van de lijnen, behalve zijlijnen (binne
 
 Bepaalt mee de categorie-instelling bij matchregistratie.
 
-**Heren**: U8/U10: 800 g · U12: 1 kg · U14: 2 kg · U16/U18: 3 kg · U20/senior: 4 kg
-**Dames**: U8/U10: 800 g · U12/U14/U16: 1 kg · U18/U20/senior: 2 kg
+**Heren**: U8/U10: 800 g · U12: 1 kg · U14: 2 kg · U16: 2,5 kg · U18: 3 kg · U20/senior: 4 kg
+**Dames**: U8/U10: 800 g · U12/U14: 1 kg · U16: 1,5 kg · U18/U20/senior: 2 kg
 
 **Diameter** (gemeten op de platte vlakken; RCVK geldig vanaf 2026-2027): 800 g: 23–25 cm · 1 kg: 27–30 cm · 1,5 en 2 kg: 28–32 cm · 2,5 en 3 kg: 33–35 cm · 4 kg: 33–36,5 cm. Het virtuele stadion tekent de ballen op het midden van die marges (`lib/virtueel-superstar.ts`).
 
@@ -85,9 +86,9 @@ Bal moet met beide armen geworpen (niet gestoten/geduwd). Twee wijzen:
 
 ### 6.3 Opzetten (= start van de aanval) ⚙️ SYSTEEM — KERNREGEL WORPENAANTAL
 Aantal werpbeurten hangt af van wáár wordt opgezet:
-- **Opzet vanaf eigen speelhelft**: 3 werpbeurten (4 bij jeugd)
-- **Opzet vanaf speelhelft tegenstander**: 2 werpbeurten (3 bij jeugd)
-- **Opzet vanaf middellijn**: 2 werpbeurten (3 bij jeugd)
+- **Opzet vanaf eigen speelhelft**: 3 werpbeurten (4 t/m U14)
+- **Opzet vanaf speelhelft tegenstander**: 2 werpbeurten (3 t/m U14)
+- **Opzet vanaf middellijn**: 2 werpbeurten (3 t/m U14)
 
 De middellijn is **nooit** beperkend voor de voet bij opzet of 2e/3e worp.
 
@@ -122,8 +123,8 @@ Eigen doelgebied: bal aan de grond in eigen doelgebied = doelpunt voor de tegenp
 - Dichtste plaats voor doelworp = vrijeworplijn.
 
 ### 6.8 Aantal worpen (samengevat) ⚙️ SYSTEEM
-- **U18/U20/senioren (+ U16 meisjes)**: 3 werpbeurten (of 2 bij opzet tegenhelft)
-- **U8/U10/U12/U14/U16 jongens**: 4 werpbeurten (of 3 bij opzet tegenhelft)
+- **U16/U18/U20/senioren**: 3 werpbeurten (of 2 bij opzet tegenhelft)
+- **U8/U10/U12/U14**: 4 werpbeurten (of 3 bij opzet tegenhelft)
 
 **Na inworp**: eigen helft → 3 (of 4); tegenhelft → 2 (of 3); middellijn afhankelijk van waar gevangen.
 
