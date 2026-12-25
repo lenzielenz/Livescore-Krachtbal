@@ -22,6 +22,8 @@ export type SelectablePlayerInput = {
   soortLid?: string | null
   /** Geblokkeerd door administratieve knipjes (fase 8). */
   knipjesGeblokkeerd?: boolean
+  /** Waarom deze speler nu geschorst is (lib/tucht-server.ts schorsingenVoor), of null. */
+  geschorst?: string | null
   /** Datum van de medische keuring; ze geldt het seizoen waarin ze valt (lib/registratie.ts). */
   medischeKeuringOp?: string | Date | null
   /** Wat een verlopen keuring doet (Settings.keuringVerlopen); standaard waarschuwen. */
@@ -75,6 +77,12 @@ export function playerSelectability(
   if (player.soortLid !== 'lid' && keuringStand({ ...player, actief: true }, nu) === 'verlopen') {
     level = worst(level, player.keuringBeleid === 'blokkeren' ? 'block' : 'warn')
     reasons.push('Medische keuring verlopen — nieuwe keuring nodig.')
+  }
+
+  // Een schorsing uit een tuchtzaak, of eerder dit weekend uitgesloten (lib/tucht-server.ts).
+  if (player.geschorst) {
+    level = worst(level, 'block')
+    reasons.push(`${player.geschorst}.`)
   }
 
   if (player.knipjesGeblokkeerd) {

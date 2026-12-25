@@ -15,6 +15,7 @@ import { registratiesBeoordelen } from './registratie-server'
 import { AANLEIDING_LABEL, type Aanleiding, rapportAfhandelen } from './sr-rapport'
 import { UITLEEN_STATUS_LABEL, type UitleenStatus, uitleningBehandelen } from './uitlening'
 import { verplaatsingBeantwoorden } from './verplaatsing'
+import { behandelenTegen, besluitTekst, faseVan, INSTANTIE_LABEL, laatste, leesRondes } from './tucht'
 import { COMITE_LABEL, type Comite } from './voorbehoud-onderwerpen'
 import type { AuthedUser } from './api-auth'
 
@@ -51,7 +52,7 @@ export async function aanvragenLijst(payload: Payload, nu: Date = new Date(), da
   const zoek = <T extends Parameters<Payload['find']>[0]['collection']>(collection: T, where: Record<string, unknown>, depth: number, sort: string) =>
     payload.find({ collection, where: where as never, depth, sort, limit: 300, pagination: false, overrideAccess: true }).catch(() => ({ docs: [] as never[] }))
 
-  const [verpl, reg, kl, bo, ong, kaart, afg, insch, rap, uitl, wissels, taken, dossiers] = await Promise.all([
+  const [verpl, reg, kl, bo, ong, kaart, afg, insch, rap, uitl, wissels, tucht, taken, dossiers] = await Promise.all([
     zoek('verplaatsingsaanvragen', { or: [{ status: { in: ['wacht_tegenpartij', 'wacht_federatie'] } }, { and: [{ status: { in: ['goedgekeurd', 'afgewezen'] } }, { behandeldOp: { greater_than_equal: grens } }] }] }, 2, 'createdAt'),
     zoek('players', { or: [{ registratieStatus: { equals: 'ingediend' } }, { and: [{ registratieStatus: { in: ['goedgekeurd', 'afgekeurd'] } }, { ingediendOp: { greater_than_equal: grens } }] }] }, 1, 'ingediendOp'),
     zoek('klachten', { or: [{ status: { in: ['open', 'te_bekrachtigen'] } }, { behandeldOp: { greater_than_equal: grens } }, { and: [{ status: { in: ['afgezien', 'vervallen'] } }, { updatedAt: { greater_than_equal: grens } }] }] }, 2, 'createdAt'),
@@ -65,6 +66,7 @@ export async function aanvragenLijst(payload: Payload, nu: Date = new Date(), da
     zoek('sr-rapporten', { or: [{ status: { equals: 'ingediend' } }, { behandeldOp: { greater_than_equal: grens } }] }, 2, 'createdAt'),
     zoek('uitleningen', { or: [{ status: { in: ['wacht_ontvanger', 'wacht_federatie'] } }, { behandeldOp: { greater_than_equal: grens } }] }, 1, 'createdAt'),
     zoek('clubwissels', { or: [{ status: { in: ['wacht_club', 'wacht_federatie'] } }, { behandeldOp: { greater_than_equal: grens } }] }, 1, 'createdAt'),
+    zoek('tuchtzaken', { or: [{ status: { equals: 'open' } }, { updatedAt: { greater_than_equal: grens } }] }, 1, 'ontvangen'),
     takenAlsAanvragen(payload, dagenKlaar, nu),
     dossiersPerSleutel(payload),
   ])
@@ -299,6 +301,30 @@ export async function aanvragenLijst(payload: Payload, nu: Date = new Date(), da
       afgeslotenOp: open ? null : (w.behandeldOp as string | null) ?? String(w.updatedAt),
       wachtOpAuto: st === 'wacht_club' ? 'club' : null,
       href: relId(w.speler) != null ? `/beheer/leden/${relId(w.speler)}` : '/federatie/aanvragen',
+    })
+  }
+
+  for (const z of tucht.docs as Record<string, unknown>[]) {
+    const rondes = leesRondes(z.rondes, String(z.ontvangen))
+    const r = laatste(rondes)
+    const fase = faseVan(rondes, Boolean(z.beker), nu)
+    // Tijdens de beroepstermijn ligt de bal bij de betrokkene; daarna is er niets meer te doen.
+    const open = !r.besluit
+    const zit = r.zittingen.at(-1)
+    voeg({
+      bron: 'tucht',
+      bronId: Number(z.id),
+      titel: String(z.naam),
+      detail: `${INSTANTIE_LABEL[r.instantie]}: ${String(z.feiten ?? '').slice(0, 160)}`,
+      club: naam(z.club) || null,
+      sinds: r.start,
+      status: r.besluit ? besluitTekst(r.besluit) : { uitnodigen: 'Uit te nodigen', zitting: `Zitting ${zit ? datum(zit.op) : ''}`, beslissen: 'Te beslissen', termijn: '', klaar: '' }[fase],
+      statusCode: fase,
+      open,
+      afgeslotenOp: open ? null : r.besluit!.op,
+      wachtOpAuto: fase === 'zitting' && zit && new Date(zit.op) > nu ? 'speler' : null,
+      deadlineAuto: open ? behandelenTegen(r).toISOString() : null,
+      href: `/beheer/tucht/${Number(z.id)}`,
     })
   }
 

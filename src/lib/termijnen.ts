@@ -16,6 +16,7 @@ import { verlengHerinneringen } from './verlengen'
 import { akkoordHerinneringen } from './sr-aanduiding'
 import { komtHerinneringen } from './wie-komt'
 import { wisselRonde } from './clubwissel-server'
+import { tuchtRonde } from './tucht-server'
 import { seizoenRonde } from './seizoen-server'
 
 // De dagelijkse ronde langs de termijnen van het reglement (aangeroepen door /api/cron/recap, elke
@@ -54,15 +55,16 @@ export function werkdagenTussen(van: Date, tot: Date): number {
   return n
 }
 
-export type TermijnRonde = { boetes: number; voorbehoud: number; ongeval: number; rapport: number; uitlening: number; keuring: number; facturen: number; komt: number; lidgeld: number; akkoord: number; verlengen: number; seizoen: number; wissels: number }
+export type TermijnRonde = { boetes: number; voorbehoud: number; ongeval: number; rapport: number; uitlening: number; keuring: number; facturen: number; komt: number; lidgeld: number; akkoord: number; verlengen: number; seizoen: number; wissels: number; tucht: number }
 
 export async function dagelijkseTermijnen(payload: Payload, nu: Date = new Date()): Promise<TermijnRonde> {
-  const uit: TermijnRonde = { boetes: 0, voorbehoud: 0, ongeval: 0, rapport: 0, uitlening: 0, keuring: 0, facturen: 0, komt: 0, lidgeld: 0, akkoord: 0, verlengen: 0, seizoen: 0, wissels: 0 }
+  const uit: TermijnRonde = { boetes: 0, voorbehoud: 0, ongeval: 0, rapport: 0, uitlening: 0, keuring: 0, facturen: 0, komt: 0, lidgeld: 0, akkoord: 0, verlengen: 0, seizoen: 0, wissels: 0, tucht: 0 }
   const vandaag = dateStrBE(nu)
 
   // Eerst het seizoen: op 1 juli schuift alles hieronder mee (leeftijden, lidgeld, keuringen).
   uit.seizoen = await seizoenRonde(payload, nu).catch(() => 0)
   uit.wissels = await wisselRonde(payload, nu).catch(() => 0)
+  uit.tucht = await tuchtRonde(payload, nu).catch(() => 0)
 
   uit.boetes = await boeteVoorstellen(payload, 120, nu.getTime()).catch(() => 0)
 

@@ -68,6 +68,7 @@ export const CLUB_NAV: ClubNavGroup[] = [
       { key: 'staf', label: 'Coaches & trainers', hint: 'Wie welke rol en functie heeft: beheerder, medewerker, coach, trainer, tafel', href: '/beheer/club-team', icon: 'staf', beheerder: true, zoek: ['coach', 'trainer', 'jeugdverantwoordelijke', 'medewerker', 'rollen', 'functies', 'tafel', 'aantekenaar', 'uitnodigen'] },
       { key: 'wissels', label: 'Clubwissel', hint: 'Een speler van een andere club laten overkomen, of vrijgeven', href: '/club/wissels', icon: 'clubwissel', staf: true, zoek: ['transfer', 'overstap', 'van club veranderen', 'vrijgeven', 'opzeggen'] },
       { key: 'uitleningen', label: 'Uitleningen jeugd', hint: 'Een jeugdspeler uitlenen aan of lenen van een andere club', href: '/club/uitleningen', icon: 'uitleningen', staf: true, zoek: ['uitlenen', 'lenen', 'jeugd'] },
+      { key: 'tucht', label: 'Tucht', hint: 'Uitsluitingen en schorsingen van je spelers; verweer en beroep', href: '/tucht', icon: 'tucht', staf: true, prive: true, zoek: ['schorsing', 'uitsluiting', 'beroep', 'verweer'] },
       { key: 'blessures', label: 'Blessures & ongevallen', hint: 'Aangiften en getuigschriften voor de verzekering', href: '/ongevallen', icon: 'ongevallen', staf: true, zoek: ['blessure', 'ongeval', 'getuigschrift', 'verzekering'] },
     ],
   },

@@ -19,6 +19,7 @@ import { formatDateTimeBE } from '../datetime'
 import { SYSTEEM_STATUS } from '../blad-status'
 import { accountsVanSpeler, clubStaf, federatieAccounts, meld } from '../meldingen'
 import { aanleidingenVanBlad } from '../sr-rapport'
+import { tuchtOpenen } from '../tucht-server'
 import { voorbehoudenOpenen } from '../voorbehoud'
 
 const idVan = (v: unknown): number | null => {
@@ -317,6 +318,8 @@ export async function submitMatchSheet(
 
   // Elk voorbehoud op het blad wordt een dossier dat de club binnen 5 werkdagen bekrachtigt (item 25).
   await voorbehoudenOpenen(payload, Number(matchId)).catch(() => 0)
+  // Elke uitsluiting wordt een tuchtzaak (RVIO art. 7, lib/tucht-server.ts).
+  await tuchtOpenen(payload, Number(matchId)).catch(() => 0)
 
   return {
     ok: true,

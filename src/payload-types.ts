@@ -162,6 +162,7 @@ export interface Config {
     vergaderingen: Vergaderingen;
     seizoenen: Seizoenen;
     clubwissels: Clubwissel;
+    tuchtzaken: Tuchtzaken;
     documenten: Documenten;
     nieuwsbrieven: Nieuwsbrieven;
     'nieuwsbrief-abonnees': NieuwsbriefAbonnee;
@@ -271,6 +272,7 @@ export interface Config {
     vergaderingen: VergaderingenSelect<false> | VergaderingenSelect<true>;
     seizoenen: SeizoenenSelect<false> | SeizoenenSelect<true>;
     clubwissels: ClubwisselsSelect<false> | ClubwisselsSelect<true>;
+    tuchtzaken: TuchtzakenSelect<false> | TuchtzakenSelect<true>;
     documenten: DocumentenSelect<false> | DocumentenSelect<true>;
     nieuwsbrieven: NieuwsbrievenSelect<false> | NieuwsbrievenSelect<true>;
     'nieuwsbrief-abonnees': NieuwsbriefAbonneesSelect<false> | NieuwsbriefAbonneesSelect<true>;
@@ -3771,6 +3773,45 @@ export interface Clubwissel {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tuchtzaken".
+ */
+export interface Tuchtzaken {
+  id: number;
+  speler?: (number | null) | Player;
+  naam: string;
+  club?: (number | null) | Club;
+  tegenClub?: (number | null) | Club;
+  match?: (number | null) | Match;
+  beker?: boolean | null;
+  bron?: string | null;
+  sleutel?: string | null;
+  feiten: string;
+  ontvangen: string;
+  status: 'open' | 'beslist' | 'gesloten';
+  rondes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  verweer?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  boete?: (number | null) | Boete;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "documenten".
  */
 export interface Documenten {
@@ -6018,6 +6059,28 @@ export interface ClubwisselsSelect<T extends boolean = true> {
   behandeldDoor?: T;
   behandeldOp?: T;
   toelichting?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tuchtzaken_select".
+ */
+export interface TuchtzakenSelect<T extends boolean = true> {
+  speler?: T;
+  naam?: T;
+  club?: T;
+  tegenClub?: T;
+  match?: T;
+  beker?: T;
+  bron?: T;
+  sleutel?: T;
+  feiten?: T;
+  ontvangen?: T;
+  status?: T;
+  rondes?: T;
+  verweer?: T;
+  boete?: T;
   updatedAt?: T;
   createdAt?: T;
 }

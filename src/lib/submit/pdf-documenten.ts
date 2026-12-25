@@ -141,3 +141,40 @@ export async function generateOpzegbriefPdf(d: OpzegbriefData): Promise<Uint8Arr
   }
   return uit.save()
 }
+
+export type TuchtPdfData = { nummer: number; soort: 'uitnodiging' | 'beslissing'; instantie: string; betrokkene: string; club: string; feiten: string; zitting?: { op: string; plaats: string }; minderjarig?: boolean; beslissing?: { tekst: string; motivering: string; op: string; door: string }; beroepTot?: string | null }
+
+/** De uitnodiging of de gemotiveerde beslissing van een tuchtzaak (RVIO art. 7). */
+export async function generateTuchtPdf(d: TuchtPdfData): Promise<Uint8Array> {
+  const { doc, line, veld, witregel, grey } = await nieuwFormulier()
+  line(d.soort === 'uitnodiging' ? 'UITNODIGING OM GEHOORD TE WORDEN' : 'BESLISSING', { size: 14, b: true })
+  line(`KVKBF - ${d.instantie} - zaak nr. ${d.nummer}`, { color: grey, size: 9, gap: 20 })
+  veld('Betrokkene', d.betrokkene)
+  if (d.club) veld('Club', d.club)
+  witregel()
+  line('Feiten', { b: true, size: 11 })
+  for (const a of d.feiten.split(/\n+/)) line(a, { size: 10, inspring: 10 })
+  witregel()
+  if (d.soort === 'uitnodiging' && d.zitting) {
+    line('Zitting', { b: true, size: 11 })
+    veld('Wanneer', d.zitting.op)
+    veld('Waar', d.zitting.plaats)
+    witregel()
+    line('Je mag het dossier inkijken, je verhaal doen, getuigen vragen en je laten bijstaan of vertegenwoordigen door iemand van je keuze.', { size: 10 })
+    if (d.minderjarig) line('Wie jonger is dan 18, komt samen met een ouder, voogd of iemand van de club.', { size: 10 })
+    line('Kom je niet zonder geldige reden, dan kan je geschorst worden tot je verschijnt.', { size: 10 })
+  }
+  if (d.soort === 'beslissing' && d.beslissing) {
+    line('Beslissing', { b: true, size: 11 })
+    line(d.beslissing.tekst, { size: 12, b: true, inspring: 10 })
+    witregel()
+    line('Motivering', { b: true, size: 11 })
+    for (const a of d.beslissing.motivering.split(/\n+/)) line(a, { size: 10, inspring: 10 })
+    witregel()
+    veld('Beslist op', d.beslissing.op)
+    veld('Namens het comité', d.beslissing.door)
+    witregel()
+    if (d.beroepTot) line(`Niet akkoord? Je kan in beroep gaan tot en met ${d.beroepTot}.`, { size: 10 })
+  }
+  return doc.save()
+}
