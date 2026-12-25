@@ -1,3 +1,5 @@
+import { PDFDocument } from 'pdf-lib'
+
 import { nieuwFormulier } from './pdf-ongeval'
 
 // De ondertekende documenten van de federatie die niet het wedstrijdblad zijn: het
@@ -101,4 +103,41 @@ export async function generateUitleningPdf(d: UitleningPdfData): Promise<Uint8Ar
   veld('Status', d.status)
   if (d.toelichting) line(d.toelichting, { size: 9, inspring: 10, color: grey })
   return doc.save()
+}
+
+export type OpzegbriefData = { speler: { naam: string; adres: string; geboortedatum: string; lidnummer: string; minderjarig: boolean }; club: string; federatie: string }
+
+/** De opzegbrief van een speler: twee bladen, één voor de club en één voor de federatie (decreet 24 juli 1996, art. 3). */
+export async function generateOpzegbriefPdf(d: OpzegbriefData): Promise<Uint8Array> {
+  const uit = await PDFDocument.create()
+  for (const aan of [d.club || '..............................................', d.federatie]) {
+    const { doc, line, veld, witregel, grey } = await nieuwFormulier()
+    line('AANGETEKEND', { b: true, size: 11, gap: 22 })
+    line('Aan', { color: grey, size: 9 })
+    line(aan, { size: 11, gap: 26 })
+    line('OPZEGGING VAN HET LIDMAATSCHAP', { size: 14, b: true, gap: 22 })
+    const stip = '..............................................'
+    veld('Naam', d.speler.naam || stip)
+    veld('Geboortedatum', d.speler.geboortedatum || stip)
+    veld('Adres', d.speler.adres || stip)
+    veld('Lidnummer', d.speler.lidnummer || stip)
+    veld('Club', d.club || stip)
+    witregel()
+    line('Ik beëindig mijn lidmaatschap van deze club, volgens artikel 3 van het decreet van 24 juli 1996 over het statuut van de niet-professionele sportbeoefenaar. Dit gaat in op 1 juli.', { size: 11 })
+    witregel()
+    line('Er mag geen enkele vergoeding gevraagd of betaald worden voor deze overgang (artikel 3, paragraaf 2).', { size: 11 })
+    witregel(30)
+    veld('Datum', stip)
+    witregel(8)
+    veld('Handtekening', stip)
+    if (d.speler.minderjarig || !d.speler.naam) {
+      witregel(8)
+      veld('Handtekening ouder of voogd', stip)
+    }
+    witregel(30)
+    line('Verstuur beide brieven aangetekend tussen 1 en 30 juni. De poststempel telt. Bewaar het bewijs van de post.', { size: 9, color: grey })
+    const [blad] = await uit.copyPages(doc, [0])
+    uit.addPage(blad)
+  }
+  return uit.save()
 }

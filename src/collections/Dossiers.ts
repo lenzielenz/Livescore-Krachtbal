@@ -20,6 +20,8 @@ export const DOSSIER_BRONNEN = [
   { label: 'Inschrijving van een club', value: 'inschrijving' },
   { label: 'Scheidsrechtersrapport', value: 'rapport' },
   { label: 'Uitlening van een jeugdspeler', value: 'uitlening' },
+  { label: 'Clubwissel', value: 'clubwissel' },
+  { label: 'Tuchtzaak', value: 'tucht' },
   { label: 'Vrije taak', value: 'taak' },
 ] as const
 

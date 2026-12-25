@@ -2,6 +2,8 @@ import type { Payload } from 'payload'
 
 import { type Aanvraag, type Bron, actiesVoor, ontleedSleutel, sleutelVan } from './aanvragen-bord'
 import { afgelastingIntrekken } from './afgelasting'
+import { WISSEL_SOORT_LABEL, WISSEL_STATUS_LABEL, type WisselSoort, type WisselStatus } from './clubwissel'
+import { wisselBehandelen } from './clubwissel-server'
 import { boeteBehandelen } from './boetes'
 import { formatDateTimeBE } from './datetime'
 import { dossierBijwerken, dossiersPerSleutel, takenAlsAanvragen } from './dossiers'
@@ -49,7 +51,7 @@ export async function aanvragenLijst(payload: Payload, nu: Date = new Date(), da
   const zoek = <T extends Parameters<Payload['find']>[0]['collection']>(collection: T, where: Record<string, unknown>, depth: number, sort: string) =>
     payload.find({ collection, where: where as never, depth, sort, limit: 300, pagination: false, overrideAccess: true }).catch(() => ({ docs: [] as never[] }))
 
-  const [verpl, reg, kl, bo, ong, kaart, afg, insch, rap, uitl, taken, dossiers] = await Promise.all([
+  const [verpl, reg, kl, bo, ong, kaart, afg, insch, rap, uitl, wissels, taken, dossiers] = await Promise.all([
     zoek('verplaatsingsaanvragen', { or: [{ status: { in: ['wacht_tegenpartij', 'wacht_federatie'] } }, { and: [{ status: { in: ['goedgekeurd', 'afgewezen'] } }, { behandeldOp: { greater_than_equal: grens } }] }] }, 2, 'createdAt'),
     zoek('players', { or: [{ registratieStatus: { equals: 'ingediend' } }, { and: [{ registratieStatus: { in: ['goedgekeurd', 'afgekeurd'] } }, { ingediendOp: { greater_than_equal: grens } }] }] }, 1, 'ingediendOp'),
     zoek('klachten', { or: [{ status: { in: ['open', 'te_bekrachtigen'] } }, { behandeldOp: { greater_than_equal: grens } }, { and: [{ status: { in: ['afgezien', 'vervallen'] } }, { updatedAt: { greater_than_equal: grens } }] }] }, 2, 'createdAt'),
@@ -62,6 +64,7 @@ export async function aanvragenLijst(payload: Payload, nu: Date = new Date(), da
     zoek('inschrijvingen', { or: [{ status: { equals: 'ingediend' } }, { and: [{ status: { equals: 'verwerkt' } }, { updatedAt: { greater_than_equal: grens } }] }] }, 1, 'ingediendOp'),
     zoek('sr-rapporten', { or: [{ status: { equals: 'ingediend' } }, { behandeldOp: { greater_than_equal: grens } }] }, 2, 'createdAt'),
     zoek('uitleningen', { or: [{ status: { in: ['wacht_ontvanger', 'wacht_federatie'] } }, { behandeldOp: { greater_than_equal: grens } }] }, 1, 'createdAt'),
+    zoek('clubwissels', { or: [{ status: { in: ['wacht_club', 'wacht_federatie'] } }, { behandeldOp: { greater_than_equal: grens } }] }, 1, 'createdAt'),
     takenAlsAanvragen(payload, dagenKlaar, nu),
     dossiersPerSleutel(payload),
   ])
@@ -280,6 +283,25 @@ export async function aanvragenLijst(payload: Payload, nu: Date = new Date(), da
     })
   }
 
+  for (const w of wissels.docs as Record<string, unknown>[]) {
+    const st = String(w.status) as WisselStatus
+    const open = st === 'wacht_club' || st === 'wacht_federatie'
+    voeg({
+      bron: 'clubwissel',
+      bronId: Number(w.id),
+      titel: String(w.spelerNaam ?? 'Speler'),
+      detail: `${naam(w.vanClub) || 'Zonder club'} → ${naam(w.naarClub) || '?'} · ${WISSEL_SOORT_LABEL[w.soort as WisselSoort] ?? ''}${w.brief ? ` (poststempel ${String(w.brief).split('-').reverse().join('/')})` : ''}`,
+      club: naam(w.naarClub) || null,
+      sinds: String(w.clubOp ?? w.createdAt),
+      status: WISSEL_STATUS_LABEL[st] ?? st,
+      statusCode: st,
+      open,
+      afgeslotenOp: open ? null : (w.behandeldOp as string | null) ?? String(w.updatedAt),
+      wachtOpAuto: st === 'wacht_club' ? 'club' : null,
+      href: relId(w.speler) != null ? `/beheer/leden/${relId(w.speler)}` : '/federatie/aanvragen',
+    })
+  }
+
   return [...uit, ...taken]
 }
 
@@ -352,6 +374,15 @@ export async function aanvraagActie(payload: Payload, me: AuthedUser, sleutel: s
         if (!doc) return fout(404, 'Overeenkomst niet gevonden.')
         if (!bekend(String(doc.status))) return fout(409, doc.status === 'wacht_ontvanger' ? 'De ontvangende club moet eerst tekenen.' : 'Deze overeenkomst is al behandeld.')
         const r = await uitleningBehandelen(payload, me, s.id, actie as 'bevestigen' | 'weigeren', t)
+        return r.ok ? { ok: true } : fout(r.status, r.error)
+      }
+      case 'tucht':
+        return fout(400, 'Een tuchtzaak behandel je op haar eigen scherm.')
+      case 'clubwissel': {
+        const doc = await payload.findByID({ collection: 'clubwissels', id: s.id, depth: 0, disableErrors: true, overrideAccess: true })
+        if (!doc) return fout(404, 'Wissel niet gevonden.')
+        if (!bekend(String(doc.status))) return fout(409, doc.status === 'wacht_club' ? 'De vorige club moet eerst antwoorden.' : 'Deze wissel is al behandeld.')
+        const r = await wisselBehandelen(payload, me, s.id, actie as 'goedkeuren' | 'afwijzen', t)
         return r.ok ? { ok: true } : fout(r.status, r.error)
       }
       case 'taak': {

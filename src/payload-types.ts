@@ -161,6 +161,7 @@ export interface Config {
     organen: Organen;
     vergaderingen: Vergaderingen;
     seizoenen: Seizoenen;
+    clubwissels: Clubwissel;
     documenten: Documenten;
     nieuwsbrieven: Nieuwsbrieven;
     'nieuwsbrief-abonnees': NieuwsbriefAbonnee;
@@ -269,6 +270,7 @@ export interface Config {
     organen: OrganenSelect<false> | OrganenSelect<true>;
     vergaderingen: VergaderingenSelect<false> | VergaderingenSelect<true>;
     seizoenen: SeizoenenSelect<false> | SeizoenenSelect<true>;
+    clubwissels: ClubwisselsSelect<false> | ClubwisselsSelect<true>;
     documenten: DocumentenSelect<false> | DocumentenSelect<true>;
     nieuwsbrieven: NieuwsbrievenSelect<false> | NieuwsbrievenSelect<true>;
     'nieuwsbrief-abonnees': NieuwsbriefAbonneesSelect<false> | NieuwsbriefAbonneesSelect<true>;
@@ -2261,6 +2263,8 @@ export interface Dossier {
     | 'inschrijving'
     | 'rapport'
     | 'uitlening'
+    | 'clubwissel'
+    | 'tucht'
     | 'taak';
   /**
    * Het id in de collection van die soort. Leeg voor een vrije taak.
@@ -3738,6 +3742,30 @@ export interface Seizoenen {
   vastgelegdOp?: string | null;
   doorgeschovenOp?: string | null;
   door?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clubwissels".
+ */
+export interface Clubwissel {
+  id: number;
+  speler: number | Player;
+  spelerNaam: string;
+  vanClub?: (number | null) | Club;
+  naarClub: number | Club;
+  naarPloeg?: (number | null) | Team;
+  soort: 'juni' | 'vrij' | 'inactief';
+  status: 'wacht_club' | 'wacht_federatie' | 'goedgekeurd' | 'uitgevoerd' | 'geweigerd' | 'ingetrokken';
+  brief?: string | null;
+  ingang?: string | null;
+  door?: (number | null) | User;
+  clubDoor?: (number | null) | User;
+  clubOp?: string | null;
+  behandeldDoor?: (number | null) | User;
+  behandeldOp?: string | null;
+  toelichting?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -5967,6 +5995,29 @@ export interface SeizoenenSelect<T extends boolean = true> {
   vastgelegdOp?: T;
   doorgeschovenOp?: T;
   door?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clubwissels_select".
+ */
+export interface ClubwisselsSelect<T extends boolean = true> {
+  speler?: T;
+  spelerNaam?: T;
+  vanClub?: T;
+  naarClub?: T;
+  naarPloeg?: T;
+  soort?: T;
+  status?: T;
+  brief?: T;
+  ingang?: T;
+  door?: T;
+  clubDoor?: T;
+  clubOp?: T;
+  behandeldDoor?: T;
+  behandeldOp?: T;
+  toelichting?: T;
   updatedAt?: T;
   createdAt?: T;
 }
