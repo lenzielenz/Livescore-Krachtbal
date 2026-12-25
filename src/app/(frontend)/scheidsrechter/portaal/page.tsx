@@ -39,7 +39,7 @@ const TAB_LABEL: Record<PortaalTab, [LucideIcon, string]> = {
   vrij: [Hand, 'Vrij'],
   dossier: [GraduationCap, 'Dossier'],
   qr: [QrCode, 'QR'],
-  vergoedingen: [Banknote, 'Vergoeding'],
+  vergoedingen: [Banknote, 'Geld'],
 }
 const TABS = Object.keys(TAB_LABEL) as PortaalTab[]
 
