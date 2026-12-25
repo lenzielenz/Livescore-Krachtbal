@@ -77,6 +77,7 @@ import { VirtueleMetingen } from './collections/VirtueleMetingen'
 import { AnalyseNotities } from './collections/AnalyseNotities'
 import { Paginas } from './collections/Paginas'
 import { Documenten, Organen, Vergaderingen } from './collections/Vergaderingen'
+import { Seizoenen } from './collections/Seizoenen'
 import { NieuwsbriefAbonnees, Nieuwsbrieven } from './collections/Nieuwsbrieven'
 import { Activiteiten, ActiviteitInschrijvingen, Artikelen, Bestellingen } from './collections/Agenda'
 import { Season } from './globals/Season'
@@ -240,6 +241,7 @@ export default buildConfig({
     Paginas,
     Organen,
     Vergaderingen,
+    Seizoenen,
     Documenten,
     Nieuwsbrieven,
     NieuwsbriefAbonnees,

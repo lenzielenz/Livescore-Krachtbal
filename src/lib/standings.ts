@@ -27,6 +27,8 @@ export type StandingRow = {
   goalsAgainst: number
   diff: number
   points: number
+  /** Afgetrokken strafpunten, enkel als er zijn. */
+  strafpunten?: number
 }
 
 /** Vertaal de forfait-aanduiding van het wedstrijdblad (geen/thuis/uit/dubbel). */
@@ -87,12 +89,21 @@ export function resolveForfait(uitslag: unknown, homeGoals: number, awayGoals: n
   return explicit !== 'none' ? explicit : forfaitFromScore(homeGoals, awayGoals)
 }
 
+/** Hoe gelijke punten beslist worden (computeStandings). */
+export type Gelijkregel = 'competitie' | 'nacompetitie'
+
 /**
  * Bouwt de rangschikking uit de afgelopen wedstrijden. `teamIds` (optioneel) zorgt
  * dat ook ploegen die nog niet speelden in de tabel staan (0 op alles).
- * Sortering: punten → doelsaldo → doelpunten voor → teamId (stabiel).
+ *
+ * Gelijke punten, volgens het reglement:
+ *  • competitie (RVIO art. 29): meeste gewonnen wedstrijden, dan het beste doelverschil. Voor de titel, een stijger of
+ *    een daler telt dat niet: daar beslist een testwedstrijd (lib/seizoen.ts);
+ *  • nacompetitie (RCVK item 35): eerst de onderlinge duels, tot en met hun doelverschil.
+ * Is ook dat gelijk: doelpunten voor, dan teamId (stabiel).
+ * `strafpunten` per ploeg gaan van de punten af (RVIO art. 28: wie weigert te stijgen, start met min zes).
  */
-export function computeStandings(matches: StandingsMatch[], teamIds: number[] = []): StandingRow[] {
+export function computeStandings(matches: StandingsMatch[], teamIds: number[] = [], opts: { gelijk?: Gelijkregel; strafpunten?: Map<number, number> } = {}): StandingRow[] {
   const table = new Map<number, StandingRow>()
   const row = (id: number): StandingRow => {
     let r = table.get(id)
@@ -145,8 +156,33 @@ export function computeStandings(matches: StandingsMatch[], teamIds: number[] = 
     }
   }
 
-  for (const r of table.values()) r.diff = r.goalsFor - r.goalsAgainst
-  return [...table.values()].sort(
-    (x, y) => y.points - x.points || y.diff - x.diff || y.goalsFor - x.goalsFor || x.teamId - y.teamId,
-  )
+  for (const r of table.values()) {
+    r.diff = r.goalsFor - r.goalsAgainst
+    const straf = opts.strafpunten?.get(r.teamId)
+    if (straf) {
+      r.points -= straf
+      r.strafpunten = straf
+    }
+  }
+  const gewoon = (x: StandingRow, y: StandingRow) => y.won - x.won || y.diff - x.diff || y.goalsFor - x.goalsFor || x.teamId - y.teamId
+  const rijen = [...table.values()].sort((x, y) => y.points - x.points || gewoon(x, y))
+  if (opts.gelijk !== 'nacompetitie') return rijen
+  // Per groep met evenveel punten een kleine rangschikking van enkel hun onderlinge duels.
+  const uit: StandingRow[] = []
+  for (let i = 0; i < rijen.length; ) {
+    let j = i
+    while (j < rijen.length && rijen[j].points === rijen[i].points) j++
+    const groep = rijen.slice(i, j)
+    if (groep.length > 1) {
+      const ids = new Set(groep.map((r) => r.teamId))
+      const onder = new Map(computeStandings(matches.filter((m) => ids.has(m.homeId) && ids.has(m.awayId)), [...ids]).map((r) => [r.teamId, r]))
+      groep.sort((x, y) => {
+        const [ox, oy] = [onder.get(x.teamId)!, onder.get(y.teamId)!]
+        return oy.points - ox.points || oy.diff - ox.diff || gewoon(x, y)
+      })
+    }
+    uit.push(...groep)
+    i = j
+  }
+  return uit
 }

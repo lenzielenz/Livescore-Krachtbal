@@ -182,7 +182,7 @@ export async function eindrondeStatus(payload: Payload, regel: RegelDoc, seizoen
   let gespeeld = 0
   const doorgaan: EindrondeStatus['doorgaan'] = []
   for (const reeks of regel.bronReeksen ?? []) {
-    const { standings, remaining } = await buildReeksStandings(payload, reeks)
+    const { standings, remaining } = await buildReeksStandings(payload, reeks, seizoen)
     resterend += [...remaining.values()].reduce((a, b) => a + b, 0) / 2
     gespeeld += standings.reduce((a, r) => a + r.played, 0)
     standings.slice(0, top).forEach((r, i) => doorgaan.push({ teamId: r.teamId, reeks, plaats: i + 1 }))

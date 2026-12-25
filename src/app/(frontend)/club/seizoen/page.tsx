@@ -55,10 +55,8 @@ export default async function ClubSeizoenPage() {
   const perReeks = new Map(
     await Promise.all(
       reeksen.map(async (reeks) => {
-        const [stand, scorers] = await Promise.all([
-          buildReeksStandings(payload, reeks).catch(() => null),
-          buildSuperstars(payload, reeks, null, competitionWhere()).catch(() => []),
-        ])
+        const stand = await buildReeksStandings(payload, reeks).catch(() => null)
+        const scorers = await buildSuperstars(payload, reeks, stand?.seizoen ?? null, competitionWhere()).catch(() => [])
         return [reeks, { stand, scorers }] as const
       }),
     ),

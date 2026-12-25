@@ -64,6 +64,13 @@ export type FedIcon =
   | 'nieuws'
   | 'nieuwsbrief'
   | 'bestellen'
+  // Seizoen, clubwissel, tucht, opleiding en stemmen.
+  | 'seizoen'
+  | 'ledenbestand'
+  | 'clubwissel'
+  | 'tucht'
+  | 'opleiding'
+  | 'stemmen'
 
 export type FedNavItem = {
   /** Stabiele sleutel (ook voor testen en voor het onthouden van ingeklapte groepen). */
@@ -159,6 +166,7 @@ export const FED_NAV: FedNavGroup[] = [
     key: 'seizoen',
     titel: 'Seizoen',
     items: [
+      { key: 'seizoen', label: 'Seizoen afsluiten', hint: 'Kampioenen, stijgers en dalers; het nieuwe seizoen starten', href: '/beheer/seizoen', icon: 'seizoen', zoek: ['kampioen', 'stijger', 'daler', 'testwedstrijd', 'eindstand', 'nieuw seizoen'] },
       { key: 'statistieken', label: 'Statistieken', hint: 'Leden, jeugd, forfaits en scheidsrechters, per club', href: '/federatie/statistieken', icon: 'statistieken', zoek: ['cijfers', 'rapport'] },
       { key: 'referendum', label: 'Speler van het jaar', hint: 'Stemronde openen, sluiten en uitslag bekendmaken', href: '/federatie/referendum', icon: 'referendum', zoek: ['referendum', 'stemmen', 'erelijst', 'rha', 'rda'] },
       { key: 'reglement', label: 'Reglement & regels', hint: 'Versies, verslagen, vastspelen en eindrondes', href: '/federatie/reglement', icon: 'reglement', zoek: ['regels', 'eindronde', 'versie'] },

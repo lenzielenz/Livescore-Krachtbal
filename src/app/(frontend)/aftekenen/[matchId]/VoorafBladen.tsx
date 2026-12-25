@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { type FormEvent, useState } from 'react'
 
 import { OFFICIAL_LABELS, type OfficialFunctie, officialFieldStatus } from '@/lib/officials-rules'
-import { Blad } from '../../scorekeeper/[id]/Ploegbladen'
+import { Blad } from '@/components/Blad'
 
 // Wat de scheidsrechter vóór het indienen nog doet, op hetzelfde scherm als het tekenen: de namen van de officials, en
 // enkel na een wedstrijd op papier wie speelde. Anders volgt dat uit het veld en de wissels en kan hij het verbeteren.

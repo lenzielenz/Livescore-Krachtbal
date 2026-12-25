@@ -15,6 +15,7 @@ import { lidgeldHerinneringen } from './lidgeld-server'
 import { verlengHerinneringen } from './verlengen'
 import { akkoordHerinneringen } from './sr-aanduiding'
 import { komtHerinneringen } from './wie-komt'
+import { seizoenRonde } from './seizoen-server'
 
 // De dagelijkse ronde langs de termijnen van het reglement (aangeroepen door /api/cron/recap, elke
 // ochtend). Niets hier beslist iets: de termijnen zelf staan al op het bord (deadlineAuto) en de
@@ -52,11 +53,14 @@ export function werkdagenTussen(van: Date, tot: Date): number {
   return n
 }
 
-export type TermijnRonde = { boetes: number; voorbehoud: number; ongeval: number; rapport: number; uitlening: number; keuring: number; facturen: number; komt: number; lidgeld: number; akkoord: number; verlengen: number }
+export type TermijnRonde = { boetes: number; voorbehoud: number; ongeval: number; rapport: number; uitlening: number; keuring: number; facturen: number; komt: number; lidgeld: number; akkoord: number; verlengen: number; seizoen: number }
 
 export async function dagelijkseTermijnen(payload: Payload, nu: Date = new Date()): Promise<TermijnRonde> {
-  const uit: TermijnRonde = { boetes: 0, voorbehoud: 0, ongeval: 0, rapport: 0, uitlening: 0, keuring: 0, facturen: 0, komt: 0, lidgeld: 0, akkoord: 0, verlengen: 0 }
+  const uit: TermijnRonde = { boetes: 0, voorbehoud: 0, ongeval: 0, rapport: 0, uitlening: 0, keuring: 0, facturen: 0, komt: 0, lidgeld: 0, akkoord: 0, verlengen: 0, seizoen: 0 }
   const vandaag = dateStrBE(nu)
+
+  // Eerst het seizoen: op 1 juli schuift alles hieronder mee (leeftijden, lidgeld, keuringen).
+  uit.seizoen = await seizoenRonde(payload, nu).catch(() => 0)
 
   uit.boetes = await boeteVoorstellen(payload, 120, nu.getTime()).catch(() => 0)
 

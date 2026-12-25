@@ -160,6 +160,7 @@ export interface Config {
     paginas: Pagina;
     organen: Organen;
     vergaderingen: Vergaderingen;
+    seizoenen: Seizoenen;
     documenten: Documenten;
     nieuwsbrieven: Nieuwsbrieven;
     'nieuwsbrief-abonnees': NieuwsbriefAbonnee;
@@ -267,6 +268,7 @@ export interface Config {
     paginas: PaginasSelect<false> | PaginasSelect<true>;
     organen: OrganenSelect<false> | OrganenSelect<true>;
     vergaderingen: VergaderingenSelect<false> | VergaderingenSelect<true>;
+    seizoenen: SeizoenenSelect<false> | SeizoenenSelect<true>;
     documenten: DocumentenSelect<false> | DocumentenSelect<true>;
     nieuwsbrieven: NieuwsbrievenSelect<false> | NieuwsbrievenSelect<true>;
     'nieuwsbrief-abonnees': NieuwsbriefAbonneesSelect<false> | NieuwsbriefAbonneesSelect<true>;
@@ -1114,6 +1116,8 @@ export interface Match {
    * Aangemaakt uit een eindronde-regel.
    */
   eindronde?: (number | null) | Eindronde;
+  testVoor?: string | null;
+  plaats?: string | null;
   /**
    * Bv. 2025-2026. Leeg laten = automatisch afgeleid uit de datum (juli–juni).
    */
@@ -3698,6 +3702,46 @@ export interface Vergaderingen {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seizoenen".
+ */
+export interface Seizoenen {
+  id: number;
+  seizoen: string;
+  keuzes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  besluit?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  strafpunten?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  vastgelegdOp?: string | null;
+  doorgeschovenOp?: string | null;
+  door?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "documenten".
  */
 export interface Documenten {
@@ -4246,6 +4290,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'vergaderingen';
         value: number | Vergaderingen;
+      } | null)
+    | ({
+        relationTo: 'seizoenen';
+        value: number | Seizoenen;
       } | null)
     | ({
         relationTo: 'documenten';
@@ -5207,6 +5255,8 @@ export interface MatchesSelect<T extends boolean = true> {
   bekerCode?: T;
   bekerRonde?: T;
   eindronde?: T;
+  testVoor?: T;
+  plaats?: T;
   seizoen?: T;
   homeTeam?: T;
   awayTeam?: T;
@@ -6263,6 +6313,21 @@ export interface VergaderingenSelect<T extends boolean = true> {
   zicht?: T;
   aanwezig?: T;
   punten?: T;
+  door?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seizoenen_select".
+ */
+export interface SeizoenenSelect<T extends boolean = true> {
+  seizoen?: T;
+  keuzes?: T;
+  besluit?: T;
+  strafpunten?: T;
+  vastgelegdOp?: T;
+  doorgeschovenOp?: T;
   door?: T;
   updatedAt?: T;
   createdAt?: T;

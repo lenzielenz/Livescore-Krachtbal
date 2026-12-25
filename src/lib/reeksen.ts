@@ -56,6 +56,9 @@ export function reeksNaam(value: unknown): string {
   return typeof value === 'string' && value ? value : 'Overig'
 }
 
+/** Naam van een testwedstrijd of stijgingsduel (matches.testVoor), met het neutrale terrein erbij. */
+export const testLabel = (voor: unknown, plaats?: string | null): string => `⚖️ Testwedstrijd ${reeksNaam(voor)}${plaats ? ` · 📍 ${plaats}` : ''}`
+
 // Reeksen die NIET in de analyse-/rangschikking-tools horen (geen echte competitieniveaus).
 const NIET_COMPETITIE_REEKSEN = ['beker', 'recreatief', 'andere']
 
