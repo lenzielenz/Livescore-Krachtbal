@@ -99,7 +99,7 @@ Aantekenaar tikt worp  →  match-engine (mutatie, atomair + lock)
   topbalk, Ctrl+K) voor iedereen die inlogt. Het menu bestaat uit blokken per recht; een blok komt er
   onder bij, de rest blijft staan. Een nieuwe federatietool hoort in `FED_NAV` (`src/lib/federatie-nav.ts`),
   een clubscherm in `CLUB_NAV` (`src/lib/club-nav.ts`). Zie `docs/FEDERATIEFLOW.md` §2 en §6.
-- **`src/collections/*.ts`** — 24 Payload-collections (datamodel). Globals:
+- **`src/collections/*.ts`** — ruim 100 Payload-collections (datamodel). Globals:
   `src/globals/{Season,Settings}.ts`.
 - **Live-endpoints**: `src/app/api/match/[id]/{action,state,stream,react}/route.ts`.
 - **Schermen** (App Router, `src/app/(frontend)/`): `/live`, `/match/[id]`,

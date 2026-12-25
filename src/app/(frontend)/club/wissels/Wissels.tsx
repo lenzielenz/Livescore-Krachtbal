@@ -208,7 +208,6 @@ function Nieuw({ begin, ploegen, fed, juni, dicht, klaar }: { begin: Persoon | n
   useEffect(() => {
     if (begin) void zoek()
     // Enkel bij het openen vanuit de balie.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const vraag = async () => {
     setBezig(true)

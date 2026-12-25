@@ -710,6 +710,62 @@ De samenhang over de modules staat getest in `tests/int/samenhang.int.spec.ts`.
 - **Contact** (`/contact`): het secretariaat (global `secretariaat`).
 - Tekst die iemand schreef gaat altijd door `src/lib/tekst-html.ts`: lichte opmaak, nooit rauwe HTML.
 
+## Tucht (RVIO art. 7 en 13 tot 23)
+
+- **Een uitsluiting op het blad opent vanzelf een zaak** (`tuchtOpenen`, na het indienen); de federatie opent er ook
+  zelf een (`/beheer/tucht`). Speler, ouder en club krijgen een melding en doen hun verhaal op `/tucht`.
+- **Volgorde**: uitnodigen (minstens vijf werkdagen vooraf) → zitting → beslissen, met motivering. Twee keer niet
+  verschenen: dan mag het zonder. Na één keer kan "geschorst tot verschijnen". Wie bij een betrokken club hoort,
+  beslist niet mee. Zonder gevolg afsluiten mag altijd.
+- **Een schorsing blokkeert de opstelling** (`schorsingenVoor` in `matchsheet-data.ts`). Ze wordt telkens afgeleid uit
+  de zaak en de kalender en staat nergens apart: een speeldag is een weekend waarin de eigen ploeg speelt. Wie
+  uitgesloten werd, speelt dat weekend ook niet meer (RCVK item 29.2).
+- **Beroep** binnen vijf werkdagen (beker drie), daarna cassatie. Beroep schort op, behalve bij drie maanden of meer en
+  bij uitsluiting. De tijd tijdens het beroep telt niet als uitgezeten.
+- Code: `src/lib/tucht.ts` (regels), `src/lib/tucht-server.ts`.
+
+## Clubwissel
+
+De nieuwe club vraagt hem aan op `/club/wissels` met volledige naam en geboortedatum. In juni zegt de speler zelf op
+(decreet van 24 juli 1996), daarbuiten geeft de vorige club vrij. De federatie bevestigt op het bord; de speler
+verhuist met zijn dossier en knipjes. Code: `src/lib/clubwissel.ts`, `src/lib/clubwissel-server.ts`.
+
+## Ledenbestand inlezen
+
+`/beheer/ledenbestand`: een Excel- of CSV-bestand met alle leden in één keer. Eerst een overzicht (nieuw, gewijzigd,
+nog te kiezen club), dan pas inlezen. De nieuwe leden zijn met één knop weer weg. Code: `src/lib/ledenbestand.ts`.
+
+## Seizoen afsluiten
+
+`/beheer/seizoen`: per reeks kampioen, stijgers en dalers, met testwedstrijd bij gelijke stand (RVIO art. 28 en 29).
+Vastleggen zet de kampioenen in de erelijst; doorschuiven zet de ploegen in hun nieuwe reeks. Het klassement telt per
+seizoen en is achteraf terug te kijken. Code: `src/lib/seizoen.ts`, `src/lib/standings.ts`.
+
+## Opleiding en brevet van scheidsrechters (RVIO art. 6.3, 40, 44.3)
+
+`/beheer/opleiding`: theorie → praktijk → stage → brevet. Een begeleider beoordeelt de stagewedstrijden vanuit zijn
+portaal (tab *Dossier*). Het reglement noemt geen aantal stagewedstrijden: standaard drie, per kandidaat te wijzigen.
+Wie nog geen examen heeft, inactief is of geen vergunning heeft, staat bij het verdelen op *kan niet*. Scheidsrechters
+zonder dossier hadden hun brevet al. *Clubs* toont wie geen actieve scheidsrechter heeft (art. 23.3).
+Code: `src/lib/sr-loopbaan.ts`, `src/lib/sr-loopbaan-server.ts`.
+
+## Algemene vergadering (Statuten art. 9 tot 16)
+
+- `/algemene-vergadering`: agenda, oproep (minstens 15 dagen vooraf), aan de deur, stemmen op de gsm, register als PDF.
+  De werkende leden komen vanzelf uit de clubs met een ploeg en de comités; aanpassen kan tot de oproep.
+- **Quorum en meerderheid** rekenen mee: de helft, of twee derde voor statuten, uitsluiting en ontbinding; vier vijfde
+  voor het doel. Haalt een statutenwijziging geen quorum, dan plant de federatie een tweede vergadering.
+- **Volmacht**: hoogstens één per persoon. **Geheim** over personen: het systeem bewaart enkel wie stemde en het totaal.
+- Een stemming met handopsteken of op papier vul je in als telling. Bij gelijke stemmen beslist de voorzitter.
+- Bij het sluiten staan verkozenen vanzelf in hun comité; het jaar *Sinds* bepaalt wanneer het mandaat afloopt (4 jaar).
+- Code: `src/lib/algemene-vergadering.ts` (regels), `src/lib/algemene-vergadering-server.ts`.
+
+## Alles downloaden
+
+`/beheer/export` geeft alle gegevens van de federatie als één zip met CSV-bestanden (`src/lib/federatie-export.ts`).
+Een nieuwe collection gaat er pas in als je ze daar zelf bij zet. Niet erin: wachtwoorden, privéberichten, training en
+voeding, privé-analyses en medische stukken. Die laatste geef je bij een overdracht apart en versleuteld.
+
 ## Vergaderingen, verslagen en documenten
 
 - **Comités** (`/beheer/comites`): de vaste lijst staat in `src/lib/organen.ts`; de federatie vult in wie erin zit en

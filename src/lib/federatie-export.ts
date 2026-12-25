@@ -6,7 +6,7 @@ import { maakZip, type ZipBestand } from './zip'
 // Alles van de federatie in één bestand: een zip met één CSV per soort gegevens, te openen in Excel. Zo hangt de
 // federatie nooit vast aan dit platform. Een vaste lijst, geen "alles behalve": een nieuwe collection gaat er pas in als
 // iemand ze hier bewust bij zet. Niet erin: wachtwoorden en sessies, privéberichten, training en voeding (van de speler
-// en zijn club), en medische stukken (die gaan apart en versleuteld, zie docs/EIGENDOM.md).
+// en zijn club), en medische stukken (die gaan apart en versleuteld, zie docs/FEDERATIEFLOW.md).
 // Privé-analyses van een club (analyseOnly) zijn van die club en gaan niet mee.
 const EIGEN = competitionWhere()
 const VAN_MATCH: Where = { 'match.analyseOnly': { not_equals: true } }
