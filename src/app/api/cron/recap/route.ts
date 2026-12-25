@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 
 import { brusselsParts } from '@/lib/datetime'
 import { documentenBijwerken } from '@/lib/documenten-server'
+import { nieuwsbrievenDagelijks } from '@/lib/nieuwsbrief-server'
+import { basisUrl } from '@/lib/oauth'
 import { getPayloadClient } from '@/lib/payload-client'
 import { pushConfigured, sendPushToAll } from '@/lib/push'
 import { settleFinishedMatches } from '@/lib/score-trust-store'
@@ -17,6 +19,7 @@ export const dynamic = 'force-dynamic'
 //   2. de termijnen van het reglement: boetevoorstellen en herinneringen (voorbehoud, ongeval,
 //      scheidsrechtersrapport, uitlening — lib/termijnen.ts);
 //   3. nieuwe verslagen op krachtbal.be erbij nemen (enkel als de federatie ooit iets overnam);
+//      een nieuwsbrief die bleef steken verder versturen;
 //   4. op MAANDAG de recap van de voorbije speelweek pushen — het wekelijkse ritueel.
 //
 // Beveiliging: er gebeurt hier werk namens iedereen, dus enkel met het gedeelde geheim uit
@@ -55,6 +58,7 @@ async function run(req: Request) {
   const termijnen = dry ? null : await dagelijkseTermijnen(payload).catch((e) => ({ fout: (e as Error).message }))
 
   const documenten = dry ? 0 : await documentenBijwerken(payload).catch(() => 0)
+  if (!dry) await nieuwsbrievenDagelijks(payload, basisUrl(req)).catch(() => 0)
 
   // 4. De recap — enkel op maandag versturen, tenzij expliciet geforceerd.
   const now = new Date()

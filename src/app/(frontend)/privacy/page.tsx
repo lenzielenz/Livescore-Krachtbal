@@ -86,6 +86,10 @@ export default function PrivacyPage() {
               reacties en foto&apos;s in de tribune tijdens een wedstrijd.
             </li>
             <li>
+              <b>Nieuwsbrief</b>: je e-mailadres, enkel als je je zelf inschreef. Uitschrijven kan met één tik
+              onderaan elke mail. We onthouden dan dat je hem niet meer wil.
+            </li>
+            <li>
               <b>Pushmeldingen</b>: als je ze aanzet, bewaren we het abonnement van je browser of
               toestel om je een melding te kunnen sturen.
             </li>

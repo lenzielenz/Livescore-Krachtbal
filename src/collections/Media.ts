@@ -2,6 +2,8 @@ import type { CollectionConfig } from 'payload'
 import fs from 'fs'
 import path from 'path'
 
+import { hasRole, isFederationLevel } from '../lib/access'
+
 // Opslagmap voor geüploade bestanden (o.a. clublogo's).
 //
 // BELANGRIJK op Railway: het container-bestandssysteem is vluchtig — alles wat
@@ -60,6 +62,11 @@ export const Media: CollectionConfig = {
   slug: 'media',
   access: {
     read: () => true,
+    // Zonder deze regels mag bij Payload elke ingelogde supporter een clublogo vervangen of wissen.
+    // Een club laadt op, maar vervangt of wist niets: een bestand draagt geen club.
+    create: ({ req }) => isFederationLevel(req.user) || hasRole(req.user, 'club-beheerder', 'club-medewerker'),
+    update: ({ req }) => isFederationLevel(req.user),
+    delete: ({ req }) => isFederationLevel(req.user),
   },
   fields: [
     {

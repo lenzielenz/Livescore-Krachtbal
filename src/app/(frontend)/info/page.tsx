@@ -1,4 +1,4 @@
-import { FolderOpen, Mail, ScrollText, Volleyball } from 'lucide-react'
+import { FolderOpen, Mail, ScrollText, Send, Volleyball } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -42,6 +42,11 @@ export default async function InfoPage() {
             <Mail size={26} aria-hidden />
             <b>Contact</b>
             <small>Secretariaat en comités</small>
+          </Link>
+          <Link href="/nieuwsbrief">
+            <Send size={26} aria-hidden />
+            <b>Nieuwsbrief</b>
+            <small>In je mailbox</small>
           </Link>
           {paginas.map((p) => (
             <Link key={p.slug} href={`/info/${p.slug}`}>

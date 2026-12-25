@@ -161,6 +161,8 @@ export interface Config {
     organen: Organen;
     vergaderingen: Vergaderingen;
     documenten: Documenten;
+    nieuwsbrieven: Nieuwsbrieven;
+    'nieuwsbrief-abonnees': NieuwsbriefAbonnee;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -262,6 +264,8 @@ export interface Config {
     organen: OrganenSelect<false> | OrganenSelect<true>;
     vergaderingen: VergaderingenSelect<false> | VergaderingenSelect<true>;
     documenten: DocumentenSelect<false> | DocumentenSelect<true>;
+    nieuwsbrieven: NieuwsbrievenSelect<false> | NieuwsbrievenSelect<true>;
+    'nieuwsbrief-abonnees': NieuwsbriefAbonneesSelect<false> | NieuwsbriefAbonneesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -3706,6 +3710,49 @@ export interface Documenten {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nieuwsbrieven".
+ */
+export interface Nieuwsbrieven {
+  id: number;
+  club?: (number | null) | Club;
+  onderwerp: string;
+  blokken?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  status: 'concept' | 'bezig' | 'klaar';
+  html?: string | null;
+  platteTekst?: string | null;
+  verstuurdOp?: string | null;
+  aantal?: number | null;
+  door?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nieuwsbrief-abonnees".
+ */
+export interface NieuwsbriefAbonnee {
+  id: number;
+  sleutel: string;
+  email: string;
+  club?: (number | null) | Club;
+  status: 'wacht' | 'actief' | 'uit';
+  token: string;
+  bron?: string | null;
+  sinds?: string | null;
+  laatste?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -4103,6 +4150,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'documenten';
         value: number | Documenten;
+      } | null)
+    | ({
+        relationTo: 'nieuwsbrieven';
+        value: number | Nieuwsbrieven;
+      } | null)
+    | ({
+        relationTo: 'nieuwsbrief-abonnees';
+        value: number | NieuwsbriefAbonnee;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -6113,6 +6168,39 @@ export interface DocumentenSelect<T extends boolean = true> {
   grootte?: T;
   bron?: T;
   door?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nieuwsbrieven_select".
+ */
+export interface NieuwsbrievenSelect<T extends boolean = true> {
+  club?: T;
+  onderwerp?: T;
+  blokken?: T;
+  status?: T;
+  html?: T;
+  platteTekst?: T;
+  verstuurdOp?: T;
+  aantal?: T;
+  door?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nieuwsbrief-abonnees_select".
+ */
+export interface NieuwsbriefAbonneesSelect<T extends boolean = true> {
+  sleutel?: T;
+  email?: T;
+  club?: T;
+  status?: T;
+  token?: T;
+  bron?: T;
+  sinds?: T;
+  laatste?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -689,3 +689,18 @@ De samenhang over de modules staat getest in `tests/int/samenhang.int.spec.ts`.
 - **Overnemen van krachtbal.be**: de knop neemt formulieren, folders, reglementen en alle verslagen sinds 2020-2021 over.
   Het bestand zelf wordt opgehaald bij de eerste keer openen en blijft dan hier staan. Daarna kijkt de dagelijkse taak
   (`/api/cron/recap`) elke dag of er nieuwe verslagen zijn. Verbergen blijft verborgen.
+
+## Nieuws en nieuwsbrief
+
+- **Nieuws schrijven** (`/redactie`): de federatie voor zichzelf, de clubstaf voor haar club. Een club raakt nooit aan
+  het nieuws van een ander, ook niet via het beheerpaneel. De federatie kan bij elk bericht ingrijpen, want het staat op
+  de gedeelde nieuwspagina.
+- **Nieuwsbrief** (`/redactie/nieuwsbrief`): blokken met tekst, nieuws, uitslagen, komende wedstrijden en knoppen. Een
+  nieuwe brief staat al klaar met het nieuws sinds de vorige. Tot hij vertrekt, wordt de inhoud telkens vers ingevuld;
+  daarna ligt hij vast en staat hij in het archief op `/nieuwsbrief`.
+- **Versturen** gebeurt in partijen van 100, elk zijn eigen mail. Stopt het onderweg (daglimiet, verbinding), dan gaat de
+  knop *Verder* of de dagelijkse taak verder waar het stopte, zonder dubbels. Code: `src/lib/nieuwsbrief-server.ts`.
+- **Lezers**: wie zijn eigen accountadres gebruikt is meteen ingeschreven; anders volgt een mail met een bevestigknop.
+  Een bestaande lijst plakken kan, enkel voor wie de brief zelf vroeg. Wie zich uitschreef, komt er zo niet meer bij.
+  De lijst van een club ziet enkel die club.
+- **Mail koppelen**: `RESEND_API_KEY` en `PLATFORM_MAIL_FROM` (zie `.env.example`). Zonder kan een brief enkel online.

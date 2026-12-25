@@ -21,6 +21,47 @@ export async function stuurMail(opts: { aan: string; onderwerp: string; html: st
   }
 }
 
+export type PartijMail = { aan: string; onderwerp: string; html: string; tekst: string; uitschrijven: string }
+export type PartijUitkomst = { ok: true } | { ok: false; reden: 'geen-mailconfiguratie' | 'limiet' | 'ongeldig' | 'fout' }
+
+export const mailKlaar = (): boolean => Boolean(process.env.RESEND_API_KEY)
+
+/**
+ * Tot 100 mails in één keer (de nieuwsbrief). Elk adres krijgt zijn eigen mail en ziet de andere niet. `sleutel`
+ * maakt een herhaling veilig: vraagt een onderbroken verzending hetzelfde nog eens, dan verstuurt Resend niets dubbel.
+ */
+export async function stuurPartij(van: string, antwoordAan: string | null, mails: PartijMail[], sleutel: string): Promise<PartijUitkomst> {
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) return { ok: false, reden: 'geen-mailconfiguratie' }
+  const ingesteld = process.env.PLATFORM_MAIL_FROM || process.env.MATCHSHEET_MAIL_FROM || 'noreply@krachtbal.be'
+  const adres = /<([^>]+)>/.exec(ingesteld)?.[1] ?? ingesteld
+  const from = `${van.replace(/["<>\r\n\\,;:@]/g, ' ').replace(/ +/g, ' ').trim()} <${adres}>`
+  try {
+    const res = await fetch('https://api.resend.com/emails/batch', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': sleutel },
+      body: JSON.stringify(
+        mails.map((m) => ({
+          from,
+          to: [m.aan],
+          ...(antwoordAan ? { reply_to: antwoordAan } : {}),
+          subject: m.onderwerp,
+          html: m.html,
+          text: m.tekst,
+          // Uitschrijven met één tik in het mailprogramma zelf (RFC 8058).
+          headers: { 'List-Unsubscribe': `<${m.uitschrijven}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+        })),
+      ),
+      signal: AbortSignal.timeout(30_000),
+    })
+    // 409 met deze naam: deze partij was al eens aanvaard. Dan is ze verstuurd.
+    if (res.ok || (res.status === 409 && (await res.text()).includes('invalid_idempotent_request'))) return { ok: true }
+    return { ok: false, reden: res.status === 429 ? 'limiet' : res.status === 422 || res.status === 400 ? 'ongeldig' : 'fout' }
+  } catch {
+    return { ok: false, reden: 'fout' }
+  }
+}
+
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
 
 /** De uitnodiging voor een nieuw lid: link om zelf een wachtwoord te kiezen. */
@@ -39,4 +80,12 @@ export function ouderUitnodigingHtml(kind: string, club: string, link: string): 
 je ziet er het spelersdossier van ${esc(kind)}, je voert de medische keuring in en je vraagt de medische kaart aan.</p>
 <p><a href="${esc(link)}">Kies hier je wachtwoord</a> (de link is 7 dagen geldig).</p>
 <p>Sportieve groeten,<br>KVKBF</p>`
+}
+
+/** Bevestigen dat iemand de nieuwsbrief zelf vroeg. */
+export function bevestigHtml(lijst: string, link: string): string {
+  return `<p>Dag,</p>
+<p>Iemand schreef dit adres in voor de nieuwsbrief van ${esc(lijst)}.</p>
+<p><a href="${esc(link)}">Ja, ik wil de nieuwsbrief</a></p>
+<p>Was jij het niet? Dan hoef je niets te doen. Je krijgt geen nieuwsbrief.</p>`
 }

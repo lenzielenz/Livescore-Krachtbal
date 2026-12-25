@@ -1,5 +1,6 @@
 import type { Payload } from 'payload'
 
+import { abonneeWissen } from './nieuwsbrief-server'
 import { uitOrganen } from './organen-server'
 
 // Wat er met een account mee weg moet vóór het account zelf verwijderd wordt. Deze collecties verwijzen
@@ -30,6 +31,10 @@ export async function persoonlijkeBijzakenWissen(
   userId: number | string,
 ): Promise<void> {
   await uitOrganen(payload, Number(userId)).catch(() => {})
+  await payload
+    .findByID({ collection: 'users', id: userId, depth: 0, disableErrors: true, overrideAccess: true })
+    .then((u) => abonneeWissen(payload, u?.email))
+    .catch(() => {})
   for (const { collection, veld } of PERSOONLIJK) {
     await payload
       .delete({

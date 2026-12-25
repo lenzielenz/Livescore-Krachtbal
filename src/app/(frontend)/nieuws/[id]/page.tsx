@@ -6,7 +6,9 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { getAuthUser } from '@/lib/auth-user'
 import { getPayloadClient } from '@/lib/payload-client'
 import '../nieuws.css'
+import '../../info/info.css'
 import { formatDateBE } from '@/lib/datetime'
+import { tekstNaarHtml } from '@/lib/tekst-html'
 
 export const dynamic = 'force-dynamic'
 
@@ -81,7 +83,7 @@ export default async function NieuwsArtikel({ params }: { params: Promise<{ id: 
           <div className="nw-article-meta">{[clubNm, date].filter(Boolean).join(' · ')}</div>
           <h1 className="nw-article-title">{String(n.title ?? '')}</h1>
           {Boolean(n.excerpt) && <p className="nw-article-lead">{String(n.excerpt)}</p>}
-          <div className="nw-article-body">{String(n.body ?? '')}</div>
+          <div className="nw-article-body inf-tekst" dangerouslySetInnerHTML={{ __html: tekstNaarHtml(String(n.body ?? '')) }} />
           {photosEnabled && (photosOpen || photos.length > 0) && (
             <NewsPhotoWall newsId={nid} photos={photos} canPost={photosOpen && Boolean(me)} showButton={photosOpen} mineIds={mineIds} />
           )}

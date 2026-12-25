@@ -25,6 +25,8 @@ import {
   Info,
   KeyRound,
   LayoutDashboard,
+  Newspaper,
+  Send,
   type LucideIcon,
   MessagesSquare,
   Monitor,
@@ -103,6 +105,8 @@ const ICONEN: Record<FedIconNaam, LucideIcon> = {
   info: Info,
   vergadering: NotebookPen,
   documenten: FolderOpen,
+  nieuws: Newspaper,
+  nieuwsbrief: Send,
 }
 
 export function FedIcon({ naam, className = 'fs-icon' }: { naam: FedIconNaam; className?: string }) {

@@ -1,10 +1,14 @@
-import type { Access, CollectionConfig } from 'payload'
+import type { Access, CollectionConfig, Where } from 'payload'
 
-import { hasRole, isFederationLevel } from '../lib/access'
+import { hasRole, isFederationLevel, userClubId } from '../lib/access'
 
-// Beheer van clubnieuws is voorbehouden aan clubmedewerkers (rol 'club-beheerder'); federatie/admin
-// staan daarboven. Iedereen mag gepubliceerd nieuws lezen.
-const canManageNews: Access = ({ req }) => isFederationLevel(req.user) || hasRole(req.user, 'club-beheerder')
+// Nieuws schrijven gebeurt op /redactie (lib/redactie.ts): de federatie voor zichzelf, een club voor haar club.
+// Hier dezelfde regel voor het beheerpaneel: een clubbeheerder raakt enkel aan het nieuws van zijn eigen club.
+const canManageNews: Access = ({ req }) => {
+  if (isFederationLevel(req.user)) return true
+  const club = hasRole(req.user, 'club-beheerder') ? userClubId(req.user) : null
+  return club != null ? { club: { equals: club } } : false
+}
 
 // Clubnieuws / wedstrijdverslagen: korte artikels die supporters publiek kunnen lezen en delen.
 export const News: CollectionConfig = {
@@ -16,9 +20,13 @@ export const News: CollectionConfig = {
     group: 'Beheer',
   },
   access: {
-    // Publiek: enkel gepubliceerde artikels. Beheerders zien alles (ook concepten).
-    read: ({ req }) => (isFederationLevel(req.user) || hasRole(req.user, 'club-beheerder') ? true : { published: { equals: true } }),
-    create: canManageNews,
+    // Publiek: enkel gepubliceerde artikels. Een club ziet ook haar eigen concepten, de federatie alles.
+    read: ({ req }): boolean | Where => {
+      const beheer = canManageNews({ req } as Parameters<Access>[0])
+      if (beheer === true) return true
+      return beheer ? { or: [{ published: { equals: true } }, beheer as Where] } : { published: { equals: true } }
+    },
+    create: ({ req, data }) => isFederationLevel(req.user) || (hasRole(req.user, 'club-beheerder') && userClubId(req.user) != null && Number(data?.club) === Number(userClubId(req.user))),
     update: canManageNews,
     delete: canManageNews,
   },
