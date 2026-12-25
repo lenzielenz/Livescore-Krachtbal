@@ -657,3 +657,8 @@ en de scheidsrechtersverdeling lezen dezelfde waarde. Op `/beheer/scheidsrechter
 en per veld; tik op een veld om te zien wie hoeveel wedstrijden na elkaar kan nemen. Welke wedstrijd op welk veld
 valt, wordt berekend uit de aftrapuren (minstens 75 minuten ertussen) en niet bewaard. Code: `src/lib/velden.ts`.
 
+## Wie hoort wat bij een wedstrijd
+
+Verplaatst, afgelast, een ander uur of forfait: één lijst (`betrokkenen` in `src/lib/aftrap.ts`) beslist wie het hoort.
+Dat zijn de staf van beide clubs, de scheidsrechter, en de spelers van beide ploegen met hun ouders.
+De samenhang over de modules staat getest in `tests/int/samenhang.int.spec.ts`.

@@ -7,8 +7,8 @@ import { leesHelpt, leesNota, type Helpt } from './helpen'
 import { ficheUit, geldigeTelefoon } from './ledenfiche'
 import { instellingen, lidgeldMaken, type Fout } from './lidgeld-server'
 import { clubStaf, meldEenmalig, relId } from './meldingen'
-import { geldigEmail, leeftijd } from './registratie'
-import { lidOpslaan } from './registratie-server'
+import { emailVerplicht, geldigEmail, leeftijd } from './registratie'
+import { emailVanaf, lidOpslaan } from './registratie-server'
 import { isDag } from './sr-beschikbaarheid'
 
 // Online lid worden (/inschrijven/[club]): iemand vult zelf zijn gegevens in, de club kiest een ploeg en
@@ -72,6 +72,9 @@ export async function aanvraagIndienen(payload: Payload, club: number, v: Record
   if (!(await instellingen(payload, club)).open) return fout(404, 'Deze club neemt online geen inschrijvingen aan.')
   const r = leesAanvraag(v)
   if (!r.ok) return r
+  // Zonder dit e-mailadres kan de club de aanvraag later niet goedkeuren: dan meteen vragen.
+  const vanaf = await emailVanaf(payload)
+  if (!r.data.email && emailVerplicht(r.data.birthDate, vanaf)) return fout(400, `Vanaf ${vanaf} jaar is een eigen e-mailadres nodig.`)
   // Twee keer exact hetzelfde verstuurd: één aanvraag. Met andere gegevens komt er een tweede bij: iedereen
   // kan dit formulier invullen, dus een nieuwe versie overschrijft nooit wat er al ligt.
   const zelfde: Where = { and: [{ club: { equals: club } }, ...Object.entries(r.data).filter(([k]) => k !== 'helpt').map(([k, waarde]) => ({ [k]: { equals: waarde } }))] }
@@ -108,12 +111,12 @@ export async function aanvragenVan(payload: Payload, club: number): Promise<Aanv
 }
 
 /** Goedkeuren: het lid komt in de ploeg, de ouder krijgt een login en het lidgeld staat klaar. */
-export async function aanvraagBehandelen(payload: Payload, club: number, id: number, teamId: number | null): Promise<{ ok: true; playerId?: number; lidgeld?: boolean } | Fout> {
+export async function aanvraagBehandelen(payload: Payload, club: number, id: number, teamId: number | null): Promise<{ ok: true; playerId?: number; lidgeld?: boolean; zonderTarief?: boolean } | Fout> {
   // Eén tegelijk: twee keer goedkeuren mag nooit twee leden geven.
   const r = await withLock(`lid-aanvraag:${id}`, () => withDbLock(payload, 'lidAanvraag', id, () => verwerk(payload, club, id, teamId)))
   if (!r.ok || r.playerId == null) return r
   const geld = await lidgeldMaken(payload, club, [r.playerId])
-  return { ...r, lidgeld: 'gemaakt' in geld && geld.gemaakt > 0 }
+  return { ...r, lidgeld: 'gemaakt' in geld && geld.gemaakt > 0, zonderTarief: 'zonderTarief' in geld && geld.zonderTarief.length > 0 }
 }
 
 async function verwerk(payload: Payload, club: number, id: number, teamId: number | null): Promise<{ ok: true; playerId?: number } | Fout> {

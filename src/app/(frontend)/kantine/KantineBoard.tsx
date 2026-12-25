@@ -161,7 +161,7 @@ export function Tile({
           {status === 'live' && live ? (
             <span className="kt-tile-clock live">
               <span className="kt-clock-half">H{live.half}</span>
-              <span className="kt-clock-time">{live.atHalfTime ? 'RUST' : fmtClock(clock)}</span>
+              <span className="kt-clock-time" suppressHydrationWarning>{live.atHalfTime ? 'RUST' : fmtClock(clock)}</span>
             </span>
           ) : status === 'finished' ? (
             <span className="kt-tile-clock dim">Afgelopen</span>

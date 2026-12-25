@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { hasRole, isFederationLevel } from '../lib/access'
+import { isFederationLevel } from '../lib/access'
+import { spelerLezen, spelerWijzigen } from '../lib/training-toegang'
 
 // Trainingsdoelen per speler: een streefwaarde voor een meetwaarde (bv. worp 18 m ≥ 22 m).
 // De voortgang (huidige beste vs doel) wordt afgeleid uit de trainingmetingen — niet opgeslagen.
@@ -9,10 +10,11 @@ export const Trainingdoelen: CollectionConfig = {
   labels: { singular: 'Trainingsdoel', plural: 'Trainingsdoelen' },
   admin: { useAsTitle: 'metriek', defaultColumns: ['speler', 'metriek', 'doel'], group: 'Training' },
   access: {
-    read: ({ req }) => Boolean(req.user),
-    create: ({ req }) => isFederationLevel(req.user) || hasRole(req.user, 'club-beheerder', 'club-medewerker'),
-    update: ({ req }) => isFederationLevel(req.user) || hasRole(req.user, 'club-beheerder', 'club-medewerker'),
-    delete: ({ req }) => isFederationLevel(req.user) || hasRole(req.user, 'club-beheerder', 'club-medewerker'),
+    read: spelerLezen,
+    // Toevoegen gaat via de routes onder /api/training: die kijken na bij welke club het hoort.
+    create: ({ req }) => isFederationLevel(req.user),
+    update: spelerWijzigen,
+    delete: spelerWijzigen,
   },
   fields: [
     { name: 'speler', label: 'Speler', type: 'relationship', relationTo: 'players', required: true, index: true },

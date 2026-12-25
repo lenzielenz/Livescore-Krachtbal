@@ -17,7 +17,7 @@ import { Weg } from './Weg'
 type Rij = Aanvraag & { categorie: string }
 export type Ploeg = { id: number; naam: string; categorie: string }
 
-export function NieuweLeden({ clubId, open, startJaar, spelers, ploegen, aanvragen }: { clubId: number; open: boolean; startJaar: number; spelers: NieuweSpeler[]; ploegen: Ploeg[]; aanvragen: Rij[] }) {
+export function NieuweLeden({ clubId, open, startJaar, emailVanaf, spelers, ploegen, aanvragen }: { clubId: number; open: boolean; startJaar: number; emailVanaf: number; spelers: NieuweSpeler[]; ploegen: Ploeg[]; aanvragen: Rij[] }) {
   const router = useRouter()
   const basis = useSyncExternalStore(() => () => {}, () => window.location.origin, () => '')
   const link = `${basis}/inschrijven/${clubId}`
@@ -39,8 +39,9 @@ export function NieuweLeden({ clubId, open, startJaar, spelers, ploegen, aanvrag
   const beslis = async (a: Rij, teamId: number | null) => {
     setBezig(a.id)
     try {
-      const r = await post<{ lidgeld?: boolean }>('/api/club/aanvragen', { id: a.id, teamId })
+      const r = await post<{ lidgeld?: boolean; zonderTarief?: boolean }>('/api/club/aanvragen', { id: a.id, teamId })
       toast('success', teamId == null ? 'Geweigerd' : r.lidgeld ? `${a.voornaam} is lid, lidgeld staat klaar` : `${a.voornaam} is lid`)
+      if (r.zonderTarief) toast('error', `Nog geen lidgeld: vul een tarief in voor ${a.categorie || 'deze leeftijd'}`)
       router.refresh()
     } catch (err) {
       toast('error', (err as Error).message)
@@ -52,7 +53,7 @@ export function NieuweLeden({ clubId, open, startJaar, spelers, ploegen, aanvrag
 
   return (
     <div className="lg">
-      <Balie ploegen={ploegen} startJaar={startJaar} />
+      <Balie ploegen={ploegen} startJaar={startJaar} emailVanaf={emailVanaf} />
       {aanvragen.length > 0 && <h2 className="lg-h">Online aangemeld</h2>}
       <ul className="lg-lijst">
         {aanvragen.map((a) => {

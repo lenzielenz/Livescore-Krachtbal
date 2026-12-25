@@ -4,7 +4,7 @@ import { hasRole, isClubStaff, isFederationLevel } from './access'
 import { refereeMayHandleMatch, type AuthedUser } from './api-auth'
 import { magOpstellingVoor } from './club-functies'
 import { dateStrBE, formatTimeBE } from './datetime'
-import { accountsVanSpeler, clubStaf, meld, relId } from './meldingen'
+import { accountsVanPloegen, accountsVanSpeler, clubStaf, meld, relId } from './meldingen'
 import { sendPushToClubs } from './push'
 import { wedstrijdSelectie } from './wedstrijd-selectie'
 
@@ -92,7 +92,8 @@ export async function volgendeOpTerrein(payload: Payload, m: Wedstrijd): Promise
   return (res.docs as unknown as Wedstrijd[]).filter((w) => w.date && dateStrBE(new Date(w.date)) === dag && !w.afgelast)
 }
 
-/** Iedereen die het moet weten: staf van beide clubs, de scheidsrechter(s), de spelers op de selectie. */
+/** Iedereen die het moet weten: staf van beide clubs, de scheidsrechter, de spelers van beide ploegen met hun
+ *  ouders, en wie van een andere ploeg op de selectie staat. */
 export async function betrokkenen(payload: Payload, m: { id: number; homeTeam?: unknown; awayTeam?: unknown }): Promise<number[]> {
   const staf = (await Promise.all(clubsVan(m).map((c) => clubStaf(payload, c)))).flat()
   const sheet = (await payload.find({ collection: 'matchsheets', where: { match: { equals: m.id } }, depth: 0, limit: 1, overrideAccess: true })).docs[0] as
@@ -102,7 +103,8 @@ export async function betrokkenen(payload: Payload, m: { id: number; homeTeam?: 
   const refs = off != null ? (await payload.find({ collection: 'users', where: { official: { equals: off } }, depth: 0, limit: 3, overrideAccess: true })).docs.map((u) => Number(u.id)) : []
   const sel = await wedstrijdSelectie(payload, m.id)
   const spelers = (await Promise.all([...sel.home, ...sel.away].map((r) => accountsVanSpeler(payload, r.id)))).flat()
-  return [...staf, ...refs, ...spelers]
+  const ploegen = await accountsVanPloegen(payload, [relId(m.homeTeam), relId(m.awayTeam)].filter((x): x is number => x != null))
+  return [...new Set([...staf, ...refs, ...spelers, ...ploegen])]
 }
 
 export async function aftrapVerschuiven(payload: Payload, user: AuthedUser, matchId: number, inv: AftrapInvoer): Promise<AftrapUitkomst> {

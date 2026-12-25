@@ -8,7 +8,7 @@ import type { Helpt } from '@/lib/helpen'
 import { post } from '@/lib/post'
 import { leeftijd } from '@/lib/registratie'
 
-export function InschrijfFormulier({ clubId }: { clubId: number }) {
+export function InschrijfFormulier({ clubId, emailVanaf }: { clubId: number; emailVanaf: number }) {
   const [geboren, setGeboren] = useState('')
   const [bezig, setBezig] = useState(false)
   const [fout, setFout] = useState('')
@@ -67,7 +67,7 @@ export function InschrijfFormulier({ clubId }: { clubId: number }) {
           <label>E-mail tweede ouder <small>(mag leeg)</small><input name="ouder2Email" type="email" maxLength={120} autoComplete="off" /></label>
         </fieldset>
       )}
-      <label>{kind ? <>E-mail kind {jaar < 13 && <small>(mag leeg)</small>}</> : 'E-mail'}<input name="email" type="email" required={!kind || jaar >= 13} maxLength={120} autoComplete={kind ? 'off' : 'email'} /></label>
+      <label>{kind ? <>E-mail kind {jaar < emailVanaf && <small>(mag leeg)</small>}</> : 'E-mail'}<input name="email" type="email" required={!kind || jaar >= emailVanaf} maxLength={120} autoComplete={kind ? 'off' : 'email'} /></label>
       <label>{kind ? <>Telefoon kind <small>(mag leeg)</small></> : 'Telefoon'}<input name="telefoon" type="tel" required={!kind} maxLength={25} autoComplete="tel" /></label>
       <label>Straat en nummer<input name="straat" required maxLength={100} autoComplete="street-address" /></label>
       <div className="lw-rij">

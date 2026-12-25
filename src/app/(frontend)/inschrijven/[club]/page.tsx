@@ -8,6 +8,7 @@ import { LIDGELD_SOORTEN, SOORT_LABEL } from '@/lib/lidgeld'
 import { instellingen } from '@/lib/lidgeld-server'
 import { clubLogoFit, clubLogoUrl } from '@/lib/match-engine'
 import { getPayloadClient } from '@/lib/payload-client'
+import { emailVanaf } from '@/lib/registratie-server'
 import { formatEuro } from '@/lib/vergoeding'
 import { InschrijfFormulier } from './InschrijfFormulier'
 import './inschrijven.css'
@@ -51,7 +52,7 @@ export default async function InschrijvenPage({ params }: { params: Promise<{ cl
             {inst.toeslagen.length > 0 && (
               <p className="lw-let">{inst.toeslagen.map((t) => `Na ${formatDateBE(`${t.na}T12:00:00Z`, { day: 'numeric', month: 'long' })}: + ${formatEuro(t.bedrag)}`).join(' · ')}</p>
             )}
-            <InschrijfFormulier clubId={id} />
+            <InschrijfFormulier clubId={id} emailVanaf={await emailVanaf(payload)} />
           </>
         )}
       </div>

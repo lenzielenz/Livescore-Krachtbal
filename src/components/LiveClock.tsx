@@ -15,8 +15,9 @@ export function LiveClock({
   updatedAt: string | null
 }) {
   const now = useLiveClock({ seconds, running, updatedAt })
+  // De server en de browser rekenen elk hun eigen seconde uit; dat ene verschil mag de pagina niet hertekenen.
   return (
-    <span>
+    <span suppressHydrationWarning>
       H{half} {fmtClock(now)}
     </span>
   )

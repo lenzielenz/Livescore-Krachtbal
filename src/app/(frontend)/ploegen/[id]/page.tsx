@@ -231,8 +231,7 @@ export default async function PloegProfiel({ params }: Params) {
             een rij nullen, die eruitziet als een fout in plaats van als een leeg seizoen. */}
         {!report || report.matchesAnalyzed === 0 ? (
           <p className="an-empty">
-            Nog geen wedstrijdstatistieken voor deze ploeg — ze verschijnen zodra er een wedstrijd
-            gespeeld en aangetekend is.
+            Nog geen worpstatistieken voor deze ploeg.
           </p>
         ) : (
           <>

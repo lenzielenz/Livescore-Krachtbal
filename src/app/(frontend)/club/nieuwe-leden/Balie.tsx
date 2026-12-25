@@ -12,7 +12,7 @@ import { print, stuurDoor } from './document'
 import type { Ploeg } from './NieuweLeden'
 
 /** "Ik wil spelen": het korte formulier aan de balie, en meteen daarna het document voor de dokter. */
-export function Balie({ ploegen, startJaar }: { ploegen: Ploeg[]; startJaar: number }) {
+export function Balie({ ploegen, startJaar, emailVanaf }: { ploegen: Ploeg[]; startJaar: number; emailVanaf: number }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [klaar, setKlaar] = useState<{ id: number; voornaam: string; lidgeld: boolean } | null>(null)
@@ -41,7 +41,7 @@ export function Balie({ ploegen, startJaar }: { ploegen: Ploeg[]; startJaar: num
               </div>
             </div>
           ) : (
-            <Formulier ploegen={ploegen} startJaar={startJaar} onKlaar={setKlaar} />
+            <Formulier ploegen={ploegen} startJaar={startJaar} emailVanaf={emailVanaf} onKlaar={setKlaar} />
           )}
         </FedDialoog>
       )}
@@ -49,7 +49,7 @@ export function Balie({ ploegen, startJaar }: { ploegen: Ploeg[]; startJaar: num
   )
 }
 
-function Formulier({ ploegen, startJaar, onKlaar }: { ploegen: Ploeg[]; startJaar: number; onKlaar: (k: { id: number; voornaam: string; lidgeld: boolean }) => void }) {
+function Formulier({ ploegen, startJaar, emailVanaf, onKlaar }: { ploegen: Ploeg[]; startJaar: number; emailVanaf: number; onKlaar: (k: { id: number; voornaam: string; lidgeld: boolean }) => void }) {
   const [geboren, setGeboren] = useState('')
   const [ploeg, setPloeg] = useState('')
   const [bezig, setBezig] = useState(false)
@@ -96,7 +96,7 @@ function Formulier({ ploegen, startJaar, onKlaar }: { ploegen: Ploeg[]; startJaa
         {!toonAlles && andere.length > 0 && <button type="button" onClick={() => setAlle(true)}>Andere…</button>}
       </div>
       {jaar != null && jaar < 18 && <label>E-mail ouder<input name="ouderEmail" type="email" required maxLength={120} /></label>}
-      {jaar != null && jaar >= 13 && <label>{jaar < 18 ? 'E-mail speler' : 'E-mail'}<input name="email" type="email" required maxLength={120} /></label>}
+      {jaar != null && (jaar >= 18 || jaar >= emailVanaf) && <label>{jaar < 18 ? 'E-mail speler' : 'E-mail'}<input name="email" type="email" required maxLength={120} /></label>}
       <label>Telefoon<input name="telefoon" type="tel" maxLength={25} /></label>
       {fout && <p className="nl-fout" role="alert">{fout}</p>}
       <button className="hoofd" disabled={bezig || !gekozen}>{bezig ? 'Even…' : 'Schrijf in'}</button>

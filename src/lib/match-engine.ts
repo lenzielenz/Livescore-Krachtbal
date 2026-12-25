@@ -898,6 +898,9 @@ export async function advanceHalf(payload: Payload, matchId: number) {
 export async function finishMatch(payload: Payload, matchId: number) {
   const { match } = await loadMatch(payload, matchId)
   if (match.status === 'finished') return buildMatchState(payload, matchId)
+  // Een wedstrijd die nooit begon, kan niet eindigen: dat gaf een 0-0 in het klassement. Een uitslag achteraf
+  // ingeven of een forfait heeft een eigen weg.
+  if (match.status === 'scheduled') throw new Error('Deze wedstrijd is nog niet begonnen.')
   // Bevries de LIVE klokstand: clockSeconds is enkel de basis; terwijl de klok loopt moet de
   // verstreken tijd sinds clockUpdatedAt erbij. Anders springt de eindtijd terug naar de oude
   // basiswaarde (bv. 0:55) i.p.v. de werkelijk gespeelde tijd te tonen.

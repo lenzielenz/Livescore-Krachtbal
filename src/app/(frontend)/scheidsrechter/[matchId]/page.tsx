@@ -4,16 +4,17 @@ import Link from 'next/link'
 import { FlowNietNodig } from '@/components/FlowNietNodig'
 import { MatchDayNav } from '@/components/MatchDayNav'
 import { SiteHeader } from '@/components/SiteHeader'
-import { hasRole, isFederationLevel } from '@/lib/access'
+import { hasRole, isFederationLevel, userOfficialId } from '@/lib/access'
 import { AftrapVerschuiven } from '@/components/AftrapVerschuiven'
 import { BlessureMelden } from '@/components/BlessureMelden'
 import { aftrapGeschiedenis, aftrapRechten, volgendeOpTerrein } from '@/lib/aftrap'
-import { refereeMayHandleMatch, type AuthedUser } from '@/lib/api-auth'
+import { mayScoreMatch, refereeMayHandleMatch, type AuthedUser } from '@/lib/api-auth'
 import { afgelastingenLijst, magAfgelasten } from '@/lib/afgelasting'
 import { blessureKanten } from '@/lib/blessure'
 import { buildMatchState } from '@/lib/match-engine'
 import { countLineup, SELECTIE_MIN } from '@/lib/match-readiness'
 import { buildRoster, getOrCreateMatchSheet } from '@/lib/matchsheet-data'
+import { magWedstrijdbladZien } from '@/lib/wedstrijdblad-toegang'
 import { isReleaseTime } from '@/lib/matchsheet-workflow'
 import { getAuthUser } from '@/lib/auth-user'
 import { getPayloadClient } from '@/lib/payload-client'
@@ -80,6 +81,22 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
     )
   }
 
+  // Deze pagina toont wie op de lijst staat, wie nog niet in orde is en het rapport. Dat is enkel voor wie bij deze
+  // wedstrijd hoort: scheidsrechter, federatie, de staf en coaches van beide ploegen, hun spelers en de aantekentafel.
+  const user = await getAuthUser()
+  if (!(await magWedstrijdbladZien(payload, user, matchId)) && !(user && (await mayScoreMatch(payload, user as unknown as AuthedUser, matchId)))) {
+    return (
+      <>
+        <SiteHeader active="scheidsrechters" />
+        <div className="site">
+          <h1 className="page-title">{String(match.title ?? 'Wedstrijd')}</h1>
+          <p className="empty">Enkel voor de scheidsrechter en de twee ploegen.</p>
+          {user ? <Link href={`/match/${matchId}`}>← Naar de wedstrijd</Link> : <Link href="/inloggen">Log in →</Link>}
+        </div>
+      </>
+    )
+  }
+
   const settings = await payload.findGlobal({ slug: 'settings', depth: 0 }).catch(() => null)
   const releaseMinutes = (settings as { releaseMinutesBefore?: number } | null)?.releaseMinutesBefore ?? 60
   const released = isReleaseTime(match.date as string, releaseMinutes, new Date())
@@ -97,7 +114,6 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
   const liveState = await buildMatchState(payload, Number(matchId)).catch(() => null)
 
   // Rol bepalen: enkel de federatie ziet de vrijgavecode (om ze door te geven aan de SR).
-  const user = await getAuthUser()
   const isFederation = isFederationLevel(user)
   // De controle per speler: wie staat op de lijst, is hij volgens het reglement in orde (dezelfde
   // controle als bij het opstellen), en heeft de scheidsrechter hem gecontroleerd?
@@ -114,7 +130,8 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
         id,
         rugnummer: r.rugnummer ?? null,
         naam,
-        blokkade: !p ? 'hoort niet (meer) bij deze ploeg' : p.selectability.level === 'block' ? p.selectability.reasons.join(' ') : null,
+        // De reden (keuring, schorsing) gaat enkel de scheidsrechter aan; de anderen zien dat er iets is.
+        blokkade: !p ? 'hoort niet (meer) bij deze ploeg' : p.selectability.level === 'block' ? (magControleren ? p.selectability.reasons.join(' ') : 'niet in orde') : null,
         gecontroleerd: Boolean(r.ibGecontroleerd),
       }
     })
@@ -167,6 +184,7 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
 
   const kmTekst = formatKmTarief(await kmTarief(payload))
   const aantalOnregelmatig = ((sheet?.voorbehoud ?? []) as unknown[]).length + ((sheet?.uitsluitingen ?? []) as unknown[]).length
+  const officialVanBlad = Number(sheet?.assignedReferee && typeof sheet.assignedReferee === 'object' ? sheet.assignedReferee.id : sheet?.assignedReferee)
   const paneel = (f: Fase | 'uitzondering') => (
         <RefereePanel
           matchId={matchId}
@@ -205,6 +223,8 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
           }}
           officialsHint={match.reeks ? vereisteOfficialsTekst(regelReeks(match)) : null}
           isFederation={isFederation}
+          magPapieren={magControleren}
+          magKwitantie={isFederation || (userOfficialId(user) != null && Number(userOfficialId(user)) === officialVanBlad)}
           fase={f}
           kmTariefTekst={kmTekst}
           vrijgaveCode={isFederation ? ((sheet?.vrijgaveCode as string | undefined) ?? null) : null}

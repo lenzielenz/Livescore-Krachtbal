@@ -15,6 +15,7 @@ import {
   type RegistratieInput,
 } from './registratie'
 import { herstelLink } from './wachtwoord-reset'
+import { isDag } from './sr-beschikbaarheid'
 
 // De schrijfkant van de spelersregistratie (lib/registratie.ts): wat de club en de federatie mogen
 // veranderen. Gedeeld door de routes en de integratietest. Alles schrijft met overrideAccess: de
@@ -83,7 +84,8 @@ export type LidGegevens = {
 
 const GESLACHTEN = new Set(['m', 'v'])
 const SOORTEN = new Set(['speler', 'lid'])
-const isDatum = (s: string) => /^\d{4}-\d{2}-\d{2}/.test(s) && !Number.isNaN(new Date(s).getTime())
+// isDag: 31 februari bestaat niet, ook al rekent Date ze stil om naar maart.
+const isDatum = (s: string) => isDag(s.slice(0, 10)) && !Number.isNaN(new Date(s).getTime())
 
 /**
  * Een lid toevoegen of bijwerken door de club. Enkel in een ploeg van de eigen club. Terwijl de

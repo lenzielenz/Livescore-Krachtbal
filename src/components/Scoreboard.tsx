@@ -618,7 +618,7 @@ export function Scoreboard({
               enkel de eindstand blijft. */}
           {state.match.status !== 'finished' && (
             <>
-              <div className="sb-clock">{fmtClock(clock)}</div>
+              <div className="sb-clock" suppressHydrationWarning>{fmtClock(clock)}</div>
               <div className="sb-half">Helft {state.match.currentHalf}</div>
               {/* Enkel iets tonen als er minuten bijkomen: dan loopt deze helft tot een latere minuut. */}
               {requestedMin > 0 && (
