@@ -11,7 +11,7 @@ import config from '@/payload.config'
 import { POST as actie } from '@/app/api/match/[id]/action/route'
 import { POST as afgelastenRoute } from '@/app/api/match/[id]/afgelasten/route'
 import { POST as afgelastingRoute } from '@/app/api/federatie/afgelastingen/route'
-import { POST as blessureRoute } from '@/app/api/matchsheet/[matchId]/blessure/route'
+import { GET as blessureLijst, POST as blessureRoute } from '@/app/api/matchsheet/[matchId]/blessure/route'
 import { POST as deelnameRoute } from '@/app/api/matchsheet/[matchId]/deelname/route'
 import { GET as lineupGet, POST as lineupRoute } from '@/app/api/matchsheet/[matchId]/lineup/route'
 import { POST as refereeRoute } from '@/app/api/matchsheet/[matchId]/referee/route'
@@ -171,6 +171,19 @@ describe('wedstrijddag van selectie tot indienen', () => {
     expect(a.status).toBe('gemeld')
     expect(String(a.moment)).toContain('1e helft')
     expect(String((await blad()).opmerkingen)).toContain('Verzwikte enkel')
+    // Wie ziet het letsel? De scheidsrechter van dienst en de ploeg zelf; niet een andere scheidsrechter, niet de
+    // tegenstander, niet zomaar een ingelogde gebruiker (die in de supportersmodus wel mag aantekenen).
+    const ziet = async (wie: string) => ((await (await blessureLijst(new Request('http://localhost/x', { headers: auth(wie) }), p(ids.match))).json()) as { blessures?: unknown[] }).blessures?.length
+    expect(await Promise.all(['ref', 'coachB', 'fed'].map(ziet))).toEqual([1, 1, 1])
+    expect(await Promise.all(['ref2', 'coachA', 'vreemd'].map(ziet))).toEqual([0, 0, 0])
+    const leest = async (wie: string) => {
+      const { user } = await payload.auth({ headers: new Headers(auth(wie)) })
+      return payload.find({ collection: 'accidents', where: { id: { equals: a.id } }, depth: 0, user, overrideAccess: false }).then((x) => x.totalDocs, () => 0)
+    }
+    expect(await Promise.all(['ref', 'fed', 'speler'].map(leest))).toEqual([1, 1, 1])
+    expect(await Promise.all(['ref2', 'coachA', 'vreemd', 'tafel'].map(leest))).toEqual([0, 0, 0, 0])
+    const ref2 = (await payload.auth({ headers: new Headers(auth('ref2')) })).user
+    await expect(payload.update({ collection: 'accidents', id: a.id, data: { opmerkingen: 'x' }, user: ref2, overrideAccess: false })).rejects.toThrow()
     // Een coach meldt niet voor de andere ploeg.
     expect((await blessureRoute(json('/x', 'coachB', { side: 'home', playerId: ids.spelersA[0], omschrijving: 'x' }), p(ids.match))).status).toBe(403)
   })

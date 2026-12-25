@@ -347,6 +347,10 @@ met een opmerking; de cijfers staan in de statistieken (per maand, categorie en 
 horen **binnen de acht dagen** na het ongeval bij de federatie (RCVK item 41); op dag 6 krijgen de speler (of
 ouder) en de club een herinnering. Op het bord staat die
 termijn bij het dossier zolang de speler de documenten nog moet bezorgen.
+
+**Wie ziet de aangifte?** De federatie, de scheidsrechter (of zijn vervanger) van die wedstrijd, wie ze doorgaf, de
+clubstaf van de speler, en de speler of zijn ouder. Een andere scheidsrechter niet. De opmerkingen op het openbare
+wedstrijdblad (`/match/[id]/sheet`) staan er enkel voor wie bij de wedstrijd hoort, want er staan kwetsuren met naam in.
 Code: `src/lib/blessure.ts`, `src/lib/ongeval-dossier.ts`.
 
 ### Boetes en scheidsrechterskosten
