@@ -1,8 +1,9 @@
 // @vitest-environment node
 
 import { getPayload, type Payload } from 'payload'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { seizoenStartJaar } from '@/lib/registratie'
 import config from '@/payload.config'
 import { POST as route } from '@/app/api/federatie/ledenbestand/route'
 
@@ -43,8 +44,12 @@ const speler = (id: number) => payload.findByID({ collection: 'players', id, dep
 
 describe('ledenbestand', () => {
   let b: { rijen: string[][]; titelrij: number; kolommen: Record<string, number> }
+  // De instelling is van alle tests samen: na afloop staat ze weer zoals ervoor.
+  let vorige: { startYear?: unknown }
+  afterAll(() => payload.updateGlobal({ slug: 'season', data: { startYear: vorige.startYear ?? seizoenStartJaar(new Date()) } as never, overrideAccess: true }))
   beforeAll(async () => {
     payload = await getPayload({ config: await config })
+    vorige = (await payload.findGlobal({ slug: 'season', depth: 0 })) as typeof vorige
     await payload.create({ collection: 'users', data: { email: `lb-eerste-${S}@test.be`, password: PW }, overrideAccess: true })
     clubA = Number((await payload.create({ collection: 'clubs', data: { name: `LB A ${S}` } as never, overrideAccess: true })).id)
     clubB = Number((await payload.create({ collection: 'clubs', data: { name: `LB B ${S}` } as never, overrideAccess: true })).id)

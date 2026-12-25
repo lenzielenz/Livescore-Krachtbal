@@ -1,12 +1,13 @@
 // @vitest-environment node
 
 import { getPayload, type Payload } from 'payload'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 process.env.PLATFORM_OMGEVING = 'federatie-test'
 
 import config from '@/payload.config'
 import { POST as route } from '@/app/api/federatie/seizoen/route'
+import { seizoenStartJaar } from '@/lib/registratie'
 import { inschrijvingVanClub } from '@/lib/inschrijving'
 import { buildReeksStandings, seizoenenVanReeks } from '@/lib/reeks-standings'
 import { type SeizoenBeeld, seizoenRonde } from '@/lib/seizoen-server'
@@ -44,8 +45,12 @@ const wedstrijd = (reeks: string, thuis: number, uit: number, h: number, a: numb
 const reeksVan = async (t: number) => (await payload.findByID({ collection: 'teams', id: t, depth: 0, overrideAccess: true })).reeks
 
 describe('seizoen afsluiten', () => {
+  // De instelling is van alle tests samen: na afloop staat ze weer zoals ervoor.
+  let vorige: { startYear?: unknown }
+  afterAll(() => payload.updateGlobal({ slug: 'season', data: { startYear: vorige.startYear ?? seizoenStartJaar(new Date()) } as never, overrideAccess: true }))
   beforeAll(async () => {
     payload = await getPayload({ config: await config })
+    vorige = (await payload.findGlobal({ slug: 'season', depth: 0 })) as typeof vorige
     await payload.create({ collection: 'users', data: { email: `sz-eerste-${S}@test.be`, password: PW }, overrideAccess: true })
     for (let i = 0; i < 5; i++) {
       const c = await payload.create({ collection: 'clubs', data: { name: `Seizoen ${i} ${S}` } as never, overrideAccess: true })

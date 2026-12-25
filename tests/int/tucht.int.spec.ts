@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { getPayload, type Payload } from 'payload'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 process.env.PLATFORM_OMGEVING = 'federatie-test'
 
@@ -42,8 +42,12 @@ const reden = async (match: number, side: 'home' | 'away' = 'home', speler = ids
 }
 
 describe('tucht', () => {
+  // De instelling is van alle tests samen: na afloop staat ze weer zoals ervoor.
+  let vorige: { scoreMode?: unknown }
+  afterAll(() => payload.updateGlobal({ slug: 'settings', data: { scoreMode: vorige.scoreMode ?? null } as never, overrideAccess: true }))
   beforeAll(async () => {
     payload = await getPayload({ config: await config })
+    vorige = (await payload.findGlobal({ slug: 'settings', depth: 0 })) as typeof vorige
     await payload.updateGlobal({ slug: 'settings', data: { scoreMode: 'federatie' } as never, overrideAccess: true }).catch(() => null)
     await payload.create({ collection: 'users', data: { email: `tz-eerste-${S}@test.be`, password: PW }, overrideAccess: true })
     const club = async (n: string) => Number((await payload.create({ collection: 'clubs', data: { name: `TZ ${n} ${S}` } as never, overrideAccess: true })).id)
