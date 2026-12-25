@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 import { SiteHeader } from '@/components/SiteHeader'
-import { hasRole, isFederationLevel } from '@/lib/access'
+import { hasRole, isFederationLevel, userOfficialId } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
 import { getPayloadClient } from '@/lib/payload-client'
 import { formatKmTarief } from '@/lib/vergoeding'
@@ -34,8 +34,10 @@ export default async function VergoedingenPage() {
       </>
     )
   }
+  // Een scheidsrechter maakt enkel zijn eigen kwitantie; de federatie die van iedereen.
+  const eigen = Number(userOfficialId(me) ?? -1)
   const officials = await payload
-    .find({ collection: 'officials', where: { type: { equals: 'scheidsrechter' } }, limit: 200, depth: 0 })
+    .find({ collection: 'officials', where: isFederationLevel(me) ? { type: { equals: 'scheidsrechter' } } : { id: { equals: eigen } }, limit: 200, depth: 0 })
     .catch(() => ({ docs: [] as { id: number; name: string }[] }))
 
   const list = officials.docs.map((o) => ({ id: o.id as number, name: o.name as string }))
@@ -46,11 +48,7 @@ export default async function VergoedingenPage() {
       <SiteHeader active="scheidsrechters" />
       <div className="site">
       <h1 className="page-title">Scheidsrechtersvergoedingen</h1>
-      <p className="wb-intro">
-        De kwitantie bundelt alle wedstrijden van een scheidsrechter in de gekozen periode. Het
-        forfait-onkostenblad (per wedstrijd) genereer je vanaf het scheidsrechterscherm van die wedstrijd.
-      </p>
-      <KwitantieForm officials={list} kmTariefTekst={formatKmTarief(perKm)} />
+      {list.length ? <KwitantieForm officials={list} kmTariefTekst={formatKmTarief(perKm)} /> : <p className="empty">Je account is nog niet gekoppeld aan een scheidsrechter. Vraag het aan de federatie.</p>}
       {isFederationLevel(me) && <div style={{ marginTop: 16 }}><KmTarief begin={perKm} /></div>}
       </div>
     </>
