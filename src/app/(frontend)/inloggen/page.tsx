@@ -20,7 +20,7 @@ export default function InloggenPage() {
           <div className="login-brand">
             <span className="brand">Krachtbal</span> Live
           </div>
-          <p className="login-sub">Log in om verder te gaan</p>
+          <p className="login-sub">Eén login voor iedereen</p>
           <Suspense fallback={null}>
             <OAuthKnoppen diensten={actieveDiensten()} />
           </Suspense>

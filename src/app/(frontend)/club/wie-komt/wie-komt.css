@@ -1,0 +1,39 @@
+/* Wie komt? (coach) */
+.wk { --ja: #2fd18b; --nee: #ff6b6b; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; margin-top: 12px; }
+.wk button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.wk button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wk-ploegen { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+.wk-ploegen button { flex: 0 0 auto; min-height: 42px; padding: 0 15px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); font-size: 0.88rem; font-weight: 600; }
+.wk-ploegen button[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--panel)); }
+.wk-lijst { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 12px; align-items: start; }
+.wk-kaart { display: grid; gap: 11px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.wk-kaart header { display: flex; justify-content: space-between; gap: 10px; }
+.wk-kaart small { font-size: 0.82rem; color: var(--dim-strong); }
+.wk-kaart h2 { margin: 2px 0 0; font-size: 1rem; line-height: 1.3; }
+.wk-bel { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--panel-2); }
+.wk-bel:disabled { opacity: 0.4; cursor: default; }
+.wk-telling { display: flex; gap: 18px; margin: 0; font-size: 1.05rem; font-variant-numeric: tabular-nums; color: var(--dim-strong); }
+.wk-telling b { display: inline-flex; align-items: center; gap: 5px; }
+.wk-telling .ja { color: var(--ja); }
+.wk-telling .ja.krap { color: #f6c544; }
+.wk-telling .nee { color: var(--nee); }
+.wk-kaart > ul { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.wk-kaart > ul li button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 12px; border: 1px dashed color-mix(in srgb, var(--dim) 55%, transparent); border-radius: 99px; background: transparent; font-size: 0.86rem; }
+.wk-kaart > ul li .ja { border: 1px solid var(--ja); background: color-mix(in srgb, var(--ja) 22%, var(--panel)); }
+.wk-kaart > ul li .nee { border: 1px solid color-mix(in srgb, var(--nee) 55%, transparent); background: color-mix(in srgb, var(--nee) 13%, var(--panel)); color: var(--dim-strong); }
+.wk-kaart header > div { flex: 1 1 auto; min-width: 0; }
+.wk-kaart h2 svg { vertical-align: -2px; color: var(--accent); }
+.wk-kaart.weg { opacity: 0.65; }
+.wk-weg { margin: 0; font-weight: 700; color: var(--nee); }
+.wk-uren { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.wk-uren summary { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 16px; font-weight: 700; cursor: pointer; }
+.wk-uren summary span { color: var(--dim-strong); }
+.wk-uren :is(summary, input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wk-uren ul { margin: 0; padding: 0 16px; list-style: none; }
+.wk-uren li { display: flex; justify-content: space-between; align-items: center; min-height: 52px; border-top: 1px solid var(--line); }
+.wk-uren li small { display: block; font-size: 0.8rem; color: var(--dim-strong); }
+.wk-uren li button { min-width: 44px; min-height: 44px; border: 0; border-radius: 12px; background: none; color: var(--dim-strong); }
+.wk-uren li button.zeker { padding: 0 14px; background: var(--nee); color: #1d0505; font-weight: 700; }
+.wk-uren form { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 16px; }
+.wk-uren :is(input, select) { flex: 1 1 130px; min-width: 0; min-height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); color: inherit; font: inherit; font-size: 1rem; }
+.wk-uren form button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 130px; min-height: 46px; border: 0; border-radius: 12px; background: var(--accent); color: #06121f; font-weight: 800; }

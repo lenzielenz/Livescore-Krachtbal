@@ -153,6 +153,10 @@ export const MatchSheets: CollectionConfig = {
           type: 'relationship',
           relationTo: 'officials',
         },
+        // Wie bevestigde, en voor welke dag. Klopt een van beide niet meer, dan is het akkoord vanzelf weg
+        // (lib/sr-aanduiding.ts).
+        { name: 'srAkkoordDoor', label: 'Akkoord van scheidsrechter', type: 'number', admin: { hidden: true } },
+        { name: 'srAkkoordDag', type: 'text', admin: { hidden: true } },
         {
           name: 'backupReferee',
           label: 'Backup-scheidsrechter',

@@ -151,7 +151,7 @@ export default async function KantinePage() {
               Meld je aan en stel je eigen scherm samen: meerdere clubs, losse ploegen of een affiche
               van een andere club erbij.
             </p>
-            <Link href="/login" className="kt-snel-knop">Aanmelden →</Link>
+            <Link href="/inloggen" className="kt-snel-knop">Aanmelden →</Link>
           </section>
         </div>
       </>

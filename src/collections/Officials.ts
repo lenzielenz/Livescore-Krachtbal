@@ -26,6 +26,15 @@ export const Officials: CollectionConfig = {
     delete: ({ req }) => isFederationLevel(req.user),
   },
   hooks: {
+    // Profiel en beschikbaarheid horen bij dit dossier: mee weg, anders houdt de verplichte koppeling
+    // het verwijderen tegen.
+    beforeDelete: [
+      async ({ id, req }) => {
+        for (const collection of ['sr-profielen', 'sr-beschikbaarheid'] as const) {
+          await req.payload.delete({ collection, where: { official: { equals: id } }, overrideAccess: true, req })
+        }
+      },
+    ],
     // Houd de omgekeerde koppeling (users.official) in sync. Het scheidsrechtersportaal en de
     // toegangscontrole zoeken het dossier op via het gebruikersaccount (user.official); door hier
     // bij het koppelen het account terug te laten wijzen, ziet de scheidsrechter meteen z'n

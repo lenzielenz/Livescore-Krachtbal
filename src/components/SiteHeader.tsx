@@ -3,18 +3,18 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
+import { KijkmodusBalk, useKijkmodus } from '@/components/KijkmodusBalk'
 import { useInFedShell } from '@/components/fed-shell/context'
 import { WeatherWidget } from '@/components/WeatherWidget'
 import { menuRechten } from '@/lib/menu-rechten'
 import { readNavAuth, writeNavAuth } from '@/lib/nav-auth-cache'
 import { verborgenInDemo } from '@/lib/omgeving'
-import { PROFILES } from '@/lib/profiles'
-import { kijkmodusCookieAan, uitloggen, zetKijkmodus } from '@/lib/sessie-client'
+import { uitloggen, zetKijkmodus } from '@/lib/sessie-client'
 import './site-header.css'
 
 // Eén gedeelde navigatie. Supporters volgen wedstrijden (primair). Al de rest zit
-// onder één opgekuist "Meer"-menu: ontdekken (tornooi, demo) en de drie
-// profiel-instappunten. Klik je een profiel, dan vind je dáár de bijhorende tools.
+// onder één opgekuist "Meer"-menu, met bovenaan één grote ingang: Inloggen, of Mijn Krachtbal als je al
+// ingelogd bent. Daar vindt iedereen de blokken waar hij recht op heeft (lib/platform-nav.ts).
 // De `active`-prop markeert de huidige sectie.
 export type NavSection = 'wedstrijden' | 'stand' | 'demo' | 'analyse' | 'training' | 'tornooi' | 'clubs' | 'scheidsrechters' | 'federatie' | null
 
@@ -37,19 +37,15 @@ const VOLGEN: { href: string; label: string }[] = [
 // en op een tv zetten (de pagina zelf werkt voor iedereen, ook zonder account).
 const ONTDEKKEN: { href: string; label: string }[] = [
   { href: '/recap', label: '🗞️ Weekoverzicht' },
+  { href: '/krachtbal', label: '🏐 Zo speel je krachtbal' },
   { href: '/nieuws', label: '📣 Nieuws' },
+  { href: '/agenda', label: '🗓️ Agenda' },
+  { href: '/clubs', label: '🏠 Clubs' },
   { href: '/erelijst', label: '🥇 Erelijst' },
   { href: '/kantine', label: '📺 Kantinescherm' },
   { href: '/virtueel', label: '🥽 Virtueel krachtbal' },
+  { href: '/info', label: 'ℹ️ Info & contact' },
 ]
-
-// Welke rol een profiel-ingang mag zien. Federatie/admin zien alles.
-// "Mijn club" ook voor een coach/trainer: daar zet hij de opstelling van zijn ploegen.
-const PROFILE_VISIBLE: Record<string, (a: { isClub: boolean; isCoach: boolean; isReferee: boolean; isFed: boolean }) => boolean> = {
-  clubs: (a) => a.isClub || a.isCoach || a.isFed,
-  scheidsrechters: (a) => a.isReferee || a.isFed,
-  federatie: (a) => a.isFed,
-}
 
 // Het Meer-menu licht op zodra je op een van deze secties zit. Het vroegere "Coach"-luik
 // (Analyse, Training) staat niet meer in het menu; die pagina's zelf bestaan nog wel.
@@ -67,11 +63,7 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
   const [open, setOpen] = useState(false)
   const [loggedIn, setLoggedIn] = useState(false)
   const [roleFlags, setRoleFlags] = useState({ isClub: false, isCoach: false, isReferee: false, isFed: false })
-  // Kijkmodus pas ná het mounten lezen (cookie bestaat niet op de server → geen hydration-mismatch).
-  const [kijkmodus, setKijkmodus] = useState(false)
-  useEffect(() => {
-    setKijkmodus(kijkmodusCookieAan())
-  }, [])
+  const kijkmodus = useKijkmodus()
   useEffect(() => {
     // Schilder meteen vanuit de cache (geen flikkering), en haal enkel verse staat op
     // wanneer de cache ontbreekt of verlopen is — dat spaart een netwerkronde per navigatie.
@@ -120,12 +112,6 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
       .catch(() => {})
   }, [loggedIn])
   const menuActive = active !== null && MENU_SECTIONS.includes(active)
-  // Kijkmodus: de navigatie toont wat een VERS lid ziet — alle rol-gebonden ingangen weg.
-  // (De echte vlaggen blijven bewaard voor het menu-item en de exit-banner.)
-  const zichtFlags = kijkmodus ? { isClub: false, isCoach: false, isReferee: false, isFed: false } : roleFlags
-  // Toon enkel de profiel-ingangen die bij je rol horen (supporter ziet er geen).
-  const visibleProfiles = PROFILES.filter((p) => PROFILE_VISIBLE[p.key]?.(zichtFlags))
-
   return (
     <>
     <header className="sh">
@@ -165,14 +151,23 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
               <>
                 <div className="sh-more-backdrop" onClick={() => setOpen(false)} />
                 <div className="sh-more-menu">
-                  {/* Eén duidelijke hoofdingang bovenaan: je eigen startpagina. Ook zichtbaar
-                      uitgelogd — /hub valt dan zelf terug op een "log in"-uitnodiging i.p.v. de
-                      gepersonaliseerde inhoud, en ontsluit zo ook Kantinescherm/Ideeënbus/Zo werkt
-                      het voor wie nog geen account heeft. */}
+                  {/* Eén grote ingang voor iedereen: supporter, speler, scheidsrechter, club en federatie.
+                      Zelfde venster; je rechten bepalen welke blokken erin staan. */}
                   <div className="sh-more-group">
-                    <Link href="/hub" className="sh-more-item sh-more-hoofd" onClick={() => setOpen(false)}>
-                      🏠 Mijn Krachtbal
-                    </Link>
+                    {loggedIn ? (
+                      <Link href="/hub" className="sh-more-item sh-more-hoofd" onClick={() => setOpen(false)}>
+                        🏠 Mijn Krachtbal
+                      </Link>
+                    ) : (
+                      <>
+                        <Link href="/inloggen" className="sh-more-item sh-more-hoofd" onClick={() => setOpen(false)}>
+                          🔐 Inloggen
+                        </Link>
+                        <Link href="/registreren" className="sh-more-item" onClick={() => setOpen(false)}>
+                          📝 Registreren
+                        </Link>
+                      </>
+                    )}
                   </div>
                   <div className="sh-more-group">
                     <div className="sh-more-grouphead">Volgen &amp; meespelen</div>
@@ -190,23 +185,9 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
                       </Link>
                     ))}
                   </div>
-                  {/* "Aan de slag" (profiel-instappunten) enkel voor wie de bijhorende rol heeft —
-                      een supporter (of uitgelogde bezoeker) krijgt deze tools niet te zien. */}
-                  {/* Het veldscherm hoort bij de club (in "Mijn club"); het kantinescherm staat bij
-                      Ontdekken, voor iedereen. */}
-                  {loggedIn && visibleProfiles.length > 0 && (
+                  {loggedIn && (
                     <div className="sh-more-group">
-                      <div className="sh-more-grouphead">Aan de slag</div>
-                      {visibleProfiles.map((p) => (
-                        <Link key={p.key} href={p.hubHref} className="sh-more-item" onClick={() => setOpen(false)}>
-                          {p.badge} {p.hubLabel}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                  <div className="sh-more-group">
-                    <div className="sh-more-grouphead">Account</div>
-                    {loggedIn ? (
+                      <div className="sh-more-grouphead">Account</div>
                       <>
                         {/* Beheerder? Bekijk de site zoals een vers geregistreerd lid ze ziet.
                             Terugkeren gebeurt via de vaste banner onderaan (die blijft altijd
@@ -220,17 +201,8 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
                           🚪 Uitloggen
                         </button>
                       </>
-                    ) : (
-                      <>
-                        <Link href="/registreren" className="sh-more-item" onClick={() => setOpen(false)}>
-                          📝 Registreren
-                        </Link>
-                        <Link href="/inloggen" className="sh-more-item" onClick={() => setOpen(false)}>
-                          🔐 Inloggen
-                        </Link>
-                      </>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               </>
             )}
@@ -239,17 +211,7 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
         </div>
       </div>
     </header>
-    {/* Vaste kijkmodus-banner, BUITEN de header: de backdrop-filter van de header zou een
-        fixed-element anders aan de header vastklinken i.p.v. aan de viewport. In kijkmodus zijn
-        alle beheer-ingangen verborgen, dus de weg terug moet altijd zichtbaar blijven. */}
-    {kijkmodus && (
-      <div className="sh-kijkmodus" role="status">
-        <span className="sh-kijkmodus-txt">👁 Je bekijkt de site als supporter — zo ziet een vers lid ze.</span>
-        <button type="button" className="sh-kijkmodus-btn" onClick={() => zetKijkmodus(false)}>
-          Terug naar beheer
-        </button>
-      </div>
-    )}
+    <KijkmodusBalk />
     </>
   )
 }

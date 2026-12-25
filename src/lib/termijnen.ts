@@ -11,6 +11,10 @@ import { isWerkdag } from './voorbehoud'
 import { vervallenFacturen } from './facturatie-server'
 import { lidmaatschappenBijwerken } from './lidmaatschap'
 import { formatEuro } from './vergoeding'
+import { lidgeldHerinneringen } from './lidgeld-server'
+import { verlengHerinneringen } from './verlengen'
+import { akkoordHerinneringen } from './sr-aanduiding'
+import { komtHerinneringen } from './wie-komt'
 
 // De dagelijkse ronde langs de termijnen van het reglement (aangeroepen door /api/cron/recap, elke
 // ochtend). Niets hier beslist iets: de termijnen zelf staan al op het bord (deadlineAuto) en de
@@ -22,6 +26,7 @@ import { formatEuro } from './vergoeding'
 //   · ongeval (item 41): vanaf dag 6 van de 8 zonder documenten → de speler (of ouder) en de club;
 //   · scheidsrechtersrapport (item 27): blad met voorbehoud/uitsluiting/forfait ter plaatse, ingediend
 //     en na 1 werkdag nog geen rapport → de scheidsrechter; na 3 werkdagen → ook de federatie;
+//   · kom je? (lib/wie-komt.ts): twee dagen vóór de wedstrijd nog geen antwoord → de speler of zijn ouder;
 //   · uitlening (item 45): 3 dagen na het opstellen nog niet getekend door de ontvangende club → die club;
 //   · medische keuring: verloopt binnen 30 dagen of is verlopen → één lijst per club per week, en het lid
 //     (of de ouder) één keer per keuring.
@@ -47,10 +52,10 @@ export function werkdagenTussen(van: Date, tot: Date): number {
   return n
 }
 
-export type TermijnRonde = { boetes: number; voorbehoud: number; ongeval: number; rapport: number; uitlening: number; keuring: number; facturen: number }
+export type TermijnRonde = { boetes: number; voorbehoud: number; ongeval: number; rapport: number; uitlening: number; keuring: number; facturen: number; komt: number; lidgeld: number; akkoord: number; verlengen: number }
 
 export async function dagelijkseTermijnen(payload: Payload, nu: Date = new Date()): Promise<TermijnRonde> {
-  const uit: TermijnRonde = { boetes: 0, voorbehoud: 0, ongeval: 0, rapport: 0, uitlening: 0, keuring: 0, facturen: 0 }
+  const uit: TermijnRonde = { boetes: 0, voorbehoud: 0, ongeval: 0, rapport: 0, uitlening: 0, keuring: 0, facturen: 0, komt: 0, lidgeld: 0, akkoord: 0, verlengen: 0 }
   const vandaag = dateStrBE(nu)
 
   uit.boetes = await boeteVoorstellen(payload, 120, nu.getTime()).catch(() => 0)
@@ -146,6 +151,10 @@ export async function dagelijkseTermijnen(payload: Payload, nu: Date = new Date(
 
   uit.keuring = await keuringHerinneringen(payload, nu)
   uit.facturen = await factuurHerinneringen(payload, nu).catch(() => 0)
+  uit.komt = await komtHerinneringen(payload, nu).catch(() => 0)
+  uit.verlengen = await verlengHerinneringen(payload, nu).catch(() => 0)
+  uit.akkoord = await akkoordHerinneringen(payload, nu).catch(() => 0)
+  uit.lidgeld = await lidgeldHerinneringen(payload, nu).catch(() => 0)
   // Wie vandaag aangesloten is, in de lidmaatschappen (verzekerdenlijst) van dit seizoen.
   await lidmaatschappenBijwerken(payload, nu).catch(() => null)
   return uit

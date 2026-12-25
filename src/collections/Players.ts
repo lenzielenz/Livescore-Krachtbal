@@ -335,6 +335,9 @@ export const Players: CollectionConfig = {
                 { name: 'toestemmingOp', label: 'Toestemmingen gegeven op', type: 'date', access: { read: persoonsgegevensRead }, admin: { readOnly: true } },
               ],
             },
+            // Waar wil dit lid (of zijn ouder) de club bij helpen (lib/helpen.ts)?
+            { name: 'helpt', type: 'json', access: { read: persoonsgegevensRead }, admin: { hidden: true } },
+            { name: 'helptNota', type: 'text', access: { read: persoonsgegevensRead }, admin: { hidden: true } },
             { name: 'lidSinds', label: 'Lid sinds', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } },
             { name: 'ficheBijgewerktOp', label: 'Ledenfiche bijgewerkt op', type: 'date', admin: { readOnly: true } },
           ],

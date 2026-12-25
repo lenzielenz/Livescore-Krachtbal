@@ -40,7 +40,10 @@ export default async function NieuwsPage() {
     <>
       <SiteHeader />
       <div className="site">
-        <h1 className="page-title">📰 <span className="brand">Nieuws</span></h1>
+        <div className="nw-kop">
+          <h1 className="page-title">📰 <span className="brand">Nieuws</span></h1>
+          <Link href="/nieuwsbrief">Nieuwsbrief</Link>
+        </div>
         {dagVanDeSportclub ? (
           <article className="nw-update">
             <div className="nw-update-meta">Nieuw op Krachtbal Live · Dag van de Sportclub</div>

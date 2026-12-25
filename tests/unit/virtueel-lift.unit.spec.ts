@@ -62,7 +62,7 @@ describe('lift', () => {
   })
 
   it('negeert een keuze voor het verdiep waar je al bent', () => {
-    let { l } = loop(nieuweLift(), 1.5, { verdiep: 0, inKooi: false, bijDeur: true, keuze: null })
+    const { l } = loop(nieuweLift(), 1.5, { verdiep: 0, inKooi: false, bijDeur: true, keuze: null })
     const r = loop(l, 6, binnen(0, 0))
     expect(r.aangekomen).toBeNull()
     expect(r.l.toestand).toBe('open')

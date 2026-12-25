@@ -33,7 +33,7 @@
 .nw-article-meta { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .nw-article-title { margin: 6px 0 10px; font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 900; line-height: 1.1; }
 .nw-article-lead { margin: 0 0 16px; font-size: 1.1rem; font-weight: 600; color: var(--dim-strong); line-height: 1.5; }
-.nw-article-body { font-size: 1.02rem; line-height: 1.7; white-space: pre-line; color: var(--txt); }
+.nw-article-body { font-size: 1.02rem; line-height: 1.7; color: var(--txt); }
 
 
 .nw-update {
@@ -52,3 +52,6 @@
 .nw-update p { margin: 8px 0 0; color: var(--dim-strong); line-height: 1.55; }
 .nw-update strong { color: var(--txt); }
 .nw-update-soon { padding-top: 9px; border-top: 1px solid color-mix(in srgb, #fff 8%, transparent); }
+
+.nw-kop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nw-kop > a { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); color: var(--txt); font-size: 0.9rem; font-weight: 700; text-decoration: none; }

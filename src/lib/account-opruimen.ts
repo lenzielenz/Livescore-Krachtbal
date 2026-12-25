@@ -1,5 +1,8 @@
 import type { Payload } from 'payload'
 
+import { abonneeWissen } from './nieuwsbrief-server'
+import { uitOrganen } from './organen-server'
+
 // Wat er met een account mee weg moet vóór het account zelf verwijderd wordt. Deze collecties verwijzen
 // VERPLICHT naar een gebruiker (de kolom mag niet leeg): zolang er nog één rij naar het account wijst,
 // weigert de databank het verwijderen (NOT NULL / foreign key). Het zijn persoonlijke bijzaken zonder
@@ -14,6 +17,13 @@ const PERSOONLIJK: { collection: string; veld: string }[] = [
   { collection: 'push-subscriptions', veld: 'user' },
   { collection: 'match-mvp-votes', veld: 'user' },
   { collection: 'function-grants', veld: 'user' },
+  // Een rit zonder chauffeur is geen rit (de taken herstellen zichzelf, zie lib/samen.ts).
+  { collection: 'match-ritten', veld: 'user' },
+  { collection: 'activiteit-inschrijvingen', veld: 'user' },
+  { collection: 'chat-reacties', veld: 'user' },
+  { collection: 'chat-berichten', veld: 'user' },
+  { collection: 'chat-leden', veld: 'user' },
+  { collection: 'chat-aanwezig', veld: 'user' },
 ]
 
 /** Verwijdert de persoonlijke bijzaken van een account (zie boven). Fouten per collectie worden genegeerd. */
@@ -21,6 +31,11 @@ export async function persoonlijkeBijzakenWissen(
   payload: Payload,
   userId: number | string,
 ): Promise<void> {
+  await uitOrganen(payload, Number(userId)).catch(() => {})
+  await payload
+    .findByID({ collection: 'users', id: userId, depth: 0, disableErrors: true, overrideAccess: true })
+    .then((u) => abonneeWissen(payload, u?.email))
+    .catch(() => {})
   for (const { collection, veld } of PERSOONLIJK) {
     await payload
       .delete({

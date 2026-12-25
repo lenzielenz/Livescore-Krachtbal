@@ -1,0 +1,6 @@
+.lk { display: flex; min-height: 100dvh; background: var(--bg); }
+.lk-zij { flex: 0 0 264px; background: var(--bg-2); border-right: 1px solid var(--line); }
+.lk-rest { flex: 1; min-width: 0; }
+.lk-top { height: 56px; border-bottom: 1px solid var(--line); }
+body:has(.lk) .site-foot { display: none; }
+@media (max-width: 900px) { .lk-zij { display: none; } }

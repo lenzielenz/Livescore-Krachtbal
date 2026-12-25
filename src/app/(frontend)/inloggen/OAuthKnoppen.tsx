@@ -45,7 +45,7 @@ export function OAuthKnoppen({ diensten }: { diensten: Dienst[] }) {
   const sp = useSearchParams()
   const next = sp.get('next')
   const fout = sp.get('fout')
-  const q = next && next.startsWith('/') && !next.startsWith('//') ? `?next=${encodeURIComponent(next)}` : ''
+  const q = next && next.startsWith('/') && !next.startsWith('//') ? `?next=${encodeURIComponent(next)}` : '?next=%2Fhub'
   return (
     <>
       {fout && (

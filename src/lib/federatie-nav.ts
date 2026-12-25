@@ -11,6 +11,7 @@ import { verborgenInDemo } from './omgeving'
 export type FedIcon =
   | 'dashboard'
   | 'bord'
+  | 'berichten'
   | 'kalender'
   | 'inschrijvingen'
   | 'planner'
@@ -51,6 +52,18 @@ export type FedIcon =
   | 'tv'
   | 'pronostiek'
   | 'instagram'
+  // Voor iedereen en voor de scheidsrechter (lib/platform-nav.ts).
+  | 'start'
+  | 'profiel'
+  | 'fluiten'
+  | 'qr'
+  // Info en communicatie van de federatie.
+  | 'info'
+  | 'vergadering'
+  | 'documenten'
+  | 'nieuws'
+  | 'nieuwsbrief'
+  | 'bestellen'
 
 export type FedNavItem = {
   /** Stabiele sleutel (ook voor testen en voor het onthouden van ingeklapte groepen). */
@@ -72,14 +85,16 @@ export type FedNavGroup = {
   key: string
   titel: string
   items: FedNavItem[]
+  /** Het blok waar deze groep in staat (lib/platform-nav.ts); de eerste groep draagt de bloktitel. */
+  blok?: { key: string; titel: string; eerste: boolean }
 }
 
 export const FED_NAV: FedNavGroup[] = [
   {
-    key: 'overzicht',
+    key: 'fed-overzicht',
     titel: 'Overzicht',
     items: [
-      { key: 'dashboard', label: 'Dashboard', hint: 'Wat vandaag aandacht vraagt', href: '/federatie', icon: 'dashboard', zoek: ['start', 'overzicht'] },
+      { key: 'dashboard', label: 'Overzicht federatie', hint: 'Wat vandaag aandacht vraagt', href: '/federatie', icon: 'dashboard', zoek: ['start', 'dashboard'] },
       { key: 'aanvragen', label: 'Aanvragen & taken', hint: 'Alles wat binnenkomt op één bord: oppakken, doorgeven, afhandelen', href: '/federatie/aanvragen', icon: 'bord', zoek: ['bord', 'kanban', 'taken', 'dossiers', 'opvolgen', 'doorgeven', 'toewijzen'] },
     ],
   },
@@ -101,7 +116,7 @@ export const FED_NAV: FedNavGroup[] = [
     titel: 'Wedstrijddag',
     items: [
       { key: 'bladen', label: 'Wedstrijdbladen', hint: 'Elk ingediend blad met de PDF; zoeken op ploeg, reeks en status', href: '/wedstrijdbladen', icon: 'bladen', zoek: ['pdf', 'blad', 'uitslag'] },
-      { key: 'scheidsrechters', label: 'Scheidsrechters', hint: 'Per speeldag toewijzen, met automatisch invullen', href: '/beheer/scheidsrechters', icon: 'scheidsrechters', zoek: ['toewijzen', 'fluiten'] },
+      { key: 'scheidsrechters', label: 'Scheidsrechters', hint: 'Verdelen per speelweekend, zien wie kan, en de afspraken per scheidsrechter', href: '/beheer/scheidsrechters', icon: 'scheidsrechters', zoek: ['toewijzen', 'verdelen', 'fluiten', 'beschikbaar', 'fiets', 'vervoer'] },
       { key: 'aantekenaars', label: 'Aantekenaars', hint: 'Wie de wedstrijden aan de tafel mag aantekenen', href: '/beheer/aantekenaars', icon: 'aantekenaars', zoek: ['tafel', 'score'] },
       { key: 'ongevallen', label: 'Blessures & ongevallen', hint: 'Aangiften en getuigschriften van spelers behandelen', href: '/ongevallen', icon: 'ongevallen', zoek: ['blessure', 'ongeval', 'getuigschrift', 'verzekering'] },
     ],
@@ -127,6 +142,20 @@ export const FED_NAV: FedNavGroup[] = [
     ],
   },
   {
+    key: 'communicatie',
+    titel: 'Info & communicatie',
+    items: [
+      { key: 'nieuws', label: 'Nieuws schrijven', hint: 'Berichten op de nieuwspagina, met foto', href: '/redactie', icon: 'nieuws', zoek: ['artikel', 'bericht', 'foto', 'publiceren'] },
+      { key: 'nieuwsbrief', label: 'Nieuwsbrief', hint: 'Opmaken en versturen; wie hem krijgt', href: '/redactie/nieuwsbrief', icon: 'nieuwsbrief', zoek: ['mail', 'mailing', 'abonnees', 'versturen'] },
+      { key: 'agenda', label: 'Agenda', hint: 'Instaptornooien, opleidingen en activiteiten, met inschrijvingen', href: '/agenda', icon: 'kalender', zoek: ['tornooi', 'instap', 'opleiding', 'activiteit', 'inschrijven', 'evenement'] },
+      { key: 'bestellingen', label: 'Bestellingen', hint: 'Bestelde ballen afwerken; prijzen en voorraad', href: '/beheer/bestellingen', icon: 'bestellen', zoek: ['bal', 'ballen', 'winkel', 'shop', 'prijs', 'voorraad'] },
+      { key: 'vergaderingen', label: 'Vergaderingen', hint: 'Agenda, aanwezigen, verslag en taken per comité', href: '/vergaderingen', icon: 'vergadering', zoek: ['verslag', 'agenda', 'comité', 'notulen', 'taken'] },
+      { key: 'documenten', label: 'Documenten', hint: 'Verslagen, formulieren, reglementen en folders', href: '/documenten', icon: 'documenten', zoek: ['verslag', 'formulier', 'pdf', 'opladen', 'bestand', 'krachtbal.be'] },
+      { key: 'comites', label: 'Comités', hint: 'Wie zit waar in: bestuur, sportcomité, scheidsrechterscomités', href: '/beheer/comites', icon: 'accounts', zoek: ['bestuur', 'leden', 'commissie', 'contact'] },
+      { key: 'paginas', label: "Infopagina's", hint: 'Opleidingen, tarieven, ethisch sporten: de teksten op de site', href: '/beheer/paginas', icon: 'info', zoek: ['tekst', 'site', 'tarieven', 'opleiding', 'uitleg'] },
+    ],
+  },
+  {
     key: 'seizoen',
     titel: 'Seizoen',
     items: [
@@ -147,14 +176,6 @@ export const FED_NAV: FedNavGroup[] = [
     ],
   },
 ]
-
-/** Paden waar de shell zich terugtrekt: dit zijn luiken van een coach of club, ook al staan ze onder /beheer. */
-const BUITEN_SHELL = ['/beheer/training', '/beheer/club-team', '/beheer/spelers']
-
-/** Hoort deze pagina in het federatieplatform, of is het een ander luik dat toevallig onder /beheer staat? */
-export function inShell(pad: string): boolean {
-  return !BUITEN_SHELL.some((p) => pad === p || pad.startsWith(`${p}/`))
-}
 
 /** De zijbalk voor deze gebruiker: admin-items enkel voor admins, demo-verborgen luiken weg, lege groepen weg. */
 export function navVoor({ isAdmin }: { isAdmin: boolean }): FedNavGroup[] {

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { hasRole, isFederationLevel } from '../lib/access'
+import { isFederationLevel } from '../lib/access'
+import { spelerLezen, spelerWijzigen } from '../lib/training-toegang'
 
 // Trainingsmetingen per speler: snelheid (vooruit/achteruit) en werpafstand per aanloop (4/9/18 m).
 // Eén record = één meting op één datum. Voedt de progressie-grafieken in /beheer/training.
@@ -14,10 +15,11 @@ export const Trainingmetingen: CollectionConfig = {
     group: 'Training',
   },
   access: {
-    read: ({ req }) => Boolean(req.user),
-    create: ({ req }) => isFederationLevel(req.user) || hasRole(req.user, 'club-beheerder', 'club-medewerker'),
-    update: ({ req }) => isFederationLevel(req.user) || hasRole(req.user, 'club-beheerder', 'club-medewerker'),
-    delete: ({ req }) => isFederationLevel(req.user) || hasRole(req.user, 'club-beheerder', 'club-medewerker'),
+    read: spelerLezen,
+    // Toevoegen gaat via de routes onder /api/training: die kijken na bij welke club het hoort.
+    create: ({ req }) => isFederationLevel(req.user),
+    update: spelerWijzigen,
+    delete: spelerWijzigen,
   },
   fields: [
     {

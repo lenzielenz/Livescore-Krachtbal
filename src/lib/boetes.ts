@@ -216,6 +216,11 @@ export async function verplaatsingsKost(payload: Payload, aanvraagId: number): P
   return nieuw
 }
 
+/** Wat een verplaatsing deze ploeg volgens de ingestelde tarieven kost (de federatie beslist of ze het oplegt). */
+export async function verplaatsingsBedrag(payload: Payload, team: unknown): Promise<number> {
+  return (await soorten(payload, 'verplaatsing')).filter((s) => pastDoelgroep(s, categorieVanTeam(team))).reduce((t, s) => t + Number(s.bedrag ?? 0), 0)
+}
+
 async function laad(payload: Payload, id: number) {
   return payload.findByID({ collection: 'boetes', id, depth: 0, overrideAccess: true }).catch(() => null)
 }

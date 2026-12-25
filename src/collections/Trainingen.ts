@@ -1,7 +1,8 @@
 import type { CollectionConfig } from 'payload'
 
-import { hasRole, isFederationLevel } from '../lib/access'
+import { isFederationLevel } from '../lib/access'
 import { REEKS_OPTIONS } from '../lib/reeksen'
+import { vanEigenClub } from '../lib/training-toegang'
 
 // Trainingssessies met aanwezigheidslijst: wie kwam (en dus hoeveel), het weer en de duur.
 // Eén record = één training. Beheerd door admin/federatie en club-beheerders (coaches).
@@ -14,10 +15,11 @@ export const Trainingen: CollectionConfig = {
     group: 'Training',
   },
   access: {
-    read: ({ req }) => Boolean(req.user),
-    create: ({ req }) => isFederationLevel(req.user) || hasRole(req.user, 'club-beheerder', 'club-medewerker'),
-    update: ({ req }) => isFederationLevel(req.user) || hasRole(req.user, 'club-beheerder', 'club-medewerker'),
-    delete: ({ req }) => isFederationLevel(req.user) || hasRole(req.user, 'club-beheerder', 'club-medewerker'),
+    read: vanEigenClub,
+    // Toevoegen gaat via de routes onder /api/training: die kijken na bij welke club het hoort.
+    create: ({ req }) => isFederationLevel(req.user),
+    update: vanEigenClub,
+    delete: vanEigenClub,
   },
   fields: [
     {

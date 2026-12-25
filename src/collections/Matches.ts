@@ -8,6 +8,7 @@ import { verwijderMatchKinderen } from '../lib/match-cleanup'
 import { notifyMatchStatusChange } from '../lib/match-notify'
 import { EINDRONDE_REEKS, EINDRONDE_REEKS_OPTIE, REEKS_OPTIONS, reeksCategorie, type Reeks } from '../lib/reeksen'
 import { seasonFromDate } from '../lib/seasons'
+import { dateStrBE } from '../lib/datetime'
 
 // Vul het seizoen automatisch in uit de datum wanneer het leeg gelaten wordt (de admin mag het
 // expliciet overschrijven). Zo heeft elke wedstrijd een seizoen zonder extra werk.
@@ -74,6 +75,15 @@ export const Matches: CollectionConfig = {
             void import('../lib/competitieregels').then((m) => m.controleerEindrondes(req.payload)).catch(() => null)
           }
           await unpairFieldScreensForMatch(req.payload, (doc as { id: number }).id)
+        }
+      },
+      // Een andere dag, op welke weg dan ook: wie zei dat hij kwam of reed, zei dat voor de oude dag. De
+      // vraag begint opnieuw. Een ander uur op dezelfde dag verandert niets.
+      async ({ doc, previousDoc, operation, req }) => {
+        const [nu, eerst] = [doc, previousDoc].map((d) => (d as { date?: string | null } | undefined)?.date)
+        if (operation !== 'update' || !nu || !eerst || dateStrBE(new Date(nu)) === dateStrBE(new Date(eerst))) return
+        for (const collection of ['match-komt', 'match-ritten'] as const) {
+          await req.payload.delete({ collection, where: { match: { equals: (doc as { id: number }).id } }, overrideAccess: true, req })
         }
       },
     ],

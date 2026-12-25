@@ -27,6 +27,13 @@ import { Verplaatsingsaanvragen } from './collections/Verplaatsingsaanvragen'
 import { Dossiers } from './collections/Dossiers'
 import { Klachten } from './collections/Klachten'
 import { RapportBijlagen, SrRapporten } from './collections/SrRapporten'
+import { ClubLidgeld, LidAanvragen, LidVerlengingen, Lidgelden, LidgeldBetalingen } from './collections/Lidgeld'
+import { MatchKomt } from './collections/MatchKomt'
+import { ChatAanwezig, ChatBerichten, ChatLeden, ChatReacties, Chats } from './collections/Berichten'
+import { BordKaarten, Borden } from './collections/Borden'
+import { ClubMateriaal, MatchRitten, MatchTaken, SpelerFeedback, TrainingKomt, TrainingUren } from './collections/Ploegleven'
+import { SrBeschikbaarheid } from './collections/SrBeschikbaarheid'
+import { SrProfielen } from './collections/SrProfielen'
 import { Uitleningen } from './collections/Uitleningen'
 import { MedischeKaartAanvragen } from './collections/MedischeKaartAanvragen'
 import { Meldingen } from './collections/Meldingen'
@@ -68,6 +75,10 @@ import { VirtueleSporen } from './collections/VirtueleSporen'
 import { PhotoboothFotos } from './collections/PhotoboothFotos'
 import { VirtueleMetingen } from './collections/VirtueleMetingen'
 import { AnalyseNotities } from './collections/AnalyseNotities'
+import { Paginas } from './collections/Paginas'
+import { Documenten, Organen, Vergaderingen } from './collections/Vergaderingen'
+import { NieuwsbriefAbonnees, Nieuwsbrieven } from './collections/Nieuwsbrieven'
+import { Activiteiten, ActiviteitInschrijvingen, Artikelen, Bestellingen } from './collections/Agenda'
 import { Season } from './globals/Season'
 import { Settings } from './globals/Settings'
 import { Secretariaat } from './globals/Secretariaat'
@@ -157,6 +168,27 @@ export default buildConfig({
     SrRapporten,
     RapportBijlagen,
     Uitleningen,
+    MatchKomt,
+    TrainingUren,
+    TrainingKomt,
+    MatchRitten,
+    MatchTaken,
+    SpelerFeedback,
+    ClubMateriaal,
+    Borden,
+    BordKaarten,
+    Chats,
+    ChatLeden,
+    ChatBerichten,
+    ChatReacties,
+    ChatAanwezig,
+    ClubLidgeld,
+    LidAanvragen,
+    LidVerlengingen,
+    Lidgelden,
+    LidgeldBetalingen,
+    SrProfielen,
+    SrBeschikbaarheid,
     Dossiers,
     MedischeKaartAanvragen,
     Meldingen,
@@ -205,6 +237,16 @@ export default buildConfig({
     PhotoboothFotos,
     VirtueleMetingen,
     AnalyseNotities,
+    Paginas,
+    Organen,
+    Vergaderingen,
+    Documenten,
+    Nieuwsbrieven,
+    NieuwsbriefAbonnees,
+    Activiteiten,
+    ActiviteitInschrijvingen,
+    Artikelen,
+    Bestellingen,
   ],
   globals: [Season, Settings, Secretariaat],
   /**

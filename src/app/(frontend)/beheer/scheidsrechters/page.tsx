@@ -3,27 +3,41 @@ import Link from 'next/link'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
-import { dateStrBE, formatDateTimeBE } from '@/lib/datetime'
+import { dateStrBE, formatTimeBE, shiftDateStr, zaterdagVan } from '@/lib/datetime'
 import { relId } from '@/lib/federatie-api'
 import { getPayloadClient } from '@/lib/payload-client'
+import { reeksNaam } from '@/lib/reeksen'
+import { LEEG_PROFIEL } from '@/lib/scheidsrechter-planning'
+import { speelWeekends } from '@/lib/sr-beschikbaarheid'
+import { isAkkoord } from '@/lib/sr-aanduiding'
+import { laadBeschikbaarheid, laadProfielen } from '@/lib/sr-beschikbaarheid-server'
+import { magScheidsrechtersVerdelen } from '@/lib/sr-toegang'
+import { aantalVelden, verdeelVelden } from '@/lib/velden'
 import { FederatieAlleen } from '../FederatieAlleen'
 import { ScheidsrechterKnop } from './ScheidsrechterKnop'
-import { Toewijzen, type ToewijsWedstrijd } from './Toewijzen'
+import { SrPlanner } from './SrPlanner'
+import type { SrClub, SrPersoon, SrWedstrijd } from './typen'
 import '../federatie-tools.css'
+import './sr-planner.css'
 
 export const dynamic = 'force-dynamic'
 
-const DAGEN = 35
+const WEKEN = 10
 
-// Scheidsrechters toewijzen voor de komende weken, per speeldag. Conflicten (dubbel geboekt,
-// fluiten bij de eigen club) springen in het oog; "Vul automatisch" stelt de lege plaatsen voor.
+// Scheidsrechters verdelen, voor de verantwoordelijke in het comité (de federatie, of wie de functie
+// "Scheidsrechters verdelen" kreeg). Drie tabbladen: de wedstrijden van een speelweekend verdelen, zien
+// wie wanneer kan, en per scheidsrechter de afspraken bijhouden (vervoer, terreinen, clubs, reeksen).
 export default async function ScheidsrechtersPage() {
   const me = await getAuthUser()
-  if (!isFederationLevel(me)) return <FederatieAlleen titel="Scheidsrechters toewijzen" />
-
   const payload = await getPayloadClient()
+  if (!(await magScheidsrechtersVerdelen(payload, me))) return <FederatieAlleen titel="Scheidsrechters verdelen" />
+
+  const vandaag = dateStrBE()
   const nu = Date.now()
-  const [matches, officials] = await Promise.all([
+  const eerste = zaterdagVan(vandaag)
+  // Tot en met de zondag van het laatste weekend, zodat er nooit een half weekend in beeld staat.
+  const einde = shiftDateStr(eerste, WEKEN * 7 + 1)
+  const [matches, officials, clubsRes, profielen, data] = await Promise.all([
     payload.find({
       collection: 'matches',
       where: {
@@ -32,62 +46,105 @@ export default async function ScheidsrechtersPage() {
           { isDemo: { not_equals: true } },
           { status: { equals: 'scheduled' } },
           { date: { greater_than_equal: new Date(nu - 6 * 3600_000).toISOString() } },
-          { date: { less_than: new Date(nu + DAGEN * 86_400_000).toISOString() } },
+          { date: { less_than: `${shiftDateStr(einde, 1)}T00:00:00.000Z` } },
         ],
       },
+      select: { date: true, homeTeam: true, awayTeam: true, reeks: true },
       sort: 'date',
       depth: 1,
-      limit: 1000,
+      limit: 3000,
       pagination: false,
       overrideAccess: true,
     }),
     payload.find({ collection: 'officials', where: { type: { equals: 'scheidsrechter' } }, sort: 'name', depth: 1, limit: 500, pagination: false, overrideAccess: true }),
+    payload.find({
+      collection: 'clubs',
+      where: { analyseOnly: { not_equals: true } },
+      select: { name: true, plaats: true, lat: true, lng: true, velden: true },
+      sort: 'name',
+      depth: 0,
+      limit: 1000,
+      pagination: false,
+      overrideAccess: true,
+    }),
+    laadProfielen(payload),
+    laadBeschikbaarheid(payload, { van: shiftDateStr(vandaag, -1), tot: einde }),
   ])
   const ids = matches.docs.map((m) => Number(m.id))
   const sheets = ids.length
-    ? await payload.find({ collection: 'matchsheets', where: { match: { in: ids } }, depth: 0, limit: ids.length, pagination: false, overrideAccess: true })
+    ? await payload.find({
+        collection: 'matchsheets',
+        where: { and: [{ match: { in: ids } }, { assignedReferee: { exists: true } }] },
+        select: { match: true, assignedReferee: true, srAkkoordDoor: true, srAkkoordDag: true },
+        depth: 0,
+        limit: ids.length,
+        pagination: false,
+        overrideAccess: true,
+      })
     : { docs: [] }
-  const refVan = new Map(sheets.docs.map((s) => [relId(s.match), relId(s.assignedReferee)]))
+  const bladVan = new Map(sheets.docs.map((s) => [relId(s.match), s]))
 
+  const clubs: SrClub[] = clubsRes.docs.map((c) => ({ id: Number(c.id), naam: String(c.name ?? ''), plaats: String(c.plaats ?? ''), lat: c.lat ?? null, lng: c.lng ?? null, velden: aantalVelden(c.velden) }))
+  const clubVan = new Map(clubs.map((c) => [c.id, c]))
   const team = (v: unknown) => (v && typeof v === 'object' ? (v as { name?: unknown; club?: unknown }) : null)
-  const wedstrijden: ToewijsWedstrijd[] = matches.docs.map((m) => {
+  const zonderVeld = matches.docs.map((m) => {
     const thuis = team(m.homeTeam)
     const uit = team(m.awayTeam)
+    const at = new Date(String(m.date))
+    const blad = bladVan.get(Number(m.id))
+    const club = clubVan.get(relId(thuis?.club) ?? -1)
     return {
       matchId: Number(m.id),
-      dag: dateStrBE(new Date(String(m.date))),
-      aftrap: new Date(String(m.date)).getTime(),
-      tijd: formatDateTimeBE(String(m.date)),
-      titel: `${String(thuis?.name ?? '?')} – ${String(uit?.name ?? '?')}`,
+      dag: dateStrBE(at),
+      aftrap: at.getTime(),
+      uur: formatTimeBE(at),
+      thuis: String(thuis?.name ?? '?'),
+      uit: String(uit?.name ?? '?'),
       reeks: String(m.reeks ?? ''),
+      reeksNaam: reeksNaam(m.reeks),
+      terrein: club?.plaats || club?.naam || '',
       clubs: [relId(thuis?.club), relId(uit?.club)],
-      scheidsrechter: refVan.get(Number(m.id)) ?? null,
+      scheidsrechter: relId(blad?.assignedReferee),
+      akkoord: blad ? isAkkoord(blad, m.date) : false,
     }
   })
-  const refs = officials.docs.map((o) => {
-    const user = o.user && typeof o.user === 'object' ? (o.user as { club?: unknown }) : null
-    return { id: Number(o.id), naam: String(o.name ?? ''), club: relId(user?.club) }
+  // Per terrein en dag: op welk veld valt elke wedstrijd?
+  const perTerrein = new Map<string, typeof zonderVeld>()
+  for (const w of zonderVeld) perTerrein.set(`${w.dag}|${w.clubs[0]}`, [...(perTerrein.get(`${w.dag}|${w.clubs[0]}`) ?? []), w])
+  const veldVan = new Map([...perTerrein.values()].flatMap((l) => [...verdeelVelden(l, clubVan.get(l[0].clubs[0] ?? -1)?.velden ?? 1)]))
+  const wedstrijden: SrWedstrijd[] = zonderVeld.map((w) => {
+    const v = veldVan.get(w.matchId)!
+    return { ...w, ...v, baan: `${w.dag}|${w.clubs[0]}|${v.veld}` }
   })
+  const personen: SrPersoon[] = officials.docs.map((o) => {
+    const user = o.user && typeof o.user === 'object' ? (o.user as { club?: unknown }) : null
+    const club = relId(user?.club)
+    return {
+      id: Number(o.id),
+      naam: String(o.name ?? ''),
+      club,
+      clubNaam: club != null ? (clubVan.get(club)?.naam ?? null) : null,
+      heeftLogin: o.user != null,
+      profiel: profielen.get(Number(o.id)) ?? LEEG_PROFIEL,
+    }
+  })
+  const weekends = speelWeekends(wedstrijden, wedstrijden.length ? [] : [eerste])
 
   return (
     <>
       <SiteHeader active="federatie" />
       <div className="site site-breed">
         <div className="sr-kop">
-          <h1 className="page-title">Scheidsrechters toewijzen</h1>
-          <ScheidsrechterKnop />
+          <h1 className="page-title">Scheidsrechters</h1>
+          {isFederationLevel(me) && <ScheidsrechterKnop />}
         </div>
-        <p className="acc-page-intro">
-          De komende {DAGEN} dagen, per speeldag. Kies per wedstrijd een scheidsrechter of laat het voorstel de lege plaatsen
-          invullen; bewaren stuurt elke scheidsrechter een melding. {refs.length} scheidsrechter{refs.length === 1 ? '' : 's'} in de lijst
-          {' '}(<Link href="/admin/collections/officials" style={{ color: 'var(--accent)' }}>bewerken in het beheer</Link>).
-        </p>
-        {refs.length === 0 ? (
-          <p className="empty">Nog geen scheidsrechters in het systeem.</p>
-        ) : wedstrijden.length === 0 ? (
-          <p className="empty">Geen geplande wedstrijden in deze periode.</p>
+        {personen.length === 0 ? (
+          <p className="empty">
+            Nog geen scheidsrechters in het systeem. Voeg de eerste toe met de knop hierboven, of via het{' '}
+            <Link href="/admin/collections/officials" style={{ color: 'var(--accent)' }}>beheer</Link>.
+          </p>
         ) : (
-          <Toewijzen wedstrijden={wedstrijden} refs={refs} />
+          <SrPlanner data={{ wedstrijden, personen, clubs, weekends, ...data }} />
         )}
       </div>
     </>

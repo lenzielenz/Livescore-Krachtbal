@@ -26,25 +26,81 @@ federatie- of adminaccount, of een account van een andere club, wordt nooit over
 Eén bron: `src/lib/club-functies.ts`. De functie die iemand zelf op zijn profiel kiest, geeft
 nergens rechten.
 
-### Het clubplatform (zijbalk)
+### Eén platform: Mijn Krachtbal
 
-Wie clubstaf is (beheerder of medewerker) of een ploegfunctie heeft (coach, trainer,
-jeugdverantwoordelijke), werkt in hetzelfde werkplatform als de federatie (§6): een vaste zijbalk
-links met de clubnaam bovenaan, een topbalk met kruimel, zoeken (**Ctrl+K**), meldingen en
-het accountmenu. De groepen: **Wedstrijden** (komende wedstrijden, bladen, inschrijving),
-**Leden & ploegen** (leden, lid toevoegen, ploegen, coaches & trainers, uitleningen, blessures),
-**Training**, **Geld** (wat open staat, facturen, boetes & SR-kosten) en **Club & supporters**
-(statistieken, schermen, pronostiek, Instagram, referendum). Naast Leden, Blessures, Boetes en
-Facturen staat hoeveel er te doen is (`/api/club/taken`, enkel voor de staf).
+Er is één login. Wie ingelogd is, komt in **Mijn Krachtbal** (`/hub`): voor iedereen hetzelfde venster met
+een zijbalk links, een topbalk met zoeken (**Ctrl+K**), meldingen en het accountmenu. Je rechten bepalen
+welke **blokken** in het menu staan. Krijgt iemand er een recht bij, dan komt er onderaan een blok bij; wat
+hij al had, blijft op zijn plaats.
 
-Wie wat ziet, volgt de tabel hierboven: een coach ziet geen leden en geen geld, enkel de beheerder
-ziet *Coaches & trainers*. Een gewoon lid of speler krijgt geen zijbalk. Binnen het platform
-trekken de tabbalk en de tegels van "Mijn club" zich terug (de zijbalk heeft ze al); daarbuiten
-blijven ze. Code: `src/lib/club-nav.ts` (`CLUB_NAV` = enige bron, de test bewaakt dat elke tegel
-erin staat), `src/lib/club-taken.ts`, poort `components/fed-shell/FedShellGate.tsx` in de layouts
-van `club`, `lid`, `opstelling`, `meldingen` en de federatieluiken.
+| Blok | Voor wie |
+|---|---|
+| Voor jou | iedereen: profiel, badges, eigen ledenfiche, ontwikkeling, fiches van je kinderen |
+| Scheidsrechter | rol scheidsrechter, of de federatie met een eigen dossier |
+| Mijn club | clubstaf, coach, trainer, jeugdverantwoordelijke; ook de federatie met een eigen club |
+| Jouw taken | losse functies uit `/beheer/rechten`, bv. *Scheidsrechters verdelen* |
+| Federatie | federatie en admin (§6) |
+
+De blokken komen uit `src/lib/platform-nav.ts`, de inhoud ervan uit `src/lib/club-nav.ts` (`CLUB_NAV`) en
+`src/lib/federatie-nav.ts` (`FED_NAV`). Een nieuw scherm hoort in een van die lijsten. Poort:
+`components/fed-shell/FedShellGate.tsx` in de layout van het luik. Het menu toont enkel ingangen: elke pagina
+en route controleert zelf de rechten.
+
+In het blok *Mijn club* volgt wie wat ziet de tabel hierboven: een coach ziet geen leden en geen geld, enkel
+de beheerder ziet *Coaches & trainers*. Naast Leden, Blessures, Boetes en Facturen staat hoeveel er te doen
+is (`/api/club/taken`, enkel voor de staf).
+
+### Kom je?
+
+Spelers en ouders tikken op hun startpagina per komende wedstrijd (3 weken) aan of ze komen. Coach, trainer en
+clubstaf zien op `/club/wie-komt` per wedstrijd wie er is, kunnen zelf invullen en met één knop herinneren.
+Afzeggen binnen 48 uur geeft de coach een melding. Twee dagen vooraf krijgt wie nog niet antwoordde vanzelf één
+herinnering, maar enkel bij ploegen waar al iemand antwoordde. Een reden vragen we bewust niet (vaak medisch).
+Code: `src/lib/wie-komt.ts`.
+
+**Start is een eigen dashboard** (`/hub`). Met *Aanpassen* kiest iedereen zijn tegels uit alles waar hij recht op
+heeft: levende tegels (Kom je?, Ik fluit, Te doen, Aanvragen, wedstrijden…), kanbanborden en elk scherm uit het menu
+als knop. Slepen of met de pijlen van plaats wisselen, klein, breed of vol, en altijd terug naar de standaard. Krijg
+je er later een recht bij, dan komen de tegels daarvan er vanzelf onder; wat je weghaalde, blijft weg. Bewaard per
+gebruiker in `users.dashboard`. Welke tegels er zijn: `src/lib/dashboard.ts`; wat ze tonen:
+`src/app/(frontend)/hub/tegels.tsx`. Een nieuw menu-item is vanzelf ook een tegel.
+
+**Kanbanborden** (`/borden`, of als tegel): een bord voor jezelf, voor de clubstaf of voor de federatie. Typen en
+Enter zet er een kaart op; slepen, of op een gsm de kaart aantikken en de kolom kiezen. Per kaart een datum, een kleur
+en wie het doet (die krijgt een melding). Kolommen zelf te kiezen. Code: `src/lib/borden.ts`. De aanvragen van de
+federatie houden hun eigen bord (`/federatie/aanvragen`).
+
+**Berichten** (`/berichten`, 💬 bovenaan). Gesprekken die er vanzelf zijn: je ploeg (spelers, coaches en de ouders van
+minderjarigen), je club, de staf, alle clubs, de scheidsrechters, de federatie en *Iedereen* (enkel de federatie
+schrijft). Daarnaast rechtstreeks naar één persoon, een eigen groep, of naar de begeleiding van een andere ploeg (de
+volgende tegenstander staat klaar). Een groen bolletje toont wie online is; met het oogje maak je jezelf onzichtbaar.
+Wie bij een gesprek hoort, volgt uit de rechten van dat moment. Niemand leest mee in een gesprek waar hij niet bij
+hoort, ook de beheerder niet; een bericht melden stuurt de tekst naar de federatie.
+
+**Kinderen**: een minderjarige zit nooit alleen in een persoonlijk gesprek of eigen groep. Zijn ouder zit er altijd
+bij; heeft hij hier geen ouder, dan kan het enkel via het ploeggesprek. Buiten zijn club vindt niemand hem. Losse
+supporters zonder club, ploeg of functie hebben geen berichten. Regels: `src/lib/berichten.ts`. Live via de gedeelde
+SSE-laag (`/api/berichten/stream`): die zegt enkel dát er iets veranderde.
+
+Wie een gesprek leidt (coach, clubstaf, federatie), kan meer:
+
+- **Belangrijk** (`+` in het gesprek): rood kader, melding in de bel ook bij wie dempte, en bovenaan Start tot je
+  "Gelezen" tikt. Openen alleen telt niet.
+- **Wie las het?** Tik op een bericht; dat ziet ook wie het schreef. De rest krijgt hoogstens één herinnering per dag.
+- **Enkel lezen** (ℹ️ in het gesprek): enkel de leiding schrijft, iedereen kan nog reageren en stemmen.
+
+Iedereen kan een **foto** of **poll** sturen en met een **emoji** reageren. Foto's worden verkleind, verliezen hun
+verborgen gegevens (plaats, tijd) en hebben geen publieke link (`/api/berichten/foto` kijkt na of je bij het gesprek
+hoort). **Helpers**: wie op zijn inschrijving aanduidt dat hij bv. aan de bar wil helpen, zit vanzelf in dat gesprek met
+de clubstaf.
 
 ## 3. Spelers registreren — club, dan federatie
+
+**Aan de balie** (`/club/nieuwe-leden`): het korte formulier *Nieuwe speler* (naam, geboortedatum, geslacht, ploeg,
+e-mail) en meteen daarna het doktersdocument om door te sturen of af te drukken. Op hetzelfde scherm staat elke
+nieuwe speler met zijn vier stappen: gegevens, dokter, federatie, speelt. Is het attest goedgekeurd en alles
+volledig, dan gaat de registratie **vanzelf** naar de federatie. Lidgeld en de login voor de ouder komen er ook
+vanzelf bij. Code: `src/lib/intake.ts`, `src/lib/intake-server.ts`. Of in detail:
 
 1. Club, `/club/leden`: naam, voornaam, geboortedatum, geslacht, speler of gewoon lid, datum van de
    medische keuring, doktersattest (PDF of foto).
@@ -107,15 +163,36 @@ slepen, of aantikken en dan het weekend aantikken (tablet). Dag en uur blijven, 
 mee. Weekends waar het niet kan (ploeg speelt al, terrein niet vrij, geen competitie) worden grijs met de
 reden; botsingen staan rood. Ongedaan maken, en opslaan verwittigt iedereen (clubs, scheidsrechter, spelers).
 
-**Verplaatsingsaanvraag** (wedstrijdpagina): de staf van een club stelt een nieuwe datum voor met een reden;
-de tegenpartij gaat akkoord of weigert; de federatie keurt goed (in de planner of op de wedstrijdpagina) of
-wijst af. Bij goedkeuring krijgt de wedstrijd de nieuwe datum en hoort iedereen het; de scheidsrechter laat
-weten als hij dan niet kan. Code: `src/lib/verplaatsing.ts`.
+**Verplaatsingsaanvraag** (`/club/verplaatsen`, ook via *Verplaats* bij elke wedstrijd): de clubstaf tikt een
+wedstrijd aan, kiest dag, uur en reden, en ziet meteen of er een veld vrij is en of een ploeg die dag al speelt.
+Stelt de **thuisclub** voor, dan gaat het rechtstreeks naar de federatie; de tegenpartij krijgt een melding en kan
+"past niet" laten weten, maar houdt niets tegen. Stelt de **uitclub** voor, dan beslist eerst de thuisclub. De
+federatie keurt goed of wijst af op het bord, in de planner of op de wedstrijdpagina. Bij goedkeuring krijgt de
+wedstrijd de nieuwe datum en hoort iedereen het; op een andere dag begint "Kom je?" opnieuw. Code:
+`src/lib/verplaatsing.ts`.
+
+**De bel** (`components/fed-shell/Bel.tsx`) ververst elke minuut en toont het laatste nieuws in een venster.
 
 - `/beheer/kalender`: snel één reeks: heen en terug, thuis en uit eerlijk verdeeld, vrije data,
   vast thuisuur per ploeg (ook "za 16:00" uit de reeksindeling). Eerst een voorstel, dan aanmaken.
-- `/beheer/scheidsrechters`: per speeldag toewijzen; conflicten (dubbel geboekt, fluiten bij de eigen
-  club) in het rood; "Vul automatisch" verdeelt eerlijk. Elke scheidsrechter krijgt een melding (🔔 en push),
+- **Beschikbaarheid** (`/scheidsrechter/portaal?tab=beschikbaar`): de scheidsrechter tikt per speelweekend
+  aan wanneer hij kan (za voormiddag/namiddag/avond, zo voormiddag/namiddag). Meteen bewaard. Zegt hij *kan
+  niet* voor een wedstrijd die hij al kreeg, dan hoort de verantwoordelijke het.
+- `/beheer/scheidsrechters`, voor de federatie of wie de functie *Scheidsrechters verdelen* kreeg
+  (`/beheer/rechten`). Drie tabbladen: **Verdelen** (per wedstrijd wie kan, wie niets invulde en wie niet
+  past, met de reden), **Beschikbaarheid** (iedereen naast elkaar; ook invullen voor wie belt; een
+  herinnering sturen) en **Scheidsrechters** (vervoer, vertrekplaats, toegelaten terreinen, clubs en reeksen
+  niet, maximum per dag). Wat niet klopt staat rood maar houdt nooit iets tegen. Twee wedstrijden na elkaar
+  op hetzelfde terrein kan vanaf 75 minuten, anders 3 uur. "Vul automatisch" begint bij de wedstrijd met
+  de minste kandidaten en verdeelt eerlijk. De afspraken staan bewust niet op het (publieke) officialdossier
+  maar in `sr-profielen`. Code: `src/lib/scheidsrechter-planning.ts`, `src/lib/sr-beschikbaarheid.ts`.
+  Bij elke wedstrijd staat of de scheidsrechter **bevestigde**. *Vraag het rond* stuurt een open wedstrijd naar
+  iedereen die ze kan fluiten; wie eerst is, heeft ze.
+- **Na de aanduiding** (`/scheidsrechter/portaal`): de scheidsrechter tikt *Ik fluit*, *Kan niet* (de wedstrijd
+  komt vrij en de verantwoordelijke hoort het) of geeft ze door aan iemand die kan. Verhuist de wedstrijd naar een
+  andere dag, dan vraagt ze vanzelf opnieuw een akkoord. Wie vijf dagen vooraf niet bevestigde, krijgt één
+  herinnering. Bij de vrije wedstrijden staat eerst wat bij hem past. Regels: `src/lib/sr-aanduiding.ts`.
+  Elke scheidsrechter krijgt één melding (🔔 en push) met al zijn nieuwe wedstrijden,
   en wie een wedstrijd kwijtraakt aan een collega ook — anders rijdt hij voor niets naar het terrein.
   Een nieuwe scheidsrechter voeg je toe met **Snel doen → Scheidsrechter toevoegen** (met e-mailadres
   meteen een login en een uitnodigingslink).
@@ -535,3 +612,118 @@ Details en aannames: [REGELS-CONFORMITEIT.md §6](REGELS-CONFORMITEIT.md).
 - Verandert de club het adres, dan ziet de vorige ouder het dossier niet meer. Een ouder kan zichzelf
   niet aan een kind koppelen: enkel de club (via het adres) of de federatie (`Users.kinderen`).
 - Code: `src/lib/ouders.ts`, `src/lib/medische-kaart.ts` (`keuringInvoeren`), `/api/medische-kaart/keuring`.
+
+## Online inschrijven en lidgeld van de club
+
+- **Lid worden** (`/inschrijven/[club]`, publiek, enkel als de club het openzet): maakt een aanvraag. De clubstaf
+  kiest op `/club/nieuwe-leden` een ploeg en keurt goed; pas dan bestaat het lid, krijgt de ouder een login en
+  staat het lidgeld klaar. Een behandelde of geweigerde aanvraag wordt gewist.
+- **Lidgeld** (`/club/lidgeld`, clubstaf): tarief per leeftijd, 1 tot 6 maandelijkse schijven, de eigen rekening
+  van de club. Zonder geboortedatum telt de categorie van de ploeg. Of iemand betaald heeft, wordt altijd berekend
+  uit de betalingen (`src/lib/lidgeld.ts`), nooit opgeslagen.
+- **Betalen**: lid of ouder ziet op `/hub` het bedrag met betaal-QR en gestructureerde mededeling. Een
+  bankafschrift (CSV) boekt op die mededeling, nooit dubbel. Cash of een overschrijving boekt de staf zelf.
+- **Herinneren**: één keer per schijf na de vervaldag (dagelijkse cron), of met de knop.
+- De federatie ziet het lidgeld van een club niet. Dit staat los van de facturen van de federatie aan de clubs.
+
+- **Het formulier** vraagt ook de ouder (naam, telefoon, e-mail, eventueel een tweede), waar iemand wil **helpen** en
+  een opmerking. De categorie volgt uit de geboortedatum.
+- **Toeslag bij laat betalen** (hoogstens twee data): enkel voor wie op die dag een vervallen bedrag open had staan. Wie
+  op schema betaalt of pas later lid werd, betaalt niets extra. De data liggen vast zodra het lidgeld klaarstaat.
+  Een apart tarief geldt voor jeugdspelers die hier op **uitleenbasis** spelen.
+- **Bestaande leden: "Blijf je?"** (`/club/verlengen`). De club stelt de vraag voor een seizoen, tot een datum. Lid of
+  ouder tikt ja of nee op Start, kijkt zijn gegevens na en zegt waar hij wil helpen. De club ziet wie blijft, wie stopt
+  en wie nog niets zei, en vult in voor wie belt. Vijf dagen vooraf gaat er één herinnering uit. Wie stopt, krijgt geen
+  lidgeld. Code: `src/lib/verlengen.ts`.
+
+## Wat een ploeg onderling regelt
+
+- **Trainingen in "Kom je?"**: de coach zet vaste uren (of één losse training) op `/club/wie-komt`. De trainingen
+  worden daaruit berekend, enkel de antwoorden worden bewaard. Eén training aflassen verwittigt de ploeg.
+  Code: `src/lib/training-komt.ts`.
+- **Vervoer**: bij een uitwedstrijd zegt iemand van de ploeg hoeveel plaatsen hij heeft; een ouder zet zichzelf of
+  zijn kind erbij. Nooit meer dan er plaats is, nooit in twee auto's; wie "nee" antwoordt, geeft zijn plaats vrij.
+- **Taken**: wie de ploeg leidt zet er klaar (kantine, tafel…), ouders en spelers nemen er een. Vervoer en taken
+  staan op `/hub` en op `/club/wie-komt`. Namen ziet enkel wie bij de ploeg hoort. Code: `src/lib/samen.ts`.
+- **Feedback** (`/club/feedback`): een compliment of tip voor één speler. Zien: de speler, zijn ouders en wie zijn
+  ploeg leidt. Andere spelers en de federatie niet. Code: `src/lib/feedback.ts`.
+- **Materiaal** (`/club/materiaal`): wat er is, wat vrij is en wie wat meekreeg. Code: `src/lib/materiaal.ts`.
+
+## Velden per club
+
+Het aantal velden (1 tot 6) staat bij de club en nergens anders. De club zet het bij *Komende wedstrijden* of in de
+seizoensinschrijving; de federatie bij *Clubs & logins* of in de verdeling van de scheidsrechters. De kalenderplanner
+en de scheidsrechtersverdeling lezen dezelfde waarde. Op `/beheer/scheidsrechters` staan de wedstrijden per terrein
+en per veld; tik op een veld om te zien wie hoeveel wedstrijden na elkaar kan nemen. Welke wedstrijd op welk veld
+valt, wordt berekend uit de aftrapuren (minstens 75 minuten ertussen) en niet bewaard. Code: `src/lib/velden.ts`.
+
+## Wie hoort wat bij een wedstrijd
+
+Verplaatst, afgelast, een ander uur of forfait: één lijst (`betrokkenen` in `src/lib/aftrap.ts`) beslist wie het hoort.
+Dat zijn de staf van beide clubs, de scheidsrechter, en de spelers van beide ploegen met hun ouders.
+De samenhang over de modules staat getest in `tests/int/samenhang.int.spec.ts`.
+
+## Info over de sport en de federatie
+
+- **De sport** (`/krachtbal`): zes bewegende taferelen op het veld, de twee worpen en de bal per leeftijd. De cijfers
+  komen uit dezelfde modules als de live telling (`categories.ts`, `balgewicht.ts`). Code: `src/lib/spel-uitleg.ts`.
+- **Test je kennis** (`/krachtbal/quiz`): tien vragen, beginner of kenner. Een regel gewijzigd? Pas ook de vraag aan in
+  `src/lib/quiz.ts`. De beste score staat enkel op het toestel zelf.
+- **Infopagina's** (`/info`): opleidingen, ethisch sporten, Jeugdsportfonds, tarieven… Elke pagina heeft een
+  standaardtekst in `src/lib/paginas.ts`; past de federatie ze aan op `/beheer/paginas`, dan geldt haar tekst.
+- **Contact** (`/contact`): het secretariaat (global `secretariaat`).
+- Tekst die iemand schreef gaat altijd door `src/lib/tekst-html.ts`: lichte opmaak, nooit rauwe HTML.
+
+## Vergaderingen, verslagen en documenten
+
+- **Comités** (`/beheer/comites`): de vaste lijst staat in `src/lib/organen.ts`; de federatie vult in wie erin zit en
+  koppelt een account met zijn e-mailadres. Wie zo gekoppeld is, hoort bij de vergaderingen van dat comité, ook zonder
+  andere rechten. De namen staan op `/contact`, tenzij het comité op "Niet publiek" staat.
+- **Vergaderingen** (`/vergaderingen`): van een comité of van een club (haar staf). Eén scherm voor agenda, aanwezigen,
+  verslag, beslissingen en taken; alles bewaart zichzelf en twee mensen kunnen samen schrijven. Een open taak komt bij
+  de volgende vergadering vanzelf terug tot ze klaar is. Code: `src/lib/vergaderingen-server.ts`.
+- **Verslag klaar**: kies wie het leest (enkel wij, alle clubs of de leden, iedereen). Die mensen krijgen een melding en
+  de PDF. Aanpassen kan daarna enkel na *Heropen*.
+- **Documenten** (`/documenten`): verslagen, formulieren, reglementen en folders op één plek, met dezelfde keuze wie wat
+  ziet (`magZien` in `src/lib/documenten.ts`). Wat van een club is, ziet de federatie niet, tenzij het voor iedereen is.
+- **Overnemen van krachtbal.be**: de knop neemt formulieren, folders, reglementen en alle verslagen sinds 2020-2021 over.
+  Het bestand zelf wordt opgehaald bij de eerste keer openen en blijft dan hier staan. Daarna kijkt de dagelijkse taak
+  (`/api/cron/recap`) elke dag of er nieuwe verslagen zijn. Verbergen blijft verborgen.
+
+## Nieuws en nieuwsbrief
+
+- **Nieuws schrijven** (`/redactie`): de federatie voor zichzelf, de clubstaf voor haar club. Een club raakt nooit aan
+  het nieuws van een ander, ook niet via het beheerpaneel. De federatie kan bij elk bericht ingrijpen, want het staat op
+  de gedeelde nieuwspagina.
+- **Nieuwsbrief** (`/redactie/nieuwsbrief`): blokken met tekst, nieuws, uitslagen, komende wedstrijden en knoppen. Een
+  nieuwe brief staat al klaar met het nieuws sinds de vorige. Tot hij vertrekt, wordt de inhoud telkens vers ingevuld;
+  daarna ligt hij vast en staat hij in het archief op `/nieuwsbrief`.
+- **Versturen** gebeurt in partijen van 100, elk zijn eigen mail. Stopt het onderweg (daglimiet, verbinding), dan gaat de
+  knop *Verder* of de dagelijkse taak verder waar het stopte, zonder dubbels. Code: `src/lib/nieuwsbrief-server.ts`.
+- **Lezers**: wie zijn eigen accountadres gebruikt is meteen ingeschreven; anders volgt een mail met een bevestigknop.
+  Een bestaande lijst plakken kan, enkel voor wie de brief zelf vroeg. Wie zich uitschreef, komt er zo niet meer bij.
+  De lijst van een club ziet enkel die club.
+- **Mail koppelen**: `RESEND_API_KEY` en `PLATFORM_MAIL_FROM` (zie `.env.example`). Zonder kan een brief enkel online.
+
+## Agenda en bestellen
+
+- **Agenda** (`/agenda`, openbaar): instaptornooien, opleidingen en activiteiten. De federatie en elke club zetten er
+  hun eigen dingen in; niemand beheert die van een ander.
+- **Inschrijven**: per club met aantal ploegen (U8, U10, U12) of per persoon. Is het vol, dan komt men op de wachtlijst;
+  valt er iemand weg, dan schuift de volgende door en krijgt die een melding. Wie erbij is, wordt telkens berekend uit
+  de volgorde van inschrijven en nooit apart bewaard. Sluit standaard een week vooraf (instap) of de dag ervoor.
+- **Wijzigt dag, uur of plaats, of gaat het niet door**: wie ingeschreven is krijgt een melding. De dag ervoor komt er
+  een herinnering (dagelijkse taak `/api/cron/recap`).
+- **krachtbal.be**: de knop haalt de instaptornooien van de oude site, de dagelijkse taak ook. Wat hier aangepast of
+  verwijderd is, blijft zo.
+- **Ballen bestellen** (`/bestellen`, openbaar): afhalen of verzenden. Een club bestelt op factuur; anderen krijgen de
+  overschrijving met QR-code. De prijs komt altijd van de server.
+- **Bestellingen afwerken** (`/beheer/bestellingen`): klaar of verzonden (de besteller krijgt bericht), betaald, factuur
+  als concept bij *Facturen*, en de prijzen en voorraad. Code: `src/lib/agenda-server.ts`, `src/lib/winkel-server.ts`.
+
+## Clubs samenvoegen
+
+Staat een club dubbel, dan verhuist alles van de ene naar de andere (leden, facturen, ongevallen, documenten,
+bestellingen …) voor de dubbele verdwijnt. Welke velden naar een club wijzen, komt uit de databankindeling zelf: een
+nieuwe collectie verhuist vanzelf mee, zolang haar veld bovenaan staat en niet in een groep of lijst (een test kijkt dat
+na). Bevat een unieke sleutel het clubnummer, zet hem dan bij `SLEUTELS` in `src/lib/clubs-samenvoegen.ts`.

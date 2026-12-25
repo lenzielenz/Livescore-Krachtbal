@@ -157,6 +157,21 @@ import * as migration_20261113_140000_attest_nakijken from './20261113_140000_at
 import * as migration_20261113_200000_facturatie from './20261113_200000_facturatie'
 import * as migration_20261113_230000_ledenfiche_documenten from './20261113_230000_ledenfiche_documenten'
 import * as migration_20261218_080000_beker_wedstrijden from './20261218_080000_beker_wedstrijden'
+import * as migration_20261224_190000_scheidsrechters_beschikbaarheid from './20261224_190000_scheidsrechters_beschikbaarheid'
+import * as migration_20261224_210000_wie_komt from './20261224_210000_wie_komt'
+import * as migration_20261225_090000_lidgeld from './20261225_090000_lidgeld';
+import * as migration_20261225_110000_samen_regelen from './20261225_110000_samen_regelen';
+import * as migration_20261225_130000_club_velden from './20261225_130000_club_velden';
+import * as migration_20261225_150000_sr_akkoord from './20261225_150000_sr_akkoord';
+import * as migration_20261225_170000_dashboard from './20261225_170000_dashboard';
+import * as migration_20261225_190000_berichten from './20261225_190000_berichten';
+import * as migration_20261225_210000_inschrijven_compleet from './20261225_210000_inschrijven_compleet';
+import * as migration_20261225_230000_berichten_plus from './20261225_230000_berichten_plus';
+import * as migration_20261226_090000_official_account from './20261226_090000_official_account';
+import * as migration_20261226_120000_paginas from './20261226_120000_paginas';
+import * as migration_20261226_140000_vergaderingen from './20261226_140000_vergaderingen';
+import * as migration_20261226_160000_nieuwsbrief from './20261226_160000_nieuwsbrief';
+import * as migration_20261226_180000_agenda_winkel from './20261226_180000_agenda_winkel';
 
 export const migrations = [
   {
@@ -948,5 +963,80 @@ export const migrations = [
     up: migration_20261218_080000_beker_wedstrijden.up,
     down: migration_20261218_080000_beker_wedstrijden.down,
     name: '20261218_080000_beker_wedstrijden',
+  },
+  {
+    up: migration_20261224_190000_scheidsrechters_beschikbaarheid.up,
+    down: migration_20261224_190000_scheidsrechters_beschikbaarheid.down,
+    name: '20261224_190000_scheidsrechters_beschikbaarheid',
+  },
+  {
+    up: migration_20261224_210000_wie_komt.up,
+    down: migration_20261224_210000_wie_komt.down,
+    name: '20261224_210000_wie_komt',
+  },
+  {
+    up: migration_20261225_090000_lidgeld.up,
+    down: migration_20261225_090000_lidgeld.down,
+    name: '20261225_090000_lidgeld',
+  },
+  {
+    up: migration_20261225_110000_samen_regelen.up,
+    down: migration_20261225_110000_samen_regelen.down,
+    name: '20261225_110000_samen_regelen',
+  },
+  {
+    up: migration_20261225_130000_club_velden.up,
+    down: migration_20261225_130000_club_velden.down,
+    name: '20261225_130000_club_velden',
+  },
+  {
+    up: migration_20261225_150000_sr_akkoord.up,
+    down: migration_20261225_150000_sr_akkoord.down,
+    name: '20261225_150000_sr_akkoord',
+  },
+  {
+    up: migration_20261225_170000_dashboard.up,
+    down: migration_20261225_170000_dashboard.down,
+    name: '20261225_170000_dashboard',
+  },
+  {
+    up: migration_20261225_190000_berichten.up,
+    down: migration_20261225_190000_berichten.down,
+    name: '20261225_190000_berichten',
+  },
+  {
+    up: migration_20261225_210000_inschrijven_compleet.up,
+    down: migration_20261225_210000_inschrijven_compleet.down,
+    name: '20261225_210000_inschrijven_compleet',
+  },
+  {
+    up: migration_20261225_230000_berichten_plus.up,
+    down: migration_20261225_230000_berichten_plus.down,
+    name: '20261225_230000_berichten_plus',
+  },
+  {
+    up: migration_20261226_090000_official_account.up,
+    down: migration_20261226_090000_official_account.down,
+    name: '20261226_090000_official_account',
+  },
+  {
+    up: migration_20261226_120000_paginas.up,
+    down: migration_20261226_120000_paginas.down,
+    name: '20261226_120000_paginas',
+  },
+  {
+    up: migration_20261226_140000_vergaderingen.up,
+    down: migration_20261226_140000_vergaderingen.down,
+    name: '20261226_140000_vergaderingen',
+  },
+  {
+    up: migration_20261226_160000_nieuwsbrief.up,
+    down: migration_20261226_160000_nieuwsbrief.down,
+    name: '20261226_160000_nieuwsbrief',
+  },
+  {
+    up: migration_20261226_180000_agenda_winkel.up,
+    down: migration_20261226_180000_agenda_winkel.down,
+    name: '20261226_180000_agenda_winkel',
   },
 ];

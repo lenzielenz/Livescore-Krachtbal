@@ -16,6 +16,11 @@ const ensureFirstUserAdmin: FieldHook = async ({ req, operation, value }) => {
   return value && Array.isArray(value) && value.length > 0 ? value : ['scorekeeper']
 }
 
+const idVan = (v: unknown): number | null => {
+  const id = v && typeof v === 'object' ? (v as { id?: unknown }).id : v
+  return id == null || !Number.isFinite(Number(id)) ? null : Number(id)
+}
+
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'Gebruiker', plural: 'Gebruikers' },
@@ -45,6 +50,7 @@ export const Users: CollectionConfig = {
     // NULL die matches.analyse_owner_id wél via z'n FK krijgt. Zo blijft het model consistent.
     beforeDelete: [
       async ({ req, id }) => {
+        await req.payload.delete({ collection: 'borden', where: { and: [{ user: { equals: id } }, { soort: { equals: 'eigen' } }] }, overrideAccess: true, req })
         for (const collection of ['clubs', 'teams', 'players'] as const) {
           await req.payload
             .update({ collection, where: { analyseOwner: { equals: id } }, data: { analyseOwner: null }, overrideAccess: true })
@@ -68,6 +74,23 @@ export const Users: CollectionConfig = {
     // re-entrancy-guard via `req.context`: de nestede updates zetten een vlag waardoor deze hook bij
     // hen meteen leeg terugkeert. Eén niveau diep volstaat — de doel-velden zijn dan al bijgewerkt.
     afterChange: [
+      // Wie hier aan een scheidsrechtersdossier gekoppeld wordt, moet ook vanuit dat dossier te vinden zijn:
+      // aanduidingen en herinneringen zoeken het account langs die kant (de omgekeerde hook staat in Officials.ts;
+      // die stopt vanzelf zodra beide kanten kloppen).
+      async ({ doc, previousDoc, req }) => {
+        const nu = idVan((doc as { official?: unknown }).official)
+        const vroeger = idVan((previousDoc as { official?: unknown } | undefined)?.official)
+        if (nu === vroeger) return
+        const me = Number(doc.id)
+        if (nu != null) {
+          const o = await req.payload.findByID({ collection: 'officials', id: nu, depth: 0, disableErrors: true, overrideAccess: true, req })
+          if (o && idVan(o.user) == null) await req.payload.update({ collection: 'officials', id: nu, data: { user: me }, overrideAccess: true, req })
+        }
+        if (vroeger != null) {
+          const o = await req.payload.findByID({ collection: 'officials', id: vroeger, depth: 0, disableErrors: true, overrideAccess: true, req })
+          if (o && idVan(o.user) === me) await req.payload.update({ collection: 'officials', id: vroeger, data: { user: null }, overrideAccess: true, req })
+        }
+      },
       async ({ doc, previousDoc, req }) => {
         if ((req.context as { skipAnalyseInverse?: boolean } | undefined)?.skipAnalyseInverse) return
         const ids = (v: unknown): number[] =>
@@ -341,6 +364,8 @@ export const Users: CollectionConfig = {
           'Eigen keuze: welke clubs, ploegen en losse wedstrijden op het kantinescherm van deze gebruiker komen. De gebruiker stelt dit zelf in via /kantine.',
       },
     },
+    // De eigen indeling van Start: { tegels: [{ k, g }], ken: string[] } (lib/dashboard.ts). Leeg = standaard.
+    { name: 'dashboard', type: 'json', admin: { hidden: true } },
     {
       // Persoonlijk voedingsprofiel: de gegevens die de gebruiker in de voedingsplanner invult
       // (geslacht, leeftijd, lengte, gewicht, activiteit, doel, tempo, macro-stijl, dieet,

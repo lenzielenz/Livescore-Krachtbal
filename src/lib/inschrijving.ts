@@ -5,6 +5,7 @@ import type { AuthedUser } from './api-auth'
 import { dateStrBE, formatDateTimeBE, shiftDateStr, zaterdagVan } from './datetime'
 import { clubStaf, federatieAccounts, meld, relId } from './meldingen'
 import { REEKS_OPTIONS, reeksCategorie, type Reeks } from './reeksen'
+import { aantalVelden } from './velden'
 
 // Inschrijving van ploegen per seizoen (collections/Inschrijvingen.ts):
 //   federatie opent een ronde (deadline + speelweekends) → elke club schrijft vóór de deadline haar
@@ -96,6 +97,8 @@ export async function inschrijvingVanClub(payload: Payload, rondeId: number, clu
     overrideAccess: true,
   })
   const doc = res.docs[0] as unknown as Record<string, unknown> | undefined
+  // Het aantal velden is een feit over de club, niet over dit seizoen: één bron, bij de club.
+  const velden = aantalVelden((await payload.findByID({ collection: 'clubs', id: clubId, depth: 0, disableErrors: true, overrideAccess: true }))?.velden)
   if (doc) {
     return {
       id: Number(doc.id),
@@ -110,7 +113,7 @@ export async function inschrijvingVanClub(payload: Payload, rondeId: number, clu
         koppelMet: (p.koppelMet as string | null) ?? null,
         opmerking: (p.opmerking as string | null) ?? null,
       })),
-      aantalVelden: Number(doc.aantalVelden ?? 1),
+      aantalVelden: velden,
       onbeschikbaar: ((doc.onbeschikbaar as Record<string, unknown>[] | undefined) ?? []).map((o) => ({ weekend: dag(o.weekend), reden: (o.reden as string | null) ?? null, hard: o.hard !== false })),
       wensen: (doc.wensen as string | null) ?? null,
     }
@@ -136,7 +139,7 @@ export async function inschrijvingVanClub(payload: Payload, rondeId: number, clu
         opmerking: null,
       }
     }),
-    aantalVelden: 1,
+    aantalVelden: velden,
     onbeschikbaar: [] as { weekend: string; reden: string | null; hard: boolean }[],
     wensen: null,
   }
@@ -202,7 +205,7 @@ export async function inschrijvingOpslaan(
       koppelMet: p.koppelMet?.trim() || null,
       opmerking: p.opmerking?.trim() || null,
     })),
-    aantalVelden: Math.min(4, Math.max(1, Number(inv.aantalVelden ?? 1) || 1)),
+    aantalVelden: aantalVelden(inv.aantalVelden),
     onbeschikbaar: (inv.onbeschikbaar ?? []).map((o) => ({ weekend: zaterdagVan(o.weekend), reden: o.reden?.trim() || null, hard: o.hard !== false })),
     wensen: inv.wensen?.trim() || null,
     status: indienen ? 'ingediend' : huidig.status === 'ingediend' ? 'ingediend' : 'concept',
@@ -211,6 +214,7 @@ export async function inschrijvingOpslaan(
   const doc = huidig.id
     ? await payload.update({ collection: 'inschrijvingen', id: huidig.id, data: data as never, overrideAccess: true })
     : await payload.create({ collection: 'inschrijvingen', data: data as never, overrideAccess: true })
+  if (data.aantalVelden !== huidig.aantalVelden) await payload.update({ collection: 'clubs', id: clubId, data: { velden: data.aantalVelden }, overrideAccess: true })
   if (indienen) {
     const club = await payload.findByID({ collection: 'clubs', id: clubId, depth: 0, overrideAccess: true }).catch(() => null)
     await meld(payload, await federatieAccounts(payload), {

@@ -421,7 +421,7 @@ export function FieldScreen({
             <span className="fs-dash">–</span>
             <span className={goal?.side === 'away' ? 'fs-pulse' : ''}>{state.score.away}</span>
           </div>
-          <div className="fs-clock">{fmtClock(clock)}</div>
+          <div className="fs-clock" suppressHydrationWarning>{fmtClock(clock)}</div>
           <div className="fs-half">{status === 'finished' ? 'Einde' : `Helft ${state.match.currentHalf}`}</div>
           {state.refereeStops > 0 && (
             <div className="fs-refmin" title="Time-outs scheidsrechter">🧑‍⚖️ ⏱ {state.refereeStops}</div>
@@ -504,7 +504,7 @@ export function FieldScreen({
               <MomentumChart points={momentum} nowT={nowT} homeColor={home1} awayColor={away1} />
               <div className="fs-flow-legend">
                 <span><i style={{ background: home1 }} /> {state.teams.home.name}</span>
-                <span className="fs-flow-mid">{fmtClock(clock)} · Helft {state.match.currentHalf}</span>
+                <span className="fs-flow-mid" suppressHydrationWarning>{fmtClock(clock)} · Helft {state.match.currentHalf}</span>
                 <span>{state.teams.away.name} <i style={{ background: away1 }} /></span>
               </div>
             </div>

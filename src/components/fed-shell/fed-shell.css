@@ -95,6 +95,14 @@ body:has(.fs) .site-foot {
 .fs-lijst-top {
   margin: 2px 0 6px;
 }
+.fs-blok {
+  margin: 14px 0 2px;
+  padding: 12px 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--txt);
+}
 .fs-groep {
   margin-top: 4px;
 }
@@ -261,6 +269,13 @@ body:has(.fs) .site-foot {
 }
 .fs-kruimel .fs-chev {
   color: var(--dim);
+}
+/* Op de gsm is er plaats voor één naam: die van het scherm zelf. */
+@media (max-width: 560px) {
+  .fs-kruimel-groep,
+  .fs-kruimel-groep + .fs-chev {
+    display: none;
+  }
 }
 
 .fs-zoek {
@@ -699,3 +714,7 @@ body:has(.fs) .site-foot {
   .fs-snel-knop { padding: 0 8px; }
   .fs-form-rij { grid-template-columns: 1fr; }
 }
+
+/* Scheidsrechtersportaal: op een pc staan de tabbladen al in de zijbalk; op een gsm blijven ze handig. */
+.fs .sr-tabs { position: static; }
+@media (min-width: 901px) { .fs .sr-tabs { display: none; } }

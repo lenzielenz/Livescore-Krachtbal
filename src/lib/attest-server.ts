@@ -67,6 +67,9 @@ async function goedkeuringToepassen(payload: Payload, attestId: number, playerId
   const vorige = relId(sp.medischAttestBestand)
   await payload.update({ collection: 'players', id: playerId, data: { medischeKeuringOp: keuringOp, medischAttestBestand: attestId }, overrideAccess: true })
   if (vorige != null && vorige !== attestId) await payload.delete({ collection: 'medische-attesten', id: vorige, overrideAccess: true }).catch(() => null)
+  // Nieuw lid en alles volledig? Dan meteen naar de federatie (lib/intake-server.ts). Later geladen: dat
+  // bestand gebruikt de registratie, en die gebruikt dit bestand.
+  await import('./intake-server').then((m) => m.vanzelfIndienen(payload, playerId)).catch(() => false)
 }
 
 /**

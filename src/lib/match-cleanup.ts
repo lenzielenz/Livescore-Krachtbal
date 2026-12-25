@@ -30,6 +30,9 @@ export const MATCH_VERPLICHTE_COLLECTIONS = [
   'verplaatsingsaanvragen',
   'klachten',
   'sr-rapporten',
+  'match-komt',
+  'match-ritten',
+  'match-taken',
 ] as const satisfies readonly CollectionSlug[]
 
 // Wat hier bewust NIET in staat: `accidents`. Dat is als enige nullable — een

@@ -4,7 +4,8 @@ import { hasRole, isFederationLevel } from './access'
 import { refereeMayHandleMatch, type AuthedUser } from './api-auth'
 import { volgBladStatus } from './blad-status'
 import { formatDateTimeBE } from './datetime'
-import { clubStaf, meld, relId } from './meldingen'
+import { betrokkenen } from './aftrap'
+import { meld, relId } from './meldingen'
 import { sendPushToClubs } from './push'
 
 // Afgelasting door de scheidsrechter (slecht terrein, weer). Hij legt de omstandigheden vast met
@@ -100,8 +101,8 @@ export async function afgelasten(
     tekst: `Door de scheidsrechter: ${reden}. Bekijk de foto's en plan een nieuwe datum.`,
     url: '/beheer/afgelastingen',
   })
-  const clubAccounts = (await Promise.all(clubs.map((c) => clubStaf(payload, c)))).flat()
-  await meld(payload, clubAccounts, { titel: `⛈️ Afgelast: ${t}`, tekst: `${reden}. De federatie plant een nieuwe datum.`, url: `/match/${matchId}` })
+  // Ook de spelers, hun ouders en de scheidsrechter: anders staan ze aan een leeg veld.
+  await meld(payload, (await betrokkenen(payload, m)).filter((id) => id !== Number(user.id)), { titel: `⛈️ Afgelast: ${t}`, tekst: `${reden}. De federatie plant een nieuwe datum.`, url: `/match/${matchId}` })
   void sendPushToClubs(payload, clubs, { title: `⛈️ Afgelast: ${t}`, body: `${reden}. Nieuwe datum volgt.`, url: `/match/${matchId}`, tag: `afgelast-${matchId}` }).catch(() => null)
   return { ok: true, id: Number(doc.id) }
 }
@@ -143,12 +144,7 @@ async function meldClubs(payload: Payload, matchId: number, tekst: string) {
   const m = (await payload.findByID({ collection: 'matches', id: matchId, depth: 1, overrideAccess: true }).catch(() => null)) as Wedstrijd | null
   if (!m) return
   const clubs = [clubVan(m.homeTeam), clubVan(m.awayTeam)].filter((c): c is number => c != null)
-  const accounts = (await Promise.all(clubs.map((c) => clubStaf(payload, c)))).flat()
-  // Ook de toegewezen scheidsrechter (als hij een account heeft).
-  const sheet = (await payload.find({ collection: 'matchsheets', where: { match: { equals: matchId } }, depth: 0, limit: 1, overrideAccess: true })).docs[0]
-  const off = relId(sheet?.assignedReferee)
-  const refs = off != null ? (await payload.find({ collection: 'users', where: { official: { equals: off } }, depth: 0, limit: 3, overrideAccess: true })).docs.map((u) => Number(u.id)) : []
-  await meld(payload, [...accounts, ...refs], { titel: `${titel(m)}`, tekst, url: `/match/${matchId}` })
+  await meld(payload, await betrokkenen(payload, m), { titel: `${titel(m)}`, tekst, url: `/match/${matchId}` })
   void sendPushToClubs(payload, clubs, { title: titel(m), body: tekst, url: `/match/${matchId}`, tag: `afgelast-${matchId}` }).catch(() => null)
 }
 

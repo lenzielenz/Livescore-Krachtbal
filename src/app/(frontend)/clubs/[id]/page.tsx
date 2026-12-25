@@ -6,6 +6,7 @@ import { TeamLogo } from '@/components/TeamLogo'
 import { competitionWhere } from '@/lib/analyse-access'
 import { formatDateTimeBE } from '@/lib/datetime'
 import { buildMatchState } from '@/lib/match-engine'
+import { instellingen } from '@/lib/lidgeld-server'
 import { getPayloadClient } from '@/lib/payload-client'
 import { reeksNaam } from '@/lib/reeksen'
 import '../clubs.css'
@@ -68,6 +69,8 @@ export default async function ClubPage({ params }: { params: Promise<{ id: strin
     .find({ collection: 'news', where: { and: [{ club: { equals: cid } }, { published: { equals: true } }] }, sort: '-publishedAt', depth: 1, limit: 4 })
     .catch(() => ({ docs: [] as Record<string, unknown>[] }))
 
+  const lidWorden = (await instellingen(payload, cid)).open
+
   const primary = (club.colorPrimary as string) || 'var(--accent)'
   const logoUrl = club.logo && typeof club.logo === 'object' ? ((club.logo as { url?: string }).url ?? null) : ((club.logoUrl as string) || null)
   const style = { ['--club' as string]: primary } as React.CSSProperties
@@ -85,6 +88,11 @@ export default async function ClubPage({ params }: { params: Promise<{ id: strin
             )}
             {Boolean(club.website) && (
               <a className="cl-web" href={String(club.website)} target="_blank" rel="noopener noreferrer">🌐 Website</a>
+            )}
+            {lidWorden && (
+              <Link className="cl-web" href={`/inschrijven/${cid}`}>
+                🙋 Lid worden
+              </Link>
             )}
             {teamIds.length > 0 && (
               <a

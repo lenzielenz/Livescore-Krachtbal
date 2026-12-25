@@ -63,6 +63,8 @@ export function RefereePanel({
   spelersNietInOrde = 0,
   officialsHint,
   isFederation,
+  magPapieren,
+  magKwitantie,
   vrijgaveCode,
   backupRefereeName,
   andereTafel = null,
@@ -92,6 +94,10 @@ export function RefereePanel({
   spelersNietInOrde?: number
   officialsHint: string | null
   isFederation: boolean
+  /** De onkostenbladen: enkel de scheidsrechter van deze wedstrijd en de federatie. */
+  magPapieren: boolean
+  /** De kwitantie is persoonlijk: enkel van jezelf, of door de federatie. */
+  magKwitantie: boolean
   vrijgaveCode: string | null
   backupRefereeName: string | null
   /** Naam van wie deze lopende wedstrijd al aantekent (een andere tafel), of null. */
@@ -505,16 +511,20 @@ export function RefereePanel({
         <button onClick={saveVergoeding} disabled={busy} className="wb-btn wb-btn-primary" style={{ marginTop: 14 }}>
           Bewaren
         </button>
-        <div className="wb-btn-row" style={{ marginTop: 10 }}>
-          <a className="wb-btn" href={`/api/match/${matchId}/forfait`} target="_blank" rel="noreferrer" style={{ padding: '6px 12px', fontSize: '0.82rem' }}>
-            ⬇ Forfait-onkostenblad (PDF)
-          </a>
-          {assignedRefereeId != null && (
-            <a className="wb-btn" href={`/api/scheidsrechter/${assignedRefereeId}/kwitantie`} target="_blank" rel="noreferrer" style={{ padding: '6px 12px', fontSize: '0.82rem' }}>
-              ⬇ Kwitantie scheidsrechter (PDF)
-            </a>
-          )}
-        </div>
+        {magPapieren && (
+          <div className="wb-btn-row" style={{ marginTop: 10 }}>
+            {ffSaved !== 'geen' && (
+              <a className="wb-btn" href={`/api/match/${matchId}/forfait`} target="_blank" rel="noreferrer" style={{ padding: '6px 12px', fontSize: '0.82rem' }}>
+                ⬇ Forfait-onkostenblad (PDF)
+              </a>
+            )}
+            {magKwitantie && assignedRefereeId != null && (
+              <a className="wb-btn" href={`/api/scheidsrechter/${assignedRefereeId}/kwitantie`} target="_blank" rel="noreferrer" style={{ padding: '6px 12px', fontSize: '0.82rem' }}>
+                ⬇ Kwitantie scheidsrechter (PDF)
+              </a>
+            )}
+          </div>
+        )}
       </section>
       )}
 

@@ -1,7 +1,8 @@
 import { hasRole, isFederationLevel } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
 import { authUser } from '@/lib/api-auth'
-import { CLUB_VERWIJZINGEN, planClubKoppeling, type Club, type Ploeg } from '@/lib/clubs-koppelen'
+import { planClubKoppeling, type Club, type Ploeg } from '@/lib/clubs-koppelen'
+import { clubsSamenvoegen } from '@/lib/clubs-samenvoegen'
 import { getPayloadClient } from '@/lib/payload-client'
 
 // Ploegen aan hun echte club koppelen (federatie/admin). Standaard VOORBEELD; commit=true voert uit.
@@ -19,8 +20,6 @@ import { getPayloadClient } from '@/lib/payload-client'
 //   4. pas dan die lege clubs verwijderen.
 const rel = (v: unknown): number | null =>
   v && typeof v === 'object' ? ((v as { id?: number }).id ?? null) : typeof v === 'number' ? v : null
-
-const VERWIJZINGEN = CLUB_VERWIJZINGEN
 
 export async function POST(req: Request) {
   let commit = false
@@ -100,13 +99,8 @@ export async function POST(req: Request) {
       for (const c of plan.opTeRuimen) {
         const naar = doelId(c)
         if (naar == null) continue
-        for (const { collection, veld } of VERWIJZINGEN) {
-          await payload
-            .update({ collection, where: { [veld]: { equals: c.id } }, data: { [veld]: naar }, overrideAccess: true })
-            .catch(() => {})
-        }
         try {
-          await payload.delete({ collection: 'clubs', id: c.id, overrideAccess: true })
+          await clubsSamenvoegen(payload, c.id, naar)
           verwijderd += 1
         } catch (e) {
           fout(e)

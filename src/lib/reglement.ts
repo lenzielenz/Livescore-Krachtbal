@@ -38,7 +38,7 @@ export async function loadReglement(): Promise<ReglementContent | null> {
   } catch {
     return null
   }
-  return renderReglement(md, 'RCVK — KVKBF vzw, geldig vanaf 01/07/2025')
+  return renderReglement(md, 'RCVK van KVKBF vzw, met de wijzigingen geldig vanaf 01/07/2026')
 }
 
 async function actiefUitDatabank(): Promise<{ md: string; bron: string } | null> {

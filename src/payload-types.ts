@@ -88,6 +88,27 @@ export interface Config {
     'sr-rapporten': SrRapporten;
     'rapport-bijlagen': RapportBijlagen;
     uitleningen: Uitleningen;
+    'match-komt': MatchKomt;
+    'training-uren': TrainingUren;
+    'training-komt': TrainingKomt;
+    'match-ritten': MatchRitten;
+    'match-taken': MatchTaken;
+    'speler-feedback': SpelerFeedback;
+    'club-materiaal': ClubMateriaal;
+    borden: Borden;
+    'bord-kaarten': BordKaarten;
+    chats: Chat;
+    'chat-leden': ChatLeden;
+    'chat-berichten': ChatBerichten;
+    'chat-reacties': ChatReacty;
+    'chat-aanwezig': ChatAanwezig;
+    'club-lidgeld': ClubLidgeld;
+    'lid-aanvragen': LidAanvragen;
+    'lid-verlengingen': LidVerlengingen;
+    lidgelden: Lidgelden;
+    'lidgeld-betalingen': LidgeldBetalingen;
+    'sr-profielen': SrProfielen;
+    'sr-beschikbaarheid': SrBeschikbaarheid;
     dossiers: Dossier;
     'medische-kaart-aanvragen': MedischeKaartAanvragen;
     meldingen: Meldingen;
@@ -136,6 +157,16 @@ export interface Config {
     'photobooth-fotos': PhotoboothFoto;
     'virtuele-metingen': VirtueleMetingen;
     'analyse-notities': AnalyseNotity;
+    paginas: Pagina;
+    organen: Organen;
+    vergaderingen: Vergaderingen;
+    documenten: Documenten;
+    nieuwsbrieven: Nieuwsbrieven;
+    'nieuwsbrief-abonnees': NieuwsbriefAbonnee;
+    activiteiten: Activiteiten;
+    'activiteit-inschrijvingen': ActiviteitInschrijvingen;
+    artikelen: Artikelen;
+    bestellingen: Bestellingen;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -164,6 +195,27 @@ export interface Config {
     'sr-rapporten': SrRapportenSelect<false> | SrRapportenSelect<true>;
     'rapport-bijlagen': RapportBijlagenSelect<false> | RapportBijlagenSelect<true>;
     uitleningen: UitleningenSelect<false> | UitleningenSelect<true>;
+    'match-komt': MatchKomtSelect<false> | MatchKomtSelect<true>;
+    'training-uren': TrainingUrenSelect<false> | TrainingUrenSelect<true>;
+    'training-komt': TrainingKomtSelect<false> | TrainingKomtSelect<true>;
+    'match-ritten': MatchRittenSelect<false> | MatchRittenSelect<true>;
+    'match-taken': MatchTakenSelect<false> | MatchTakenSelect<true>;
+    'speler-feedback': SpelerFeedbackSelect<false> | SpelerFeedbackSelect<true>;
+    'club-materiaal': ClubMateriaalSelect<false> | ClubMateriaalSelect<true>;
+    borden: BordenSelect<false> | BordenSelect<true>;
+    'bord-kaarten': BordKaartenSelect<false> | BordKaartenSelect<true>;
+    chats: ChatsSelect<false> | ChatsSelect<true>;
+    'chat-leden': ChatLedenSelect<false> | ChatLedenSelect<true>;
+    'chat-berichten': ChatBerichtenSelect<false> | ChatBerichtenSelect<true>;
+    'chat-reacties': ChatReactiesSelect<false> | ChatReactiesSelect<true>;
+    'chat-aanwezig': ChatAanwezigSelect<false> | ChatAanwezigSelect<true>;
+    'club-lidgeld': ClubLidgeldSelect<false> | ClubLidgeldSelect<true>;
+    'lid-aanvragen': LidAanvragenSelect<false> | LidAanvragenSelect<true>;
+    'lid-verlengingen': LidVerlengingenSelect<false> | LidVerlengingenSelect<true>;
+    lidgelden: LidgeldenSelect<false> | LidgeldenSelect<true>;
+    'lidgeld-betalingen': LidgeldBetalingenSelect<false> | LidgeldBetalingenSelect<true>;
+    'sr-profielen': SrProfielenSelect<false> | SrProfielenSelect<true>;
+    'sr-beschikbaarheid': SrBeschikbaarheidSelect<false> | SrBeschikbaarheidSelect<true>;
     dossiers: DossiersSelect<false> | DossiersSelect<true>;
     'medische-kaart-aanvragen': MedischeKaartAanvragenSelect<false> | MedischeKaartAanvragenSelect<true>;
     meldingen: MeldingenSelect<false> | MeldingenSelect<true>;
@@ -212,6 +264,16 @@ export interface Config {
     'photobooth-fotos': PhotoboothFotosSelect<false> | PhotoboothFotosSelect<true>;
     'virtuele-metingen': VirtueleMetingenSelect<false> | VirtueleMetingenSelect<true>;
     'analyse-notities': AnalyseNotitiesSelect<false> | AnalyseNotitiesSelect<true>;
+    paginas: PaginasSelect<false> | PaginasSelect<true>;
+    organen: OrganenSelect<false> | OrganenSelect<true>;
+    vergaderingen: VergaderingenSelect<false> | VergaderingenSelect<true>;
+    documenten: DocumentenSelect<false> | DocumentenSelect<true>;
+    nieuwsbrieven: NieuwsbrievenSelect<false> | NieuwsbrievenSelect<true>;
+    'nieuwsbrief-abonnees': NieuwsbriefAbonneesSelect<false> | NieuwsbriefAbonneesSelect<true>;
+    activiteiten: ActiviteitenSelect<false> | ActiviteitenSelect<true>;
+    'activiteit-inschrijvingen': ActiviteitInschrijvingenSelect<false> | ActiviteitInschrijvingenSelect<true>;
+    artikelen: ArtikelenSelect<false> | ArtikelenSelect<true>;
+    bestellingen: BestellingenSelect<false> | BestellingenSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -304,6 +366,7 @@ export interface Club {
    */
   lat?: number | null;
   lng?: number | null;
+  velden?: number | null;
   telefoon?: string | null;
   website?: string | null;
   secretarisNaam?: string | null;
@@ -457,6 +520,15 @@ export interface User {
    * Eigen keuze: welke clubs, ploegen en losse wedstrijden op het kantinescherm van deze gebruiker komen. De gebruiker stelt dit zelf in via /kantine.
    */
   kantineScherm?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  dashboard?:
     | {
         [k: string]: unknown;
       }
@@ -714,6 +786,16 @@ export interface Player {
   toestemmingFoto?: boolean | null;
   toestemmingNieuws?: boolean | null;
   toestemmingOp?: string | null;
+  helpt?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  helptNota?: string | null;
   lidSinds?: string | null;
   ficheBijgewerktOp?: string | null;
   /**
@@ -1713,6 +1795,449 @@ export interface Uitleningen {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-komt".
+ */
+export interface MatchKomt {
+  id: number;
+  match: number | Match;
+  player: number | Player;
+  sleutel: string;
+  antwoord: 'ja' | 'nee';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "training-uren".
+ */
+export interface TrainingUren {
+  id: number;
+  team?: (number | null) | Team;
+  weekdag?: number | null;
+  datum?: string | null;
+  uur: string;
+  plaats?: string | null;
+  afgelast?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "training-komt".
+ */
+export interface TrainingKomt {
+  id: number;
+  uren: number | TrainingUren;
+  player: number | Player;
+  datum: string;
+  antwoord: 'ja' | 'nee';
+  sleutel: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-ritten".
+ */
+export interface MatchRitten {
+  id: number;
+  match: number | Match;
+  team?: (number | null) | Team;
+  user?: (number | null) | User;
+  plaatsen: number;
+  vertrek?: string | null;
+  spelers?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-taken".
+ */
+export interface MatchTaken {
+  id: number;
+  match: number | Match;
+  team?: (number | null) | Team;
+  wat: string;
+  aantal: number;
+  wie?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "speler-feedback".
+ */
+export interface SpelerFeedback {
+  id: number;
+  player: number | Player;
+  door?: (number | null) | User;
+  naam?: string | null;
+  soort: 'top' | 'werkpunt';
+  tekst: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "club-materiaal".
+ */
+export interface ClubMateriaal {
+  id: number;
+  club?: (number | null) | Club;
+  naam: string;
+  aantal: number;
+  uit?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "borden".
+ */
+export interface Borden {
+  id: number;
+  naam: string;
+  soort: 'eigen' | 'club' | 'federatie';
+  user?: (number | null) | User;
+  club?: (number | null) | Club;
+  kolommen:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bord-kaarten".
+ */
+export interface BordKaarten {
+  id: number;
+  bord: number | Borden;
+  kolom: string;
+  volgorde: number;
+  titel: string;
+  wie?: (number | null) | User;
+  tegen?: string | null;
+  kleur?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chats".
+ */
+export interface Chat {
+  id: number;
+  sleutel: string;
+  naam?: string | null;
+  ploegA?: number | null;
+  ploegB?: number | null;
+  laatste?: number | null;
+  enkelLezen?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-leden".
+ */
+export interface ChatLeden {
+  id: number;
+  chat: number | Chat;
+  user: number | User;
+  sleutel: string;
+  lid?: boolean | null;
+  gelezen?: number | null;
+  gedempt?: boolean | null;
+  blok?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-berichten".
+ */
+export interface ChatBerichten {
+  id: number;
+  chat: number | Chat;
+  user?: (number | null) | User;
+  tekst?: string | null;
+  weg?: boolean | null;
+  belangrijk?: boolean | null;
+  poll?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  foto?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-reacties".
+ */
+export interface ChatReacty {
+  id: number;
+  bericht: number | ChatBerichten;
+  user: number | User;
+  soort: 'emoji' | 'stem' | 'gelezen';
+  waarde?: string | null;
+  sleutel: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-aanwezig".
+ */
+export interface ChatAanwezig {
+  id: number;
+  user: number | User;
+  op: string;
+  stil?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "club-lidgeld".
+ */
+export interface ClubLidgeld {
+  id: number;
+  club?: (number | null) | Club;
+  open?: boolean | null;
+  rekeninghouder?: string | null;
+  iban?: string | null;
+  tarieven?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  schijven?: number | null;
+  binnenDagen?: number | null;
+  toeslagen?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  verlengSeizoen?: string | null;
+  verlengTegen?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lid-aanvragen".
+ */
+export interface LidAanvragen {
+  id: number;
+  club?: (number | null) | Club;
+  soortLid?: ('speler' | 'lid') | null;
+  voornaam: string;
+  achternaam: string;
+  birthDate: string;
+  geslacht: 'm' | 'v';
+  email?: string | null;
+  ouderEmail?: string | null;
+  telefoon?: string | null;
+  straat?: string | null;
+  postcode?: string | null;
+  gemeente?: string | null;
+  toestemmingFoto?: boolean | null;
+  ouderNaam?: string | null;
+  ouderTelefoon?: string | null;
+  ouder2Email?: string | null;
+  helpt?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  opmerking?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lid-verlengingen".
+ */
+export interface LidVerlengingen {
+  id: number;
+  player: number | Player;
+  seizoen: string;
+  antwoord: 'ja' | 'nee';
+  sleutel: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lidgelden".
+ */
+export interface Lidgelden {
+  id: number;
+  club?: (number | null) | Club;
+  player?: (number | null) | Player;
+  naam: string;
+  seizoen: string;
+  soort?: string | null;
+  schijven:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  toeslagen?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  kwijt?: boolean | null;
+  sleutel: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lidgeld-betalingen".
+ */
+export interface LidgeldBetalingen {
+  id: number;
+  lidgeld: number | Lidgelden;
+  bedrag: number;
+  datum: string;
+  bron: 'cash' | 'overschrijving' | 'bank';
+  sleutel?: string | null;
+  door?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Bewerken gaat het vlotst via Scheidsrechters verdelen (/beheer/scheidsrechters).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-profielen".
+ */
+export interface SrProfielen {
+  id: number;
+  official: number | Official;
+  vervoer?: ('auto' | 'fiets' | 'openbaar' | 'meerijden') | null;
+  plaats?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  beperkt?: boolean | null;
+  terreinen?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  nietClubs?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  reeksen?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  maxPerDag?: number | null;
+  notitie?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-beschikbaarheid".
+ */
+export interface SrBeschikbaarheid {
+  id: number;
+  official: number | Official;
+  dag: string;
+  sleutel: string;
+  voormiddag?: ('ja' | 'nee') | null;
+  namiddag?: ('ja' | 'nee') | null;
+  avond?: ('ja' | 'nee') | null;
+  opmerking?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Opvolging van aanvragen en taken op het bord /federatie/aanvragen. De aanvraag zelf staat in haar eigen collection.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1840,6 +2365,8 @@ export interface Matchsheet {
   match: number | Match;
   status: 'concept' | 'vrijgegeven' | 'wedstrijdklaar' | 'bezig' | 'af_te_tekenen' | 'ingediend';
   assignedReferee?: (number | null) | Official;
+  srAkkoordDoor?: number | null;
+  srAkkoordDag?: string | null;
   /**
    * Mag de wedstrijd óók vrijgeven (met dezelfde vrijgavecode) als de toegewezen SR afwezig is.
    */
@@ -2944,6 +3471,7 @@ export interface FunctionGrant {
     | 'beheer/leden'
     | 'beheer/aantekenaars'
     | 'beheer/planning'
+    | 'beheer/scheidsrechters'
     | 'knipjes'
     | 'bekerfinale';
   /**
@@ -3097,6 +3625,233 @@ export interface AnalyseNotity {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "paginas".
+ */
+export interface Pagina {
+  id: number;
+  slug: string;
+  titel: string;
+  kort?: string | null;
+  icoon?: ('info' | 'fluitje' | 'trainer' | 'hart' | 'jeugd' | 'respect' | 'euro' | 'huis' | 'beker' | 'boek') | null;
+  tekst: string;
+  zichtbaar?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organen".
+ */
+export interface Organen {
+  id: number;
+  code: string;
+  naam: string;
+  kort?: string | null;
+  leden?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  publiek?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vergaderingen".
+ */
+export interface Vergaderingen {
+  id: number;
+  orgaan?: string | null;
+  club?: (number | null) | Club;
+  titel: string;
+  datum: string;
+  plaats?: string | null;
+  status: 'open' | 'klaar';
+  zicht: 'intern' | 'clubs' | 'leden' | 'iedereen';
+  aanwezig?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  punten?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  door?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documenten".
+ */
+export interface Documenten {
+  id: number;
+  titel: string;
+  soort: 'verslag' | 'formulier' | 'reglement' | 'draaiboek' | 'folder' | 'ander';
+  orgaan?: string | null;
+  club?: (number | null) | Club;
+  datum?: string | null;
+  seizoen?: string | null;
+  zicht: 'intern' | 'clubs' | 'leden' | 'iedereen';
+  ext: string;
+  bestand?: string | null;
+  grootte?: number | null;
+  bron?: string | null;
+  door?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nieuwsbrieven".
+ */
+export interface Nieuwsbrieven {
+  id: number;
+  club?: (number | null) | Club;
+  onderwerp: string;
+  blokken?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  status: 'concept' | 'bezig' | 'klaar';
+  html?: string | null;
+  platteTekst?: string | null;
+  verstuurdOp?: string | null;
+  aantal?: number | null;
+  door?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nieuwsbrief-abonnees".
+ */
+export interface NieuwsbriefAbonnee {
+  id: number;
+  sleutel: string;
+  email: string;
+  club?: (number | null) | Club;
+  status: 'wacht' | 'actief' | 'uit';
+  token: string;
+  bron?: string | null;
+  sinds?: string | null;
+  laatste?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activiteiten".
+ */
+export interface Activiteiten {
+  id: number;
+  soort: 'instap' | 'opleiding' | 'activiteit';
+  club?: (number | null) | Club;
+  titel: string;
+  dag: string;
+  uur?: string | null;
+  tot?: string | null;
+  plaats?: string | null;
+  info?: string | null;
+  link?: string | null;
+  inschrijven: 'nee' | 'personen' | 'ploegen';
+  sluit?: string | null;
+  max?: number | null;
+  prijs?: number | null;
+  afgelast?: boolean | null;
+  bron?: string | null;
+  weg?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activiteit-inschrijvingen".
+ */
+export interface ActiviteitInschrijvingen {
+  id: number;
+  sleutel: string;
+  activiteit: number | Activiteiten;
+  club?: (number | null) | Club;
+  user?: (number | null) | User;
+  naam: string;
+  aantallen?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  personen?: number | null;
+  opmerking?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "artikelen".
+ */
+export interface Artikelen {
+  id: number;
+  code: string;
+  prijs?: number | null;
+  voorraad?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bestellingen".
+ */
+export interface Bestellingen {
+  id: number;
+  user?: (number | null) | User;
+  club?: (number | null) | Club;
+  naam: string;
+  email: string;
+  telefoon?: string | null;
+  levering: 'afhalen' | 'verzenden';
+  adres?: string | null;
+  opmerking?: string | null;
+  lijnen:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  verzendPrijs?: number | null;
+  status: 'nieuw' | 'klaar' | 'afgerond' | 'geannuleerd';
+  betaald?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -3202,6 +3957,90 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'uitleningen';
         value: number | Uitleningen;
+      } | null)
+    | ({
+        relationTo: 'match-komt';
+        value: number | MatchKomt;
+      } | null)
+    | ({
+        relationTo: 'training-uren';
+        value: number | TrainingUren;
+      } | null)
+    | ({
+        relationTo: 'training-komt';
+        value: number | TrainingKomt;
+      } | null)
+    | ({
+        relationTo: 'match-ritten';
+        value: number | MatchRitten;
+      } | null)
+    | ({
+        relationTo: 'match-taken';
+        value: number | MatchTaken;
+      } | null)
+    | ({
+        relationTo: 'speler-feedback';
+        value: number | SpelerFeedback;
+      } | null)
+    | ({
+        relationTo: 'club-materiaal';
+        value: number | ClubMateriaal;
+      } | null)
+    | ({
+        relationTo: 'borden';
+        value: number | Borden;
+      } | null)
+    | ({
+        relationTo: 'bord-kaarten';
+        value: number | BordKaarten;
+      } | null)
+    | ({
+        relationTo: 'chats';
+        value: number | Chat;
+      } | null)
+    | ({
+        relationTo: 'chat-leden';
+        value: number | ChatLeden;
+      } | null)
+    | ({
+        relationTo: 'chat-berichten';
+        value: number | ChatBerichten;
+      } | null)
+    | ({
+        relationTo: 'chat-reacties';
+        value: number | ChatReacty;
+      } | null)
+    | ({
+        relationTo: 'chat-aanwezig';
+        value: number | ChatAanwezig;
+      } | null)
+    | ({
+        relationTo: 'club-lidgeld';
+        value: number | ClubLidgeld;
+      } | null)
+    | ({
+        relationTo: 'lid-aanvragen';
+        value: number | LidAanvragen;
+      } | null)
+    | ({
+        relationTo: 'lid-verlengingen';
+        value: number | LidVerlengingen;
+      } | null)
+    | ({
+        relationTo: 'lidgelden';
+        value: number | Lidgelden;
+      } | null)
+    | ({
+        relationTo: 'lidgeld-betalingen';
+        value: number | LidgeldBetalingen;
+      } | null)
+    | ({
+        relationTo: 'sr-profielen';
+        value: number | SrProfielen;
+      } | null)
+    | ({
+        relationTo: 'sr-beschikbaarheid';
+        value: number | SrBeschikbaarheid;
       } | null)
     | ({
         relationTo: 'dossiers';
@@ -3394,6 +4233,46 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'analyse-notities';
         value: number | AnalyseNotity;
+      } | null)
+    | ({
+        relationTo: 'paginas';
+        value: number | Pagina;
+      } | null)
+    | ({
+        relationTo: 'organen';
+        value: number | Organen;
+      } | null)
+    | ({
+        relationTo: 'vergaderingen';
+        value: number | Vergaderingen;
+      } | null)
+    | ({
+        relationTo: 'documenten';
+        value: number | Documenten;
+      } | null)
+    | ({
+        relationTo: 'nieuwsbrieven';
+        value: number | Nieuwsbrieven;
+      } | null)
+    | ({
+        relationTo: 'nieuwsbrief-abonnees';
+        value: number | NieuwsbriefAbonnee;
+      } | null)
+    | ({
+        relationTo: 'activiteiten';
+        value: number | Activiteiten;
+      } | null)
+    | ({
+        relationTo: 'activiteit-inschrijvingen';
+        value: number | ActiviteitInschrijvingen;
+      } | null)
+    | ({
+        relationTo: 'artikelen';
+        value: number | Artikelen;
+      } | null)
+    | ({
+        relationTo: 'bestellingen';
+        value: number | Bestellingen;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -3460,6 +4339,7 @@ export interface ClubsSelect<T extends boolean = true> {
   plaats?: T;
   lat?: T;
   lng?: T;
+  velden?: T;
   telefoon?: T;
   website?: T;
   secretarisNaam?: T;
@@ -3526,6 +4406,8 @@ export interface PlayersSelect<T extends boolean = true> {
   toestemmingFoto?: T;
   toestemmingNieuws?: T;
   toestemmingOp?: T;
+  helpt?: T;
+  helptNota?: T;
   lidSinds?: T;
   ficheBijgewerktOp?: T;
   ouder2Email?: T;
@@ -3940,6 +4822,314 @@ export interface UitleningenSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-komt_select".
+ */
+export interface MatchKomtSelect<T extends boolean = true> {
+  match?: T;
+  player?: T;
+  sleutel?: T;
+  antwoord?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "training-uren_select".
+ */
+export interface TrainingUrenSelect<T extends boolean = true> {
+  team?: T;
+  weekdag?: T;
+  datum?: T;
+  uur?: T;
+  plaats?: T;
+  afgelast?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "training-komt_select".
+ */
+export interface TrainingKomtSelect<T extends boolean = true> {
+  uren?: T;
+  player?: T;
+  datum?: T;
+  antwoord?: T;
+  sleutel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-ritten_select".
+ */
+export interface MatchRittenSelect<T extends boolean = true> {
+  match?: T;
+  team?: T;
+  user?: T;
+  plaatsen?: T;
+  vertrek?: T;
+  spelers?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "match-taken_select".
+ */
+export interface MatchTakenSelect<T extends boolean = true> {
+  match?: T;
+  team?: T;
+  wat?: T;
+  aantal?: T;
+  wie?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "speler-feedback_select".
+ */
+export interface SpelerFeedbackSelect<T extends boolean = true> {
+  player?: T;
+  door?: T;
+  naam?: T;
+  soort?: T;
+  tekst?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "club-materiaal_select".
+ */
+export interface ClubMateriaalSelect<T extends boolean = true> {
+  club?: T;
+  naam?: T;
+  aantal?: T;
+  uit?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "borden_select".
+ */
+export interface BordenSelect<T extends boolean = true> {
+  naam?: T;
+  soort?: T;
+  user?: T;
+  club?: T;
+  kolommen?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bord-kaarten_select".
+ */
+export interface BordKaartenSelect<T extends boolean = true> {
+  bord?: T;
+  kolom?: T;
+  volgorde?: T;
+  titel?: T;
+  wie?: T;
+  tegen?: T;
+  kleur?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chats_select".
+ */
+export interface ChatsSelect<T extends boolean = true> {
+  sleutel?: T;
+  naam?: T;
+  ploegA?: T;
+  ploegB?: T;
+  laatste?: T;
+  enkelLezen?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-leden_select".
+ */
+export interface ChatLedenSelect<T extends boolean = true> {
+  chat?: T;
+  user?: T;
+  sleutel?: T;
+  lid?: T;
+  gelezen?: T;
+  gedempt?: T;
+  blok?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-berichten_select".
+ */
+export interface ChatBerichtenSelect<T extends boolean = true> {
+  chat?: T;
+  user?: T;
+  tekst?: T;
+  weg?: T;
+  belangrijk?: T;
+  poll?: T;
+  foto?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-reacties_select".
+ */
+export interface ChatReactiesSelect<T extends boolean = true> {
+  bericht?: T;
+  user?: T;
+  soort?: T;
+  waarde?: T;
+  sleutel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-aanwezig_select".
+ */
+export interface ChatAanwezigSelect<T extends boolean = true> {
+  user?: T;
+  op?: T;
+  stil?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "club-lidgeld_select".
+ */
+export interface ClubLidgeldSelect<T extends boolean = true> {
+  club?: T;
+  open?: T;
+  rekeninghouder?: T;
+  iban?: T;
+  tarieven?: T;
+  schijven?: T;
+  binnenDagen?: T;
+  toeslagen?: T;
+  verlengSeizoen?: T;
+  verlengTegen?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lid-aanvragen_select".
+ */
+export interface LidAanvragenSelect<T extends boolean = true> {
+  club?: T;
+  soortLid?: T;
+  voornaam?: T;
+  achternaam?: T;
+  birthDate?: T;
+  geslacht?: T;
+  email?: T;
+  ouderEmail?: T;
+  telefoon?: T;
+  straat?: T;
+  postcode?: T;
+  gemeente?: T;
+  toestemmingFoto?: T;
+  ouderNaam?: T;
+  ouderTelefoon?: T;
+  ouder2Email?: T;
+  helpt?: T;
+  opmerking?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lid-verlengingen_select".
+ */
+export interface LidVerlengingenSelect<T extends boolean = true> {
+  player?: T;
+  seizoen?: T;
+  antwoord?: T;
+  sleutel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lidgelden_select".
+ */
+export interface LidgeldenSelect<T extends boolean = true> {
+  club?: T;
+  player?: T;
+  naam?: T;
+  seizoen?: T;
+  soort?: T;
+  schijven?: T;
+  toeslagen?: T;
+  kwijt?: T;
+  sleutel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lidgeld-betalingen_select".
+ */
+export interface LidgeldBetalingenSelect<T extends boolean = true> {
+  lidgeld?: T;
+  bedrag?: T;
+  datum?: T;
+  bron?: T;
+  sleutel?: T;
+  door?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-profielen_select".
+ */
+export interface SrProfielenSelect<T extends boolean = true> {
+  official?: T;
+  vervoer?: T;
+  plaats?: T;
+  lat?: T;
+  lng?: T;
+  beperkt?: T;
+  terreinen?: T;
+  nietClubs?: T;
+  reeksen?: T;
+  maxPerDag?: T;
+  notitie?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-beschikbaarheid_select".
+ */
+export interface SrBeschikbaarheidSelect<T extends boolean = true> {
+  official?: T;
+  dag?: T;
+  sleutel?: T;
+  voormiddag?: T;
+  namiddag?: T;
+  avond?: T;
+  opmerking?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "dossiers_select".
  */
 export interface DossiersSelect<T extends boolean = true> {
@@ -4080,6 +5270,8 @@ export interface MatchsheetsSelect<T extends boolean = true> {
   match?: T;
   status?: T;
   assignedReferee?: T;
+  srAkkoordDoor?: T;
+  srAkkoordDag?: T;
   backupReferee?: T;
   geflotenDoor?: T;
   assignedLinesman?: T;
@@ -4725,6 +5917,7 @@ export interface UsersSelect<T extends boolean = true> {
   scorecardSkills?: T;
   myTeams?: T;
   kantineScherm?: T;
+  dashboard?: T;
   nutritionProfile?: T;
   nutritionTracker?: T;
   checkins?: T;
@@ -5030,6 +6223,175 @@ export interface AnalyseNotitiesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "paginas_select".
+ */
+export interface PaginasSelect<T extends boolean = true> {
+  slug?: T;
+  titel?: T;
+  kort?: T;
+  icoon?: T;
+  tekst?: T;
+  zichtbaar?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organen_select".
+ */
+export interface OrganenSelect<T extends boolean = true> {
+  code?: T;
+  naam?: T;
+  kort?: T;
+  leden?: T;
+  publiek?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vergaderingen_select".
+ */
+export interface VergaderingenSelect<T extends boolean = true> {
+  orgaan?: T;
+  club?: T;
+  titel?: T;
+  datum?: T;
+  plaats?: T;
+  status?: T;
+  zicht?: T;
+  aanwezig?: T;
+  punten?: T;
+  door?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documenten_select".
+ */
+export interface DocumentenSelect<T extends boolean = true> {
+  titel?: T;
+  soort?: T;
+  orgaan?: T;
+  club?: T;
+  datum?: T;
+  seizoen?: T;
+  zicht?: T;
+  ext?: T;
+  bestand?: T;
+  grootte?: T;
+  bron?: T;
+  door?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nieuwsbrieven_select".
+ */
+export interface NieuwsbrievenSelect<T extends boolean = true> {
+  club?: T;
+  onderwerp?: T;
+  blokken?: T;
+  status?: T;
+  html?: T;
+  platteTekst?: T;
+  verstuurdOp?: T;
+  aantal?: T;
+  door?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nieuwsbrief-abonnees_select".
+ */
+export interface NieuwsbriefAbonneesSelect<T extends boolean = true> {
+  sleutel?: T;
+  email?: T;
+  club?: T;
+  status?: T;
+  token?: T;
+  bron?: T;
+  sinds?: T;
+  laatste?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activiteiten_select".
+ */
+export interface ActiviteitenSelect<T extends boolean = true> {
+  soort?: T;
+  club?: T;
+  titel?: T;
+  dag?: T;
+  uur?: T;
+  tot?: T;
+  plaats?: T;
+  info?: T;
+  link?: T;
+  inschrijven?: T;
+  sluit?: T;
+  max?: T;
+  prijs?: T;
+  afgelast?: T;
+  bron?: T;
+  weg?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activiteit-inschrijvingen_select".
+ */
+export interface ActiviteitInschrijvingenSelect<T extends boolean = true> {
+  sleutel?: T;
+  activiteit?: T;
+  club?: T;
+  user?: T;
+  naam?: T;
+  aantallen?: T;
+  personen?: T;
+  opmerking?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "artikelen_select".
+ */
+export interface ArtikelenSelect<T extends boolean = true> {
+  code?: T;
+  prijs?: T;
+  voorraad?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bestellingen_select".
+ */
+export interface BestellingenSelect<T extends boolean = true> {
+  user?: T;
+  club?: T;
+  naam?: T;
+  email?: T;
+  telefoon?: T;
+  levering?: T;
+  adres?: T;
+  opmerking?: T;
+  lijnen?: T;
+  verzendPrijs?: T;
+  status?: T;
+  betaald?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -5145,7 +6507,7 @@ export interface Setting {
   createdAt?: string | null;
 }
 /**
- * Contactgegevens van het federatiesecretariaat. Later de bron voor een publieke contactpagina.
+ * Contactgegevens van het federatiesecretariaat, zoals ze op /contact staan.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "secretariaat".

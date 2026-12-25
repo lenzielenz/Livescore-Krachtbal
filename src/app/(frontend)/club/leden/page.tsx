@@ -134,12 +134,6 @@ export default async function ClubLedenPage() {
         <h1 className="page-title">
           Leden &amp; registratie <span className="cl-club">{String(club?.name ?? '')}</span>
         </h1>
-        <p className="acc-page-intro">
-          Voeg een lid toe, vul de medische keuring in en laad het doktersattest op. Vink aan wie klaar is en dien in bij de
-          federatie. Zodra de federatie goedkeurt, staat er een <strong>✅</strong> en kan het lid opgesteld worden. De medische kaart
-          draagt een QR-code: <Link href="/medische-kaart/opladen">📷 laad een stapel ingevulde kaarten op</Link> en elke kaart komt bij het
-          juiste lid.
-        </p>
         {teams.length === 0 ? (
           <p className="empty">Je club heeft nog geen ploegen. Vraag de federatie om je ploegen aan te maken.</p>
         ) : (

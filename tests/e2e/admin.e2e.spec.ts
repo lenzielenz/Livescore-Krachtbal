@@ -11,6 +11,8 @@ test.describe('Admin Panel', () => {
   let page: Page
 
   test.beforeAll(async ({ browser }) => {
+    // De ruime timeout hierboven geldt niet voor deze hook, en hier compileert de eerste admin-route.
+    test.setTimeout(120_000)
     await seedTestUser()
 
     const context = await browser.newContext()

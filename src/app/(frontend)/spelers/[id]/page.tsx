@@ -11,6 +11,7 @@ import { getPayloadClient } from '@/lib/payload-client'
 import { buildPlayerDanger } from '@/lib/player-danger'
 import { reeksNaam, resolveCompetitieReeks } from '@/lib/reeksen'
 import { buildSeasonStats } from '@/lib/season-stats'
+import { buildSuperstars } from '@/lib/superstars'
 import { GevaarMap } from '../../analyse/gevaar/GevaarMap'
 import { TeamForm } from '../../analyse/ploeg/TeamForm'
 import '../../analyse/analyse.css'
@@ -59,7 +60,7 @@ export default async function SpelerProfiel({ params }: Params) {
   const reeksCode = team?.reeks ? resolveCompetitieReeks(team.reeks) : null
   const payload = await getPayloadClient()
 
-  const [seasonPlayers, danger, deelname] = await Promise.all([
+  const [seasonPlayers, danger, deelname, sterren] = await Promise.all([
     reeksCode
       ? buildSeasonStats(payload, reeksCode, null, competitionWhere()).catch(() => [])
       : Promise.resolve([]),
@@ -67,11 +68,14 @@ export default async function SpelerProfiel({ params }: Params) {
       ? buildPlayerDanger(payload, playerId, reeksCode, null, competitionWhere()).catch(() => null)
       : Promise.resolve(null),
     deelnameVanSpeler(payload, playerId).catch(() => null),
+    reeksCode ? buildSuperstars(payload, reeksCode).catch(() => []) : Promise.resolve([]),
   ])
   const clubId = (player as { club?: unknown }).club
   const clubNr = clubId && typeof clubId === 'object' ? Number((clubId as { id?: unknown }).id) : Number(clubId)
   const knipjes = Number.isFinite(clubNr) ? knipjesTekst((await vastspelenVoorClub(payload, clubNr).catch(() => null))?.get(playerId)) : null
   const stat = seasonPlayers.find((s) => s.playerId === playerId) ?? null
+  // Punten uit alle wedstrijden, ook die zonder veldschema (snelscore): zelfde bron als de Topscorers.
+  const ster = sterren.find((s) => s.playerId === playerId) ?? null
 
   return (
     <>
@@ -98,17 +102,23 @@ export default async function SpelerProfiel({ params }: Params) {
         ) : null}
         {knipjes ? <p className="ps-meta">{knipjes}</p> : null}
 
-        {!stat ? (
+        {!stat && ster ? (
+          <section className="ps-kpis">
+            <Kpi label="Punten" value={ster.points} />
+            <Kpi label="Doelpunten" value={ster.goals} />
+            <Kpi label="Rugworp-goals" value={ster.rug} />
+          </section>
+        ) : !stat ? (
           <p className="an-empty">Nog geen wedstrijdstatistieken voor deze speler.</p>
         ) : (
           <>
             <section className="ps-kpis">
               <Kpi label="Wedstrijden" value={stat.matches} />
               <Kpi label="Worpen" value={stat.throws} />
-              <Kpi label="Doelpunten" value={stat.goals} />
-              <Kpi label="Punten" value={stat.points} />
+              <Kpi label="Doelpunten" value={ster?.goals ?? stat.goals} />
+              <Kpi label="Punten" value={ster?.points ?? stat.points} />
               <Kpi label="Conversie" value={`${Math.round(stat.conversion * 100)}%`} />
-              <Kpi label="Rugworp-goals" value={stat.rug} />
+              <Kpi label="Rugworp-goals" value={ster?.rug ?? stat.rug} />
               <Kpi label="Gem. afstand" value={`${stat.avgDistance.toFixed(1)} m`} />
               <Kpi label="Verste worp" value={`${stat.maxDistance.toFixed(1)} m`} />
             </section>

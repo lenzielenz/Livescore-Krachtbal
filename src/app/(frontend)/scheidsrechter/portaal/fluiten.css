@@ -1,0 +1,44 @@
+/* Mijn wedstrijden en vrije wedstrijden van de scheidsrechter: één tik per beslissing. */
+.fl { --ja: #2fd18b; --nee: #ff6b6b; --open: #f6c544; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 860px; }
+.fl-leeg { margin: 0; padding: 28px 16px; text-align: center; border-radius: 14px; background: var(--panel); }
+.fl-leeg a { color: var(--accent); font-weight: 700; }
+.fl-nu { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--open) 16%, var(--panel)); color: var(--txt); text-decoration: none; }
+.fl-nu.live { background: color-mix(in srgb, var(--nee) 20%, var(--panel)); }
+.fl-nu svg { flex: 0 0 auto; color: var(--open); }
+.fl-nu.live svg { color: var(--nee); }
+.fl-nu span { display: grid; min-width: 0; }
+.fl-nu small { color: var(--dim-strong); }
+.fl-vraag { justify-self: start; margin: 0; padding: 6px 14px; border-radius: 99px; background: var(--open); color: #1d1503; font-size: 0.86rem; font-weight: 600; }
+.fl-dag { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.fl-dag h2 { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 1rem; }
+.fl-dag h2::first-letter { text-transform: uppercase; }
+.fl-dag h2 span { padding: 1px 9px; border-radius: 99px; background: var(--panel-2); font-size: 0.78rem; }
+.fl-kaart { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.fl-kaart.open { border-color: color-mix(in srgb, var(--open) 65%, transparent); }
+.fl-uur { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; align-self: start; }
+.fl-wat { display: grid; gap: 3px; min-width: 0; justify-items: start; }
+.fl-wat strong { overflow-wrap: anywhere; line-height: 1.3; }
+.fl-wat small { display: flex; flex-wrap: wrap; gap: 10px; color: var(--dim-strong); font-size: 0.82rem; }
+.fl-wat em { display: inline-flex; align-items: center; gap: 4px; color: var(--ja); font-style: normal; font-weight: 700; }
+.fl-plek { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; color: var(--dim-strong); font-size: 0.86rem; }
+a.fl-plek { min-height: 40px; color: var(--accent); font-weight: 600; text-decoration: none; }
+.fl-reden { color: var(--open); font-size: 0.82rem; }
+.fl-knoppen { display: flex; gap: 8px; }
+.fl-knoppen > *, .fl-keuze button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; min-width: 46px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--panel-2); color: var(--txt); font: inherit; font-size: 0.9rem; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.fl-knoppen .fl-ja { background: var(--ja); color: #04150d; }
+.fl-knoppen > :disabled, .fl-keuze button:disabled { opacity: 0.5; cursor: default; }
+.fl-keuze { display: grid; gap: 10px; margin-top: 14px; }
+.fl-keuze .fl-nee { background: var(--nee); color: #1d0505; }
+.fl-uitleg { margin: 0; line-height: 1.5; }
+.fl-zoek { width: 100%; min-height: 44px; margin-bottom: 10px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); color: var(--txt); font: inherit; font-size: 1rem; }
+.fl-namen { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fl-namen button { width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--txt); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.fl-balk { display: flex; gap: 8px; }
+.fl-balk button { min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--txt); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+.fl-balk button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #06121f; }
+.fl :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .fl-kaart { grid-template-columns: 52px minmax(0, 1fr); }
+  .fl-knoppen { grid-column: 1 / -1; margin-top: 4px; }
+  .fl-knoppen > :first-child { flex: 1; }
+}

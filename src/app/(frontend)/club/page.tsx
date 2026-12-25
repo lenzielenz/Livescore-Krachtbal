@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import type { Payload } from 'payload'
 
+import { VeldenKiezer } from '@/components/VeldenKiezer'
+import { aantalVelden } from '@/lib/velden'
 import { SiteHeader } from '@/components/SiteHeader'
 import { hasRole, isFederationLevel, userClubId } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
@@ -182,7 +184,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
     ) : null
 
   const tabBalk = <ClubTabs actief={tab} staf={clubStaf} tellers={ov && tab === 'overzicht' ? { overzicht: ov.teDoen.length } : {}} />
-  const kaart = (m: Row) => <WedstrijdKaart key={m.id} m={m} supportersMode={supportersMode} magAantekenen={magAantekenen} />
+  const kaart = (m: Row) => <WedstrijdKaart key={m.id} m={m} supportersMode={supportersMode} magAantekenen={magAantekenen} magVerplaatsen={clubStaf} />
   const focusBalk =
     mySet.size > 0 ? (
       <p className="myteams-focusbar">
@@ -256,6 +258,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
     const volgorde = [...weekends.keys()].sort((a, b) => (a === 'live' ? -1 : b === 'live' ? 1 : a.localeCompare(b)))
     return (
       <Shell tabs={tabBalk}>
+        {clubStaf && <p><VeldenKiezer clubId={Number(clubId)} velden={aantalVelden(club?.velden)} /></p>}
         <MyTeamsPicker teams={allTeams} initial={myTeams} />
         {focusBalk}
         {visibleRows.length === 0 ? (
@@ -530,7 +533,7 @@ function Kampioenen({ champs }: { champs: Champ[] }) {
   )
 }
 
-function WedstrijdKaart({ m, supportersMode, magAantekenen }: { m: Row; supportersMode: boolean; magAantekenen: boolean }) {
+function WedstrijdKaart({ m, supportersMode, magAantekenen, magVerplaatsen }: { m: Row; supportersMode: boolean; magAantekenen: boolean; magVerplaatsen: boolean }) {
   // Welke knoppen hier horen, hangt van de aantekenmodus af (wedstrijddag-acties.ts); enkel de knoppen die
   // voor deze gebruiker werken: een coach zet de opstelling van zijn ploeg en volgt verder mee.
   const alle = clubActies({ supportersMode, side: m.side, live: m.status === 'live', bladOpen: sheetOpenForScoring(m.sheetStatus), claimedByOther: m.claimedByOther })
@@ -598,6 +601,11 @@ function WedstrijdKaart({ m, supportersMode, magAantekenen }: { m: Row; supporte
             </span>
           )
         })}
+        {magVerplaatsen && m.status === 'scheduled' && (
+          <Link href={`/club/verplaatsen?match=${m.id}`} className="btn btn-ghost">
+            Verplaats
+          </Link>
+        )}
       </div>
     </div>
   )

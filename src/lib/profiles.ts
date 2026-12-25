@@ -1,8 +1,7 @@
 // Eén bron van waarheid voor de drie operationele profielen (clubs,
 // scheidsrechters, federatie). Gebruikt door:
-//  - het "Meer"-menu in de header (alleen de instappunten: hubLabel → hubHref)
-//  - de startpagina ("Aan de slag"-sectie)
 //  - de profielpagina's zelf, die via <ProfileTools> "de rest" tonen
+// Het menu en de startpagina halen hun blokken uit lib/platform-nav.ts.
 // Zo blijft alles automatisch uitgelijnd.
 export type ProfileTool = { href: string; label: string; adminOnly?: boolean }
 
@@ -12,7 +11,6 @@ export type Profile = {
   key: ProfileKey
   badge: string
   title: string // sectietitel, bv. "Voor clubs"
-  hubLabel: string // label in het Meer-menu, bv. "Mijn club"
   hubHref: string // instappunt: waar je "de rest" vindt
   intro: string
   tools: ProfileTool[] // de rest, getoond op de profielpagina + startpagina
@@ -23,7 +21,6 @@ export const PROFILES: Profile[] = [
     key: 'clubs',
     badge: '👥',
     title: 'Voor clubs',
-    hubLabel: 'Mijn club',
     hubHref: '/club',
     intro: 'Wedstrijd voorbereiden, aantekenen aan het veld en de schermen bedienen.',
     tools: [
@@ -44,7 +41,6 @@ export const PROFILES: Profile[] = [
     key: 'scheidsrechters',
     badge: '🟨',
     title: 'Voor scheidsrechters',
-    hubLabel: 'Scheidsrechters',
     hubHref: '/scheidsrechter/portaal',
     intro: 'Je wedstrijdblad vrijgeven met je QR en je onkostennota opmaken.',
     tools: [
@@ -56,7 +52,6 @@ export const PROFILES: Profile[] = [
     key: 'federatie',
     badge: '🏛️',
     title: 'Voor de federatie',
-    hubLabel: 'Federatie',
     hubHref: '/federatie',
     intro: 'Reglement, seizoensplanning en het volledige beheer.',
     tools: [
@@ -64,7 +59,7 @@ export const PROFILES: Profile[] = [
       { href: '/beheer/accounts', label: '👤 Accounts', adminOnly: true },
       { href: '/beheer/leden', label: '🩺 Ledenkeuring' },
       { href: '/beheer/clubs', label: '🏟️ Clubs & logins' },
-      { href: '/beheer/scheidsrechters', label: '🧑‍⚖️ Scheidsrechters toewijzen' },
+      { href: '/beheer/scheidsrechters', label: '🧑‍⚖️ Scheidsrechters verdelen' },
       { href: '/beheer/wedstrijden', label: '🔁 Wedstrijden verplaatsen' },
       { href: '/beheer/kalender', label: '🗓️ Kalender opmaken' },
       { href: '/beheer/inschrijvingen', label: '📝 Inschrijvingen & seizoenskalender' },

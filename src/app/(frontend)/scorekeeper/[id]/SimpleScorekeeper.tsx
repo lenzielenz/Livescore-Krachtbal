@@ -409,7 +409,7 @@ export function SimpleScorekeeper({
           disabled={finished}
           onClick={tikOpKlok}
         >
-          <span className="ssk-clock-time">{fmtClock(clock)}</span>
+          <span className="ssk-clock-time" suppressHydrationWarning>{fmtClock(clock)}</span>
           <span className="ssk-clock-half">
             Helft {half} · {extraMin > 0 ? <>speelt tot <b>{totMinuut}</b> min</> : <>doel {totMinuut} min</>}
             {/* De onderbrekingen erbij: zo zie je meteen waarom deze helft langer loopt. */}

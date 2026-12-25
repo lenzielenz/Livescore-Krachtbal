@@ -36,7 +36,7 @@ export function clubFunctiesVan(user: unknown): ClubFunctie[] {
   return Array.isArray(f) ? (f.filter((x) => CLUB_FUNCTIES.has(String(x))) as ClubFunctie[]) : []
 }
 
-function functieTeamIds(user: unknown): Set<string> {
+export function functieTeamIds(user: unknown): Set<string> {
   const t = (user as { functieTeams?: unknown } | null)?.functieTeams
   return new Set((Array.isArray(t) ? t : []).map(relId).filter((x): x is string => x != null))
 }

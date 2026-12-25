@@ -1,0 +1,23 @@
+import { authUser } from '@/lib/api-auth'
+import { leesJson, relId } from '@/lib/federatie-api'
+import { aanvraagBehandelen } from '@/lib/lid-aanvraag'
+import { stafClub } from '@/lib/lidgeld-server'
+import { getPayloadClient } from '@/lib/payload-client'
+import { leesbareFout } from '@/lib/route-uitkomst'
+
+// Aanvraag goedkeuren (met een ploeg) of weigeren (teamId null). POST { id, teamId } → { ok, lidgeld? }
+export async function POST(req: Request) {
+  const payload = await getPayloadClient()
+  const club = stafClub(await authUser(payload, req))
+  if (club == null) return Response.json({ error: 'Enkel de staf van de club.' }, { status: 403 })
+  const b = await leesJson(req)
+  const id = relId(b?.id)
+  const teamId = relId(b?.teamId)
+  if (id == null || (teamId == null && b?.teamId !== null)) return Response.json({ error: 'Kies een ploeg.' }, { status: 400 })
+  try {
+    const r = await aanvraagBehandelen(payload, club, id, teamId)
+    return r.ok ? Response.json(r) : Response.json({ error: r.error }, { status: r.status })
+  } catch (err) {
+    return Response.json({ error: leesbareFout(err) }, { status: 400 })
+  }
+}

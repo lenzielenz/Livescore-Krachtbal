@@ -46,7 +46,13 @@ export const Teams: CollectionConfig = {
         if (uitl.totalDocs > 0) {
           throw new Error(`Deze ploeg staat in ${uitl.totalDocs} uitleenovereenkomst(en) van jeugdspelers. Die blijven bewaard; de ploeg kan daarom niet verwijderd worden.`)
         }
+        await req.payload.delete({ collection: 'chats', where: { or: [{ sleutel: { equals: `ploeg:${id}` } }, { ploegA: { equals: id } }, { ploegB: { equals: id } }] }, overrideAccess: true, req })
         await req.payload.delete({ collection: 'players', where: { team: { equals: id } }, overrideAccess: true })
+        const uren = await req.payload.find({ collection: 'training-uren', where: { team: { equals: id } }, depth: 0, limit: 500, pagination: false, overrideAccess: true })
+        if (uren.docs.length) {
+          await req.payload.delete({ collection: 'training-komt', where: { uren: { in: uren.docs.map((u) => u.id) } }, overrideAccess: true })
+          await req.payload.delete({ collection: 'training-uren', where: { team: { equals: id } }, overrideAccess: true })
+        }
       },
     ],
   },

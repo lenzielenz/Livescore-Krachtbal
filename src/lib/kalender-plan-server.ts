@@ -4,6 +4,7 @@ import { rondeVan, speelweekends, zaterdagVan } from './inschrijving'
 import { planKalender, type PlanKoppel, type PlanOnbeschikbaar, type PlanPloeg, type PlanResultaat } from './kalender-planner'
 import { relId } from './meldingen'
 import { reeksCategorie, type Reeks } from './reeksen'
+import { aantalVelden } from './velden'
 
 // De invoer voor de kalenderplanner uit de databank: de ploegen per reeks (met thuisdag, thuisuur en
 // koppel, gezet bij het verwerken van de inschrijvingen), de weekends van de ronde en per club de
@@ -53,11 +54,11 @@ export async function maakKalenderPlan(payload: Payload, rondeId: number, reekse
   }
   const ins = await payload.find({ collection: 'inschrijvingen', where: { ronde: { equals: rondeId } }, depth: 0, limit: 500, overrideAccess: true })
   const onbeschikbaar: PlanOnbeschikbaar[] = []
-  const velden: Record<number, number> = {}
+  const clubs = await payload.find({ collection: 'clubs', where: { velden: { greater_than: 1 } }, select: { velden: true }, depth: 0, limit: 1000, pagination: false, overrideAccess: true })
+  const velden: Record<number, number> = Object.fromEntries(clubs.docs.map((c) => [Number(c.id), aantalVelden(c.velden)]))
   for (const d of ins.docs) {
     const club = relId(d.club)
     if (club == null) continue
-    velden[club] = Math.max(1, Number(d.aantalVelden ?? 1) || 1)
     for (const o of (d.onbeschikbaar as { weekend?: string; hard?: boolean; reden?: string | null }[] | undefined) ?? []) {
       if (o.weekend) onbeschikbaar.push({ club, weekend: zaterdagVan(String(o.weekend)), hard: o.hard !== false, reden: o.reden ?? null })
     }
