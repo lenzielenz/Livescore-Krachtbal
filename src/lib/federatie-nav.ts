@@ -184,6 +184,7 @@ export const FED_NAV: FedNavGroup[] = [
     items: [
       { key: 'accounts', label: 'Accounts', hint: 'Gebruikersaccounts beheren', href: '/beheer/accounts', icon: 'accounts', adminOnly: true, zoek: ['gebruikers', 'wachtwoord'] },
       { key: 'rechten', label: 'Functies toekennen', hint: 'Wie welke functie heeft', href: '/beheer/rechten', icon: 'rechten', zoek: ['rollen', 'functies'] },
+      { key: 'export', label: 'Alles downloaden', hint: 'Alle gegevens van de federatie als Excel-bestanden', href: '/beheer/export', icon: 'import', zoek: ['export', 'back-up', 'csv', 'excel', 'zip', 'gegevens'] },
       { key: 'admin', label: 'Beheerpaneel', hint: 'Het volledige databeheer (admin)', href: '/admin', icon: 'admin', adminOnly: true, zoek: ['payload', 'database'] },
     ],
   },
