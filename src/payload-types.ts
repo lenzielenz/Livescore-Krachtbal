@@ -799,6 +799,7 @@ export interface Player {
     | null;
   helptNota?: string | null;
   lidSinds?: string | null;
+  importRef?: string | null;
   ficheBijgewerktOp?: string | null;
   /**
    * Beide ouders zien het dossier en kunnen het medisch attest opladen.
@@ -4094,6 +4095,7 @@ export interface PlayersSelect<T extends boolean = true> {
   helpt?: T;
   helptNota?: T;
   lidSinds?: T;
+  importRef?: T;
   ficheBijgewerktOp?: T;
   ouder2Email?: T;
   soortLid?: T;

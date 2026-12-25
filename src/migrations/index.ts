@@ -174,6 +174,7 @@ import * as migration_20261226_160000_nieuwsbrief from './20261226_160000_nieuws
 import * as migration_20261226_180000_agenda_winkel from './20261226_180000_agenda_winkel';
 import * as migration_20261227_090000_testspelers from './20261227_090000_testspelers';
 import * as migration_20261227_120000_seizoen from './20261227_120000_seizoen';
+import * as migration_20261227_130000_ledenbestand from './20261227_130000_ledenbestand';
 
 export const migrations = [
   {
@@ -1050,5 +1051,10 @@ export const migrations = [
     up: migration_20261227_120000_seizoen.up,
     down: migration_20261227_120000_seizoen.down,
     name: '20261227_120000_seizoen',
+  },
+  {
+    up: migration_20261227_130000_ledenbestand.up,
+    down: migration_20261227_130000_ledenbestand.down,
+    name: '20261227_130000_ledenbestand',
   },
 ];
