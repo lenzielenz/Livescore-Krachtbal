@@ -11,7 +11,10 @@ import config from '@/payload.config'
 import { POST as actie } from '@/app/api/match/[id]/action/route'
 import { POST as afgelastenRoute } from '@/app/api/match/[id]/afgelasten/route'
 import { POST as afgelastingRoute } from '@/app/api/federatie/afgelastingen/route'
-import { buildMatchSheet, buildMatchState, buildTimeline } from '@/lib/match-engine'
+import { buildMatchSheet, buildMatchState, buildTimeline, finishMatch, reopenMatch, substitute } from '@/lib/match-engine'
+import { papierenUitslag, startSimpleMatch } from '@/lib/simple-match-engine'
+import { deelnameVanSpeler } from '@/lib/speler-deelname'
+import { buildMatchSheetPdfData } from '@/lib/submit'
 import { magOpmerkingenZien, magTekenenVoor, ONDERTEKENAARS } from '@/lib/wedstrijdblad-toegang'
 import { GET as blessureLijst, POST as blessureRoute } from '@/app/api/matchsheet/[matchId]/blessure/route'
 import { POST as deelnameRoute } from '@/app/api/matchsheet/[matchId]/deelname/route'
@@ -21,14 +24,14 @@ import { POST as signRoute } from '@/app/api/matchsheet/[matchId]/sign/route'
 import { POST as submitRoute } from '@/app/api/matchsheet/[matchId]/submit/route'
 import { POST as ongevalRoute } from '@/app/api/ongeval/[id]/route'
 import { POST as documentRoute } from '@/app/api/ongeval/[id]/document/route'
-import { deelnameRijen, speeldeMee, wisselNotas } from '@/lib/deelname'
+import { wieSpeelde } from '@/lib/deelname'
 import { federatieStatistieken } from '@/lib/federatie-statistieken'
 
 // De volledige wedstrijddag in de federatieflow, rol per rol, met echte logins:
 // coach kiest selectie + kapitein → scheidsrechter keurt en geeft vrij (opstelling ligt dan vast) →
 // aantekentafel start en scoort (ook met een speler uit een lagere ploeg) → blessure doorgegeven →
-// einde → kapiteins (op het toestel van de scheidsrechter) en scheidsrechter tekenen af → wie speelde →
-// indienen. Daarna: het ongevalsdossier via het profiel, en een afgelasting met foto's.
+// einde → kapiteins (op het toestel van de scheidsrechter) en scheidsrechter tekenen af → vanzelf ingediend, met wie
+// speelde uit het veld en de wissels. Daarna: het ongevalsdossier via het profiel, en een afgelasting met foto's.
 
 let payload: Payload
 const S = Date.now()
@@ -57,6 +60,7 @@ async function pdf(): Promise<File> {
 }
 const png = () =>
   new File([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')], 'veld.png', { type: 'image/png' })
+const speelde = async (m = ids.match) => wieSpeelde(payload, m, (await payload.find({ collection: 'matchsheets', where: { match: { equals: m } }, depth: 1, overrideAccess: true })).docs[0])
 const blad = async () => (await payload.find({ collection: 'matchsheets', where: { match: { equals: ids.match } }, depth: 0, overrideAccess: true })).docs[0]
 
 describe('wedstrijddag van selectie tot indienen', () => {
@@ -190,9 +194,8 @@ describe('wedstrijddag van selectie tot indienen', () => {
     expect(b.substitutions[0].wissel).toMatch(new RegExp(`^#\\d+ .+ → #\\d+ .+$`))
     expect(b.substitutions[0].wissel).not.toContain(`#3 Geleend`)
     expect((await buildTimeline(payload, ids.match)).find((t) => t.kind === 'goal')?.label).toContain('#13 Geleend')
-    // Wie speelde staat klaar: het veld en wie gewisseld werd.
-    const rijen = deelnameRijen((await payload.find({ collection: 'matchsheets', where: { match: { equals: ids.match } }, depth: 1, overrideAccess: true })).docs[0].homeLineup)
-    expect(speeldeMee(rijen, na, await wisselNotas(payload, ids.match, ids.teamA)).sort()).toEqual([...new Set([...begin, ...na])].sort())
+    // Zolang de wedstrijd loopt, ligt nog niet vast wie speelde.
+    expect((await speelde()).bekend).toBe(false)
   })
 
   it('de coach geeft een blessure door: op het blad, aangifte klaar, speler verwittigd', async () => {
@@ -269,15 +272,52 @@ describe('wedstrijddag van selectie tot indienen', () => {
     expect((await teken('ref', 'scheidsrechter')).status).toBe(200)
     // Zijn handtekening bevestigt meteen de eindstand.
     expect((await blad()).wedstrijdeinde).toMatchObject({ akkoord: true, naam: expect.stringContaining('Ref Eree') })
-    const zonderDeelname = await submitRoute(json('/x', 'ref', {}), p(ids.match))
-    expect(((await zonderDeelname.json()) as { error: string }).error).toContain('wie er speelde')
-    expect((await deelnameRoute(json('/x', 'ref', { home: [...ids.spelersA.slice(0, 4), ids.geleend], away: ids.spelersB.slice(0, 4) }), p(ids.match))).status).toBe(200)
-    const ingediend = await submitRoute(json('/x', 'ref', {}), p(ids.match))
-    expect(ingediend.status).toBe(200)
+    // Niemand moest zeggen wie speelde: dat volgt uit het veld en de wissel, en staat nu vast op het blad.
     expect((await blad()).status).toBe('ingediend')
+    const gespeeld = (rijen: unknown) => (rijen as { player: number; deelgenomen?: boolean }[]).filter((x) => x.deelgenomen).map((x) => x.player).sort()
+    expect(gespeeld((await blad()).homeLineup)).toEqual([...ids.spelersA.slice(0, 4), ids.geleend].sort())
+    expect(gespeeld((await blad()).awayLineup)).toEqual(ids.spelersB.slice(0, 4).sort())
+    expect((await blad()).homeLineup).toHaveLength(6)
+    expect((await deelnameVanSpeler(payload, ids.spelersA[4])).gespeeld).toBe(0)
+    expect((await deelnameVanSpeler(payload, ids.geleend)).gespeeld).toBe(1)
     // Daarna ligt ook de uitslag vast, voor iedereen.
     for (const wie of ['tafel', 'ref', 'fed']) for (const action of ['reopen', 'reset']) expect((await actie(json('/x', wie, { action }), p(ids.match))).status, `${wie} ${action}`).toBe(409)
     expect((await payload.findByID({ collection: 'matches', id: ids.match, depth: 0, overrideAccess: true })).status).toBe('finished')
+  })
+
+  it('wie speelde: uit het veld en de wissels, verbeterd door de scheidsrechter, en aan te duiden na papier', async () => {
+    const maak = async () => {
+      const m = Number((await payload.create({ collection: 'matches', data: { homeTeam: ids.teamA, awayTeam: ids.teamB, reeks: '1NAHB', date: new Date(Date.now() - 60_000).toISOString(), status: 'scheduled', goalAreaDepth: 10 }, overrideAccess: true })).id)
+      const rij = (l: number[]) => l.map((player, i) => ({ player, rugnummer: i + 1 }))
+      await payload.create({ collection: 'matchsheets', data: { match: m, assignedReferee: ids.official, homeLineup: rij(ids.spelersA), awayLineup: rij(ids.spelersB) } as never, overrideAccess: true })
+      await startSimpleMatch(payload, m)
+      return m
+    }
+    const [A, B] = [ids.spelersA, ids.spelersB]
+    const m = await maak()
+    // Ook een wissel in het veldschema komt op het blad.
+    await substitute(payload, m, 'home', A[0], A[4])
+    expect((await buildMatchSheet(payload, m)).substitutions.map((w) => w.wissel)).toEqual([`#1 Thuis1 ${S} → #5 Thuis5 ${S}`])
+    await finishMatch(payload, m)
+    // Thuis speelde iedereen; uit werd niet gewisseld, dus enkel het veld.
+    expect(await speelde(m)).toEqual({ home: A, away: B.slice(0, 4), bekend: true })
+    expect((await buildMatchSheetPdfData(payload, m))?.awayLineup.map((x) => x.deelgenomen)).toEqual([true, true, true, true, false])
+    // Afgeleid, niet bewaard: heropenen en verder spelen geeft vanzelf een ander antwoord.
+    await reopenMatch(payload, m)
+    await substitute(payload, m, 'away', B[0], B[4])
+    await finishMatch(payload, m)
+    expect((await speelde(m)).away).toEqual(B)
+    // De tafel vergat iets: de lijst van de scheidsrechter geldt.
+    expect((await deelnameRoute(json('/x', 'coachA', { home: A, away: B }), p(m))).status).toBe(403)
+    expect((await deelnameRoute(json('/x', 'ref', { home: A.slice(1), away: B.slice(0, 4) }), p(m))).status).toBe(200)
+    expect(await speelde(m)).toEqual({ home: A.slice(1), away: B.slice(0, 4), bekend: true })
+
+    // Halverwege op papier verder: het systeem kan niet weten wie er nog inviel.
+    const papier = await maak()
+    await papierenUitslag(payload, papier, 12, 9)
+    expect((await speelde(papier)).bekend).toBe(false)
+    expect((await deelnameRoute(json('/x', 'ref', { home: A, away: B }), p(papier))).status).toBe(200)
+    expect((await speelde(papier)).bekend).toBe(true)
   })
 
   it('de speler laadt aangifte en getuigschrift op via zijn profiel en dient in; de federatie handelt af', async () => {

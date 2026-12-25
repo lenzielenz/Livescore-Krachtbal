@@ -122,3 +122,5 @@
 .aft-klacht-form { display: grid; gap: 8px; }
 .aft-klacht-form label { display: grid; gap: 6px; font-weight: 700; font-size: 0.88rem; }
 .aft-klacht-form textarea { width: 100%; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 10px; font: inherit; }
+.aft-lijst li.bank { opacity: 0.45; }
+.aft-wijzig { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; }

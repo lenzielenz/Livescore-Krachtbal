@@ -12,9 +12,9 @@ import { type Gekozen, type KantSpelers, OfficialsBlad, SpeeldeBlad } from './Vo
 
 export type Who = Ondertekenaar
 
-/** Wat er vóór het indienen nog moet: wie speelde, en de verplichte officials. Null = niet nodig (forfait, geen reeks). */
+/** Wat er vóór het indienen nog moet: de verplichte officials, en na een wedstrijd op papier wie speelde. Null = niet nodig. */
 export type Vooraf = {
-  speelde: { kanten: KantSpelers[]; gekozen: Gekozen; klaar: boolean } | null
+  speelde: { kanten: KantSpelers[]; gekozen: Gekozen } | null
   officials: { velden: OfficialFunctie[]; namen: Record<string, string> } | null
 }
 
@@ -69,7 +69,7 @@ export function AftekenenPanel({
   const [msg, setMsg] = useState<{ ok: boolean; tekst: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState<Who | 'speelde' | 'officials' | null>(null)
-  const [speelde, setSpeelde] = useState(vooraf.speelde && { gekozen: vooraf.speelde.gekozen, klaar: vooraf.speelde.klaar })
+  const [speelde, setSpeelde] = useState(vooraf.speelde && { gekozen: vooraf.speelde.gekozen, klaar: false })
   const [officials, setOfficials] = useState(vooraf.officials?.namen ?? {})
   const nodig = ORDER.filter((w) => !nietNodig.includes(w))
   const [getekend, setGetekend] = useState<Partial<Record<Who, SignatureData>>>(() =>
@@ -83,7 +83,7 @@ export function AftekenenPanel({
   const leidt = mag.includes('scheidsrechter')
   const teGaan = vooraf.officials?.velden.filter((k) => officialFieldStatus(k, officials) !== 'ok').length ?? 0
   const stappen = [
-    ...(speelde ? [{ key: 'speelde' as const, titel: 'Wie speelde?', klaar: speelde.klaar, info: speelde.klaar ? `${speelde.gekozen.home.length} + ${speelde.gekozen.away.length} spelers` : 'Nakijken', icoon: <Users size={19} /> }] : []),
+    ...(speelde ? [{ key: 'speelde' as const, titel: 'Wie speelde?', klaar: speelde.klaar, info: speelde.klaar ? `${speelde.gekozen.home.length} + ${speelde.gekozen.away.length} spelers` : 'Duid aan', icoon: <Users size={19} /> }] : []),
     ...(vooraf.officials ? [{ key: 'officials' as const, titel: 'Officials', klaar: teGaan === 0, info: teGaan ? `Nog ${teGaan} ${teGaan === 1 ? 'naam' : 'namen'}` : 'Volledig', icoon: <ClipboardList size={19} /> }] : []),
   ]
   const eerst = stappen.filter((s) => !s.klaar)

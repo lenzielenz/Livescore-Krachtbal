@@ -17,12 +17,13 @@ import { readSimpleScore } from '@/lib/simple-score'
 import { TEKENAARS, testData, testNaam, testSpeler } from '@/lib/testspelers'
 import { testRecht } from '@/lib/testspelers-server'
 import { AftekenenPanel, type SignatureData, type Vooraf } from './AftekenenPanel'
+import { SpeeldeWijzigen } from './VoorafBladen'
 import { KlachtIndienen, type KlachtInfo } from './KlachtIndienen'
 import { TestVerloop } from '../../scorekeeper/[id]/TestVerloop'
 import { hasRole, isFederationLevel, userClubId } from '@/lib/access'
 import { klachtWeigering } from '@/lib/klacht'
 import { TeamLogo } from '@/components/TeamLogo'
-import { deelnameRijen, speeldeMee, wisselNotas } from '@/lib/deelname'
+import { deelnameRijen, deelnameVoorstel, wieSpeelde } from '@/lib/deelname'
 import { korteNamen } from '@/lib/korte-namen'
 import { OFFICIAL_FUNCTIE_KEYS, requiredOfficials } from '@/lib/officials-rules'
 import { buildMatchSheetPdfData } from '@/lib/submit'
@@ -156,31 +157,25 @@ export default async function AftekenenPage({ params }: { params: Promise<{ matc
   const score = blad?.score ?? built?.totals
   const kleur = { home: clubColors(match.homeTeam)?.primary ?? DEFAULT_HOME_COLOR, away: clubColors(match.awayTeam)?.primary ?? DEFAULT_AWAY_COLOR }
   const mag = await magTekenenVoor(payload, user, match, sheet)
-  // Wat de scheidsrechter vóór het indienen nog doet (dezelfde controles als lib/submit/index.ts), op dit scherm zelf. Wie
-  // speelde staat al klaar uit het veld en de wissels; de namen gaan enkel mee naar wie dit blad mag zien.
-  const rijen = magPdf && refereeRes?.docs[0] ? { home: deelnameRijen(refereeRes.docs[0].homeLineup), away: deelnameRijen(refereeRes.docs[0].awayLineup) } : null
-  const stand = rijen ? await buildMatchState(payload, Number(matchId)).catch(() => null) : null
+  // Wie speelde, weet het systeem uit het veld en de wissels (lib/deelname.ts). Enkel na een wedstrijd op papier is het een
+  // stap voor de scheidsrechter; anders kan hij het bij "Kijk het blad na" verbeteren als er een wissel vergeten werd. De
+  // namen gaan enkel mee naar wie dit blad mag zien.
+  const metSpelers = refereeRes?.docs[0]
+  const speelde = ff === 'geen' && afgelopen && magPdf && metSpelers && sheet.status !== 'ingediend' ? await wieSpeelde(payload, matchId, metSpelers) : null
+  const kanten = (['home', 'away'] as const).map((side) => {
+    const rijen = deelnameRijen(side === 'home' ? metSpelers?.homeLineup : metSpelers?.awayLineup)
+    const kort = korteNamen(rijen.map((r) => r.naam))
+    return { side, ploeg: side === 'home' ? thuis : uit, kleur: kleur[side], spelers: rijen.map(({ id, naam, rugnummer }, i) => ({ id, naam, rugnummer, kort: kort[i] })) }
+  })
   const officials = (sheet.officials ?? {}) as Record<string, string>
   const verplicht = match.reeks ? requiredOfficials(regelReeks(match)) : []
   const vooraf: Vooraf = {
-    speelde:
-      ff === 'geen' && rijen && stand
-        ? {
-            kanten: (['home', 'away'] as const).map((side) => {
-              const kort = korteNamen(rijen[side].map((r) => r.naam))
-              return { side, ploeg: side === 'home' ? thuis : uit, kleur: kleur[side], spelers: rijen[side].map(({ id, naam, rugnummer }, i) => ({ id, naam, rugnummer, kort: kort[i] })) }
-            }),
-            gekozen: {
-              home: speeldeMee(rijen.home, stand.lineup.home ?? [], await wisselNotas(payload, Number(matchId), stand.teams.home.id)),
-              away: speeldeMee(rijen.away, stand.lineup.away ?? [], await wisselNotas(payload, Number(matchId), stand.teams.away.id)),
-            },
-            klaar: [rijen.home, rijen.away].every((l) => l.some((r) => r.deelgenomen)),
-          }
-        : null,
+    speelde: speelde && !speelde.bekend ? { kanten, gekozen: { home: deelnameVoorstel(speelde.home, kanten[0].spelers), away: deelnameVoorstel(speelde.away, kanten[1].spelers) } } : null,
     officials: magPdf && verplicht.length ? { velden: OFFICIAL_FUNCTIE_KEYS.filter((k) => verplicht.includes(k) || officials[k]?.trim()), namen: officials } : null,
   }
   const ploegBlok = (side: 'home' | 'away') => {
     const lineup = side === 'home' ? (blad?.homeLineup ?? []) : (blad?.awayLineup ?? [])
+    const iemand = lineup.some((r) => r.deelgenomen)
     const scorers = blad?.goals ? scorersVan(blad.goals, side) : []
     return (
       <div className="aft-ploegblok">
@@ -190,7 +185,7 @@ export default async function AftekenenPage({ params }: { params: Promise<{ matc
         ) : (
           <ul className="aft-lijst">
             {lineup.map((r) => (
-              <li key={`${r.rugnummer}-${r.name}`}>
+              <li key={`${r.rugnummer}-${r.name}`} className={iemand && !r.deelgenomen ? 'bank' : undefined}>
                 <span className="aft-rug">{r.rugnummer ?? '–'}</span>
                 <span className="aft-speler">
                   {r.name}
@@ -259,6 +254,7 @@ export default async function AftekenenPage({ params }: { params: Promise<{ matc
               {ploegBlok('home')}
               {ploegBlok('away')}
             </div>
+            {speelde?.bekend && mag.includes('scheidsrechter') && <SpeeldeWijzigen matchId={matchId} kanten={kanten} begin={{ home: speelde.home, away: speelde.away }} />}
             {!blad.forfait && (
               <dl className="aft-tellers">
                 <div><dt>Kruisjes</dt><dd>{blad.crosses ? `${blad.crosses.home} – ${blad.crosses.away}` : '–'}</dd></div>

@@ -489,6 +489,7 @@
 /* Scheidsrechter: wat nog moet in deze fase (scheidsrechter/[matchId]/page.tsx). */
 .sr-volgende { margin: 0 0 16px; padding: 10px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, #f0b04a 50%, var(--line)); background: color-mix(in srgb, #f0b04a 10%, var(--panel)); font-size: 0.92rem; }
 .sr-volgende.sr-klaar { border-color: color-mix(in srgb, #2ec27e 50%, var(--line)); background: color-mix(in srgb, #2ec27e 10%, var(--panel)); color: #6fdc96; font-weight: 700; }
+.sr-aftekenen { display: flex; align-items: center; justify-content: center; gap: 11px; grid-column: 1 / -1; min-height: 60px; border-radius: 18px; background: #2fd18b; color: #04150d; font-size: 1.12rem; font-weight: 800; text-decoration: none; }
 .sr-uitzondering { margin: 16px 0; border: 1px dashed var(--line); border-radius: 12px; padding: 10px 14px; }
 .sr-uitzondering > summary { cursor: pointer; font-weight: 700; color: var(--dim); }
 .sr-uitzondering[open] > summary { margin-bottom: 12px; }

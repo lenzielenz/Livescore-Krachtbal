@@ -1093,6 +1093,7 @@ export async function substitute(
   side: TeamSide,
   outPlayerId: number,
   inPlayerId: number,
+  at?: number,
 ) {
   const { match, homeId, awayId } = await loadMatch(payload, matchId)
   assertNietAfgelopen(match, 'nog te wisselen')
@@ -1103,14 +1104,8 @@ export async function substitute(
   if (!current.includes(outPlayerId) || current.includes(inPlayerId)) {
     return buildMatchState(payload, matchId)
   }
-  const next = current.map((id) => (id === outPlayerId ? inPlayerId : id))
-  await payload.update({
-    collection: 'matches',
-    id: matchId,
-    data: side === 'home' ? { homeLineup: next } : { awayLineup: next },
-    overrideAccess: true,
-  })
-  return buildMatchState(payload, matchId)
+  // Langs dezelfde weg als het snelscorescherm, zodat de wissel op het wedstrijdblad komt (reglement §9).
+  return setLineup(payload, matchId, side, current.map((id) => (id === outPlayerId ? inPlayerId : id)), at)
 }
 
 /**

@@ -259,7 +259,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         result = await startFreeThrow(payload, matchId, Number(body.teamId))
         break
       case 'substitute':
-        result = await substitute(payload, matchId, body.side === 'away' ? 'away' : 'home', Number(body.outPlayerId), Number(body.inPlayerId))
+        result = await substitute(payload, matchId, body.side === 'away' ? 'away' : 'home', Number(body.outPlayerId), Number(body.inPlayerId), typeof body.at === 'number' ? body.at : undefined)
         break
       case 'setlineup':
         if (metTest) {

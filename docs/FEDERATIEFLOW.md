@@ -248,18 +248,19 @@ Elke stap bewaakt de volgende; het wedstrijdblad volgt de wedstrijd vanzelf
    kort; het moment (helft, klok, stand) komt er vanzelf bij. Zie *Blessures* hieronder.
 5. **Aftekenen** (`/aftekenen/[id]`), pas na het eindsignaal. De scheidsrechter doet alles op dit ene scherm; de groene
    knop brengt hem telkens naar de volgende stap:
-   - **Wie speelde** — al ingevuld uit het veld en de wissels (`src/lib/deelname.ts`); hij bevestigt. Dat telt voor
-     vastspelen en het referendum.
    - **Officials** — enkel de namen die nog ontbreken.
    - **Tekenen** — beide kapiteins op zijn toestel (of met hun eigen login, of via clubstaf/coach), dan hijzelf. Elk
      scherm biedt enkel de handtekeningen aan die daar gezet mogen worden (`magTekenenVoor`). De naam van de kapitein
      komt uit de opstelling. Met zijn handtekening bevestigt de scheidsrechter ook de eindstand. Een handtekening is
      definitief. Tekent de backup-scheidsrechter (de toegewezen was er niet), dan staat zíjn naam op het blad en krijgt
      hij de vergoeding.
+   - **Wie speelde** is geen stap: het volgt uit het veld, de wissels en de doelpunten (`src/lib/deelname.ts`) en komt bij
+     het indienen vast op het blad, want het telt voor vastspelen en het referendum. Vergat de tafel een wissel, dan
+     verbetert de scheidsrechter het bij *Kijk het blad na*. Enkel als de wedstrijd op papier eindigde, duidt hij het aan.
 6. **Toch nog niet gedaan?** Zolang het blad niet ingediend is, kan de wedstrijd weer open. Alles wat na het eindsignaal
-   bevestigd werd (handtekeningen, wie speelde) begint dan opnieuw: het gold voor een andere stand.
+   gezet werd (handtekeningen, verbeteringen aan wie speelde) begint dan opnieuw: het gold voor een andere stand.
 7. **Indienen** — kan pas als de wedstrijd afgelopen is, alle drie getekend hebben,
-   de officials volledig zijn en "wie speelde" bevestigd is. Daarna liggen het blad en de uitslag vast. Na de laatste
+   en de officials volledig zijn. Daarna liggen het blad en de uitslag vast. Na de laatste
    handtekening dient het systeem zelf in.
 8. **Iedereen krijgt het blad** (vroeger: de bezoekende kapitein een exemplaar, de thuisploeg een, de
    scheidsrechter het blad voor de federatie — RCVK item 23). De PDF wordt bewaard bij het blad

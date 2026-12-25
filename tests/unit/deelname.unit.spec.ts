@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { deelnameRijen, speeldeMee } from '@/lib/deelname'
+import { deelnameOmTeBewaren, deelnameRijen, deelnameVoorstel, metDeelname, speeldeMee } from '@/lib/deelname'
 
 const rijen = deelnameRijen([1, 2, 3, 4, 5, 6, 7].map((n) => ({ player: { id: 10 + n, name: `Speler ${n}`, shirtNumber: 90 + n }, rugnummer: n === 7 ? null : n })))
 
@@ -16,8 +16,14 @@ describe('wie speelde', () => {
     // Erin en weer eruit: speelde ook.
     expect(speeldeMee(rijen, [11, 12, 13, 14], ['#1 Speler 1 → #97 Speler 7', '#97 Speler 7 → #1 Speler 1'])).toEqual([11, 12, 13, 14, 17])
   })
-  it('zonder wissels de hele selectie; een bevestiging blijft staan', () => {
-    expect(speeldeMee(rijen, [11, 12, 13, 14], [])).toHaveLength(7)
-    expect(speeldeMee(rijen.map((r) => ({ ...r, deelgenomen: r.id === 16 })), [11], ['#1 Speler 1 → #5 Speler 5'])).toEqual([16])
+  it('zonder wissels enkel het veld; wie scoorde, speelde ook', () => {
+    expect(speeldeMee(rijen, [11, 12, 13, 14], [])).toEqual([11, 12, 13, 14])
+    expect(speeldeMee(rijen, [11, 12, 13, 14], [], [16, 99])).toEqual([11, 12, 13, 14, 16])
+  })
+  it('vult de rijen van het blad aan', () => {
+    const blad = [{ player: { id: 11, name: 'x' }, rugnummer: 1, ibGecontroleerd: true }, { player: 12, rugnummer: 2, deelgenomen: true }]
+    expect(metDeelname(blad, [11]).map((r) => r.deelgenomen)).toEqual([true, false])
+    expect(deelnameOmTeBewaren(blad, [11])).toEqual([{ player: 11, rugnummer: 1, ibGecontroleerd: true, deelgenomen: true }, { player: 12, rugnummer: 2, deelgenomen: false }])
+    expect([deelnameVoorstel([12], rijen), deelnameVoorstel([], rijen).length]).toEqual([[12], 7])
   })
 })

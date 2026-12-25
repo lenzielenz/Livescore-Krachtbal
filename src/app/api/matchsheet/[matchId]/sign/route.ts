@@ -90,8 +90,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
       overrideAccess: true,
     })
     // Staat hiermee de laatste nodige handtekening? Dan dient het systeem meteen in: het blad gaat
-    // naar de federatie en beide clubs (lib/submit). Lukt dat nog niet (bv. wie speelde is nog niet
-    // bevestigd), dan blijft het blad af te tekenen en zegt het antwoord wat er nog moet gebeuren.
+    // naar de federatie en beide clubs (lib/submit). Lukt dat nog niet (bv. een official
+    // ontbreekt), dan blijft het blad af te tekenen en zegt het antwoord wat er nog moet gebeuren.
     let ingediend = false
     let nogTeDoen: string | null = null
     if (body.akkoord) {

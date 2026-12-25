@@ -1,13 +1,14 @@
 'use client'
 
-import { Check } from 'lucide-react'
+import { Check, Users } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { type FormEvent, useState } from 'react'
 
 import { OFFICIAL_LABELS, type OfficialFunctie, officialFieldStatus } from '@/lib/officials-rules'
 import { Blad } from '../../scorekeeper/[id]/Ploegbladen'
 
-// Wat de scheidsrechter vóór het indienen nog doet, op hetzelfde scherm als het tekenen: wie speelde (al ingevuld uit het
-// veld en de wissels) en de namen van de officials.
+// Wat de scheidsrechter vóór het indienen nog doet, op hetzelfde scherm als het tekenen: de namen van de officials, en
+// enkel na een wedstrijd op papier wie speelde. Anders volgt dat uit het veld en de wissels en kan hij het verbeteren.
 
 export type KantSpelers = { side: 'home' | 'away'; ploeg: string; kleur: string; spelers: { id: number; naam: string; kort: string; rugnummer: number | null }[] }
 export type Gekozen = { home: number[]; away: number[] }
@@ -110,5 +111,30 @@ export function OfficialsBlad({ matchId, velden, begin, onKlaar, onDicht }: { ma
         <Bewaar bezig={bezig} fout={fout} uit={velden.some((k) => officialFieldStatus(k, namen) !== 'ok')} tekst="Klaar" />
       </form>
     </Blad>
+  )
+}
+
+/** Een wissel vergeten te noteren? Dan verbetert de scheidsrechter wie speelde. */
+export function SpeeldeWijzigen({ matchId, kanten, begin }: { matchId: string; kanten: KantSpelers[]; begin: Gekozen }) {
+  const router = useRouter()
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" className="wb-btn aft-wijzig" onClick={() => setOpen(true)}>
+        <Users size={17} aria-hidden /> Wie speelde wijzigen
+      </button>
+      {open && (
+        <SpeeldeBlad
+          matchId={matchId}
+          kanten={kanten}
+          begin={begin}
+          onKlaar={() => {
+            setOpen(false)
+            router.refresh()
+          }}
+          onDicht={() => setOpen(false)}
+        />
+      )}
+    </>
   )
 }
