@@ -4,6 +4,7 @@ import { AGE_CATEGORIES, type AgeCategory, categorieVoorGeboortedatum } from './
 import { competitionWhere } from './analyse-access'
 import { geslachtVanReeks } from './balgewicht'
 import { clubSleutel, kernSleutel } from './beker-toepassen'
+import { dateStrBE } from './datetime'
 import { withDbLock } from './db-lock'
 import { dedupeKey } from './dedupe'
 import { indexeer, type LbBestaand, type LbKolommen, type LbRij, leesRijen, type LbSoort, persoonSleutel, zoekBestaand } from './ledenbestand'
@@ -87,7 +88,7 @@ async function bestaandeLeden(payload: Payload): Promise<LbBestaand[]> {
     pagination: false,
     select: { name: true, birthDate: true, vergunningsnummer: true, club: true },
   })
-  return res.docs.map((p) => ({ id: Number(p.id), naam: String(p.name ?? ''), geboortedatum: p.birthDate ? new Date(p.birthDate).toISOString().slice(0, 10) : null, nummer: String(p.vergunningsnummer ?? ''), clubId: relId(p.club) }))
+  return res.docs.map((p) => ({ id: Number(p.id), naam: String(p.name ?? ''), geboortedatum: p.birthDate ? dateStrBE(new Date(p.birthDate)) : null, nummer: String(p.vergunningsnummer ?? ''), clubId: relId(p.club) }))
 }
 
 type Oordeel = { rij: LbRij; soort: LbSoort; clubId: number | null; bestaand: LbBestaand | null; let: string | null }
@@ -262,7 +263,7 @@ async function vulAan(payload: Payload, id: number, r: LbRij): Promise<boolean> 
   }
   const data = Object.fromEntries(Object.entries(wens).filter(([k, v]) => v && !p[k]))
   // Een nieuwere keuring telt altijd: dat is net waarom de federatie het bestand opnieuw inleest.
-  if (r.keuring && p.medischeKeuringOp && r.keuring > String(p.medischeKeuringOp).slice(0, 10)) data.medischeKeuringOp = r.keuring
+  if (r.keuring && p.medischeKeuringOp && r.keuring > dateStrBE(new Date(String(p.medischeKeuringOp)))) data.medischeKeuringOp = r.keuring
   // Voornaam en naam samen, of geen van beide: anders verandert de weergavenaam half.
   if (!data.voornaam !== !data.achternaam) {
     delete data.voornaam
