@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { TeamLogo } from '@/components/TeamLogo'
 import { canAnalyse, userClubId } from '@/lib/access'
@@ -58,7 +59,7 @@ export default async function AnalysePage() {
           <h1 className="page-title"><span className="brand">Analyse</span></h1>
           <p className="empty">
             Je hebt geen toegang tot de analyse. Vraag een admin om je toegang te geven.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>
@@ -148,7 +149,7 @@ export default async function AnalysePage() {
                     ) : (
                       <span className="hub-gras" />
                     )}
-                    {k.video && <span className="hub-video">▶ video</span>}
+                    {k.video && <span className="hub-video"><Ic>▶</Ic> video</span>}
                   </span>
                   <span className="hub-affiche">
                     <span className="hub-ploeg">

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Payload } from 'payload'
 
+import Ic from '@/components/Ic'
 import { VeldenKiezer } from '@/components/VeldenKiezer'
 import { aantalVelden } from '@/lib/velden'
 import { SiteHeader } from '@/components/SiteHeader'
@@ -106,7 +107,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
         <p className="empty">
           Log in als club-beheerder om je club te beheren.{' '}
           <Link href="/inloggen" className="hub-pill">
-            Inloggen →
+            Inloggen
           </Link>
         </p>
       </Shell>
@@ -192,7 +193,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
           <>
             Gefocust op jouw ploeg(en).{' '}
             <Link href={`/club?${new URLSearchParams({ ...(tab !== 'overzicht' ? { tab } : {}), alle: '1' })}`} className="myteams-link">
-              Toon alle ploegen →
+              Toon alle ploegen
             </Link>
           </>
         ) : (
@@ -240,7 +241,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
         )}
         <p>
           <Link href="/club?tab=wedstrijden" className="cdash-knop">
-            📅 Alle komende wedstrijden →
+            <Ic>📅</Ic> Alle komende wedstrijden
           </Link>
         </p>
         <Kampioenen champs={champs} />
@@ -337,7 +338,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
     <Shell tabs={tabBalk}>
       <ClubTegels tab="meer" staf={clubStaf} beheerder={isBeheerder} />
       <details className="cmenu-extra">
-        <summary>📸 Weekendplan als Instagram-Story</summary>
+        <summary><Ic>📸</Ic> Weekendplan als Instagram-Story</summary>
         <InstagramWeekendCard />
       </details>
     </Shell>
@@ -499,7 +500,7 @@ function Kampioenen({ champs }: { champs: Champ[] }) {
         return (
           <div key={i} className={`club-champ ${cls}`}>
             <span className="club-champ-ico" aria-hidden>
-              {c.clinched ? '🏆' : almost ? '🔥' : '📈'}
+              <Ic>{c.clinched ? '🏆' : almost ? '🔥' : '📈'}</Ic>
             </span>
             <span className="club-champ-text">
               {c.clinched ? (
@@ -552,7 +553,7 @@ function WedstrijdKaart({ m, supportersMode, magAantekenen, magVerplaatsen }: { 
           ) : supportersMode ? (
             <span className="club-badge ready">🎉 Vrije livescore</span>
           ) : m.ownReady === true ? (
-            <span className="club-badge ready">✓ Klaar</span>
+            <span className="club-badge ready"><Ic>✓</Ic> Klaar</span>
           ) : m.ownReady === false ? (
             <span className="club-badge todo">○ Voor te bereiden</span>
           ) : null}
@@ -562,12 +563,12 @@ function WedstrijdKaart({ m, supportersMode, magAantekenen, magVerplaatsen }: { 
         </span>
         <span className="club-match-meta">
           {formatDateBE(new Date(m.date), { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
-          {m.location ? <> · 📍 {m.location}</> : null}
+          {m.location ? <> · <Ic>📍</Ic> {m.location}</> : null}
           {m.refereeName ? <> · 🟡 SR: {m.refereeName}</> : null}
           {m.afgelast ? (
             <>
               {' '}
-              · <strong style={{ color: '#e0a23d' }}>⛈️ Afgelast — nieuwe datum volgt</strong>
+              · <strong style={{ color: '#e0a23d' }}><Ic>⛈️</Ic> Afgelast — nieuwe datum volgt</strong>
             </>
           ) : null}
         </span>
@@ -597,7 +598,7 @@ function WedstrijdKaart({ m, supportersMode, magAantekenen, magVerplaatsen }: { 
             )
           return (
             <span key={a} className="btn btn-ghost is-disabled" title="De scheidsrechter heeft het wedstrijdblad nog niet opengezet om aan te tekenen.">
-              ⏳ Wacht op scheidsrechter
+              <Ic>⏳</Ic> Wacht op scheidsrechter
             </span>
           )
         })}

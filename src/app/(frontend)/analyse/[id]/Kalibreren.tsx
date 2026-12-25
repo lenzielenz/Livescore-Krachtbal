@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { Luchtfoto, type Anker } from './Luchtfoto'
 import { KalibratieDoek } from './KalibratieDoek'
 import { Kalibratiekaartje } from './Kalibratiekaartje'
@@ -223,7 +224,7 @@ export function Kalibreren({
   return (
     <details className="an-fold kal" id={camera === 2 ? 'kalibratie2' : 'kalibratie'}>
       <summary>
-        📍 Veldkalibratie{camera === 2 ? ' — camera 2' : ''}{' '}
+        <Ic>📍</Ic> Veldkalibratie{camera === 2 ? ' — camera 2' : ''}{' '}
         <span className="tm-sum">
           {totaal >= 4
             ? `${totaal} van de 14 punten aangeduid${beelden.length > 1 ? ` over ${beelden.length} beelden` : ''}`
@@ -282,14 +283,14 @@ export function Kalibreren({
             />
             <div className="kal-acties">
               <button type="button" className="va-btn primary" onClick={pakBeeld}>
-                📷 Neem dit beeld
+                <Ic>📷</Ic> Neem dit beeld
               </button>
             </div>
 
             {/* Optioneel, en enkel nuttig als de veldlijnen tekortschieten: vaste punten búiten
                 het veld vastleggen met een luchtfoto. */}
             <details className="kal-luchtfoto">
-              <summary>🛰️ Ankerpunten buiten het veld (luchtfoto)</summary>
+              <summary><Ic>🛰️</Ic> Ankerpunten buiten het veld (luchtfoto)</summary>
               <Luchtfoto breedte={veldBreedte} lengte={veldLengte} ankers={ankers} onAnkers={setAnkers} />
             </details>
 
@@ -318,7 +319,7 @@ export function Kalibreren({
                 tikt hem daarna op het videobeeld aan, precies zoals een lijnkruising. */}
             {ankers.length > 0 && (
               <div className="kal-ankers">
-                <span className="kal-ankers-lbl">🛰️ Ankerpunten</span>
+                <span className="kal-ankers-lbl"><Ic>🛰️</Ic> Ankerpunten</span>
                 {ankers.map((a) => (
                   <button
                     key={a.naam}
@@ -403,11 +404,11 @@ export function Kalibreren({
                               onClick={() => setGekozenLabel(label)}
                               title={omschrijving(lijn, z as Zijde)}
                             >
-                              {gezet ? `✓ beeld ${beeldIndex + 1}` : '—'}
+                              <Ic>{gezet ? `✓ beeld ${beeldIndex + 1}` : '—'}</Ic>
                             </button>
                             {gezet && (
                               <button type="button" className="kal-wis" onClick={() => wisPunt(label)} title="wissen">
-                                ✕
+                                <Ic>✕</Ic>
                               </button>
                             )}
                           </td>

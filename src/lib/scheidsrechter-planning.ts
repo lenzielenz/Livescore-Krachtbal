@@ -51,7 +51,16 @@ export const LEEG_PROFIEL: SrProfiel = {
   notitie: '',
 }
 
-export type PlanScheidsrechter = { id: number; naam: string; club?: number | null; profiel?: SrProfiel | null }
+export type PlanScheidsrechter = {
+  id: number
+  naam: string
+  club?: number | null
+  profiel?: SrProfiel | null
+  /** Mag nu niet fluiten: nog geen examen, inactief of geen vergunning (lib/sr-loopbaan.ts). */
+  beletsel?: string | null
+  /** Stagiair: mag fluiten, zijn begeleider beoordeelt mee. */
+  stage?: boolean
+}
 
 /** Wat iedereen doorgaf, per `dagSleutel(official, dag)`. */
 export type Beschikbaarheid = Record<string, DagAntwoord | undefined>
@@ -80,6 +89,7 @@ export type Beoordeling = {
 function vasteRedenen(w: PlanWedstrijd, r: PlanScheidsrechter, b?: Beschikbaarheid): string[] {
   const uit: string[] = []
   const p = r.profiel
+  if (r.beletsel) uit.push(r.beletsel)
   if (antwoordVoor(b, r.id, w) === 'nee') uit.push('kan niet')
   if (r.club != null && w.clubs.includes(r.club)) uit.push('eigen club')
   if (p) {

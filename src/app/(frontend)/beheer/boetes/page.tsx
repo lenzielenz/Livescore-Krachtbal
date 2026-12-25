@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -35,7 +36,7 @@ export default async function BoetesPage({ searchParams }: { searchParams: Promi
     <>
       <SiteHeader active="federatie" />
       <div className="site site-breed">
-        <h1 className="page-title">💶 Boetes</h1>
+        <h1 className="page-title"><Ic>💶</Ic> Boetes</h1>
         <p className="acc-page-intro">
           Het systeem stelt voor, jij beslist: pas een opgelegde boete ziet de club. Openstaand: <strong>{formatEuro(openTotaal)}</strong>.{' '}
           {soorten.length === 0 ? (
@@ -44,9 +45,9 @@ export default async function BoetesPage({ searchParams }: { searchParams: Promi
               ze voorstelt bij een forfait, een laattijdig blad of een latere aftrap.
             </>
           ) : (
-            <Link href="/admin/collections/boete-soorten">Boetelijst bewerken →</Link>
+            <Link href="/admin/collections/boete-soorten">Boetelijst bewerken</Link>
           )}{' '}
-          · {alle ? <Link href="/beheer/boetes">Enkel open →</Link> : <Link href="/beheer/boetes?alle=1">Ook afgehandelde →</Link>}
+          · {alle ? <Link href="/beheer/boetes">Enkel open</Link> : <Link href="/beheer/boetes?alle=1">Ook afgehandelde</Link>}
         </p>
         <BoetesBeheer lijst={lijst} soorten={soorten} clubs={clubs} />
       </div>

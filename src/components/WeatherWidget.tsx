@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 
 import { windTekst } from '@/lib/wind'
 
+import Ic from '@/components/Ic'
 import { Weerbericht } from './Weerbericht'
 
 import './weather.css'
@@ -101,7 +102,7 @@ export function WeatherWidget({ date, variant = 'full' }: { date?: string; varia
           aria-expanded={open}
           title="Toon het weerbericht"
         >
-          <span aria-hidden>{i.emoji}</span> {w.tmax}° <span className="wx-mini-caret" aria-hidden>▾</span>
+          <span aria-hidden><Ic>{i.emoji}</Ic></span> {w.tmax}° <span className="wx-mini-caret" aria-hidden>▾</span>
         </button>
         {open && <Weerbericht onClose={() => setOpen(false)} loc={loc} />}
       </span>
@@ -112,7 +113,7 @@ export function WeatherWidget({ date, variant = 'full' }: { date?: string; varia
   if (state === 'loading') {
     return (
       <div className="wx wx-skel" aria-hidden>
-        <span className="wx-emoji">⛅</span>
+        <span className="wx-emoji"><Ic>⛅</Ic></span>
         <div className="wx-body">
           <span className="wx-temp">Weer ophalen…</span>
         </div>
@@ -123,12 +124,12 @@ export function WeatherWidget({ date, variant = 'full' }: { date?: string; varia
   const i = describe(w.code)
   return (
     <div className="wx" title={`Weersverwachting (${loc.place})`}>
-      <span className="wx-emoji" aria-hidden>{i.emoji}</span>
+      <span className="wx-emoji" aria-hidden><Ic>{i.emoji}</Ic></span>
       <div className="wx-body">
         <span className="wx-temp">
           {w.tmax}° <span className="wx-min">/ {w.tmin}°</span>
         </span>
-        <span className="wx-meta">{i.label} · 💨 {windTekst(w.wind, null)}</span>
+        <span className="wx-meta">{i.label} · <Ic>💨</Ic> {windTekst(w.wind, null)}</span>
       </div>
       <span className="wx-place">{loc.place}</span>
     </div>

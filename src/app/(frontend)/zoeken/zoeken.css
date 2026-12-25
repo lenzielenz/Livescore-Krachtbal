@@ -11,7 +11,7 @@
 .zk-veld span { font-size: 0.76rem; color: var(--dim); font-weight: 700; }
 .zk-veld input {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: rgba(0, 0, 0, 0.25);
   color: var(--txt);
@@ -23,17 +23,10 @@
 .zk-knop {
   flex: 0 0 auto;
   padding: 10px 16px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  color: var(--accent);
-  font: inherit;
-  font-weight: 800;
+  font-family: inherit; font-size: inherit;
   cursor: pointer;
-  text-decoration: none;
   white-space: nowrap;
 }
-.zk-knop:hover { background: color-mix(in srgb, var(--accent) 28%, transparent); }
 .zk-knop.klein { padding: 6px 12px; font-size: 0.8rem; }
 .zk-knop.zacht { border-color: var(--line); background: transparent; color: var(--dim); }
 .zk-knop.zacht:hover { color: var(--txt); background: rgba(255, 255, 255, 0.06); }
@@ -44,7 +37,7 @@
 .zk-item {
   padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   background: var(--panel);
 }
 .zk-wedstrijd {
@@ -86,7 +79,7 @@
   gap: 12px;
   padding: 11px 14px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--r-control);
   background: var(--panel);
   color: inherit;
   text-decoration: none;
@@ -99,7 +92,7 @@
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   white-space: nowrap;
 }
 .zk-gevonden a { color: var(--accent); }
@@ -109,7 +102,7 @@
   margin: 0 0 20px;
   padding: 14px 16px;
   border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: var(--panel);
 }
 .zk-mijne-titel { margin: 0 0 10px; font-size: 0.98rem; }

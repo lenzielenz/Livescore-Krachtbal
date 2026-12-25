@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { DEFAULT_AWAY_COLOR, DEFAULT_HOME_COLOR, readableOnDark } from '@/lib/club-colors'
+import Ic from '@/components/Ic'
 
 // Scoreverloop ("momentum"): de cumulatieve voorsprong (thuis − uit) na elk doelpunt, in de
 // clubkleuren — bovenkant = thuis, onderkant = uit. Een rugworp (+2) krijgt een ster-markering;
@@ -121,7 +122,7 @@ export function MomentumChart({
 
   return (
     <div className="an-momentum" style={{ ['--home' as string]: homeC, ['--away' as string]: awayC }}>
-      <h2 className="an-sub">📈 Scoreverloop</h2>
+      <h2 className="an-sub"><Ic>📈</Ic> Scoreverloop</h2>
       <div ref={vakRef} className="an-mom-vak">
       <svg className="an-mom-svg" viewBox={`0 0 ${W} ${H}`} style={{ aspectRatio: `${W} / ${H}` }} preserveAspectRatio="none" role="img" aria-label="Scoreverloop">
         <defs>

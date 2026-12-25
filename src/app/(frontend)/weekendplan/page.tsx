@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { userClubId } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -16,7 +17,7 @@ export default async function WeekendplanPage() {
     <>
       <SiteHeader />
       <main className="site">
-        <h1 className="page-title">📲 <span className="brand">Mijn weekendplan</span></h1>
+        <h1 className="page-title"><Ic>📲</Ic> <span className="brand">Mijn weekendplan</span></h1>
         {!user ? (
           <p className="empty">
             <Link href="/inloggen">Log in</Link> om het weekendplan van je club te downloaden.

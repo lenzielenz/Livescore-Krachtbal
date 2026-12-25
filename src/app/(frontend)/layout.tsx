@@ -9,11 +9,13 @@ import { TestOmgevingBand } from '@/components/TestOmgevingBand'
 import { Toaster } from '@/components/Toaster'
 import { isDemoOmgeving, isTestOmgeving } from '@/lib/omgeving'
 import './styles.css'
+import '@/components/knoppen.css'
 
 // Premium typografie: Sora als display-lettertype (titels, merk, scores), Inter voor tekst. De bestanden zitten in het
 // project zelf: via next/font/google mislukte de build zodra Google een ander soort adres teruggaf.
 const display = localFont({ src: '../../fonts/sora.woff2', weight: '100 800', variable: '--font-display', display: 'swap' })
 const body = localFont({ src: '../../fonts/inter.woff2', weight: '100 900', variable: '--font-body', display: 'swap' })
+const iconen = localFont({ src: '../../fonts/iconen.woff2', variable: '--font-iconen', display: 'block', preload: false, adjustFontFallback: false })
 
 export const metadata: Metadata = {
   description: 'Live-score en wedstrijdstatistieken voor krachtbal.',
@@ -37,7 +39,7 @@ export default function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
 
   return (
-    <html lang="nl" className={`${display.variable} ${body.variable}`}>
+    <html lang="nl" className={`${display.variable} ${body.variable} ${iconen.variable}`}>
       <body>
         <TestOmgevingBand />
         <main>{children}</main>

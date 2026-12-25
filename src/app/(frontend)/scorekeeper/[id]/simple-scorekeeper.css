@@ -69,9 +69,8 @@
 .ssk-status {
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.04em;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   background: var(--panel);
   border: 1px solid var(--line);
 }
@@ -114,7 +113,7 @@
   min-width: 84px;
   min-height: 40px;
   padding: 6px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: var(--panel);
   color: inherit;
@@ -131,7 +130,7 @@
   text-align: center;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   padding: 14px;
   color: inherit;
   font-family: inherit;
@@ -144,7 +143,6 @@
 /* Nog niet gestart: nodig uit om op de klok te tikken. */
 .ssk-clock.tostart {
   border-color: var(--accent, #0fe0a6);
-  box-shadow: 0 0 24px -6px color-mix(in srgb, var(--accent, #0fe0a6) 70%, transparent);
   animation: ssk-clock-pulse 1.8s ease-in-out infinite;
 }
 @keyframes ssk-clock-pulse {
@@ -188,11 +186,10 @@
 .ssk-team {
   --team-color: var(--accent, #0fe0a6);
   background:
-    radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--team-color) 22%, transparent), transparent 65%),
     var(--panel);
   border: 1px solid color-mix(in srgb, var(--team-color) 45%, var(--line));
   border-top: 4px solid var(--team-color);
-  border-radius: 16px;
+  border-radius: var(--r-card);
   padding: 16px 12px;
   text-align: center;
   display: flex;
@@ -215,7 +212,7 @@
   height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--r-card);
   border: 1px solid color-mix(in srgb, var(--team-color) 45%, var(--line));
   background: color-mix(in srgb, var(--team-color) 14%, var(--panel));
   color: var(--txt);
@@ -278,7 +275,7 @@
 }
 .ssk-goal {
   border: none;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   padding: 14px 4px;
   font-size: clamp(22px, 6vw, 34px);
   font-weight: 800;
@@ -318,7 +315,7 @@
 .ssk-stat-btn {
   width: 46px;
   height: 46px;
-  border-radius: 12px;
+  border-radius: var(--r-card);
   border: 1px solid var(--line);
   background: transparent;
   color: inherit;
@@ -342,7 +339,7 @@
   width: fit-content;
   max-width: 100%;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   background: var(--panel);
   font-size: 14px;
 }
@@ -358,21 +355,14 @@
   flex: 1 1 100%;
   min-height: 56px;
   font-size: 17px;
-  border-radius: 14px;
+  border-radius: var(--r-control);
   touch-action: manipulation;
 }
 .ssk-btn {
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: inherit;
-  border-radius: 10px;
   padding: 12px 16px;
   font-size: 15px;
-  font-weight: 600;
   cursor: pointer;
-  text-decoration: none;
 }
-.ssk-btn.primary { background: var(--accent, #0fe0a6); color: #0e1014; border-color: transparent; }
 .ssk-btn.danger { border-color: #ef476f; color: #ef476f; }
 /* "Zacht": een noodrem (terugzetten, heropenen). Moet vindbaar zijn zonder de aandacht te
    trekken van de knoppen die je tijdens de wedstrijd de hele tijd gebruikt. */
@@ -389,10 +379,10 @@
   text-align: center;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   padding: 16px;
 }
-.ssk-after { margin-top: 12px; }
+.ssk-after { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
 .ssk-error {
   text-align: center;
   color: #ef476f;
@@ -413,7 +403,7 @@
 .ssk-modal {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--r-card);
   padding: 20px;
   width: 100%;
   max-width: 480px;
@@ -451,7 +441,7 @@
   border: 1px solid var(--line);
   background: transparent;
   color: inherit;
-  border-radius: 12px;
+  border-radius: var(--r-card);
   padding: 10px 6px;
   cursor: pointer;
 }
@@ -508,7 +498,7 @@
   gap: 7px;
   min-height: 96px;
   justify-content: center;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: linear-gradient(160deg, #2f7a4f 0%, #1e5235 100%);
   border: 2px solid #56a577;
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4), 0 6px 14px -8px rgba(0, 0, 0, 0.5);
@@ -535,7 +525,6 @@
   opacity: 1;
   color: #ffffff;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-  letter-spacing: 0.01em;
   text-align: center;
   line-height: 1.1;
   overflow: hidden;
@@ -545,14 +534,13 @@
 .ssk-pick-player:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.42); }
 .ssk-pick-player.sel {
   border-color: #fff;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 90%, #fff) 0%, var(--accent) 100%);
+  background: color-mix(in srgb, var(--accent) 90%, #fff);
 }
 .ssk-pick-player.sel .ssk-pick-naam { color: #06140d; text-shadow: none; }
 .ssk-pick-player.bench { background: linear-gradient(160deg, #266040 0%, #173d28 100%); border-color: #3f8a5e; }
 .ssk-pick-player.bench:disabled { opacity: 0.42; cursor: default; }
 /* Grotere, duidelijkere modal-knoppen (Wissel / Annuleren) */
 .ssk-modal .ssk-btn { padding: 14px 18px; font-size: 16px; font-weight: 800; border-width: 2px; }
-.ssk-modal .ssk-btn.primary { background: var(--accent); color: #06140d; border-color: var(--accent); }
 /* Wisselknop per ploeg */
 .ssk-wissel {
   margin-top: 8px;
@@ -560,7 +548,7 @@
   border: 1px solid var(--line);
   background: transparent;
   color: inherit;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   padding: 8px 10px;
   font-size: 13px;
   font-weight: 700;
@@ -571,7 +559,7 @@
 /* Wisselscherm-secties */
 .ssk-sub-hint { opacity: 0.75; font-size: 14px; margin: 2px 0 10px; }
 .ssk-sub-sec { margin-bottom: 12px; }
-.ssk-sub-lbl { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.7; margin-bottom: 6px; font-weight: 800; }
+.ssk-sub-lbl { display: block; font-size: 12px; opacity: 0.7; margin-bottom: 6px; font-weight: 800; }
 
 /* Kapitein-markering (👑) op een veldspeler in het wisselscherm. */
 .ssk-pick-player { position: relative; }
@@ -588,7 +576,7 @@
 .ssk-offline {
   margin: 8px 12px 0;
   padding: 9px 13px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   background: color-mix(in srgb, #f6c544 20%, var(--panel, #14161a));
   border: 1px solid color-mix(in srgb, #f6c544 50%, var(--line, #1d3b2c));
   color: var(--txt, #e8f5ee);
@@ -606,7 +594,7 @@
   gap: 8px;
   margin: 8px 12px 0;
   padding: 9px 13px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   background: var(--panel, #14161a);
   border: 1px solid var(--line, #1d3b2c);
 }
@@ -615,11 +603,10 @@
   background: var(--bg, #0c0f10);
   color: var(--txt, #e8f5ee);
   border: 1px solid var(--line, #1d3b2c);
-  border-radius: 8px;
+  border-radius: var(--r-control);
   padding: 7px 10px;
   font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
   text-align: center;
 }
 .ssk-veldkoppel-btn {
@@ -630,7 +617,7 @@
   font-weight: 700;
   font-size: 0.9rem;
   padding: 7px 14px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   cursor: pointer;
 }
 .ssk-veldkoppel-btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -650,10 +637,26 @@
   margin-top: 10px;
   padding: 12px 14px;
   border: 1px solid #f4c542;
-  border-radius: 12px;
+  border-radius: var(--r-card);
   background: rgba(244, 197, 66, 0.1);
   text-align: center;
   font-size: 0.9rem;
 }
 .ssk-startklaar strong { color: #f4c542; }
 .ssk-startklaar-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+
+/* Testspelers in de supportersmodus (lib/testspelers.ts). */
+.ssk-testknop { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-control); background: transparent; color: var(--dim-strong); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+.ssk-testknop.aan { border-color: #f6c544; background: #f6c54422; color: #f6c544; }
+/* Op een gsm zit alles wat je zelden nodig hebt achter één knop: de tafel krijgt de plaats. */
+.ssk-meerknop { display: none; place-items: center; width: 46px; height: 44px; border: 1px solid var(--line); border-radius: var(--r-control); background: transparent; color: var(--txt); cursor: pointer; }
+@media (max-width: 640px) {
+  .ssk-top { flex-wrap: wrap; }
+  .ssk-top { gap: 10px; }
+  .ssk-top .ssk-home { flex: 1; }
+  .ssk-home-rest { display: none; }
+  .ssk-meerknop { display: grid; }
+  .ssk-top .ssk-toplinks { display: none; }
+  .ssk-top .ssk-toplinks.open { display: grid; flex: 1 1 100%; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ssk-toplinks.open .ssk-toplink { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); font-size: 0.92rem; text-align: center; text-decoration: none; opacity: 1; }
+}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 
 import { kijkmodusCookieAan, zetKijkmodus } from '@/lib/sessie-client'
+import Ic from '@/components/Ic'
 import './site-header.css'
 
 /** Staat "bekijk als supporter" aan? Pas na het mounten gelezen: op de server is die cookie er niet. */
@@ -21,7 +22,7 @@ export function KijkmodusBalk() {
   if (!useKijkmodus()) return null
   return (
     <div className="sh-kijkmodus" role="status">
-      <span className="sh-kijkmodus-txt">👁 Je kijkt als supporter</span>
+      <span className="sh-kijkmodus-txt"><Ic>👁</Ic> Je kijkt als supporter</span>
       <button type="button" className="sh-kijkmodus-btn" onClick={() => zetKijkmodus(false)}>
         Terug
       </button>

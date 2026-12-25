@@ -5,10 +5,9 @@
   gap: 14px;
   margin: 0 0 16px;
   padding: 14px 18px;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   border: 1px solid color-mix(in srgb, var(--accent, #ffd873) 40%, var(--line, #1d3b2c));
   background:
-    radial-gradient(120% 160% at 0% 50%, color-mix(in srgb, var(--accent, #ffd873) 14%, transparent), transparent 60%),
     var(--panel, #10141a);
   color: var(--txt, #e8f5ee);
   text-decoration: none;

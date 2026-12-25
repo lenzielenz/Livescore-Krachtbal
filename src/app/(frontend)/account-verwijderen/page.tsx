@@ -34,7 +34,7 @@ export default async function AccountVerwijderenPage({
               Je account is verwijderd. Bedankt om Krachtbal Live te gebruiken — je bent altijd
               welkom om later opnieuw te beginnen.
             </p>
-            <Link href="/" className="wb-btn wb-btn-primary">Naar het live-bord →</Link>
+            <Link href="/" className="wb-btn wb-btn-primary">Naar het live-bord</Link>
           </section>
         ) : (
           <>
@@ -51,9 +51,9 @@ export default async function AccountVerwijderenPage({
                 <li>Onderaan staat <b>Account verwijderen</b>. Typ <b>VERWIJDER</b> ter bevestiging.</li>
               </ol>
               {me ? (
-                <Link href="/profiel" className="wb-btn wb-btn-primary">Naar mijn profiel →</Link>
+                <Link href="/profiel" className="wb-btn wb-btn-primary">Naar mijn profiel</Link>
               ) : (
-                <Link href="/inloggen" className="wb-btn wb-btn-primary">Inloggen →</Link>
+                <Link href="/inloggen" className="wb-btn wb-btn-primary">Inloggen</Link>
               )}
             </section>
 
@@ -82,7 +82,7 @@ export default async function AccountVerwijderenPage({
             </section>
 
             <p className="wb-intro" style={{ maxWidth: 720, marginTop: 16 }}>
-              Meer over welke gegevens we bijhouden en waarom: <Link href="/privacy" style={{ color: 'var(--accent)', fontWeight: 700 }}>Privacybeleid →</Link>
+              Meer over welke gegevens we bijhouden en waarom: <Link href="/privacy" style={{ color: 'var(--accent)', fontWeight: 700 }}>Privacybeleid</Link>
             </p>
           </>
         )}

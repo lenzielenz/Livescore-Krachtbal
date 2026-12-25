@@ -15,13 +15,13 @@
   flex: 1 1 auto;
   min-width: 0;
   padding: 12px 13px;
-  border-radius: 12px;
+  border-radius: var(--r-card);
   border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
-  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 88%, #fff 12%), var(--panel));
+  background: var(--panel-2);
   color: var(--txt);
   font-size: 0.95rem;
   font-weight: 700;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
   transition: border-color var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft);
 }
 /* De browser-focusring gaat weg, dus er moet er een voor in de plaats komen — dezelfde zachte ring
@@ -30,9 +30,7 @@
   outline: none;
   border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 2px 6px rgba(0, 0, 0, 0.3),
-    0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+    0 2px 6px rgba(0, 0, 0, 0.3), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .rang-arrow {
   flex: 0 0 auto;
@@ -41,18 +39,17 @@
   justify-content: center;
   width: 46px;
   border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
-  border-radius: 12px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 88%, #fff 12%), var(--panel));
+  border-radius: var(--r-card);
+  background: var(--panel-2);
   color: var(--txt);
   font-size: 1.4rem;
   line-height: 1;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
   transition: transform 0.14s ease, border-color 0.14s ease;
 }
 .rang-arrow:not(.disabled):hover {
   border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
   color: var(--accent);
-  transform: translateY(-1px);
 }
 /* Een pijl die niets kan doen (eerste of laatste reeks) mag niet liften of kleuren bij hover. */
 .rang-arrow.disabled {
@@ -70,16 +67,11 @@
   max-height: 100dvh;
   overscroll-behavior: contain;
   border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
-  border-radius: 16px;
+  border-radius: var(--r-card);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 30%),
-    var(--panel-grad, var(--panel));
+    var(--panel);
   box-shadow:
-    0 30px 60px -24px color-mix(in srgb, var(--accent) 16%, rgba(0, 0, 0, 0.7)),
-    0 22px 50px -18px rgba(0, 0, 0, 0.68),
-    0 2px 10px -4px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(255, 255, 255, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    0 22px 50px -18px rgba(0, 0, 0, 0.68), 0 2px 10px -4px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.03);
 }
 .rang-table {
   width: 100%;
@@ -96,9 +88,7 @@
   border-bottom: 1px solid var(--line);
 }
 .rang-table thead th {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 0.8rem;
   font-weight: 800;
   color: var(--dim);
   background: linear-gradient(180deg, color-mix(in srgb, #1c222c 92%, transparent) 0%, color-mix(in srgb, #161b22 94%, transparent) 55%, color-mix(in srgb, #0f131a 96%, transparent) 100%);
@@ -110,9 +100,7 @@
   top: 0;
   z-index: 2;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -2px 0 color-mix(in srgb, var(--accent) 45%, transparent),
-    0 4px 12px -2px rgba(0, 0, 0, 0.5);
+    inset 0 -2px 0 color-mix(in srgb, var(--accent) 45%, transparent), 0 4px 12px -2px rgba(0, 0, 0, 0.5);
 }
 .rang-table tbody tr:last-child td {
   border-bottom: none;
@@ -159,16 +147,13 @@
   justify-content: center;
   min-width: 30px;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--r-control);
   font-weight: 900;
   font-size: 0.95rem;
   color: var(--accent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 6%, transparent));
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 2px color-mix(in srgb, var(--accent) 30%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent),
-    0 3px 8px -3px color-mix(in srgb, var(--accent) 60%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 /* Op gsm moet de volledige stand passen zonder horizontaal te scrollen:
@@ -275,9 +260,9 @@
 
 /* Klikbare rij: tik om de extra cijfers uit te klappen. */
 .rang-row { cursor: pointer; }
-.rang-row:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 11%, transparent), transparent 70%); }
+.rang-row:hover { background: color-mix(in srgb, var(--accent) 11%, transparent); }
 .rang-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.rang-row.open { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 15%, transparent), transparent 75%); }
+.rang-row.open { background: color-mix(in srgb, var(--accent) 15%, transparent); }
 /* Uitklapbaar detailpaneel onder een ploeg. */
 .rang-detailrow > td { padding: 0 !important; border-bottom: 1px solid var(--line); }
 .rang-detail {
@@ -285,8 +270,7 @@
   flex-wrap: wrap;
   gap: 8px 18px;
   padding: 11px 14px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 9%, #10141a), color-mix(in srgb, var(--accent) 3%, #10141a));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, var(--accent) 9%, #10141a);
   font-size: 0.84rem;
   color: var(--dim);
   white-space: normal;
@@ -359,7 +343,7 @@
 .rang-key.brons { background: #cd7f32; }
 /* Eigen club (ingelogd) springt eruit — wint van de podium-styling wanneer ze samenvallen. */
 .rang-mine {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 20%, transparent), color-mix(in srgb, var(--accent) 6%, transparent) 55%, transparent 85%);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 /* Enkel de naam kleurt mee — het positiecijfer blijft neutraal, net als bij elke andere rij. */
@@ -375,21 +359,20 @@
   margin: 0 0 10px;
   padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: linear-gradient(180deg, color-mix(in srgb, #fff 4%, var(--panel)), var(--panel));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 14px -9px rgba(0, 0, 0, 0.55);
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, #fff 4%, var(--panel));
+  box-shadow: 0 4px 14px -9px rgba(0, 0, 0, 0.55);
   font-size: 0.9rem;
   text-align: center;
 }
 .rang-titel.clinched {
   border-color: color-mix(in srgb, #f5c542 60%, var(--line));
-  background: linear-gradient(135deg, color-mix(in srgb, #f5c542 18%, var(--panel)), color-mix(in srgb, #f5c542 6%, var(--panel)));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 18px -10px color-mix(in srgb, #f5c542 55%, transparent);
+  background: color-mix(in srgb, #f5c542 18%, var(--panel));
   font-weight: 700;
 }
 .rang-gevaar {
   border-color: color-mix(in srgb, #ef4444 45%, var(--line));
-  background: linear-gradient(135deg, color-mix(in srgb, #ef4444 12%, var(--panel)), color-mix(in srgb, #ef4444 4%, var(--panel)));
+  background: color-mix(in srgb, #ef4444 12%, var(--panel));
 }
 .rang-gevaar.zeker { font-weight: 700; }
 
@@ -404,20 +387,19 @@
   gap: 10px;
   padding: 8px 10px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: linear-gradient(180deg, color-mix(in srgb, #fff 3%, var(--panel)), var(--panel));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 3px 10px -7px rgba(0, 0, 0, 0.5);
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, #fff 3%, var(--panel));
+  box-shadow: 0 3px 10px -7px rgba(0, 0, 0, 0.5);
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 .rang-top-row:hover {
-  transform: translateY(-1px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 18px -10px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.55);
 }
 .rang-top-rank { font-weight: 800; color: var(--dim); text-align: center; }
 .rang-top-naam { display: flex; align-items: baseline; gap: 7px; min-width: 0; color: inherit; text-decoration: none; font-weight: 600; }
 .rang-top-naam:hover { color: var(--accent); }
 .rang-top-num {
-  font-size: 0.7rem; font-weight: 800; padding: 1px 5px; border-radius: 5px;
+  font-size: 0.7rem; font-weight: 800; padding: 1px 5px; border-radius: var(--r-tag);
   background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);
 }
 .rang-top-team { font-size: 0.76rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -433,3 +415,12 @@
   text-overflow: clip;
   overflow-wrap: anywhere;
 }
+
+/* Seizoen naast de reeks, en ▲▼ zodra de federatie stijgers en dalers vastlegde. */
+.rang-picker.rang-seizoen { flex: 0 0 auto; }
+.rang-gevolg { margin-left: 6px; font-size: 0.72em; font-weight: 800; }
+.rang-gevolg.stijgt { color: #34c759; }
+.rang-gevolg.daalt { color: #ff5b50; }
+.rang-test { display: grid; gap: 3px; margin: 12px 0; padding: 12px 14px; border-radius: var(--r-card); background: #f6a5341f; color: var(--txt); font-weight: 700; text-decoration: none; }
+.rang-test b { color: #ffc163; font-size: 0.86rem; }
+.rang-test small { color: var(--dim-strong); }

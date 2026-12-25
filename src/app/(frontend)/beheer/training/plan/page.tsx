@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Where } from 'payload'
 
+import Ic from '@/components/Ic'
 import { PrintButton } from '@/components/PrintButton'
 import { SiteHeader } from '@/components/SiteHeader'
 import { canTraining, hasRole, isFederationLevel, userClubId, userPlayerId } from '@/lib/access'
@@ -51,7 +52,7 @@ function Sessions({ week }: { week: PlanSession[] }) {
               <li key={d.name} className="tp-drill">
                 <span className="tp-drill-name">{d.name}</span>
                 <span className="tp-drill-how">{d.how}</span>
-                <span className="tp-drill-prog">↗ {d.progressie}</span>
+                <span className="tp-drill-prog"><Ic>↗</Ic> {d.progressie}</span>
               </li>
             ))}
           </ul>
@@ -78,7 +79,7 @@ function FocusChips({ focus }: { focus: PlayerTrainingPlan['focus'] }) {
 function PhaseBanner({ phase }: { phase: PlayerTrainingPlan['phase'] }) {
   return (
     <div className="tp-phase">
-      <span className="tp-phase-lbl">📆 Fase: {phase.label}</span>
+      <span className="tp-phase-lbl"><Ic>📆</Ic> Fase: {phase.label}</span>
       <span className="tp-phase-note">{phase.note}</span>
     </div>
   )
@@ -103,7 +104,7 @@ function PlayerPlanView({ plan }: { plan: PlayerTrainingPlan }) {
         ))}
       </div>
 
-      <h2 className="tp-h2">🎯 Focus op maat</h2>
+      <h2 className="tp-h2"><Ic>🎯</Ic> Focus op maat</h2>
       <FocusChips focus={plan.focus} />
 
       {plan.targets.length > 0 && (
@@ -120,7 +121,7 @@ function PlayerPlanView({ plan }: { plan: PlayerTrainingPlan }) {
         </>
       )}
 
-      <h2 className="tp-h2">🗓️ Trainingsweek</h2>
+      <h2 className="tp-h2"><Ic>🗓️</Ic> Trainingsweek</h2>
       <p className="tp-weeknote">Drie sessies + minstens één rustdag. Bouw de last week na week op (progressieve overload).</p>
       <Sessions week={plan.week} />
     </>
@@ -146,7 +147,7 @@ function TeamPlanView({ plan }: { plan: TeamTrainingPlan }) {
 
       <FocusChips focus={plan.focus} />
 
-      <h2 className="tp-h2">🗓️ Ploegtrainingsweek</h2>
+      <h2 className="tp-h2"><Ic>🗓️</Ic> Ploegtrainingsweek</h2>
       <p className="tp-weeknote">Gedeelde sessies rond de grootste werkpunten van de groep — individualiseer waar nodig.</p>
       <Sessions week={plan.week} />
     </>
@@ -161,7 +162,7 @@ export default async function TrainingPlanPage({ searchParams }: { searchParams:
         <SiteHeader active="training" />
         <div className="site">
           <h1 className="page-title">Trainingsplan</h1>
-          <p className="empty">Enkel voor admin/federatie of club-beheerders. <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link></p>
+          <p className="empty">Enkel voor admin/federatie of club-beheerders. <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link></p>
         </div>
       </>
     )

@@ -32,7 +32,7 @@ export default async function TrainingProgressiePage() {
           </h1>
           <p className="empty">
             Enkel voor admin/federatie of club-beheerders.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>

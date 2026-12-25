@@ -1,4 +1,5 @@
 import type { MatchStats } from '@/lib/stats'
+import Ic from '@/components/Ic'
 import './match-scorers.css'
 
 // Doelpuntenmakers na afloop: per ploeg iedereen die scoorde, met punten en doelpunt-"pips"
@@ -61,7 +62,7 @@ export function MatchScorers({
 
   return (
     <section className="msc">
-      <h2 className="section-title">⚡ Doelpuntenmakers</h2>
+      <h2 className="section-title"><Ic>⚡</Ic> Doelpuntenmakers</h2>
       <div className="msc-grid">
         <Column side="home" />
         <Column side="away" />

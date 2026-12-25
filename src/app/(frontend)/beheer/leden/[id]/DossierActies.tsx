@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 
 /**
@@ -45,7 +46,7 @@ export function DossierActies({
       {ingediend && (
         <div className="ft-balk" style={{ position: 'static' }}>
           <button type="button" className="ft-btn ft-primair" disabled={bezig} onClick={() => void post('/api/federatie/registraties', { playerIds: [id], besluit: 'goedkeuren' }, 'Goedgekeurd.')}>
-            ✅ Registratie goedkeuren
+            <Ic>✅</Ic> Registratie goedkeuren
           </button>
           <input className="ft-zoek" value={reden} onChange={(e) => setReden(e.target.value)} placeholder="Reden bij afkeuren" />
           <button

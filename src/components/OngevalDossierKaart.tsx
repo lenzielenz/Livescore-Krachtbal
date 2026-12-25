@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { formatDateBE, formatDateTimeBE } from '@/lib/datetime'
 import type { Dossier, OngevalRol } from '@/lib/ongeval-dossier'
@@ -67,7 +68,7 @@ export function OngevalDossierKaart({ d, rol }: { d: Dossier; rol: OngevalRol })
         <strong>{d.naam}</strong>
         {d.club ? <span className="od-dim"> · {d.club}</span> : null}
         <span className="od-status" style={{ color: st.kleur }}>
-          {st.label}
+          <Ic>{st.label}</Ic>
         </span>
       </header>
       <p className="od-dim">
@@ -102,7 +103,7 @@ export function OngevalDossierKaart({ d, rol }: { d: Dossier; rol: OngevalRol })
         <ul className="od-docs">
           {d.documenten.map((x) => (
             <li key={x.id}>
-              📄{' '}
+              <Ic>📄</Ic>{' '}
               {x.url ? (
                 <a href={x.url} target="_blank" rel="noreferrer">
                   {SOORT[x.soort] ?? x.soort}
@@ -138,7 +139,7 @@ export function OngevalDossierKaart({ d, rol }: { d: Dossier; rol: OngevalRol })
           title={!heeft('aangifte') || !heeft('getuigschrift') ? 'Laad eerst de aangifte en het getuigschrift op.' : undefined}
           onClick={() => actie('indienen', 'Ingediend bij de federatie.')}
         >
-          📤 Indienen bij de federatie
+          <Ic>📤</Ic> Indienen bij de federatie
         </button>
       )}
 
@@ -151,10 +152,10 @@ export function OngevalDossierKaart({ d, rol }: { d: Dossier; rol: OngevalRol })
             onChange={(e) => setOpmerking(e.target.value)}
           />
           <button type="button" className="wb-btn wb-btn-primary" disabled={bezig} onClick={() => actie('afhandelen', 'Afgehandeld.')}>
-            ✅ Afgehandeld
+            <Ic>✅</Ic> Afgehandeld
           </button>
           <button type="button" className="wb-btn" disabled={bezig || !opmerking.trim()} onClick={() => actie('terugsturen', 'Teruggestuurd naar de speler.')}>
-            ↩️ Terugsturen
+            <Ic>↩️</Ic> Terugsturen
           </button>
         </div>
       )}

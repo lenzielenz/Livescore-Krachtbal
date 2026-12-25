@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { formatDateTimeBE } from '@/lib/datetime'
 import { ONTDUBBEL_CONFIRM_PHRASE, type OntdubbelResultaat } from '@/lib/match-duplicates'
@@ -64,7 +65,7 @@ export function Ontdubbelen() {
 
   return (
     <details className="pi-wipe od">
-      <summary>🧹 Dubbele wedstrijden opruimen</summary>
+      <summary><Ic>🧹</Ic> Dubbele wedstrijden opruimen</summary>
       <p className="pi-hint">
         Staat dezelfde wedstrijd twee keer in de agenda? Dan is er ooit een import dubbel
         gelopen. Hieronder wordt per <strong>reeks, dag en ploegenpaar</strong> gekeken hoeveel

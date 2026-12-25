@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { MERKEN, PAGINA, QR } from '@/lib/medische-kaart-layout'
+import Ic from '@/components/Ic'
 
 // Het medisch attest bezorgen — met of zonder login (de algemene link /attest, de QR-link /k/<code>, Mijn
 // profiel). Twee manieren:
@@ -79,14 +80,14 @@ export function AttestBezorgen({ code, naam }: { code?: string; naam?: string })
         <div className="ab-keuze">
           <button type="button" className="ab-tegel ab-tegel-hoofd" onClick={() => setFase('camera')}>
             <span className="ab-icoon" aria-hidden>
-              📷
+              <Ic>📷</Ic>
             </span>
             <strong>Foto nemen met kader</strong>
             <span>De camera opent met een kader in de vorm van het attest. Het toestel neemt de foto zodra alles goed staat.</span>
           </button>
           <button type="button" className="ab-tegel" onClick={() => kiezer.current?.click()}>
             <span className="ab-icoon" aria-hidden>
-              📁
+              <Ic>📁</Ic>
             </span>
             <strong>Bestand opladen</strong>
             <span>Een scan, een foto of een beeld dat je via WhatsApp kreeg (PDF, JPG, PNG).</span>
@@ -140,7 +141,7 @@ export function AttestBezorgen({ code, naam }: { code?: string; naam?: string })
           }}
         >
           <div className="ab-kop ab-kop-info">
-            <span aria-hidden>📝</span>
+            <span aria-hidden><Ic>📝</Ic></span>
             <div>
               <strong>{blanco ? 'Dit is een blanco attest' : 'We vonden geen QR-code van een lid'}</strong>
               <p>Van wie is dit attest? De federatie zoekt het lid op en kijkt het attest na.</p>
@@ -183,7 +184,7 @@ function Resultaat({ u, voorbeeld, onOpnieuw }: { u: Uitkomst; voorbeeld: string
     return (
       <div className="ab-uitkomst ab-goed" role="status">
         <div className="ab-groot" aria-hidden>
-          ✓
+          <Ic>✓</Ic>
         </div>
         <h3>Goedgekeurd</h3>
         <p>
@@ -206,7 +207,7 @@ function Resultaat({ u, voorbeeld, onOpnieuw }: { u: Uitkomst; voorbeeld: string
     return (
       <div className="ab-uitkomst ab-wacht" role="status">
         <div className="ab-groot" aria-hidden>
-          ✉
+          <Ic>✉</Ic>
         </div>
         <h3>Goed ontvangen</h3>
         <p>
@@ -233,7 +234,7 @@ function Resultaat({ u, voorbeeld, onOpnieuw }: { u: Uitkomst; voorbeeld: string
   return (
     <div className="ab-uitkomst ab-fout" role="alert">
       <div className="ab-groot" aria-hidden>
-        ✕
+        <Ic>✕</Ic>
       </div>
       <h3>Niet gelukt</h3>
       <p>{'fout' in u ? u.fout : 'Er liep iets mis.'}</p>
@@ -400,7 +401,7 @@ function Camera({ code, naam, onFoto, onStop, onBestand }: { code?: string; naam
           <span className="ab-qrvak" style={{ left: pct(QR.x, PAGINA.b), top: pct(QR.y, PAGINA.h), width: pct(QR.b, PAGINA.b), height: pct(QR.h, PAGINA.h) }}>
             QR
           </span>
-          {aftellen != null && <span className="ab-aftel">{aftellen || '📸'}</span>}
+          {aftellen != null && <span className="ab-aftel"><Ic>{aftellen || '📸'}</Ic></span>}
         </div>
       </div>
       <div className={`ab-camtekst ab-camtekst-${fout ? 'fout' : zicht.toon}`} role="status">
@@ -413,11 +414,11 @@ function Camera({ code, naam, onFoto, onStop, onBestand }: { code?: string; naam
         <button type="button" className="ab-sluiter" aria-label="Foto nemen" onClick={neem} disabled={!!fout} />
         {lamp != null ? (
           <button type="button" className="ab-cam-knop" onClick={wisselLamp} aria-pressed={lamp}>
-            💡 {lamp ? 'Lamp uit' : 'Lamp'}
+            <Ic>💡</Ic> {lamp ? 'Lamp uit' : 'Lamp'}
           </button>
         ) : (
           <button type="button" className="ab-cam-knop" onClick={() => (stop(), onBestand())}>
-            📁 Bestand
+            <Ic>📁</Ic> Bestand
           </button>
         )}
       </div>

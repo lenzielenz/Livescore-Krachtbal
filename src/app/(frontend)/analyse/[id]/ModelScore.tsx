@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 
 import { inWoorden, vergelijk, verschuiving, videoscore, type Voorstel } from '@/lib/cv-score'
 import { momentToVideo, type VideoSync } from '@/lib/video-sync'
+import Ic from '@/components/Ic'
 import './video-tijdlijn.css'
 
 // Hoe goed doet het model het op déze wedstrijd?
@@ -53,7 +54,7 @@ export function ModelScore({
 
   return (
     <section className="ms" id="modelscore">
-      <h3 className="sa-h3">📊 Hoe goed doet het model het hier?</h3>
+      <h3 className="sa-h3"><Ic>📊</Ic> Hoe goed doet het model het hier?</h3>
 
       {video.voorstellen > 0 && (
         <>

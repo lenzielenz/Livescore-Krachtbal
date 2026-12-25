@@ -79,26 +79,13 @@ button.trn-toplink {
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
-  border-radius: var(--r-control);
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--txt);
-  font-weight: 700;
   font-size: 0.92rem;
   cursor: pointer;
   /* Zelfde overgang en lift als elke andere knop op de site; zonder deze regel knipte de rand
      bij hover in één keer naar ijsblauw. */
-  transition: border-color var(--dur-1) var(--ease-soft), transform var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-soft);
 }
 .trn-btn:not(:disabled):hover {
   border-color: var(--accent);
-  transform: translateY(-1px);
-}
-.trn-btn.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  /* Het diepe donker dat elke accentknop op de site gebruikt — niet het bruinzwart van vroeger. */
-  color: #06140d;
 }
 .trn-btn.danger {
   border-color: #b9523f;
@@ -118,7 +105,7 @@ button.trn-toplink {
   color: #ffb9a8;
   background: #2a1410;
   border: 1px solid #b9523f;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   padding: 10px 14px;
   margin: 12px 0;
 }
@@ -134,8 +121,6 @@ button.trn-toplink {
 }
 .trn-hub-sec h2 {
   font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--dim);
   margin: 0 0 10px;
 }
@@ -154,7 +139,7 @@ button.trn-toplink {
   min-height: 108px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   color: var(--txt);
   transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
 }
@@ -173,7 +158,6 @@ button.trn-toplink {
 .trn-hub-card.finished::before { background: var(--accent); }
 .trn-hub-card:hover {
   border-color: var(--accent);
-  transform: translateY(-2px);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
 }
 /* Een lopende reeks mag opvallen: groene rand en een zachte gloed. */
@@ -239,9 +223,8 @@ button.trn-toplink {
   padding-top: 8px;
   font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
 }
 .trn-hub-status.live {
   background: #14361f;
@@ -262,7 +245,7 @@ button.trn-toplink {
 .trn-card {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   padding: 16px 18px;
 }
 .trn-card h2 {
@@ -284,7 +267,7 @@ button.trn-toplink {
 .trn-field select {
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--r-control);
   padding: 10px 12px;
   color: var(--txt);
   font-size: 0.95rem;
@@ -298,7 +281,7 @@ button.trn-toplink {
   display: inline-flex;
   align-items: stretch;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--r-control);
   overflow: hidden;
 }
 .trn-stepper button {
@@ -352,7 +335,7 @@ button.trn-toplink {
   flex: 1;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--r-control);
   padding: 9px 12px;
   color: var(--txt);
 }
@@ -361,7 +344,7 @@ button.trn-toplink {
   min-width: 0;
   background: var(--bg);
   border: 1px solid var(--accent);
-  border-radius: 9px;
+  border-radius: var(--r-control);
   padding: 9px 8px;
   color: var(--txt);
   font: inherit;
@@ -372,7 +355,7 @@ button.trn-toplink {
   min-width: 0;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--r-control);
   padding: 9px 8px;
   color: var(--txt);
   font: inherit;
@@ -388,7 +371,7 @@ button.trn-toplink {
   height: 32px;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-control);
   color: var(--txt);
   cursor: pointer;
 }
@@ -406,7 +389,7 @@ button.trn-toplink {
   flex-direction: column;
   gap: 4px;
   padding: 12px 14px;
-  border-radius: 11px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--txt);
@@ -428,8 +411,6 @@ button.trn-toplink {
 }
 .trn-preview h3 {
   font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--dim);
   margin: 0 0 8px;
 }
@@ -448,7 +429,7 @@ button.trn-toplink {
   gap: 10px;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-control);
   padding: 8px 12px;
 }
 .trn-preview li span:last-child {
@@ -466,9 +447,9 @@ button.trn-toplink {
 .trn-champion {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(90deg, #3a2f10, #2a2416 55%, var(--panel));
+  background: #3a2f10;
   border: 1px solid #e0b64a;
-  border-radius: 12px;
+  border-radius: var(--r-card);
   padding: 12px 16px;
   margin-bottom: 16px;
   font-size: 1.1rem;
@@ -539,9 +520,7 @@ button.trn-toplink {
 .trn-col-title {
   flex: 0 0 auto;
   text-align: center;
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.8rem;
   color: var(--dim);
   margin: 0 0 10px;
 }
@@ -603,7 +582,7 @@ button.trn-toplink {
   gap: 6px;
   margin: 0 0 8px auto;
   padding: 7px 14px;
-  border-radius: 999px;
+  border-radius: var(--r-control);
   font: inherit;
   font-size: 0.82rem;
   font-weight: 700;
@@ -671,7 +650,7 @@ button.trn-toplink {
 .trn-match {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   padding: 9px 11px;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
@@ -695,10 +674,9 @@ button.trn-toplink {
   gap: 4px;
   margin: -2px 0 7px;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
   color: var(--accent, #ffd873);
   background: color-mix(in srgb, var(--accent, #ffd873) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent, #ffd873) 35%, transparent);
@@ -710,9 +688,8 @@ button.trn-toplink {
 .trn-match-badge {
   font-size: 0.62rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
   padding: 2px 7px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   background: var(--bg);
   color: var(--dim);
   white-space: nowrap;
@@ -733,7 +710,7 @@ button.trn-toplink {
   align-items: center;
   gap: 8px;
   padding: 7px 9px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   font-size: 0.95rem;
   border-left: 3px solid transparent;
 }
@@ -779,7 +756,7 @@ button.trn-toplink {
   text-align: center;
   font-size: 0.8rem;
   padding: 7px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   background: var(--bg);
   border: 1px solid var(--line);
   color: var(--txt);
@@ -812,7 +789,7 @@ button.trn-toplink {
   font-size: 0.86rem;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   overflow: hidden;
   box-shadow: var(--card-shadow, 0 10px 30px rgba(0, 0, 0, 0.35));
 }
@@ -825,9 +802,7 @@ button.trn-toplink {
 }
 .trn-table th {
   color: var(--dim);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 0.8rem;
   background: #10141a;
 }
 .trn-table th.l,
@@ -878,7 +853,7 @@ button.trn-toplink {
   font-size: 0.72rem;
   font-weight: 800;
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   background: var(--bg);
   color: var(--dim);
 }
@@ -890,7 +865,7 @@ button.trn-toplink {
   text-align: center;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   padding: 12px;
   margin-bottom: 14px;
 }
@@ -931,7 +906,7 @@ button.trn-toplink {
 .ts-team {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   padding: 14px;
   text-align: center;
   display: flex;
@@ -974,7 +949,7 @@ button.trn-toplink {
 }
 .ts-goal {
   padding: 14px 6px;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   border: none;
   font-size: clamp(1.4rem, 6vw, 2.2rem);
   font-weight: 800;
@@ -1023,7 +998,7 @@ button.trn-toplink {
 .ts-stat-btn {
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: var(--r-card);
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--txt);
@@ -1056,7 +1031,7 @@ button.trn-toplink {
   justify-content: center;
   min-height: 58px;
   font-size: 1.05rem;
-  border-radius: 14px;
+  border-radius: var(--r-control);
   touch-action: manipulation;
 }
 /* De undo (zegt wát ze wegneemt) en Einde krijgen de volle breedte, met wat lucht ertussen —
@@ -1097,7 +1072,7 @@ button.trn-toplink {
   overflow-y: auto;
   background: var(--panel);
   border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
-  border-radius: 14px;
+  border-radius: var(--r-card);
   padding: 20px;
   box-shadow: var(--card-shadow);
   animation: ts-bevestig-in 160ms ease-out;
@@ -1124,7 +1099,7 @@ button.trn-toplink {
   text-align: center;
   background: var(--panel);
   border: 1px solid var(--accent);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   padding: 14px;
 }
 .ts-tie-btns {
@@ -1190,7 +1165,6 @@ button.trn-toplink {
 .tf-status {
   font-size: clamp(0.9rem, 3vw, 1.8rem);
   font-weight: 800;
-  letter-spacing: 0.08em;
   color: var(--dim);
 }
 .tf-status.live {
@@ -1217,8 +1191,6 @@ button.trn-toplink {
 .kn-livebar h2,
 .kn-bracket h2 {
   font-size: 0.82rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--dim);
   margin: 0 0 12px;
 }
@@ -1230,7 +1202,7 @@ button.trn-toplink {
 .kn-live {
   background: var(--panel);
   border: 1px solid #2c7a4b;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   padding: 14px 16px;
 }
 .kn-live-head {
@@ -1267,7 +1239,7 @@ button.trn-toplink {
   position: relative;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-control);
   padding: 8px 10px;
 }
 .kn-mini.live {
@@ -1296,14 +1268,12 @@ button.trn-toplink {
   position: absolute;
   top: -7px;
   right: 8px;
-  font-size: 0.6rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
   padding: 1px 6px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   background: var(--bg);
   color: var(--dim);
-  text-transform: uppercase;
 }
 .kn-mini-tag.live {
   background: #14361f;
@@ -1362,7 +1332,7 @@ button.trn-toplink {
   width: 34px;
   height: 34px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-control);
   background: transparent;
   color: var(--dim);
   font-size: 0.95rem;
@@ -1391,9 +1361,7 @@ button.trn-toplink {
   /* --gk-a/--gk-b: kleuren van de organiserende club (gezet via inline-stijl); zonder host
      vallen ze terug op de huisstijl. */
   background:
-    radial-gradient(1150px 660px at 50% -10%, color-mix(in srgb, var(--gk-a, var(--accent)) 20%, transparent), transparent 60%),
-    radial-gradient(900px 560px at 92% 100%, color-mix(in srgb, var(--gk-b, var(--pop, #ff5d6c)) 14%, transparent), transparent 60%),
-    linear-gradient(180deg, #0c0e12 0%, #070809 100%);
+    #0c0e12;
   color: var(--txt);
 }
 /* Kop van het kantinescherm: de evenementsnaam is de ster — groot en exact gecentreerd,
@@ -1439,7 +1407,7 @@ button.trn-toplink {
      onderste rand van het scherm. */
   min-height: 0;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: var(--r-card);
   /* De twee clubkleuren van het bord zelf (--bc-a/--bc-b, met de host-kleur als terugval)
      ontmoeten elkaar in een lichtere naad — zelfde taal als de live-bordkaarten. */
   background: linear-gradient(
@@ -1450,11 +1418,7 @@ button.trn-toplink {
     color-mix(in srgb, var(--bc-b, var(--gk-b, var(--pop, #ff5d6c))) 34%, #0b0f15) 100%
   );
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 0 0 1px rgba(255, 255, 255, 0.07),
-    0 16px 36px -20px color-mix(in srgb, var(--bc-a, var(--gk-a, var(--accent))) 50%, transparent),
-    0 16px 36px -20px color-mix(in srgb, var(--bc-b, var(--gk-b, var(--accent))) 50%, transparent),
-    0 16px 36px -18px rgba(0, 0, 0, 0.85);
+    0 0 0 1px rgba(255, 255, 255, 0.07), 0 16px 36px -18px rgba(0, 0, 0, 0.85);
 }
 /* Zachte lichtrand bovenaan het bord. */
 .gk-bord { position: relative; overflow: hidden; }
@@ -1493,11 +1457,9 @@ button.trn-toplink {
   align-self: center;
   font-size: clamp(0.9rem, 2.4vmin, 1.7rem);
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: #fff;
   padding: 0.3em 1em;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   background: rgba(6, 9, 14, 0.5);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
   white-space: nowrap;
@@ -1507,7 +1469,7 @@ button.trn-toplink {
 }
 .gk-bord-veld {
   flex: 0 0 auto;
-  padding: 0.15em 0.6em; border-radius: 999px;
+  padding: 0.15em 0.6em; border-radius: var(--r-tag);
   background: rgba(6, 9, 14, 0.5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   font-weight: 800; color: #fff;
 }
@@ -1518,7 +1480,7 @@ button.trn-toplink {
 .gk-bord-klok {
   justify-self: end;
   display: inline-flex; align-items: baseline; gap: 0.4em;
-  padding: 0.15em 0.7em; border-radius: 999px; background: rgba(6, 9, 14, 0.55);
+  padding: 0.15em 0.7em; border-radius: var(--r-tag); background: rgba(6, 9, 14, 0.55);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
   color: #fff;
 }
@@ -1530,10 +1492,9 @@ button.trn-toplink {
   /* Kleiner dan vroeger: hij staat nu in de voetregel, niet als blikvanger bovenaan. */
   font-size: 1.45em;
   line-height: 1.05;
-  letter-spacing: 0.01em;
 }
 .gk-klok-staat {
-  font-size: 0.72em; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  font-size: 0.72em; font-weight: 800;
   color: #ffb4a2;
 }
 .gk-bord-klok.loopt .gk-klok-staat { color: transparent; }
@@ -1558,10 +1519,7 @@ button.trn-toplink {
 .gk-bord-team { max-width: 100%; font-size: clamp(1rem, 3.2vmin, 2.4rem); font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gk-bord-score {
   font-family: var(--font-display), sans-serif; font-weight: 900; font-variant-numeric: tabular-nums;
-  font-size: clamp(2rem, 7vmin, 6rem); line-height: 1;
-  background: linear-gradient(180deg, #ffffff, color-mix(in srgb, var(--txt) 70%, #9fb4ab));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0.06em 0.3em rgba(0, 0, 0, 0.5));
+  font-size: clamp(2rem, 7vmin, 6rem); line-height: 1; color: var(--txt);
 }
 .gk-bord.groot .gk-bord-team { font-size: clamp(1.4rem, 5vmin, 3.6rem); }
 .gk-bord.groot .gk-bord-score { font-size: clamp(3rem, 13vmin, 11rem); }
@@ -1600,9 +1558,7 @@ button.trn-toplink {
 .gk-aftel-lbl { margin: 0; font-size: clamp(1rem, 2.6vmin, 1.6rem); color: var(--dim-strong, #cad2dc); font-weight: 700; }
 .gk-aftel-tijd, .gk-aftel-nu {
   font-family: var(--font-display), sans-serif; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1;
-  font-size: clamp(3.4rem, 15vmin, 12rem);
-  background: linear-gradient(180deg, #ffffff, color-mix(in srgb, var(--txt) 70%, #9fb4ab));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-size: clamp(3.4rem, 15vmin, 12rem); color: var(--txt);
   /* Geen drop-shadow op tekst met background-clip: Chrome tekent dan de schaduw van de hele
      (ongeclipte) verloopdoos, wat op een donkere tv als een vage rechthoek rond het woord staat. */
 }
@@ -1624,7 +1580,7 @@ button.trn-toplink {
   align-items: center;
   gap: 6px;
   padding: 12px 16px;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: linear-gradient(
     115deg,
     color-mix(in srgb, var(--ka, var(--gk-a, var(--accent))) 30%, #0b0f15) 0%,
@@ -1633,10 +1589,7 @@ button.trn-toplink {
     color-mix(in srgb, var(--kb, var(--gk-b, var(--accent))) 30%, #0b0f15) 100%
   );
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 0 0 1px rgba(255, 255, 255, 0.07),
-    0 10px 26px -14px color-mix(in srgb, var(--ka, var(--gk-a, var(--accent))) 45%, transparent),
-    0 10px 26px -14px color-mix(in srgb, var(--kb, var(--gk-b, var(--accent))) 45%, transparent);
+    0 0 0 1px rgba(255, 255, 255, 0.07);
   font-size: clamp(0.95rem, 2.2vmin, 1.35rem);
   text-align: left;
 }
@@ -1647,7 +1600,7 @@ button.trn-toplink {
   font-size: 1.15em;
   color: #fff;
   padding: 0.3em 0.7em;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   background: rgba(6, 9, 14, 0.5);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
   white-space: nowrap;
@@ -1671,11 +1624,10 @@ button.trn-toplink {
 .gk-komend-vs {
   font-size: 0.62em;
   font-weight: 800;
-  letter-spacing: 0.18em;
   text-indent: 0.18em;
   color: rgba(255, 255, 255, 0.85);
   padding: 0.35em 0.8em;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   border: 1px solid rgba(255, 255, 255, 0.28);
   background: rgba(255, 255, 255, 0.08);
 }
@@ -1688,8 +1640,6 @@ button.trn-toplink {
 .gk-merk {
   font-size: clamp(0.6rem, 1.1vmin, 0.85rem);
   font-weight: 800;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
   color: color-mix(in srgb, var(--gk-a, var(--accent)) 75%, #fff);
   opacity: 0.85;
 }
@@ -1697,9 +1647,7 @@ button.trn-toplink {
 .gk-evenement {
   font-size: clamp(1.35rem, 3.4vmin, 2.6rem);
   font-weight: 900;
-  letter-spacing: 0.01em;
   color: #fff;
-  text-shadow: 0 2px 18px color-mix(in srgb, var(--gk-a, var(--accent)) 45%, transparent);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1712,19 +1660,17 @@ button.trn-toplink {
   border-radius: 50%;
   object-fit: cover;
   background: #fff;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gk-a, var(--accent)) 65%, transparent), 0 0 24px -6px color-mix(in srgb, var(--gk-a, var(--accent)) 70%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gk-a, var(--accent)) 65%, transparent);
 }
 .gk-komend-reeks {
   font-size: 0.72em;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   /* Donkere glas-chip met witte tekst: leesbaar op élk clubkleuren-verloop (ook lichte). */
   color: #fff;
   background: rgba(6, 9, 14, 0.55);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
   padding: 0.3em 0.9em;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   white-space: nowrap;
 }
 .gk-kampioenen {
@@ -1734,11 +1680,11 @@ button.trn-toplink {
 }
 .gk-kampioenen li {
   display: inline-flex; align-items: center; gap: 10px;
-  padding: 0.45em 1em; border-radius: 999px;
+  padding: 0.45em 1em; border-radius: var(--r-tag);
   background: color-mix(in srgb, var(--gk-a, var(--accent)) 16%, #0c1018);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
-.gk-kamp-reeks { font-size: 0.78em; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim-strong, #cad2dc); }
+.gk-kamp-reeks { font-size: 0.78em; font-weight: 800; color: var(--dim-strong, #cad2dc); }
 .gk-kamp-naam { font-weight: 900; color: #fff; }
 
 /* ── Sfeerbeelden na afloop ───────────────────────────────────────────────────────────────────
@@ -1761,7 +1707,7 @@ button.trn-toplink {
   justify-content: center;
   max-width: 100%;
   padding: 1.1vmin;
-  border-radius: 18px;
+  border-radius: var(--r-card);
   background: rgba(6, 9, 14, 0.55);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 18px 50px rgba(0, 0, 0, 0.45);
 }
@@ -1774,7 +1720,7 @@ button.trn-toplink {
   height: auto;
   max-width: min(1080px, 88vw);
   max-height: 56vh;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   object-fit: contain;
   /* Zacht invloeien: een harde wissel op een groot scherm oogt als een storing. */
   animation: gk-nafoto-in 700ms ease;
@@ -1818,8 +1764,7 @@ button.trn-toplink {
    een kantine en wordt van vijf meter gelezen, dus mag een uitslag de volle breedte gebruiken. */
 .gk-uitslagen { width: min(1720px, 96vw); display: flex; flex-direction: column; align-items: center; gap: 1.6vmin; }
 .gk-uitslagen-lbl {
-  margin: 0; font-size: clamp(0.85rem, 2vmin, 1.15rem); font-weight: 800;
-  letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim-strong, #cad2dc);
+  margin: 0; font-size: clamp(0.85rem, 2vmin, 1.15rem); font-weight: 800; color: var(--dim-strong, #cad2dc);
 }
 .gk-uitslagen-lijst {
   list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 1.4vmin;
@@ -1843,7 +1788,7 @@ button.trn-toplink {
 .gk-uitslagen-bolletjes span.aan { opacity: 1; transform: scale(1.25); }
 .gk-uit {
   display: flex; flex-direction: column; align-items: center; gap: 1vmin;
-  padding: clamp(14px, 2.2vmin, 34px) clamp(16px, 2.6vmin, 40px); border-radius: 18px;
+  padding: clamp(14px, 2.2vmin, 34px) clamp(16px, 2.6vmin, 40px); border-radius: var(--r-card);
   /* Meegroeien met het scherm: alles binnen de kaart is in em, dus dit zet in één keer de maat. */
   font-size: clamp(0.95rem, 2.1vmin, 2rem);
   /* Dezelfde clubkleur-verloop als de komende affiches, maar zachter: een uitslag mag het
@@ -1855,11 +1800,11 @@ button.trn-toplink {
     color-mix(in srgb, var(--kb, var(--gk-b, var(--accent))) 7%, #0c1018) 58%,
     color-mix(in srgb, var(--kb, var(--gk-b, var(--accent))) 17%, #0b0f15) 100%
   );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
   font-size: clamp(0.85rem, 1.9vmin, 1.2rem);
 }
 .gk-uit-reeks {
-  font-size: 0.72em; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase;
+  font-size: 0.72em; font-weight: 800;
   color: var(--dim, #93a3b5);
 }
 .gk-uit-rij { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.8em; width: 100%; }
@@ -1899,7 +1844,7 @@ button.trn-toplink {
 
 /* Plannen (tornooidag): uurtje per wedstrijd, enkel zichtbaar voor wie beheert. */
 .trn-plan { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.76rem; color: var(--dim); }
-.trn-plan input { font: inherit; padding: 3px 6px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--txt); }
+.trn-plan input { font: inherit; padding: 3px 6px; border-radius: var(--r-control); border: 1px solid var(--line); background: var(--panel); color: var(--txt); }
 
 /* ── Schermvullende doelpunt-viering: clubkleur-burst + logo + punten ─────────────────────────
    Neemt het hele scherm kort over wanneer een poll een hogere stand ziet. --vc = clubkleur. */
@@ -1960,10 +1905,7 @@ button.trn-toplink {
      randen, feller naar het midden toe en uitdovend naar de rand. Op een tv leest dat als licht,
      niet als blokken verf. */
   background:
-    radial-gradient(38% 38% at 50% 50%, color-mix(in srgb, var(--vc, var(--accent)) 62%, transparent), transparent 72%),
-    repeating-conic-gradient(from 0deg,
-      color-mix(in srgb, var(--vc, var(--accent)) 26%, transparent) 0deg 3deg,
-      transparent 3deg 15deg);
+    repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--vc, var(--accent)) 26%, transparent) 0deg 3deg, transparent 3deg 15deg);
   -webkit-mask-image: radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.55) 55%, transparent 78%);
   mask-image: radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.55) 55%, transparent 78%);
   /* Draait één ruime slag binnen de viering zelf: bij 9 s stond hij vroeger zo goed als stil. */
@@ -2004,15 +1946,8 @@ button.trn-toplink {
   line-height: 1;
   /* Verloop + lichtveeg die er één keer doorheen trekt: geeft het cijfer glans zonder te
      blijven flikkeren op een tv die de hele dag aanstaat. */
-  background: linear-gradient(100deg,
-    color-mix(in srgb, var(--vc, var(--accent)) 70%, #fff) 0%,
-    #fff 45%,
-    color-mix(in srgb, var(--vc, var(--accent)) 70%, #fff) 90%);
   background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 3.5vmin color-mix(in srgb, var(--vc, var(--accent)) 75%, transparent));
+  color: var(--txt);
   animation: gk-v-veeg 1.1s cubic-bezier(0.3, 0.7, 0.3, 1) 0.12s both;
 }
 @keyframes gk-v-veeg {
@@ -2023,7 +1958,6 @@ button.trn-toplink {
 .gk-viering-titel {
   font-family: var(--font-display), sans-serif;
   font-weight: 900;
-  letter-spacing: 0.18em;
   text-indent: 0.18em;
   font-size: clamp(1.6rem, 6vmin, 4.4rem);
   color: #fff;
@@ -2049,7 +1983,7 @@ button.trn-toplink {
 .trn-preview-tijd input {
   font: inherit;
   padding: 5px 8px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--txt);
@@ -2084,7 +2018,7 @@ button.trn-toplink {
 .gk-fs-btn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
 .gk-fs-btn {
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius: var(--r-control);
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(6, 9, 14, 0.5);
   color: var(--txt);
@@ -2147,14 +2081,14 @@ button.trn-toplink {
   flex-wrap: wrap;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-control);
   padding: 8px 10px;
 }
 .trn-planlist select,
 .trn-planlist input[type='datetime-local'] {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--r-control);
   padding: 9px 8px;
   color: var(--txt);
   font: inherit;
@@ -2178,7 +2112,7 @@ button.trn-toplink {
 .trn-parenlijst li {
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-control);
   padding: 6px 10px;
 }
 .trn-parenlijst em {
@@ -2198,7 +2132,7 @@ button.trn-toplink {
   overflow: hidden;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(6, 9, 14, 0.55);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   backdrop-filter: blur(8px);
   padding: 10px 0;
 }
@@ -2249,8 +2183,6 @@ button.trn-toplink {
      de reeksen uit elkaar houdt (U14, U16, …) kwam nooit in beeld. */
   font-size: 0.68em;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--dim);
   max-width: 26em;
   overflow: hidden;
@@ -2282,7 +2214,7 @@ button.trn-toplink {
   color: var(--txt);
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 3px 10px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2295,7 +2227,7 @@ button.trn-toplink {
   min-width: 0;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--r-control);
   padding: 10px 12px;
   color: var(--txt);
   font: inherit;
@@ -2330,7 +2262,7 @@ button.trn-toplink {
   flex-wrap: wrap;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   padding: 10px 14px;
   margin-bottom: 16px;
   font-size: 0.92rem;
@@ -2344,11 +2276,10 @@ button.trn-toplink {
 }
 .dp-veld {
   position: relative;
-  border-radius: 16px;
+  border-radius: var(--r-card);
   overflow: hidden;
   border: 1px solid var(--line);
   background:
-    linear-gradient(160deg, color-mix(in srgb, var(--dpv-a, #133326) 55%, transparent), color-mix(in srgb, var(--dpv-b, #10222f) 55%, transparent)),
     var(--panel);
   min-height: 280px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
@@ -2383,8 +2314,6 @@ button.trn-toplink {
   left: 12px;
   font-weight: 800;
   font-size: 0.85rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: #fff;
   background: rgba(6, 9, 14, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -2394,29 +2323,26 @@ button.trn-toplink {
 .dp-veld-status {
   font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
   color: var(--txt);
   background: rgba(6, 9, 14, 0.55);
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 2px 10px;
 }
 .dp-veld-status.live { color: #6ee7a0; }
 .dp-veld-affiche { display: inline-flex; align-items: center; gap: 10px; font-size: 1rem; max-width: 100%; }
 .dp-veld-score { font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
-.dp-veld-vs { color: var(--dim); font-weight: 800; text-transform: uppercase; font-size: 0.8rem; }
+.dp-veld-vs { color: var(--dim); font-weight: 800; font-size: 0.8rem; }
 .dp-veld-namen { font-weight: 700; font-size: 0.95rem; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6); }
 .dp-veld-reeks {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--txt);
   background: rgba(6, 9, 14, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 2px 10px;
 }
-.dp-veld-vrij { color: var(--dim); font-weight: 700; letter-spacing: 0.06em; }
+.dp-veld-vrij { color: var(--dim); font-weight: 700; }
 
 /* De lijst: elk uur één rij — uur · affiche · reeks · stand/status · veld. */
 .dp-lijst ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -2433,7 +2359,7 @@ button.trn-toplink {
   row-gap: 6px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   padding: 10px 12px;
 }
 .dp-rij.live { border-color: color-mix(in srgb, #6ee7a0 55%, var(--line)); }
@@ -2446,7 +2372,7 @@ button.trn-toplink {
   font-variant-numeric: tabular-nums;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 3px 10px;
   font-size: 0.88rem;
 }
@@ -2487,14 +2413,14 @@ button.trn-toplink {
    heropenen als het eindsignaal te vroeg kwam. Bewust ingetogen — het is een uitzondering. */
 .dp-corrigeren { flex: 0 0 auto; margin-left: auto; border-style: dashed; color: var(--dim); }
 .dp-corrigeren:hover { color: var(--accent); border-color: var(--accent); }
-.dp-reeks { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); }
+.dp-reeks { font-size: 0.8rem; font-weight: 700; color: var(--dim); }
 .dp-status { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 0.82rem; color: var(--dim); }
 .dp-status.live { color: #6ee7a0; }
 .dp-status.finished { color: var(--txt); }
 .dp-veldkeuze {
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--r-control);
   padding: 7px 8px;
   color: var(--txt);
   font: inherit;
@@ -2506,7 +2432,7 @@ button.trn-toplink {
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 2px 10px;
 }
 @media (max-width: 560px) {
@@ -2540,7 +2466,7 @@ button.trn-toplink {
   color: var(--dim);
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 2px 9px;
 }
 
@@ -2559,7 +2485,7 @@ button.trn-toplink {
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 1px 9px;
   font-size: 0.75rem;
   font-weight: 800;
@@ -2574,7 +2500,7 @@ button.trn-toplink {
 .trn-veldkeuze {
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--r-control);
   padding: 6px 8px;
   color: var(--txt);
   font: inherit;
@@ -2592,12 +2518,10 @@ button.trn-toplink {
 .fo-kaart {
   margin: 0 0 18px;
   padding: 14px 16px 16px;
-  border-radius: 18px;
+  border-radius: var(--r-card);
   border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
   background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
     var(--panel);
-  box-shadow: 0 10px 26px -18px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 .fo-kop {
   display: flex;
@@ -2607,10 +2531,8 @@ button.trn-toplink {
   margin-bottom: 6px;
 }
 .fo-titel {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--accent);
 }
 .fo-teller {
@@ -2647,19 +2569,8 @@ button.trn-toplink {
   gap: 8px;
   min-height: 50px;
   padding: 12px 16px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--txt) 6%, transparent);
-  color: var(--txt);
   font-size: 1rem;
-  font-weight: 800;
-  text-decoration: none;
   cursor: pointer;
-}
-.fo-btn.primair {
-  border-color: transparent;
-  background: var(--accent);
-  color: #04121f;
 }
 .fo-btn:disabled {
   opacity: 0.6;
@@ -2687,7 +2598,7 @@ button.trn-toplink {
 .tf-kaart {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   overflow: hidden;
 }
 .tf-kaart img {
@@ -2728,10 +2639,8 @@ button.trn-toplink {
 }
 .trn-foto-opdracht em {
   font-style: normal;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--accent);
 }
 .tf-opdracht {
@@ -2783,7 +2692,6 @@ button.trn-toplink {
 .gk-fs-titel {
   font-size: clamp(2.2rem, 8vmin, 5rem);
   font-weight: 900;
-  letter-spacing: 0.02em;
   color: #fff;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
   animation: gk-fs-wiebel 1s ease-in-out infinite;
@@ -2796,7 +2704,6 @@ button.trn-toplink {
   font-size: clamp(1.1rem, 3.4vmin, 2rem);
   font-weight: 700;
   color: var(--dim);
-  letter-spacing: 0.04em;
 }
 /* De aftelklok: club-goud cijfer in een ring die per seconde rondsnort — mee aftellen! */
 .gk-fs-tel {
@@ -2809,7 +2716,6 @@ button.trn-toplink {
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   color: var(--accent, #ffd873);
-  text-shadow: 0 0 34px color-mix(in srgb, var(--accent, #ffd873) 65%, transparent);
   animation: gk-fs-telpop 0.95s cubic-bezier(0.2, 1.2, 0.3, 1) both;
 }
 @keyframes gk-fs-telpop {
@@ -2839,7 +2745,6 @@ button.trn-toplink {
   border-radius: 50%;
   border: 0.55vmin solid color-mix(in srgb, var(--accent, #ffd873) 22%, transparent);
   border-top-color: var(--accent, #ffd873);
-  box-shadow: 0 0 28px -6px color-mix(in srgb, var(--accent, #ffd873) 60%, transparent);
   animation: gk-fs-draai 1s linear infinite;
 }
 @keyframes gk-fs-draai {
@@ -2888,7 +2793,7 @@ button.trn-toplink {
   max-height: 68vh;
   border: 1.4vmin solid #fff;
   border-bottom-width: 4.6vmin; /* polaroid-rand */
-  border-radius: 8px;
+  border-radius: var(--r-control);
   background: #fff;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.25);
 }
@@ -2944,12 +2849,10 @@ button.trn-toplink {
 .gk-fs-onder {
   font-size: clamp(0.95rem, 2.6vmin, 1.5rem);
   font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--txt);
   background: rgba(6, 9, 14, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 6px 18px;
 }
 @keyframes gk-fs-show {
@@ -3110,10 +3013,8 @@ button.trn-toplink {
   border-top: 1px dashed var(--line);
 }
 .trn-balk-lbl {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--dim);
 }
 
@@ -3124,7 +3025,7 @@ button.trn-toplink {
   gap: 8px;
   margin: 4px 0 8px;
   padding: 8px 16px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   font-weight: 800;
   font-size: 0.98rem;
   border: 1px solid var(--line);
@@ -3171,7 +3072,7 @@ button.trn-toplink {
   gap: 2px;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 2px;
 }
 .tp-stepper button {
@@ -3193,7 +3094,7 @@ button.trn-toplink {
   border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent);
-  border-radius: 999px;
+  border-radius: var(--r-control);
   padding: 7px 14px;
   font-weight: 800;
   font-size: 0.85rem;
@@ -3215,7 +3116,7 @@ button.trn-toplink {
   gap: 10px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-control);
   padding: 8px 12px;
 }
 .tp-stand li.leider { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }

@@ -475,7 +475,7 @@ export function KantineScreen({
           {editable ? (
             <>
               <p>Nog geen wedstrijden gekozen voor het kantinescherm.</p>
-              <Link href="/kantine" className="kt-screen-btn">Kies wedstrijden →</Link>
+              <Link href="/kantine" className="kt-screen-btn">Kies wedstrijden</Link>
             </>
           ) : (
             <p>Vandaag geen wedstrijden{title ? ` voor ${title}` : ''}. Zodra er een wedstrijd is, verschijnt ze hier vanzelf.</p>

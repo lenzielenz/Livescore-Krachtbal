@@ -2,13 +2,12 @@
 .bg-progress {
   position: relative;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: var(--r-card);
   padding: 16px 18px;
   margin: 6px 0 18px;
   border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
   background:
-    radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
-    var(--panel-grad, var(--panel));
+    var(--panel);
   box-shadow: var(--card-shadow, 0 18px 40px -26px rgba(0, 0, 0, 0.6));
   animation: bg-progress-pulse 3s var(--ease-soft, ease-in-out) infinite;
 }
@@ -34,7 +33,7 @@
 .bg-progress-top { display: flex; align-items: baseline; gap: 10px; position: relative; z-index: 1; }
 .bg-progress-count { font-size: 1.8rem; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
 .bg-progress-count i { font-size: 1rem; font-style: normal; color: var(--dim); }
-.bg-progress-lbl { font-size: 0.82rem; letter-spacing: 0.04em; color: var(--dim); text-transform: uppercase; }
+.bg-progress-lbl { font-size: 0.82rem; color: var(--dim); }
 .bg-bar {
   position: relative; z-index: 1;
   margin-top: 10px; height: 8px; border-radius: 99px; overflow: hidden;
@@ -43,8 +42,7 @@
 .bg-bar > span {
   position: relative;
   display: block; height: 100%; border-radius: 99px; overflow: hidden;
-  background: var(--grad-accent, linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 50%, #fff)));
-  box-shadow: 0 0 14px -2px var(--glow-accent, var(--accent));
+  background: var(--accent);
   transition: width 0.4s ease;
 }
 .bg-bar > span::after {
@@ -65,18 +63,17 @@
   position: relative; z-index: 1;
   display: flex; align-items: center; gap: 14px;
   margin-top: 12px; padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   border: 1px solid color-mix(in srgb, #ffb703 40%, var(--line));
   background:
-    radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, #ffb703 14%, transparent), transparent 60%),
-    var(--panel-grad, var(--panel));
+    var(--panel);
 }
 .bg-next-icon {
   position: relative;
-  flex: none; width: 44px; height: 44px; border-radius: 12px;
+  flex: none; width: 44px; height: 44px; border-radius: var(--r-card);
   display: grid; place-items: center; font-size: 1.5rem;
   background: radial-gradient(circle at 32% 28%, color-mix(in srgb, #ffd166 55%, transparent), color-mix(in srgb, #ffb703 18%, transparent) 70%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 0 1px color-mix(in srgb, #ffb703 45%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, #ffb703 45%, transparent);
   animation: bg-next-iconpulse 2.2s var(--ease-soft, ease-in-out) infinite;
 }
 @keyframes bg-next-iconpulse {
@@ -85,7 +82,7 @@
 }
 .bg-next-icon::before, .bg-next-icon::after {
   content: "";
-  position: absolute; inset: 0; border-radius: 12px;
+  position: absolute; inset: 0; border-radius: var(--r-card);
   border: 1.5px solid color-mix(in srgb, #ffb703 65%, transparent);
   opacity: 0;
   animation: bg-next-ping 2.4s var(--ease-out, ease-out) infinite;
@@ -96,7 +93,7 @@
   100% { transform: scale(1.55); opacity: 0; }
 }
 .bg-next-copy { flex: 1; min-width: 0; }
-.bg-next-kicker { display: block; font-size: 0.62rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase; color: #ffd166; margin-bottom: 2px; }
+.bg-next-kicker { display: block; font-size: 0.8rem; font-weight: 900; color: #ffd166; margin-bottom: 2px; }
 .bg-next-title { font-weight: 800; font-size: 0.9rem; margin: 0 0 4px; }
 .bg-next-bar { height: 5px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, #ffb703 15%, var(--line)); }
 .bg-next-bar > span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffb703, #ffd166); }
@@ -104,8 +101,7 @@
 
 .bg-group { margin-top: 20px; }
 .bg-group-title {
-  margin: 0 0 10px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--dim);
+  margin: 0 0 10px; font-size: 0.78rem; font-weight: 800; color: var(--dim);
 }
 .bg-grid {
   display: grid;
@@ -115,9 +111,9 @@
 .bg-card {
   position: relative;
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  gap: 6px; padding: 18px 12px 14px; border-radius: 16px;
+  gap: 6px; padding: 18px 12px 14px; border-radius: var(--r-card);
   border: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0) 60%), var(--panel-grad, var(--panel));
+  background: var(--panel);
   opacity: 0.62; filter: saturate(0.5);
   transition: transform 0.15s ease, opacity 0.2s ease;
   animation: bg-card-pop 0.45s var(--ease-pop, cubic-bezier(0.22, 1.2, 0.4, 1)) both;
@@ -129,13 +125,12 @@
 .bg-card.is-earned {
   opacity: 1; filter: none;
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-  box-shadow: 0 14px 30px -22px var(--glow-accent, var(--accent)), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   /* Bewust GEEN overflow:hidden: een verdiende badge mag zijn kader doorbreken (vlam, kroon-
      stralen, floodlichten, …). De glans hieronder klipt zichzelf i.p.v. de hele kaart te clippen. */
 }
 .bg-card.is-earned::after {
   content: "";
-  position: absolute; inset: 0; border-radius: 16px;
+  position: absolute; inset: 0; border-radius: var(--r-card);
   clip-path: inset(0 round 16px);
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
   background-size: 60% 100%; background-repeat: no-repeat; background-position: -60% 0;
@@ -146,17 +141,15 @@
   0%, 8% { background-position: -60% 0; }
   42%, 100% { background-position: 160% 0; }
 }
-.bg-card.is-earned:hover { transform: translateY(-2px); }
 .bg-emoji { position: relative; z-index: 1; font-size: 2.4rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
 .bg-card:not(.is-earned) .bg-emoji { filter: grayscale(1); }
 .bg-card.is-earned .bg-emoji { transition: transform 0.18s var(--ease-out, ease-out); }
-.bg-card.is-earned:hover .bg-emoji { transform: scale(1.14) rotate(-4deg); }
 .bg-title { font-weight: 800; font-size: 0.95rem; position: relative; z-index: 1; }
 /* Bij een nog niet verdiende badge is dit de enige tekst die zegt wat je ervoor moet doen. */
 .bg-desc { font-size: 0.8rem; color: var(--dim); line-height: 1.3; position: relative; z-index: 1; }
 .bg-state {
-  margin-top: 4px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.03em;
-  color: var(--dim); text-transform: uppercase; position: relative; z-index: 1;
+  margin-top: 4px; font-size: 0.8rem; font-weight: 700;
+  color: var(--dim); position: relative; z-index: 1;
 }
 .bg-state-on { color: var(--accent); }
 .bg-prog { width: 100%; margin-top: 4px; display: flex; flex-direction: column; gap: 3px; align-items: center; position: relative; z-index: 1; }
@@ -179,10 +172,9 @@
 .bg-card.is-close .bg-emoji { filter: none; }
 .bg-close-tag {
   position: absolute; top: -7px; right: 10px; z-index: 2;
-  font-size: 0.58rem; font-weight: 900; letter-spacing: 0.03em;
-  padding: 2px 7px; border-radius: 99px; color: #2a1c00;
+  font-size: 0.58rem; font-weight: 900;
+  padding: 2px 7px; border-radius: var(--r-tag); color: #2a1c00;
   background: linear-gradient(90deg, #ffb703, #ffd166);
-  box-shadow: 0 3px 8px -2px color-mix(in srgb, #ffb703 70%, transparent);
 }
 .bg-card.is-close .bg-prog-bar > i { background: linear-gradient(90deg, #ffb703, #ffd166); position: relative; overflow: hidden; }
 .bg-card.is-close .bg-prog-bar > i::after {
@@ -289,7 +281,7 @@
   65% { transform: scaleX(1.14) scaleY(0.9) translateX(1.2px); }
   100% { transform: scaleX(1) scaleY(1) translateX(0); }
 }
-.ember { position: absolute; bottom: 8px; width: 2.5px; height: 2.5px; border-radius: 50%; background: #ffc93c; box-shadow: 0 0 4px 1px color-mix(in srgb, #ffb703 80%, transparent); opacity: 0; animation: ember-rise 2.2s ease-in infinite; }
+.ember { position: absolute; bottom: 8px; width: 2.5px; height: 2.5px; border-radius: 50%; background: #ffc93c; opacity: 0; animation: ember-rise 2.2s ease-in infinite; }
 .ember.e1 { left: 11px; animation-delay: 0.1s; }
 .ember.e2 { left: 21px; width: 2px; height: 2px; animation-delay: 1.15s; }
 @keyframes ember-rise {
@@ -347,7 +339,7 @@
   96% { opacity: 1; transform: scale(1.1); }
   100% { opacity: 0; transform: scale(2.1); }
 }
-.lens-glint { position: absolute; top: 8px; left: -20px; width: 14px; height: 3px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent); transform: rotate(-30deg); opacity: 0; animation: lens-sweep 4.6s var(--ease-soft, ease-in-out) infinite; }
+.lens-glint { position: absolute; top: 8px; left: -20px; width: 14px; height: 3px; background: rgba(255, 255, 255, 0.85); transform: rotate(-30deg); opacity: 0; animation: lens-sweep 4.6s var(--ease-soft, ease-in-out) infinite; }
 @keyframes lens-sweep {
   0%, 30% { opacity: 0; left: -20px; }
   40% { opacity: 0.9; }
@@ -375,7 +367,7 @@
 }
 .diamond-fx .fx-spark.d1 { top: -4px; left: -4px; --fx: #cdeeff; animation-delay: 0.2s; }
 .diamond-fx .fx-spark.d2 { bottom: -2px; right: -4px; --fx: #eaf7ff; animation-delay: 1.4s; }
-.facet { position: absolute; top: 6px; left: -22px; width: 16px; height: 2px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent); transform: rotate(-25deg); opacity: 0; animation: lens-sweep 3.2s var(--ease-soft, ease-in-out) infinite; }
+.facet { position: absolute; top: 6px; left: -22px; width: 16px; height: 2px; background: rgba(255, 255, 255, 0.9); transform: rotate(-25deg); opacity: 0; animation: lens-sweep 3.2s var(--ease-soft, ease-in-out) infinite; }
 
 /* superfan — 📣 Superfan: schuine geluidsbogen die uit de megafoon "schallen", tot buiten de
    kaart, plus een schreeuw-kantel op het icoon. */
@@ -404,10 +396,10 @@
   position: relative; z-index: 1; width: 24px; height: 24px; border-radius: 999px;
   display: grid; place-items: center;
   background: radial-gradient(circle at 35% 30%, #fdfbf5, #ddd6c6 88%);
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), inset 0 -2px 4px rgba(0, 0, 0, 0.2), 0 3px 8px -3px #000;
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.2), 0 3px 8px -3px #000;
   font-size: 0.75rem;
 }
-.wheel-spark { position: absolute; z-index: 2; color: #fff; font-size: 0.55rem; text-shadow: 0 0 6px #ffd166, 0 0 10px #ffd166; animation: wheel-spark-tw 2.2s ease-in-out infinite; }
+.wheel-spark { position: absolute; z-index: 2; color: #fff; font-size: 0.55rem; animation: wheel-spark-tw 2.2s ease-in-out infinite; }
 .wheel-spark.s1 { top: -6px; left: 6px; animation-delay: 0s; }
 .wheel-spark.s2 { bottom: -4px; right: -6px; animation-delay: 0.6s; }
 .wheel-spark.s3 { top: 28%; right: -9px; animation-delay: 1.2s; }
@@ -432,12 +424,10 @@
   display: inline-block;
   align-self: center;
   padding: 2px 9px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   border: 1px solid currentColor;
-  font-size: 0.66rem;
+  font-size: 0.8rem;
   font-weight: 900;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   line-height: 1.5;
 }
 .bg-rarity.r-brons { color: #d79a63; background: rgba(215, 154, 99, 0.1); }

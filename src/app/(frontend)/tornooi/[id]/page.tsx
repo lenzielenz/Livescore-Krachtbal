@@ -9,6 +9,7 @@ import { isSupportersMode } from '@/lib/score-mode'
 import { kantinePadVoor } from '@/lib/tornooi-paden'
 import { reeksPronostiekStand } from '@/lib/tornooi-pronostiek'
 import { buildTournamentState } from '@/lib/tournament-engine'
+import Ic from '@/components/Ic'
 import { BracketBoard } from './BracketBoard'
 import { TornooiBeheer } from './TornooiBeheer'
 import '../tornooi.css'
@@ -165,7 +166,7 @@ export default async function TornooiPage({ params }: { params: Promise<{ id: st
       {stand.length > 0 && (
         <div className="trn-page">
           <section className="trn-hub-sec">
-            <h2>🔮 Pronostiekstand</h2>
+            <h2><Ic>🔮</Ic> Pronostiekstand</h2>
             <ol className="tp-stand">
               {stand.slice(0, 15).map((r, i) => (
                 <li key={r.userId} className={i === 0 ? 'leider' : ''}>

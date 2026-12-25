@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Ic from '@/components/Ic'
 
 // Opt-in voor push-meldingen (start + eindstand). Werkt enkel met een geconfigureerde publieke
 // VAPID-sleutel; zonder sleutel of zonder ondersteuning toont de knop niets.
@@ -102,7 +103,7 @@ export function PushOptIn() {
 
   return (
     <div className="push-optin">
-      <h3>🔔 Meldingen</h3>
+      <h3><Ic>🔔</Ic> Meldingen</h3>
       {state === 'ios-install' ? (
         <p className="push-optin-hint">
           Voeg de app eerst toe aan je beginscherm (deel-knop → <strong>Zet op beginscherm</strong>), dan kan je
@@ -112,14 +113,14 @@ export function PushOptIn() {
         <p className="push-optin-hint">Meldingen staan geblokkeerd. Zet ze terug aan in de browserinstellingen voor deze site.</p>
       ) : state === 'subscribed' ? (
         <>
-          <p className="push-optin-hint">✓ Je krijgt een seintje bij start en eindstand.</p>
+          <p className="push-optin-hint"><Ic>✓</Ic> Je krijgt een seintje bij start en eindstand.</p>
           <button type="button" className="push-optin-btn off" onClick={disable}>Meldingen uitzetten</button>
         </>
       ) : (
         <>
           <p className="push-optin-hint">Krijg een seintje wanneer een match begint en bij de eindstand.</p>
           <button type="button" className="push-optin-btn" disabled={state === 'busy'} onClick={enable}>
-            {state === 'busy' ? 'Bezig…' : '🔔 Zet meldingen aan'}
+            <Ic>{state === 'busy' ? 'Bezig…' : '🔔 Zet meldingen aan'}</Ic>
           </button>
         </>
       )}

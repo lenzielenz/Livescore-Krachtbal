@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { brusselsParts, brusselsWallUtc, formatDateTimeBE } from '@/lib/datetime'
 import type { PlannerWedstrijd } from './Planner'
@@ -123,7 +124,7 @@ export function WedstrijdPaneel({
           <div>
             <span className="pl-r1">
               {w.reeks}
-              {w.afgelast ? ' · ⛈️ afgelast' : ''}
+              <Ic>{w.afgelast ? ' · ⛈️ afgelast' : ''}</Ic>
             </span>
             <h2 id="pl-paneel-titel">
               {w.thuis.naam} – {w.uit.naam}
@@ -133,7 +134,7 @@ export function WedstrijdPaneel({
             </span>
           </div>
           <button type="button" className="pl-sluit" onClick={onSluit} aria-label="Sluiten">
-            ✕
+            <Ic>✕</Ic>
           </button>
         </header>
 
@@ -141,14 +142,14 @@ export function WedstrijdPaneel({
           <div className="pl-blok">
             {problemen.map((p) => (
               <span key={p.t} className={p.hard ? 'pl-rood' : 'pl-oranje'}>
-                {p.hard ? '⛔' : '⚠️'} {p.t}
+                <Ic>{p.hard ? '⛔' : '⚠️'}</Ic> {p.t}
               </span>
             ))}
           </div>
         )}
 
         <section className="pl-blok">
-          <h3>📅 Datum en uur</h3>
+          <h3><Ic>📅</Ic> Datum en uur</h3>
           <input type="datetime-local" value={tijd} onChange={(e) => setTijd(e.target.value)} className="pl-veld" aria-label="Datum en aanvangsuur" />
           {nietBewaard && <span className="pl-oranje">Nog niet bewaard — was {formatDateTimeBE(w.datum)}</span>}
           <div className="pl-rij">
@@ -161,14 +162,14 @@ export function WedstrijdPaneel({
               </button>
             )}
             <button type="button" className="ft-btn" onClick={onWeekend}>
-              ↔ Ander weekend kiezen
+              <Ic>↔</Ic> Ander weekend kiezen
             </button>
           </div>
           <span className="pl-uitleg">Bewaren gebeurt met “Opslaan en iedereen verwittigen” bovenaan: clubs, scheidsrechter en spelers horen het nieuwe tijdstip.</span>
         </section>
 
         <section className="pl-blok">
-          <h3>🧑‍⚖️ Scheidsrechter</h3>
+          <h3><Ic>🧑</Ic>‍<Ic>⚖️</Ic> Scheidsrechter</h3>
           <select value={ref} onChange={(e) => setRef(e.target.value)} className="pl-veld" aria-label="Scheidsrechter">
             <option value="">— nog niemand —</option>
             {refs.filter((r) => !eigenClub(r)).map((r) => (
@@ -202,7 +203,7 @@ export function WedstrijdPaneel({
         {!w.afgelast ? (
           <details className="pl-blok">
             <summary>
-              <h3>⛈️ Afgelasten</h3>
+              <h3><Ic>⛈️</Ic> Afgelasten</h3>
             </summary>
             <select value={reden} onChange={(e) => setReden(e.target.value)} className="pl-veld" aria-label="Reden">
               <option value="">Kies de reden…</option>
@@ -217,7 +218,7 @@ export function WedstrijdPaneel({
           </details>
         ) : (
           <section className="pl-blok">
-            <h3>⛈️ Afgelast</h3>
+            <h3><Ic>⛈️</Ic> Afgelast</h3>
             <span className="pl-uitleg">
               Kies hierboven een nieuwe datum en bewaar: de wedstrijd is dan weer gepland. Foto’s en de reden staan bij{' '}
               <Link href="/beheer/afgelastingen">Afgelastingen</Link>.
@@ -226,8 +227,8 @@ export function WedstrijdPaneel({
         )}
 
         <nav className="pl-rij pl-links">
-          <Link href={`/match/${w.id}`}>Wedstrijdpagina →</Link>
-          <Link href={`/match/${w.id}/sheet`}>Wedstrijdblad →</Link>
+          <Link href={`/match/${w.id}`}>Wedstrijdpagina</Link>
+          <Link href={`/match/${w.id}/sheet`}>Wedstrijdblad</Link>
         </nav>
       </aside>
     </>

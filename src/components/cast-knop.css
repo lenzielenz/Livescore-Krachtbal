@@ -5,7 +5,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: transparent;
   color: var(--txt);
@@ -44,7 +44,7 @@
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-card, 14px);
-  background: var(--panel-grad, var(--panel));
+  background: var(--panel);
   box-shadow: var(--card-shadow);
   text-align: left;
   /* Dit paneel hangt op een scherm dat verder geen tekst op ware grootte toont; zonder deze

@@ -1,10 +1,10 @@
 /* Live-uitzending van de wedstrijd (ingesloten externe stream). */
 .ls {
   margin: 14px 0;
-  border-radius: 16px;
+  border-radius: var(--r-card);
   overflow: hidden;
   border: 1px solid color-mix(in srgb, #fff 8%, var(--line));
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 40%), var(--panel-grad, var(--panel));
+  background: var(--panel);
   box-shadow: var(--card-shadow);
 }
 .ls-head {
@@ -17,11 +17,10 @@
 .ls-badge {
   font-size: 0.72rem;
   font-weight: 900;
-  letter-spacing: 0.1em;
   color: #fff;
   background: #ef476f;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   animation: ls-blink 1.6s ease-in-out infinite;
 }
 @keyframes ls-blink { 50% { opacity: 0.5; } }
@@ -43,10 +42,9 @@
   margin: 0 14px 16px;
   text-align: center;
   padding: 14px 18px;
-  border-radius: 12px;
+  border-radius: var(--r-card);
   font-weight: 800;
   color: #06140d;
   text-decoration: none;
-  background: var(--grad-accent, var(--accent));
-  box-shadow: var(--glow-accent, 0 12px 30px -12px var(--accent));
+  background: var(--accent);
 }

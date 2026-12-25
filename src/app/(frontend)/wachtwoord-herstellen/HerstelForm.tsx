@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 
 import { MIN_WACHTWOORD, geldigeToken } from '@/lib/wachtwoord-reset'
+import Ic from '@/components/Ic'
 
 // Nieuw wachtwoord kiezen met de herstellink van de beheerder.
 //
@@ -70,10 +71,10 @@ export function HerstelForm() {
     return (
       <>
         <p className="pw-klaar">
-          ✓ Je wachtwoord is gewijzigd. Log opnieuw in met je nieuwe wachtwoord.
+          <Ic>✓</Ic> Je wachtwoord is gewijzigd. Log opnieuw in met je nieuwe wachtwoord.
         </p>
         <p className="login-foot">
-          <Link href="/inloggen">Naar inloggen →</Link>
+          <Link href="/inloggen">Naar inloggen</Link>
         </p>
       </>
     )

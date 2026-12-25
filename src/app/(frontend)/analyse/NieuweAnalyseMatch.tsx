@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
 import { nieuweAnalyseBody, type AnalyseModus } from '@/lib/analyse-nieuw'
+import Ic from '@/components/Ic'
 
 type Team = { id: number; name: string; reeks: string }
 type Player = { id: number; name: string; shirtNumber: number; position?: string | null }
@@ -255,7 +256,7 @@ export function NieuweAnalyseMatch({ teams, reeksOptions, positionOptions }: { t
   if (!open) {
     return (
       <button type="button" className="sk-demo-cta nam-open" onClick={() => setOpen(true)}>
-        ➕ Nieuwe analysewedstrijd
+        <Ic>➕</Ic> Nieuwe analysewedstrijd
       </button>
     )
   }
@@ -264,7 +265,7 @@ export function NieuweAnalyseMatch({ teams, reeksOptions, positionOptions }: { t
   if (created) {
     return (
       <div className="nam-form">
-        <p className="nam-ok">✓ {created.homeName} – {created.awayName} aangemaakt. Voeg de spelers toe (ze worden onthouden voor latere wedstrijden).</p>
+        <p className="nam-ok"><Ic>✓</Ic> {created.homeName} – {created.awayName} aangemaakt. Voeg de spelers toe (ze worden onthouden voor latere wedstrijden).</p>
         <p className="nam-modus-uitleg">
           {created.modus === 'video'
             ? 'Je koos: alles uit de video. Je hoeft niets aan te tekenen — koppel de opname, wijs de veldlijnen aan en laat de server rekenen. De rugnummers hierboven helpen wel om spelers te herkennen.'
@@ -297,14 +298,14 @@ export function NieuweAnalyseMatch({ teams, reeksOptions, positionOptions }: { t
         <div className="nam-actions">
           {created.modus === 'video' ? (
             <button type="button" className="sk-demo-cta" onClick={() => router.push(`/analyse/${created.id}`)}>
-              🎥 Video koppelen &amp; analyseren
+              <Ic>🎥</Ic> Video koppelen &amp; analyseren
             </button>
           ) : (
             <button type="button" className="sk-demo-cta" onClick={() => router.push(`/scorekeeper/${created.id}`)}>
-              ▶ Opnemen
+              <Ic>▶</Ic> Opnemen
             </button>
           )}
-          <button type="button" className="nam-prepare" onClick={reset}>✓ Klaar (voorbereid)</button>
+          <button type="button" className="nam-prepare" onClick={reset}><Ic>✓</Ic> Klaar (voorbereid)</button>
         </div>
       </div>
     )
@@ -320,14 +321,14 @@ export function NieuweAnalyseMatch({ teams, reeksOptions, positionOptions }: { t
         <label className={`nam-modus-optie${modus === 'manueel' ? ' aan' : ''}`}>
           <input type="radio" name="analysemodus" checked={modus === 'manueel'} onChange={() => setModus('manueel')} />
           <span>
-            <strong>✍️ Manueel aantekenen</strong>
+            <strong><Ic>✍️</Ic> Manueel aantekenen</strong>
             <em>Je tikt elke worp aan op het veldschema. De video is er om te herbekijken.</em>
           </span>
         </label>
         <label className={`nam-modus-optie${modus === 'video' ? ' aan' : ''}`}>
           <input type="radio" name="analysemodus" checked={modus === 'video'} onChange={() => setModus('video')} />
           <span>
-            <strong>🎥 Alles uit de video</strong>
+            <strong><Ic>🎥</Ic> Alles uit de video</strong>
             <em>Je voert niets in. De opname wordt doorgerekend; jij bevestigt wat eruit komt.</em>
           </span>
         </label>
@@ -335,10 +336,10 @@ export function NieuweAnalyseMatch({ teams, reeksOptions, positionOptions }: { t
 
       <div className="nam-bron" role="tablist" aria-label="Waar komt de wedstrijd vandaan?">
         <button type="button" role="tab" aria-selected={bron === 'kalender'} className={`nam-bron-tab${bron === 'kalender' ? ' on' : ''}`} onClick={() => { setBron('kalender'); setError(null) }}>
-          📅 Uit de kalender
+          <Ic>📅</Ic> Uit de kalender
         </button>
         <button type="button" role="tab" aria-selected={bron === 'zelf'} className={`nam-bron-tab${bron === 'zelf' ? ' on' : ''}`} onClick={() => { setBron('zelf'); setError(null) }}>
-          ✍️ Zelf samenstellen
+          <Ic>✍️</Ic> Zelf samenstellen
         </button>
       </div>
 
@@ -387,7 +388,7 @@ export function NieuweAnalyseMatch({ teams, reeksOptions, positionOptions }: { t
           {error && <p className="nam-error">{error}</p>}
           <div className="nam-actions">
             <button type="button" className="sk-demo-cta" disabled={busy || gekozen == null} onClick={() => gekozen != null && void create(nieuweAnalyseBody({ bron: 'kalender', fromMatch: gekozen, modus }))}>
-              {busy ? 'Bezig…' : '➕ Aanmaken & spelers toevoegen'}
+              <Ic>{busy ? 'Bezig…' : '➕ Aanmaken & spelers toevoegen'}</Ic>
             </button>
             <button type="button" className="nam-cancel" onClick={() => setOpen(false)}>Sluiten</button>
           </div>
@@ -413,12 +414,12 @@ export function NieuweAnalyseMatch({ teams, reeksOptions, positionOptions }: { t
           {error && <p className="nam-error">{error}</p>}
           <div className="nam-actions">
             <button type="button" className="sk-demo-cta" disabled={busy} onClick={createZelf}>
-              {busy ? 'Bezig…' : '➕ Aanmaken & spelers toevoegen'}
+              <Ic>{busy ? 'Bezig…' : '➕ Aanmaken & spelers toevoegen'}</Ic>
             </button>
             <button type="button" className="nam-cancel" onClick={() => setOpen(false)}>Sluiten</button>
           </div>
           {reeksTeams.length === 0 && (
-            <p className="nam-hint">Nog geen analyse-ploegen in deze reeks. <Link href="/analyse/beheer/ploegen" style={{ color: 'var(--accent)' }}>Maak ze aan →</Link></p>
+            <p className="nam-hint">Nog geen analyse-ploegen in deze reeks. <Link href="/analyse/beheer/ploegen" style={{ color: 'var(--accent)' }}>Maak ze aan</Link></p>
           )}
         </>
       )}

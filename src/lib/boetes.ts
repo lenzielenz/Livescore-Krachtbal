@@ -2,6 +2,7 @@ import type { Payload, Where } from 'payload'
 
 import { formatDateBE } from './datetime'
 import { clubStaf, federatieAccounts, meld, relId } from './meldingen'
+import { isSupportersMode } from './score-mode'
 import { berekenForfait, berekenKwitantie, formatEuro, geldigKmTarief } from './vergoeding'
 
 // Boetes aan clubs (collections/Boetes.ts). De bedragen staan niet in het reglement van dit
@@ -119,8 +120,9 @@ export async function boeteVoorstellen(payload: Payload, dagen = 120, nu = Date.
     }
   }
 
-  // 2. Wedstrijdblad niet tijdig ingediend: de thuisclub.
-  for (const s of await soorten(payload, 'blad_te_laat')) {
+  // 2. Wedstrijdblad niet tijdig ingediend: de thuisclub. In supportersmodus hoeft er geen blad: daar bestaat het
+  // enkel omdat de coach zijn opstelling klaarzette.
+  for (const s of (await isSupportersMode(payload)) ? [] : await soorten(payload, 'blad_te_laat')) {
     const termijn = Math.max(0, Number(s.termijnDagen ?? 0))
     const grens = new Date(nu - termijn * DAG).toISOString()
     const ms = await payload.find({

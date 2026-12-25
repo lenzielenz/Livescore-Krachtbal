@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 
 import type { ClubRij } from '@/lib/federatie-statistieken'
+import Ic from '@/components/Ic'
 
 const KOLOMMEN: { key: keyof ClubRij; label: string }[] = [
   { key: 'naam', label: 'Club' },
@@ -47,7 +48,7 @@ export function ClubTabel({ clubs }: { clubs: ClubRij[] }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <span className="st-sub">{clubs.length} clubs · klik op een kolom om te sorteren</span>
         <button type="button" className="ft-btn" onClick={csv}>
-          ⬇ CSV
+          <Ic>⬇</Ic> CSV
         </button>
       </div>
       <div className="st-tabel-wrap">

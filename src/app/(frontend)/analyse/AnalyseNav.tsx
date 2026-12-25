@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { getSelectedSeason, listSeasons } from '@/lib/analyse-season'
 import { getPayloadClient } from '@/lib/payload-client'
 import { nextSeason, seasonFromDate } from '@/lib/seasons'
+import Ic from '@/components/Ic'
 import { SeizoenGlobalPicker } from './SeizoenGlobalPicker'
 
 // Gedeelde analyse-navigatie: één compacte tabbalk. De vele losse tools zijn gebundeld in twee
@@ -32,7 +33,7 @@ export async function AnalyseNav({ active }: { active: AnalyseTab }) {
       <nav className="an-nav" aria-label="Analyse">
         {TABS.map((t) => (
           <Link key={t.key} href={t.href} className={`an-nav-tab${t.key === active ? ' on' : ''}`}>
-            <span className="an-nav-ico" aria-hidden>{t.icon}</span>
+            <span className="an-nav-ico" aria-hidden><Ic>{t.icon}</Ic></span>
             <span className="an-nav-lbl">{t.label}</span>
           </Link>
         ))}

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { KaartenOpladen } from '@/components/KaartenOpladen'
 import { SiteHeader } from '@/components/SiteHeader'
 import { hasRole, isFederationLevel } from '@/lib/access'
@@ -17,7 +18,7 @@ export default async function KaartenOpladenPagina() {
     <>
       <SiteHeader active={me && isFederationLevel(me) ? 'federatie' : undefined} />
       <div className="site kq">
-        <h1 className="page-title">📷 Medische kaarten opladen</h1>
+        <h1 className="page-title"><Ic>📷</Ic> Medische kaarten opladen</h1>
         {!me ? (
           <p className="wb-sub">
             <Link href="/inloggen?next=/medische-kaart/opladen">Log in</Link> om kaarten op te laden.

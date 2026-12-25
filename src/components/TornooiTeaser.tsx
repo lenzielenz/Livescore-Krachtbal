@@ -5,6 +5,7 @@ import { getAuthUser } from '@/lib/auth-user'
 import { getPayloadClient } from '@/lib/payload-client'
 import { isSupportersMode } from '@/lib/score-mode'
 import { loadGroepData } from '@/lib/tornooi-groep'
+import Ic from '@/components/Ic'
 import { TornooiAftel } from './TornooiAftel'
 import { TornooiLive, type TornooiLiveData } from './TornooiLive'
 import './tornooi-teaser.css'
@@ -98,7 +99,7 @@ export async function TornooiTeaser() {
         <img className="tteaser-logo" src={logoBron(beste.d.logoUrl) ?? undefined} alt="" />
       )}
       <span className="tteaser-tekst">
-        <span className="tteaser-titel">🏆 {beste.d.titel}</span>
+        <span className="tteaser-titel"><Ic>🏆</Ic> {beste.d.titel}</span>
         {beste.bezig ? (
           <span className="tteaser-sub live">● Nu bezig — volg live</span>
         ) : (
@@ -107,7 +108,7 @@ export async function TornooiTeaser() {
           </span>
         )}
       </span>
-      <span className="tteaser-pijl" aria-hidden>→</span>
+      <span aria-hidden className="tteaser-pijl">›</span>
     </Link>
     {live && <TornooiLive initieel={live.data} magScoren={live.magScoren} href={beste.d.href} />}
     </>

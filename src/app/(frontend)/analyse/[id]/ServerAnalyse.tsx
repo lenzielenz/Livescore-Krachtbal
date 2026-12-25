@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { formatTimeBE } from '@/lib/datetime'
+import Ic from '@/components/Ic'
 
 // De video-analyse laten draaien op de server: één knop, en de voortgang blijft staan ook al
 // klap je de pagina dicht. Het rekenwerk (worpen zoeken, bal volgen, spelers herkennen) duurt
@@ -241,7 +242,7 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
 
   return (
     <section className="sa" id="serveranalyse">
-      <h2 className="an-h2">🤖 Video automatisch analyseren</h2>
+      <h2 className="an-h2"><Ic>🤖</Ic> Video automatisch analyseren</h2>
 
       {info && !info.kanAnalyseren && <p className="sa-let-op">{info.reden}</p>}
 
@@ -267,9 +268,9 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
                 eenmalig opgehaald en op het volume gezet — ongeveer <strong>320 MB</strong>, klaar
                 in een minuut. Daarna blijft ze staan, ook na een nieuwe versie van de site.
               </p>
-              {omgeving?.status === 'mislukt' && <p className="sa-let-op">❌ Mislukt: {omgeving.fout}</p>}
+              {omgeving?.status === 'mislukt' && <p className="sa-let-op"><Ic>❌</Ic> Mislukt: {omgeving.fout}</p>}
               <button type="button" className="va-btn primary" disabled={busy} onClick={() => void installeer('basis')}>
-                {busy ? 'Bezig…' : '⚙️ Analyse-omgeving installeren'}
+                <Ic>{busy ? 'Bezig…' : '⚙️ Analyse-omgeving installeren'}</Ic>
               </button>
             </>
           )}
@@ -304,7 +305,7 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
                 const status = nummer < (s.stapNummer ?? 1) ? 'ok' : nummer === s.stapNummer ? 'bezig' : 'todo'
                 return (
                   <li key={naam} className={status}>
-                    <span aria-hidden>{status === 'ok' ? '✓' : status === 'bezig' ? '▸' : '○'}</span> {naam}
+                    <span aria-hidden><Ic>{status === 'ok' ? '✓' : status === 'bezig' ? '▸' : '○'}</Ic></span> {naam}
                   </li>
                 )
               })}
@@ -330,7 +331,7 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
           {s?.status === 'klaar' && (
             <div className="sa-klaar">
               <p>
-                ✅ Klaar in {duurTekst(s.rapport?.duurSeconden)}:{' '}
+                <Ic>✅</Ic> Klaar in {duurTekst(s.rapport?.duurSeconden)}:{' '}
                 <strong>{s.rapport?.voorstellen ?? 0} voorstellen</strong>
                 {s.rapport?.metLanding ? ` (${s.rapport.metLanding} met landingspunt)` : ''} — bekijk en
                 bevestig ze hierboven bij de video.
@@ -354,7 +355,7 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
               )}
               {s.rapport?.detectiesCamera2 != null && (
                 <p className="sa-hint">
-                  🎥 Twee camera&apos;s samengevoegd: camera 2 zag {s.rapport.detectiesCamera2}{' '}
+                  <Ic>🎥</Ic> Twee camera&apos;s samengevoegd: camera 2 zag {s.rapport.detectiesCamera2}{' '}
                   {s.rapport.detectiesCamera2 === 1 ? 'detectie' : 'detecties'}
                   {s.rapport.ontdubbeld
                     ? `, ${s.rapport.ontdubbeld} ${s.rapport.ontdubbeld === 1 ? 'worp die' : 'worpen die'} beide camera's zagen ${s.rapport.ontdubbeld === 1 ? 'telt' : 'tellen'} één keer`
@@ -367,7 +368,7 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
               )}
               {s.rapport?.overgeslagen?.length ? (
                 <p className="sa-onderbroken">
-                  ⚠️ Zonder veldkalibratie is dit overgeslagen: {s.rapport.overgeslagen.join(', ')}.
+                  <Ic>⚠️</Ic> Zonder veldkalibratie is dit overgeslagen: {s.rapport.overgeslagen.join(', ')}.
                   Duid het veld hieronder aan en analyseer opnieuw.
                 </p>
               ) : null}
@@ -375,7 +376,7 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
           )}
           {info?.heeftOverlay && (
             <div className="sa-controle">
-              <h3 className="sa-h3">🎯 Zien wat er getrackt werd</h3>
+              <h3 className="sa-h3"><Ic>🎯</Ic> Zien wat er getrackt werd</h3>
               <video className="sa-video" src={`/api/cv/match/${matchId}/overlay`} controls playsInline preload="metadata" />
               <p className="sa-legende">
                 <span className="sa-kleur groen" /> veldmodel
@@ -393,7 +394,7 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
 
           {s?.status === 'klaar' && s.rapport?.onderbrekingen?.length ? (
             <p className="sa-onderbroken">
-              ✂️ De opname is {s.rapport.onderbrekingen.length}× onderbroken (
+              <Ic>✂️</Ic> De opname is {s.rapport.onderbrekingen.length}× onderbroken (
               {s.rapport.onderbrekingen.slice(0, 4).map(klokje).join(', ')}
               {s.rapport.onderbrekingen.length > 4 ? ', …' : ''}). Elk stuk wordt apart gevolgd.
               {s.rapport.gaten?.length ? (
@@ -411,8 +412,8 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
             </p>
           ) : null}
 
-          {s?.status === 'mislukt' && <p className="sa-let-op">❌ Mislukt: {s.fout}</p>}
-          {s?.status === 'afgebroken' && <p className="sa-let-op">⏹ Afgebroken. {s.fout ?? ''}</p>}
+          {s?.status === 'mislukt' && <p className="sa-let-op"><Ic>❌</Ic> Mislukt: {s.fout}</p>}
+          {s?.status === 'afgebroken' && <p className="sa-let-op"><Ic>⏹</Ic> Afgebroken. {s.fout ?? ''}</p>}
           {/* Onderbroken is niet hetzelfde als weg: wat af was staat op het volume en wordt
               overgeslagen. Dat hoort er te staan, anders begint iemand van nul aan drie uur. */}
           {(s?.hervatbaar?.stappenKlaar ?? 0) > 0 && s?.status !== 'bezig' && (
@@ -509,7 +510,7 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
                     disabled={busy || installeert}
                     onClick={() => void installeer('ai')}
                   >
-                    🧠 Houdingsmodel installeren (~200 MB)
+                    <Ic>🧠</Ic> Houdingsmodel installeren (~200 MB)
                   </button>
                 </p>
               )
@@ -523,13 +524,13 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
               disabled={busy || !info?.kanAnalyseren || info?.andereLoopt}
               onClick={() => void start()}
             >
-              {busy
+              <Ic>{busy
                 ? 'Starten…'
                 : s?.status === 'klaar'
                   ? '🤖 Opnieuw analyseren'
                   : (s?.hervatbaar?.stappenKlaar ?? 0) > 0
                     ? '↻ Verdergaan waar ze stond'
-                    : '🤖 Analyseer de video'}
+                    : '🤖 Analyseer de video'}</Ic>
             </button>
             {info?.andereLoopt && (
               <span className="sa-hint">Er loopt al een analyse van een andere wedstrijd — even wachten.</span>

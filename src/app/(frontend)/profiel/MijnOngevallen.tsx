@@ -1,5 +1,6 @@
 import type { Payload } from 'payload'
 
+import Ic from '@/components/Ic'
 import { OngevalDossierKaart } from '@/components/OngevalDossierKaart'
 import { dossiers } from '@/lib/ongeval-dossier'
 import '../wedstrijdblad.css'
@@ -13,7 +14,7 @@ export async function MijnOngevallen({ payload, playerIds }: { payload: Payload;
   const open = lijst.filter((d) => d.status === 'gemeld').length
   return (
     <section className="wb-card" id="ongevallen" style={{ marginBottom: 16 }}>
-      <h2>🚑 Blessures &amp; ongevalsaangifte</h2>
+      <h2><Ic>🚑</Ic> Blessures &amp; ongevalsaangifte</h2>
       <p className="wb-sub">
         {open
           ? `Voor ${open === 1 ? 'één blessure' : `${open} blessures`} moeten de documenten nog naar de federatie.`

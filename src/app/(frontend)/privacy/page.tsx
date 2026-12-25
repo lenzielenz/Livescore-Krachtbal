@@ -79,7 +79,8 @@ export default function PrivacyPage() {
             </li>
             <li>
               <b>Ongevalsaangiften</b>: medische gegevens op de ongevalsfiche. Die zijn extra
-              afgeschermd: enkel de betrokken club en de federatie kunnen ze inzien.
+              afgeschermd: enkel jijzelf (of je ouder), je club, de scheidsrechter van die wedstrijd en
+              de federatie kunnen ze inzien.
             </li>
             <li>
               <b>Meedoen als supporter</b>: aanwezigheden (check-ins), pronostiek, stemmen, badges,

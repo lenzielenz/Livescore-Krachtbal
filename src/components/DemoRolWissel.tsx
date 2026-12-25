@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import { DEMO_ROLLEN } from '@/lib/demoruimte/rollen'
+import Ic from '@/components/Ic'
 
 /** Wissel van rol in de demoruimte en ga meteen naar `naar` (of herlaad de huidige pagina). */
 export async function wisselRol(rol: string, naar?: string | null): Promise<string | null> {
@@ -64,7 +65,7 @@ export function DemoStapKnop({ rol, href, tekst, icoon }: { rol: string; href: s
         }
       }}
     >
-      <span className="dr-stap-rol">{icoon}</span>
+      <span className="dr-stap-rol"><Ic>{icoon}</Ic></span>
       <span className="dr-stap-tekst">
         {tekst}
         {fout && <span className="dr-fout"> — {fout}</span>}

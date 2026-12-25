@@ -99,7 +99,7 @@ Aantekenaar tikt worp  →  match-engine (mutatie, atomair + lock)
   topbalk, Ctrl+K) voor iedereen die inlogt. Het menu bestaat uit blokken per recht; een blok komt er
   onder bij, de rest blijft staan. Een nieuwe federatietool hoort in `FED_NAV` (`src/lib/federatie-nav.ts`),
   een clubscherm in `CLUB_NAV` (`src/lib/club-nav.ts`). Zie `docs/FEDERATIEFLOW.md` §2 en §6.
-- **`src/collections/*.ts`** — 24 Payload-collections (datamodel). Globals:
+- **`src/collections/*.ts`** — ruim 100 Payload-collections (datamodel). Globals:
   `src/globals/{Season,Settings}.ts`.
 - **Live-endpoints**: `src/app/api/match/[id]/{action,state,stream,react}/route.ts`.
 - **Schermen** (App Router, `src/app/(frontend)/`): `/live`, `/match/[id]`,
@@ -135,6 +135,8 @@ Dit project heeft een externe pre-rollout-audit gehad (`AUDIT-2026-06.md`). Resp
 - **DB-schema**: productie via migraties (`src/migrations/`, Railway draait
   `payload migrate`). Lokaal (SQLite) maakt dev-push het schema vanzelf aan. Bij
   schemawijzigingen voor prod: genereer een migratie i.p.v. handmatig te editen.
+- **Knoppen, kaarten, iconen**: volg `docs/AFWERKING.md` (vlak, één volle knop per scherm, lijniconen via
+  `<Ic>`, geen kapitalen, geen pijltje achter een knop). `tests/unit/afwerking.unit.spec.ts` bewaakt het.
 - **Stijl**: Prettier (`.prettierrc.json`) + ESLint (`eslint.config.mjs`). Volg de
   bestaande bestanden (geen puntkomma's, single quotes).
 - **Commits**: Nederlands, beschrijvend — *wat verandert er en waarom*, vaak met

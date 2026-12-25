@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { formatDateBE } from '@/lib/datetime'
 import { getAuthUser } from '@/lib/auth-user'
@@ -44,10 +45,10 @@ export default async function MijnIdeeenPage() {
       <>
         <SiteHeader />
         <div className="site">
-          <h1 className="page-title">💡 <span className="brand">Mijn ideeën</span></h1>
+          <h1 className="page-title"><Ic>💡</Ic> <span className="brand">Mijn ideeën</span></h1>
           <section className="wb-card" style={{ maxWidth: 440 }}>
             <p className="wb-sub">Log in om je ingediende ideeën te bekijken.</p>
-            <Link href="/inloggen" className="wb-btn wb-btn-primary">Inloggen →</Link>
+            <Link href="/inloggen" className="wb-btn wb-btn-primary">Inloggen</Link>
           </section>
         </div>
       </>
@@ -72,7 +73,7 @@ export default async function MijnIdeeenPage() {
     <>
       <SiteHeader />
       <div className="site">
-        <h1 className="page-title">💡 <span className="brand">Mijn ideeën</span></h1>
+        <h1 className="page-title"><Ic>💡</Ic> <span className="brand">Mijn ideeën</span></h1>
         <p className="wb-intro">
           Alles wat je via de <Link href="/ideeenbus" style={{ color: 'var(--accent)', fontWeight: 700 }}>ideeënbus</Link> doorgaf,
           met de status erbij — zo zie je meteen of er al iets mee gebeurd is.
@@ -81,7 +82,7 @@ export default async function MijnIdeeenPage() {
         {ideeen.length === 0 ? (
           <section className="wb-card" style={{ maxWidth: 440 }}>
             <p className="wb-sub">Je hebt nog niets doorgegeven.</p>
-            <Link href="/ideeenbus" className="wb-btn wb-btn-primary">Naar de ideeënbus →</Link>
+            <Link href="/ideeenbus" className="wb-btn wb-btn-primary">Naar de ideeënbus</Link>
           </section>
         ) : (
           <ul className="mi-list">

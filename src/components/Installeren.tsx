@@ -8,6 +8,7 @@ import {
   welkeUitnodiging,
   type Uitnodiging,
 } from '@/lib/installeren'
+import Ic from '@/components/Ic'
 import './installeren.css'
 
 // De uitnodiging om de app te installeren.
@@ -99,7 +100,7 @@ export function Installeren() {
   return (
     <aside className="kb-install" aria-label="App installeren">
       <span className="kb-install-icoon" aria-hidden>
-        📲
+        <Ic>📲</Ic>
       </span>
       <div className="kb-install-tekst">
         <strong>Zet Krachtbal op je beginscherm</strong>
@@ -132,7 +133,7 @@ export function Installeren() {
         </button>
       )}
       <button type="button" className="kb-install-weg" onClick={wegklikken} aria-label="Niet nu">
-        ✕
+        <Ic>✕</Ic>
       </button>
     </aside>
   )

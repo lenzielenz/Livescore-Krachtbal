@@ -10,6 +10,7 @@ import {
   type OefenStand,
 } from '@/lib/aantekenen-oefening'
 import { AANTEKEN_STAPPEN, UITLEG_PDF_PAD, type UitlegStap } from '@/lib/aantekenen-uitleg'
+import Ic from '@/components/Ic'
 import './uitleg.css'
 
 // Leren aantekenen door het te dóen.
@@ -85,7 +86,7 @@ export function Oefenen() {
       </div>
 
       <h2 className="uit-titel">
-        <span aria-hidden>{stap.icoon}</span> {stap.titel}
+        <span aria-hidden><Ic>{stap.icoon}</Ic></span> {stap.titel}
       </h2>
       <p className="uit-tekst">{stap.tekst}</p>
       {stap.letOp && <p className="uit-letop">Let op — {stap.letOp}</p>}
@@ -117,7 +118,7 @@ export function Oefenen() {
           </button>
         )}
         <a className="va-btn" href={UITLEG_PDF_PAD} target="_blank" rel="noopener noreferrer">
-          🖨 Handleiding afdrukken
+          <Ic>🖨</Ic> Handleiding afdrukken
         </a>
       </div>
     </div>
@@ -193,7 +194,7 @@ function Namaak({
     )
   }
 
-  const status = stand.gedaan ? 'AFGELOPEN' : stand.gestart ? `LIVE · H${stand.helft}` : 'NOG NIET GESTART'
+  const status = stand.gedaan ? 'Afgelopen' : stand.gestart ? `LIVE · H${stand.helft}` : 'Nog niet gestart'
 
   return (
     <div className="nm nm-tafel">
@@ -279,34 +280,34 @@ function Namaak({
               stap een knop vraagt die er niet is. */}
           {knopBeschikbaar(stand, 'start') && (
             <button type="button" className={wijs('start', 'nm-breed nm-blauw')} onClick={() => onTik('start')}>
-              ▶ Start
+              <Ic>▶</Ic> Start
             </button>
           )}
           {stand.gestart && (
             <span className="nm-rij2">
               {knopBeschikbaar(stand, 'pauze') && (
-                <button type="button" className={wijs('pauze')} onClick={() => onTik('pauze')}>⏸ Pauze</button>
+                <button type="button" className={wijs('pauze')} onClick={() => onTik('pauze')}><Ic>⏸</Ic> Pauze</button>
               )}
               {knopBeschikbaar(stand, 'klok') && (
-                <button type="button" className={wijs('klok')} onClick={() => onTik('klok')}>▶ Klok</button>
+                <button type="button" className={wijs('klok')} onClick={() => onTik('klok')}><Ic>▶</Ic> Klok</button>
               )}
               {/* In de rust heet de klokknop naar wát je start. Zo staat er nooit een kale
                   "Klok" op een scherm waar de tweede helft nog moet beginnen. */}
               {knopBeschikbaar(stand, 'start-helft') && (
                 <button type="button" className={wijs('start-helft', 'nm-blauw')} onClick={() => onTik('start-helft')}>
-                  ▶ Start 2e helft
+                  <Ic>▶</Ic> Start 2e helft
                 </button>
               )}
               {knopBeschikbaar(stand, 'einde-helft') && (
                 <button type="button" className={wijs('einde-helft')} onClick={() => onTik('einde-helft')}>
-                  ⏭ Einde 1e helft
+                  <Ic>⏭</Ic> Einde 1e helft
                 </button>
               )}
             </span>
           )}
           {knopBeschikbaar(stand, 'einde-wedstrijd') && (
             <button type="button" className={wijs('einde-wedstrijd', 'nm-breed nm-rood')} onClick={() => onTik('einde-wedstrijd')}>
-              ⏹ Einde
+              <Ic>⏹</Ic> Einde
             </button>
           )}
         </div>

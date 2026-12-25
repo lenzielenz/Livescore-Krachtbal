@@ -27,7 +27,7 @@ export default async function KnipjesDashboard() {
           <h1 className="page-title">Knipjes <span className="brand">·</span> overzicht</h1>
           <p className="wb-intro">
             Enkel de federatie/admin kan het knipjes-overzicht bekijken.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>

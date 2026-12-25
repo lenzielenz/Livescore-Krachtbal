@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { canTraining, isFederationLevel, isClubStaff, userClubId } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -84,7 +85,7 @@ export default async function OefeningenPage({
           </h1>
           <p className="empty">
             Enkel voor admin/federatie of club-beheerders.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>
@@ -202,14 +203,14 @@ export default async function OefeningenPage({
             href="/beheer/training/oefeningen"
             className={`oef-tab${tab === 'oefeningen' ? ' on' : ''}`}
           >
-            💪 Oefeningen
+            <Ic>💪</Ic> Oefeningen
             <span className="oef-tab-n">{allDrills.length}</span>
           </Link>
           <Link
             href="/beheer/training/oefeningen?tab=sjablonen"
             className={`oef-tab${tab === 'sjablonen' ? ' on' : ''}`}
           >
-            📋 Sjablonen
+            <Ic>📋</Ic> Sjablonen
             <span className="oef-tab-n">{sjablonen.length}</span>
           </Link>
           {canWrite && (
@@ -278,14 +279,14 @@ export default async function OefeningenPage({
                         <span className="oef-card-desc">{d.beschrijving}</span>
                       )}
                       {d.progressie && (
-                        <span className="oef-card-prog">↗ {d.progressie}</span>
+                        <span className="oef-card-prog"><Ic>↗</Ic> {d.progressie}</span>
                       )}
                       <div className="oef-card-foot">
                         {d.duurMinuten != null && (
-                          <span className="oef-card-tag">⏱ {d.duurMinuten} min</span>
+                          <span className="oef-card-tag"><Ic>⏱</Ic> {d.duurMinuten} min</span>
                         )}
                         {d.materiaal && (
-                          <span className="oef-card-tag">🧰 {d.materiaal}</span>
+                          <span className="oef-card-tag"><Ic>🧰</Ic> {d.materiaal}</span>
                         )}
                         {d.isCustom ? (
                           <span className="oef-card-tag oef-tag-club">{d.clubNaam ?? 'Club'}</span>
@@ -312,7 +313,7 @@ export default async function OefeningenPage({
                     href="/admin/collections/sessiesjablonen/create"
                     style={{ color: 'var(--accent)' }}
                   >
-                    Maak er een aan →
+                    Maak er een aan
                   </Link>
                 )}
               </p>
@@ -327,7 +328,7 @@ export default async function OefeningenPage({
                           <span className="sja-fase">{FASE_LABEL[s.fase] ?? s.fase}</span>
                         )}
                         {s.duurTotaal != null && (
-                          <span className="sja-chip">⏱ {s.duurTotaal} min</span>
+                          <span className="sja-chip"><Ic>⏱</Ic> {s.duurTotaal} min</span>
                         )}
                         {s.blokken.length > 0 && (
                           <span className="sja-chip">{s.blokken.length} blokken</span>

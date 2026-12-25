@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { getPayloadClient } from '@/lib/payload-client'
 import './nieuws.css'
@@ -41,7 +42,7 @@ export default async function NieuwsPage() {
       <SiteHeader />
       <div className="site">
         <div className="nw-kop">
-          <h1 className="page-title">📰 <span className="brand">Nieuws</span></h1>
+          <h1 className="page-title"><Ic>📰</Ic> <span className="brand">Nieuws</span></h1>
           <Link href="/nieuwsbrief">Nieuwsbrief</Link>
         </div>
         {dagVanDeSportclub ? (
@@ -92,13 +93,13 @@ export default async function NieuwsPage() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img className="nw-card-img" src={url} alt="" loading="lazy" />
                   ) : (
-                    <div className="nw-card-img nw-card-noimg" aria-hidden>📰</div>
+                    <div className="nw-card-img nw-card-noimg" aria-hidden><Ic>📰</Ic></div>
                   )}
                   <div className="nw-card-body">
                     <div className="nw-card-meta">{[club, date].filter(Boolean).join(' · ')}</div>
                     <h2 className="nw-card-title">{String((n as { title?: unknown }).title ?? '')}</h2>
                     {Boolean((n as { excerpt?: unknown }).excerpt) && <p className="nw-card-excerpt">{String((n as { excerpt?: unknown }).excerpt)}</p>}
-                    <span className="nw-card-more">Lees meer →</span>
+                    <span className="nw-card-more">Lees meer</span>
                   </div>
                 </Link>
               )

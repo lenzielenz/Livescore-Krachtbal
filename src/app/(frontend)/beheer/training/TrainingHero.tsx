@@ -1,3 +1,4 @@
+import Ic from '@/components/Ic'
 import { TeamLogo } from '@/components/TeamLogo'
 import { userClubId } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -44,7 +45,7 @@ export async function TrainingHero({ active }: { active: TrainingTab }) {
       <div className="tr-hero">
         <TeamLogo name={clubName ?? 'Training'} logoUrl={logoUrl} logoFit={null} size="lg" ringColor={color ?? undefined} />
         <div className="tr-hero-id">
-          <span className="tr-hero-kicker">🏋️ Training</span>
+          <span className="tr-hero-kicker"><Ic>🏋️</Ic> Training</span>
           <h1 className="tr-hero-name">{clubName ?? 'Training'}</h1>
           <p className="tr-hero-slogan">{slogan()}</p>
         </div>

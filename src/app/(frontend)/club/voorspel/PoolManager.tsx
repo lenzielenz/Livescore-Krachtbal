@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 async function post(body: unknown): Promise<{ ok?: boolean; error?: string; pool?: { id: string } }> {
   const res = await fetch('/api/club/pool', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(body) })
@@ -74,7 +75,7 @@ export function InviteCopy({ code }: { code: string }) {
       /* clipboard kan geweigerd zijn */
     }
   }
-  return <button type="button" className="vs-invite" onClick={copy}>{done ? '✓ Link gekopieerd' : '🔗 Kopieer uitnodiging'}</button>
+  return <button type="button" className="vs-invite" onClick={copy}><Ic>{done ? '✓ Link gekopieerd' : '🔗 Kopieer uitnodiging'}</Ic></button>
 }
 
 export function PoolLeave({ poolId }: { poolId: string }) {

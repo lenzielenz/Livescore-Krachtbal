@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { formatDateTimeBE } from '@/lib/datetime'
 
@@ -60,7 +61,7 @@ export function BlessureMelden({ matchId, kanten }: { matchId: string | number; 
 
   return (
     <section className="wb-card" id="blessure" style={{ marginBottom: 16 }}>
-      <h2>🚑 Blessure doorgeven</h2>
+      <h2><Ic>🚑</Ic> Blessure doorgeven</h2>
       <p className="wb-sub">
         Kies de speler en omschrijf kort wat er gebeurde. Het moment (helft, klok, stand) komt er vanzelf bij. Het staat
         daarna op het wedstrijdblad, de ongevalsaangifte is klaar en de club, de speler (of zijn ouder) en de federatie

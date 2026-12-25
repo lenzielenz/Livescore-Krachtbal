@@ -10,6 +10,7 @@ import {
   ZONE_OPTIONS,
   type Speelstijl,
 } from '@/lib/speelstijl'
+import Ic from '@/components/Ic'
 
 // Editeerbaar tactisch profiel "hoe spelen wij als ploeg". Voedt de strategie-aanbevelingen.
 export function SpeelstijlPanel({ teamId, teamName, initial }: { teamId: number; teamName: string; initial: Speelstijl }) {
@@ -44,7 +45,7 @@ export function SpeelstijlPanel({ teamId, teamName, initial }: { teamId: number;
   return (
     <section className="rep-stijl">
       <button type="button" className="rep-stijl-toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        🎯 Hoe spelen wij? <span className="an-chart-hint">{open ? 'verbergen' : 'speelstijl van ' + teamName + ' instellen'}</span>
+        <Ic>🎯</Ic> Hoe spelen wij? <span className="an-chart-hint">{open ? 'verbergen' : 'speelstijl van ' + teamName + ' instellen'}</span>
       </button>
 
       {open && (

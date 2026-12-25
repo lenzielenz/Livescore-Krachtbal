@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { TeamLogo } from '@/components/TeamLogo'
 import type { LogoFit } from '@/lib/logo-fit'
 
@@ -28,6 +29,10 @@ export type RangRow = {
   danger?: boolean
   /** Wiskundig kampioen — de titel kan niet meer ontnomen worden. */
   champion?: boolean
+  /** Vastgelegd door de federatie: naar een hogere of lagere reeks. */
+  gevolg?: 'stijgt' | 'daalt' | null
+  /** Strafpunten die er al af zijn. */
+  straf?: number
 }
 
 // Verder inkrimpen dan dit maakt de rangschikking niet meer leesbaar — daarna wint de (nog
@@ -127,7 +132,7 @@ export function RangTable({ rows, showMove = true }: { rows: RangRow[]; showMove
                       <span className="rang-logo">
                         <TeamLogo name={r.name} logoUrl={r.logoUrl} logoFit={r.logoFit} side="home" size="sm" ringColor={r.ringColor} />
                       </span>
-                      <span className="rang-name">{r.name}{r.champion && <span className="rang-champ" title="Wiskundig kampioen" aria-label="Wiskundig kampioen"> 🏆</span>}</span>
+                      <span className="rang-name">{r.name}{r.champion && <span className="rang-champ" title="Wiskundig kampioen" aria-label="Wiskundig kampioen"> <Ic>🏆</Ic></span>}{r.gevolg && <span className={`rang-gevolg ${r.gevolg}`} title={r.gevolg === 'stijgt' ? 'Stijgt' : 'Daalt'}>{r.gevolg === 'stijgt' ? '▲' : '▼'}</span>}</span>
                     </div>
                   </td>
                   {!isOpen && (
@@ -150,13 +155,14 @@ export function RangTable({ rows, showMove = true }: { rows: RangRow[]; showMove
                         <span className="rang-detail-item"><b>{r.goalsAgainst}</b> tegen gekregen</span>
                         <span className="rang-detail-item">saldo <b className={saldo >= 0 ? 'pos' : 'neg'}>{saldo >= 0 ? '+' : ''}{saldo}</b></span>
                         <span className="rang-detail-item">{r.played} gespeeld · {r.won}W {r.drawn}G {r.lost}V{r.forfaits ? ` · ${r.forfaits} FF` : ''}</span>
+                        {r.straf ? <span className="rang-detail-item"><b className="neg">−{r.straf}</b> strafpunten</span> : null}
                         {showMove && r.moveCls !== 'flat' && (
                           <span className="rang-detail-item">
                             <span className={`rang-move ${r.moveCls}`}>{moveArrow}{Math.abs(r.delta)}</span> t.o.v. vorige week
                           </span>
                         )}
                         <Link href={`/ploegen/${r.teamId}`} className="rang-detail-link" onClick={(e) => e.stopPropagation()}>
-                          Wedstrijdhistoriek &amp; volgende wedstrijden →
+                          Wedstrijdhistoriek &amp; volgende wedstrijden
                         </Link>
                       </div>
                     </td>

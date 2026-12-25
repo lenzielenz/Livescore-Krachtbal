@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { brusselsWallUtc, formatDateTimeBE } from '@/lib/datetime'
 import type { AfgelastingRij } from '@/lib/afgelasting'
@@ -85,7 +86,7 @@ export function AfgelastingenBeheer({ lijst }: { lijst: AfgelastingRij[] }) {
                   if (iso) void doe(a.id, { actie: 'herplannen', datum: iso }, 'Herpland; clubs en scheidsrechter verwittigd.')
                 }}
               >
-                🔁 Herplannen
+                <Ic>🔁</Ic> Herplannen
               </button>
               <button
                 type="button"

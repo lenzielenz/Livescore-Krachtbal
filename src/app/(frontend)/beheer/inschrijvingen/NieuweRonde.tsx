@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 
 export function NieuweRonde() {
@@ -50,7 +51,7 @@ export function NieuweRonde() {
         <div key={i} className="ft-stat">
           {x.weekend} {x.reden ? `· ${x.reden}` : ''}{' '}
           <button type="button" className="ft-btn" onClick={() => setVrij(vrij.filter((_, j) => j !== i))}>
-            ✕
+            <Ic>✕</Ic>
           </button>
         </div>
       ))}

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { KijkmodusBalk, useKijkmodus } from '@/components/KijkmodusBalk'
 import { useInFedShell } from '@/components/fed-shell/context'
 import { WeatherWidget } from '@/components/WeatherWidget'
@@ -134,7 +135,7 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
 
           {loggedIn && (
             <Link href="/meldingen" className="sh-link sh-bel" aria-label={ongelezen ? `${ongelezen} nieuwe meldingen` : 'Meldingen'} title="Meldingen">
-              🔔{ongelezen > 0 && <span className="sh-bel-n">{ongelezen > 9 ? '9+' : ongelezen}</span>}
+              <Ic>🔔</Ic>{ongelezen > 0 && <span className="sh-bel-n">{ongelezen > 9 ? '9+' : ongelezen}</span>}
             </Link>
           )}
 
@@ -156,15 +157,15 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
                   <div className="sh-more-group">
                     {loggedIn ? (
                       <Link href="/hub" className="sh-more-item sh-more-hoofd" onClick={() => setOpen(false)}>
-                        🏠 Mijn Krachtbal
+                        <Ic>🏠</Ic> Mijn Krachtbal
                       </Link>
                     ) : (
                       <>
                         <Link href="/inloggen" className="sh-more-item sh-more-hoofd" onClick={() => setOpen(false)}>
-                          🔐 Inloggen
+                          <Ic>🔐</Ic> Inloggen
                         </Link>
                         <Link href="/registreren" className="sh-more-item" onClick={() => setOpen(false)}>
-                          📝 Registreren
+                          <Ic>📝</Ic> Registreren
                         </Link>
                       </>
                     )}
@@ -194,11 +195,11 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
                             zichtbaar, ook al is dit menu-item in kijkmodus verborgen). */}
                         {roleFlags.isFed && !kijkmodus && (
                           <button type="button" className="sh-more-item" onClick={() => { setOpen(false); zetKijkmodus(true) }}>
-                            👁 Bekijk als supporter
+                            <Ic>👁</Ic> Bekijk als supporter
                           </button>
                         )}
                         <button type="button" className="sh-more-item" onClick={() => { setOpen(false); void uitloggen() }}>
-                          🚪 Uitloggen
+                          <Ic>🚪</Ic> Uitloggen
                         </button>
                       </>
                     </div>

@@ -1,3 +1,4 @@
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -85,7 +86,7 @@ export default async function PlannerPage() {
     <>
       <SiteHeader active="federatie" />
       <div className="site site-breed">
-        <h1 className="page-title">🗓️ Planner</h1>
+        <h1 className="page-title"><Ic>🗓️</Ic> Planner</h1>
         <Planner wedstrijden={wedstrijden} onbeschikbaar={onbeschikbaar} vrijeWeekends={vrijeWeekends} aanvragen={aanvragen} refs={refs} />
       </div>
     </>

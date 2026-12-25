@@ -32,7 +32,7 @@ export default async function ClubLedenPage() {
           <h1 className="page-title">Leden &amp; registratie</h1>
           <p className="empty">
             {me ? 'Enkel de staf van een club (met een club aan het account) beheert de leden.' : 'Log in als clubverantwoordelijke.'}{' '}
-            {!me && <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>}
+            {!me && <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>}
           </p>
         </div>
       </>

@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { formatDateTimeBE } from '@/lib/datetime'
 import type { VerplaatsingRij } from '@/lib/verplaatsing'
 
+import Ic from '@/components/Ic'
 import './aftrap-verschuiven.css'
 
 const STATUS: Record<string, string> = {
@@ -55,7 +56,7 @@ export function Verplaatsing({
     <section className="av" aria-label="Verplaatsing">
       <div className="av-kop">
         <div>
-          <h2 className="av-h">🔁 Verplaatsing</h2>
+          <h2 className="av-h"><Ic>🔁</Ic> Verplaatsing</h2>
           {aanvraag ? (
             <p className="av-sub">
               Naar <strong>{formatDateTimeBE(aanvraag.voorgesteld)}</strong> · {STATUS[aanvraag.status] ?? aanvraag.status}
@@ -82,22 +83,22 @@ export function Verplaatsing({
             {rol === 'tegenpartij' && aanvraag.status === 'wacht_tegenpartij' && (
               <>
                 <button type="button" className="av-knop" disabled={bezig} onClick={() => void post({ actie: 'akkoord', id: aanvraag.id, opmerking: opm }, 'Akkoord — de federatie beslist.')}>
-                  👍 Akkoord
+                  <Ic>👍</Ic> Akkoord
                 </button>
                 <button type="button" className="av-zacht" disabled={bezig} onClick={() => void post({ actie: 'weigeren', id: aanvraag.id, opmerking: opm }, 'Geweigerd.')}>
-                  ✋ Weigeren
+                  <Ic>✋</Ic> Weigeren
                 </button>
               </>
             )}
             {rol === 'tegenpartij' && aanvraag.status === 'wacht_federatie' && (
               <button type="button" className="av-zacht" disabled={bezig || !opm.trim()} onClick={() => void post({ actie: 'bezwaar', id: aanvraag.id, opmerking: opm }, 'Doorgegeven.')}>
-                ✋ Past niet
+                <Ic>✋</Ic> Past niet
               </button>
             )}
             {rol === 'federatie' && (
               <>
                 <button type="button" className="av-knop" disabled={bezig} onClick={() => void post({ actie: 'goedkeuren', id: aanvraag.id, opmerking: opm }, 'Goedgekeurd — iedereen is verwittigd.')}>
-                  ✅ Goedkeuren
+                  <Ic>✅</Ic> Goedkeuren
                 </button>
                 <button type="button" className="av-zacht" disabled={bezig} onClick={() => void post({ actie: 'afwijzen', id: aanvraag.id, opmerking: opm }, 'Afgewezen.')}>
                   Afwijzen

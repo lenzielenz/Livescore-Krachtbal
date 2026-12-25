@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import { clearNavAuth } from '@/lib/nav-auth-cache'
+import Ic from '@/components/Ic'
 
 // Supporter-registratie: maakt een account (rol 'viewer') en logt meteen in.
 export function RegisterForm({ clubs }: { clubs: { id: number; name: string }[] }) {
@@ -72,7 +73,7 @@ export function RegisterForm({ clubs }: { clubs: { id: number; name: string }[] 
       <section className="wb-card" style={{ maxWidth: 440 }}>
         <h2>Welkom! 🎉</h2>
         <p className="wb-sub">Je account is aangemaakt en je bent ingelogd. Veel kijkplezier.</p>
-        <Link href="/" className="wb-btn wb-btn-primary">Naar de wedstrijden →</Link>
+        <Link href="/" className="wb-btn wb-btn-primary">Naar de wedstrijden</Link>
       </section>
     )
   }
@@ -117,7 +118,7 @@ export function RegisterForm({ clubs }: { clubs: { id: number; name: string }[] 
 
         {clubs.length > 0 && !clubId && !supporterOnly && (
           <button type="button" className="wb-btn" onClick={() => setSupporterOnly(true)}>
-            🙋 Ik ben enkel supporter, geen lid van een club
+            <Ic>🙋</Ic> Ik ben enkel supporter, geen lid van een club
           </button>
         )}
 
@@ -141,7 +142,7 @@ export function RegisterForm({ clubs }: { clubs: { id: number; name: string }[] 
         {error && <p className="wb-msg" style={{ color: '#e0533d' }}>{error}</p>}
       </form>
       <p className="wb-sub" style={{ marginTop: 14 }}>
-        Al een account? <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+        Al een account? <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
       </p>
     </section>
   )

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { getPayloadClient } from '@/lib/payload-client'
 import { isSupportersMode } from '@/lib/score-mode'
@@ -93,13 +94,13 @@ const STEPS: Step[] = [
     title: 'Opstelling klaarzetten',
     body: (
       <>
-        De club vult vooraf de <strong>opstelling met rugnummers</strong> in voor thuis én uit. Om
-        eerlijk te spelen worden de opstellingen pas zichtbaar kort vóór aanvang (de vrijgavetijd,
+        De club verdeelt haar spelers over de ploegen, de coach maakt de{' '}
+        <strong>opstelling</strong> van zijn ploeg. Om eerlijk te spelen worden de opstellingen pas zichtbaar kort vóór aanvang (de vrijgavetijd,
         standaard 60 min vooraf).
       </>
     ),
     list: [
-      'Spelers + rugnummers per ploeg.',
+      'Vier op het veld, vier op de bank.',
       'Kapiteins aanduiden (zij tekenen straks af).',
       'Opstelling wordt zichtbaar vanaf de vrijgavetijd.',
     ],
@@ -183,7 +184,7 @@ export default async function UitlegPage() {
       <SiteHeader active={null} />
       <div className="site">
         <div className="tut-hero">
-          <span className="tut-hero-eyebrow">📘 Zo werkt het</span>
+          <span className="tut-hero-eyebrow"><Ic>📘</Ic> Zo werkt het</span>
           <h1 className="tut-hero-title">
             Krachtbal Live, <span className="brand">van A tot Z</span>
           </h1>
@@ -194,11 +195,11 @@ export default async function UitlegPage() {
           </p>
         </div>
 
-        <h2 className="tut-section-h">⭐ Meer dan kijken</h2>
+        <h2 className="tut-section-h"><Ic>⭐</Ic> Meer dan kijken</h2>
         <div className="tut-features">
           {FEATURES.map((f) => (
             <div key={f.name} className={`tut-feat tone-${f.tone}`}>
-              <span className="tut-feat-ico" aria-hidden>{f.ico}</span>
+              <span className="tut-feat-ico" aria-hidden><Ic>{f.ico}</Ic></span>
               <span className="tut-feat-txt">
                 <span className="tut-feat-name">{f.name}</span>
                 <span className="tut-feat-desc">{f.desc}</span>
@@ -207,12 +208,12 @@ export default async function UitlegPage() {
           ))}
         </div>
 
-        <h2 className="tut-section-h">🗓️ De wedstrijddag, stap voor stap</h2>
+        <h2 className="tut-section-h"><Ic>🗓️</Ic> De wedstrijddag, stap voor stap</h2>
         <div className="tut-roles">
           {ROLES.map((r) => (
             <div key={r.name} className="tut-role">
               <span className="tut-role-badge" aria-hidden>
-                {r.badge}
+                <Ic>{r.badge}</Ic>
               </span>
               <span className="tut-role-txt">
                 <span className="tut-role-name">{r.name}</span>
@@ -245,7 +246,7 @@ export default async function UitlegPage() {
                   <div className="tut-actions">
                     {s.actions.filter((a) => !(demoUit && a.href === '/demo')).map((a) => (
                       <Link key={a.href + a.label} href={a.href} className={`tut-btn ${a.primary ? 'primary' : ''}`}>
-                        {a.label}
+                        <Ic>{a.label}</Ic>
                       </Link>
                     ))}
                   </div>
@@ -264,18 +265,18 @@ export default async function UitlegPage() {
           </p>
           <div className="tut-actions" style={{ justifyContent: 'center' }}>
             <Link href="/registreren" className="tut-btn primary">
-              📝 Registreren
+              <Ic>📝</Ic> Registreren
             </Link>
             {!demoUit && (
               <Link href="/demo" className="tut-btn">
-                🎓 Demo proberen
+                <Ic>🎓</Ic> Demo proberen
               </Link>
             )}
             <Link href="/prijzen" className="tut-btn">
               💎 Prijzen &amp; pakketten
             </Link>
             <Link href="/pronostiek" className="tut-btn">
-              🔮 Pronostiek
+              <Ic>🔮</Ic> Pronostiek
             </Link>
           </div>
         </div>

@@ -1,5 +1,5 @@
 /* Referendum: stemmen (/referendum) en beheer (/federatie/referendum). */
-.rf-kaart { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); max-width: 640px; }
+.rf-kaart { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); max-width: 640px; }
 .rf-seizoen { margin: 0; font-size: 0.82rem; color: var(--dim); }
 .rf-ok { margin: 0; color: #0fe0a6; font-size: 0.86rem; font-weight: 600; }
 .rf-lijst { display: flex; flex-direction: column; gap: 8px; }
@@ -22,7 +22,7 @@
   min-width: 0;
   padding: 9px 10px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-control);
   background: var(--bg);
   color: var(--txt);
   font: inherit;
@@ -31,14 +31,8 @@
 .rf-knop {
   align-self: flex-start;
   padding: 10px 16px;
-  border: none;
-  border-radius: 10px;
-  background: var(--accent);
-  color: #06140d;
-  font: inherit;
-  font-weight: 800;
+  font-family: inherit; font-size: inherit;
   cursor: pointer;
-  text-decoration: none;
 }
 .rf-knop:disabled { opacity: 0.5; cursor: not-allowed; }
 .rf-knop.rf-sec { background: transparent; color: var(--txt); border: 1px solid var(--line); font-weight: 600; }

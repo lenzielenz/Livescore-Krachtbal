@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { dateStrBE } from '@/lib/datetime'
 import './kaarten-opladen.css'
@@ -81,19 +82,19 @@ export function KaartenOpladen({ voorLid, naam }: { voorLid?: number; naam?: str
               {r.ok ? (
                 <>
                   <strong>
-                    {r.status === 'nakijken' ? '📨' : '✅'} {r.naam || 'Lid nog toe te kennen'}
+                    <Ic>{r.status === 'nakijken' ? '📨' : '✅'}</Ic> {r.naam || 'Lid nog toe te kennen'}
                     {r.viaQr ? ' · herkend via QR' : ''}
                     {r.status === 'nakijken' ? ' · ter nakijken' : r.status === 'goedgekeurd' ? ' · goedgekeurd' : ''}
                   </strong>
                   {r.status === 'nakijken' && r.reden && <span className="ko-let">{r.reden}</span>}
                   {r.meldingen?.map((m) => (
                     <span key={m} className="ko-let">
-                      ⚠️ {m}
+                      <Ic>⚠️</Ic> {m}
                     </span>
                   ))}
                 </>
               ) : (
-                <span>⚠️ {r.fout}</span>
+                <span><Ic>⚠️</Ic> {r.fout}</span>
               )}
             </li>
           ))}

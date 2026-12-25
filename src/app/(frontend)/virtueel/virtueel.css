@@ -6,7 +6,7 @@
 .vk-uitnodiging {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; margin-top: 16px; padding: 16px 18px;
   border-radius: 16px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%), var(--panel-grad, var(--panel));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%), var(--panel);
 }
 .vk-uitnodiging b { font-size: 1.1rem; color: var(--txt); }
 .vk-uitnodiging-knoppen { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -22,7 +22,7 @@
 .vk-troeven { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
 .vk-troef {
   display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; font-size: 0.82rem; color: var(--dim-strong);
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line)); background: var(--panel-grad, var(--panel));
+  border: 1px solid color-mix(in srgb, #fff 8%, var(--line)); background: var(--panel);
 }
 .vk-troef b { font-size: 0.95rem; color: var(--txt); margin-top: 4px; }
 .vk-troef-icoon { font-size: 1.5rem; line-height: 1; }
@@ -30,7 +30,7 @@
 .vk-lijst { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 12px; }
 .vk-kaart {
   display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; text-decoration: none; color: inherit;
-  border: 1px solid color-mix(in srgb, #fff 8%, var(--line)); background: var(--panel-grad, var(--panel)); box-shadow: var(--card-shadow);
+  border: 1px solid color-mix(in srgb, #fff 8%, var(--line)); background: var(--panel); box-shadow: var(--card-shadow);
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
 .vk-kaart:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
@@ -49,7 +49,7 @@
 }
 .vk-kaart-play {
   position: relative; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--grad-accent, var(--accent)); color: var(--bg); font-size: 1.2rem; box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 60%, transparent);
+  background: var(--accent); color: var(--bg); font-size: 1.2rem; box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 .vk-kaart-tekst { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px; font-size: 0.9rem; color: var(--dim-strong); }
 .vk-kaart-tekst b { font-size: 1.05rem; color: var(--txt); }
@@ -88,7 +88,7 @@
   padding: 6px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
 }
 .vk-modi button:hover { color: #fff; }
-.vk-modi button.actief { background: var(--grad-accent, var(--accent)); color: var(--bg); }
+.vk-modi button.actief { background: var(--accent); color: var(--bg); }
 .vk-bezit {
   display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px;
   background: rgba(8, 14, 22, 0.78); border: 1px solid rgba(253, 224, 71, 0.45); color: #f6efc6; font-size: 0.74rem; font-weight: 700;
@@ -110,7 +110,7 @@
   position: absolute; left: 18px; bottom: 18px; width: 110px; height: 110px; border-radius: 50%; touch-action: none;
   background: rgba(8, 14, 22, 0.45); border: 2px solid rgba(255, 255, 255, 0.18); display: grid; place-items: center;
 }
-.vk-joy span { width: 44px; height: 44px; border-radius: 50%; background: var(--grad-accent, var(--accent)); opacity: 0.9; box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 60%, transparent); }
+.vk-joy span { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); opacity: 0.9; box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 60%, transparent); }
 @media (hover: hover) and (pointer: fine) { .vk-joy { opacity: 0.55; } }
 
 
@@ -153,7 +153,7 @@
 .vk-aanveld-knoppen { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 4px; }
 .vk-aanveld-knoppen button {
   border: 0; border-radius: 999px; padding: 7px 13px; cursor: pointer; font: inherit; font-weight: 800; font-size: 0.78rem;
-  background: var(--grad-accent, var(--accent)); color: var(--bg);
+  background: var(--accent); color: var(--bg);
 }
 @keyframes vk-op { from { opacity: 0; transform: translate(-50%, 12px); } }
 .vk-terugbuiten {
@@ -182,7 +182,7 @@
 /* ---------- volledig scherm: de hele installatie ---------- */
 .vk-welkom-vol {
   pointer-events: auto; margin-top: 8px; padding: 8px 16px; border: 0; border-radius: 999px; cursor: pointer;
-  font: inherit; font-size: 0.85rem; font-weight: 800; background: var(--grad-accent, var(--accent)); color: var(--bg);
+  font: inherit; font-size: 0.85rem; font-weight: 800; background: var(--accent); color: var(--bg);
   box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 50%, transparent);
 }
 .vk:fullscreen, .vk.vol {
@@ -230,7 +230,7 @@
 /* ---------- in de buurt van iets te doen: één grote knop, en meldingen (lift, tag geplaatst) ---------- */
 .vk-actie {
   position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 4; padding: 13px 22px; border: 0; border-radius: 999px;
-  cursor: pointer; font: inherit; font-size: 1rem; font-weight: 900; color: var(--bg); background: var(--grad-accent, var(--accent));
+  cursor: pointer; font: inherit; font-size: 1rem; font-weight: 900; color: var(--bg); background: var(--accent);
   box-shadow: 0 8px 0 color-mix(in srgb, var(--accent) 45%, #000), 0 12px 30px rgba(0, 0, 0, 0.45);
   animation: vk-op 0.3s ease, vk-puls 1.8s ease-in-out 0.3s infinite;
 }
@@ -310,7 +310,7 @@
 .vk-graf-groep button:disabled { opacity: 0.35; cursor: default; }
 .vk-graf-plaats {
   margin-left: auto; height: 42px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-size: 0.95rem; font-weight: 900;
-  color: var(--bg); background: var(--grad-accent, var(--accent)); box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 45%, #000);
+  color: var(--bg); background: var(--accent); box-shadow: 0 5px 0 color-mix(in srgb, var(--accent) 45%, #000);
 }
 .vk-graf-plaats:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 45%, #000); }
 .vk-graf-plaats:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
@@ -403,7 +403,7 @@
 .vk-loop-knoppen { display: flex; gap: 14px; width: min(420px, 100%); }
 .vk-loop-knoppen button {
   flex: 1; height: 120px; border: 0; border-radius: 22px; cursor: pointer; font: inherit; font-size: 1.6rem; font-weight: 900; touch-action: manipulation;
-  color: var(--bg); background: var(--grad-accent, var(--accent)); box-shadow: 0 8px 0 color-mix(in srgb, var(--accent) 45%, #000);
+  color: var(--bg); background: var(--accent); box-shadow: 0 8px 0 color-mix(in srgb, var(--accent) 45%, #000);
 }
 .vk-loop-knoppen button:active { transform: translateY(6px); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 45%, #000); }
 .vk-worp { padding: 8px; }
@@ -444,7 +444,7 @@
 .vk-wed-kansen .jackpot i { background: linear-gradient(90deg, #f59e0b, #ffd166); }
 .vk-wed-kansen span { text-align: right; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
 .vk-wed-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.vk-wed-links a { padding: 10px 16px; border-radius: 999px; font-weight: 800; text-decoration: none; color: var(--bg); background: var(--grad-accent, var(--accent)); }
+.vk-wed-links a { padding: 10px 16px; border-radius: 999px; font-weight: 800; text-decoration: none; color: var(--bg); background: var(--accent); }
 
 /* ---------- de photobooth (Photobooth.tsx) ---------- */
 /* De photobooth vult het hele scherm, en alles past erop zonder scrollen: de polaroid schaalt mee

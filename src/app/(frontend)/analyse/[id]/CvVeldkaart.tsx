@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { FieldSchema, type FieldMarker } from '@/components/FieldSchema'
 import { naarNorm } from '@/lib/cv-naar-worp'
 import { werperLabel, type Werpertoewijzing } from '@/lib/cv-werpers'
@@ -197,7 +198,7 @@ export function CvVeldkaart({
           onClick={() => setEnkelBevestigd((b) => !b)}
           title="Enkel voorstellen die je al bevestigd hebt"
         >
-          ✓ Enkel bevestigde
+          <Ic>✓</Ic> Enkel bevestigde
         </button>
       </div>
 

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 
 type Account = { id: number; name: string; clubId: number | null }
@@ -125,7 +126,7 @@ export function AnalyseDelen() {
               onClick={() => kies(u.id, 'lezen')}
               title="Mag jouw analyses bekijken (alleen-lezen)"
             >
-              👁 Lezen
+              <Ic>👁</Ic> Lezen
             </button>
             <button
               type="button"
@@ -133,7 +134,7 @@ export function AnalyseDelen() {
               onClick={() => kies(u.id, 'bewerken')}
               title="Mag jouw analyses ook aantekenen en aanpassen"
             >
-              ✏️ Meedoen
+              <Ic>✏️</Ic> Meedoen
             </button>
           </span>
         </div>
@@ -144,15 +145,15 @@ export function AnalyseDelen() {
   return (
     <details className="an-record-menu" onToggle={(e) => (e.target as HTMLDetailsElement).open && load()}>
       <summary className="an-record-summary">
-        <span className="an-record-summary-title">🤝 Delen</span>
+        <span className="an-record-summary-title"><Ic>🤝</Ic> Delen</span>
         <span className="an-record-summary-hint">
           wie mag jouw analyses zien of mee aanpassen{savedCount ? ` · gedeeld met ${savedCount}` : ''}
         </span>
       </summary>
       <div className="an-record-body">
         <p className="an-delen-hint">
-          Per account kies je: <strong>👁 lezen</strong> (bekijkt jouw analysewedstrijden en -rapporten mee)
-          of <strong>✏️ meedoen</strong> (mag ze ook aantekenen en aanpassen — nieuwe opnames met jouw ploegen
+          Per account kies je: <strong><Ic>👁</Ic> lezen</strong> (bekijkt jouw analysewedstrijden en -rapporten mee)
+          of <strong><Ic>✏️</Ic> meedoen</strong> (mag ze ook aantekenen en aanpassen — nieuwe opnames met jouw ploegen
           komen in jouw set terecht). Nogmaals tikken zet het delen weer uit.
         </p>
         {error && <p className="an-delen-error">{error}</p>}

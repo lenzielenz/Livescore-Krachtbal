@@ -160,6 +160,12 @@ export interface Config {
     paginas: Pagina;
     organen: Organen;
     vergaderingen: Vergaderingen;
+    seizoenen: Seizoenen;
+    clubwissels: Clubwissel;
+    tuchtzaken: Tuchtzaken;
+    'sr-loopbanen': SrLoopbanen;
+    'sr-evaluaties': SrEvaluaty;
+    'algemene-vergaderingen': AlgemeneVergaderingen;
     documenten: Documenten;
     nieuwsbrieven: Nieuwsbrieven;
     'nieuwsbrief-abonnees': NieuwsbriefAbonnee;
@@ -267,6 +273,12 @@ export interface Config {
     paginas: PaginasSelect<false> | PaginasSelect<true>;
     organen: OrganenSelect<false> | OrganenSelect<true>;
     vergaderingen: VergaderingenSelect<false> | VergaderingenSelect<true>;
+    seizoenen: SeizoenenSelect<false> | SeizoenenSelect<true>;
+    clubwissels: ClubwisselsSelect<false> | ClubwisselsSelect<true>;
+    tuchtzaken: TuchtzakenSelect<false> | TuchtzakenSelect<true>;
+    'sr-loopbanen': SrLoopbanenSelect<false> | SrLoopbanenSelect<true>;
+    'sr-evaluaties': SrEvaluatiesSelect<false> | SrEvaluatiesSelect<true>;
+    'algemene-vergaderingen': AlgemeneVergaderingenSelect<false> | AlgemeneVergaderingenSelect<true>;
     documenten: DocumentenSelect<false> | DocumentenSelect<true>;
     nieuwsbrieven: NieuwsbrievenSelect<false> | NieuwsbrievenSelect<true>;
     'nieuwsbrief-abonnees': NieuwsbriefAbonneesSelect<false> | NieuwsbriefAbonneesSelect<true>;
@@ -797,6 +809,7 @@ export interface Player {
     | null;
   helptNota?: string | null;
   lidSinds?: string | null;
+  importRef?: string | null;
   ficheBijgewerktOp?: string | null;
   /**
    * Beide ouders zien het dossier en kunnen het medisch attest opladen.
@@ -1114,6 +1127,8 @@ export interface Match {
    * Aangemaakt uit een eindronde-regel.
    */
   eindronde?: (number | null) | Eindronde;
+  testVoor?: string | null;
+  plaats?: string | null;
   /**
    * Bv. 2025-2026. Leeg laten = automatisch afgeleid uit de datum (juli–juni).
    */
@@ -2256,6 +2271,8 @@ export interface Dossier {
     | 'inschrijving'
     | 'rapport'
     | 'uitlening'
+    | 'clubwissel'
+    | 'tucht'
     | 'taak';
   /**
    * Het id in de collection van die soort. Leeg voor een vrije taak.
@@ -3473,7 +3490,8 @@ export interface FunctionGrant {
     | 'beheer/planning'
     | 'beheer/scheidsrechters'
     | 'knipjes'
-    | 'bekerfinale';
+    | 'bekerfinale'
+    | 'testspelers';
   /**
    * Verplicht voor clubgebonden functies (veldscherm, kantinescherm, ...) — leeg voor scheidsrechter-/federatiefuncties.
    */
@@ -3697,6 +3715,261 @@ export interface Vergaderingen {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seizoenen".
+ */
+export interface Seizoenen {
+  id: number;
+  seizoen: string;
+  keuzes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  besluit?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  strafpunten?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  vastgelegdOp?: string | null;
+  doorgeschovenOp?: string | null;
+  door?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clubwissels".
+ */
+export interface Clubwissel {
+  id: number;
+  speler: number | Player;
+  spelerNaam: string;
+  vanClub?: (number | null) | Club;
+  naarClub: number | Club;
+  naarPloeg?: (number | null) | Team;
+  soort: 'juni' | 'vrij' | 'inactief';
+  status: 'wacht_club' | 'wacht_federatie' | 'goedgekeurd' | 'uitgevoerd' | 'geweigerd' | 'ingetrokken';
+  brief?: string | null;
+  ingang?: string | null;
+  door?: (number | null) | User;
+  clubDoor?: (number | null) | User;
+  clubOp?: string | null;
+  behandeldDoor?: (number | null) | User;
+  behandeldOp?: string | null;
+  toelichting?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tuchtzaken".
+ */
+export interface Tuchtzaken {
+  id: number;
+  speler?: (number | null) | Player;
+  naam: string;
+  club?: (number | null) | Club;
+  tegenClub?: (number | null) | Club;
+  match?: (number | null) | Match;
+  beker?: boolean | null;
+  bron?: string | null;
+  sleutel?: string | null;
+  feiten: string;
+  ontvangen: string;
+  status: 'open' | 'beslist' | 'gesloten';
+  rondes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  verweer?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  boete?: (number | null) | Boete;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Bewerken gaat via Opleiding & brevet (/beheer/opleiding).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-loopbanen".
+ */
+export interface SrLoopbanen {
+  id: number;
+  official: number | Official;
+  gestart?: string | null;
+  theorie?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  praktijk?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  stageDoel?: number | null;
+  begeleider?: (number | null) | Official;
+  club?: (number | null) | Club;
+  brevetNr?: string | null;
+  brevetOp?: string | null;
+  inactief?: boolean | null;
+  seizoenen?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-evaluaties".
+ */
+export interface SrEvaluaty {
+  id: number;
+  official: number | Official;
+  match?: (number | null) | Match;
+  sleutel: string;
+  wat?: string | null;
+  door?: (number | null) | User;
+  doorNaam?: string | null;
+  op: string;
+  stage?: boolean | null;
+  gunstig?: boolean | null;
+  scores?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  tekst?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "algemene-vergaderingen".
+ */
+export interface AlgemeneVergaderingen {
+  id: number;
+  datum: string;
+  plaats?: string | null;
+  soort: 'gewoon' | 'buitengewoon' | 'tweede';
+  status: 'voorbereiding' | 'opgeroepen' | 'bezig' | 'gesloten';
+  opgeroepenOp?: string | null;
+  leden?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  punten?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  komt?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  aanwezig?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  volmachten?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  stemmen?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  voorstellen?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  boeteOp?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "documenten".
  */
 export interface Documenten {
@@ -3887,196 +4160,12 @@ export interface PayloadLockedDocument {
         value: number | Player;
       } | null)
     | ({
-        relationTo: 'medische-attesten';
-        value: number | MedischeAttesten;
-      } | null)
-    | ({
-        relationTo: 'ongeval-documenten';
-        value: number | OngevalDocumenten;
-      } | null)
-    | ({
-        relationTo: 'afgelastingen';
-        value: number | Afgelastingen;
-      } | null)
-    | ({
-        relationTo: 'afgelasting-fotos';
-        value: number | AfgelastingFoto;
-      } | null)
-    | ({
-        relationTo: 'aftrap-wijzigingen';
-        value: number | AftrapWijzigingen;
-      } | null)
-    | ({
-        relationTo: 'boete-soorten';
-        value: number | BoeteSoorten;
-      } | null)
-    | ({
-        relationTo: 'boetes';
-        value: number | Boete;
-      } | null)
-    | ({
-        relationTo: 'facturen';
-        value: number | Facturen;
-      } | null)
-    | ({
-        relationTo: 'betalingen';
-        value: number | Betalingen;
-      } | null)
-    | ({
-        relationTo: 'lidmaatschappen';
-        value: number | Lidmaatschappen;
-      } | null)
-    | ({
-        relationTo: 'lid-documenten';
-        value: number | LidDocumenten;
-      } | null)
-    | ({
-        relationTo: 'inschrijvingsrondes';
-        value: number | Inschrijvingsronde;
-      } | null)
-    | ({
-        relationTo: 'inschrijvingen';
-        value: number | Inschrijvingen;
-      } | null)
-    | ({
-        relationTo: 'verplaatsingsaanvragen';
-        value: number | Verplaatsingsaanvragen;
-      } | null)
-    | ({
-        relationTo: 'klachten';
-        value: number | Klachten;
-      } | null)
-    | ({
-        relationTo: 'sr-rapporten';
-        value: number | SrRapporten;
-      } | null)
-    | ({
-        relationTo: 'rapport-bijlagen';
-        value: number | RapportBijlagen;
-      } | null)
-    | ({
-        relationTo: 'uitleningen';
-        value: number | Uitleningen;
-      } | null)
-    | ({
-        relationTo: 'match-komt';
-        value: number | MatchKomt;
-      } | null)
-    | ({
-        relationTo: 'training-uren';
-        value: number | TrainingUren;
-      } | null)
-    | ({
-        relationTo: 'training-komt';
-        value: number | TrainingKomt;
-      } | null)
-    | ({
-        relationTo: 'match-ritten';
-        value: number | MatchRitten;
-      } | null)
-    | ({
-        relationTo: 'match-taken';
-        value: number | MatchTaken;
-      } | null)
-    | ({
-        relationTo: 'speler-feedback';
-        value: number | SpelerFeedback;
-      } | null)
-    | ({
-        relationTo: 'club-materiaal';
-        value: number | ClubMateriaal;
-      } | null)
-    | ({
-        relationTo: 'borden';
-        value: number | Borden;
-      } | null)
-    | ({
-        relationTo: 'bord-kaarten';
-        value: number | BordKaarten;
-      } | null)
-    | ({
-        relationTo: 'chats';
-        value: number | Chat;
-      } | null)
-    | ({
-        relationTo: 'chat-leden';
-        value: number | ChatLeden;
-      } | null)
-    | ({
-        relationTo: 'chat-berichten';
-        value: number | ChatBerichten;
-      } | null)
-    | ({
-        relationTo: 'chat-reacties';
-        value: number | ChatReacty;
-      } | null)
-    | ({
-        relationTo: 'chat-aanwezig';
-        value: number | ChatAanwezig;
-      } | null)
-    | ({
-        relationTo: 'club-lidgeld';
-        value: number | ClubLidgeld;
-      } | null)
-    | ({
-        relationTo: 'lid-aanvragen';
-        value: number | LidAanvragen;
-      } | null)
-    | ({
-        relationTo: 'lid-verlengingen';
-        value: number | LidVerlengingen;
-      } | null)
-    | ({
-        relationTo: 'lidgelden';
-        value: number | Lidgelden;
-      } | null)
-    | ({
-        relationTo: 'lidgeld-betalingen';
-        value: number | LidgeldBetalingen;
-      } | null)
-    | ({
-        relationTo: 'sr-profielen';
-        value: number | SrProfielen;
-      } | null)
-    | ({
-        relationTo: 'sr-beschikbaarheid';
-        value: number | SrBeschikbaarheid;
-      } | null)
-    | ({
-        relationTo: 'dossiers';
-        value: number | Dossier;
-      } | null)
-    | ({
-        relationTo: 'medische-kaart-aanvragen';
-        value: number | MedischeKaartAanvragen;
-      } | null)
-    | ({
-        relationTo: 'meldingen';
-        value: number | Meldingen;
-      } | null)
-    | ({
         relationTo: 'matches';
         value: number | Match;
       } | null)
     | ({
-        relationTo: 'field-screens';
-        value: number | FieldScreen;
-      } | null)
-    | ({
         relationTo: 'matchsheets';
         value: number | Matchsheet;
-      } | null)
-    | ({
-        relationTo: 'officials';
-        value: number | Official;
-      } | null)
-    | ({
-        relationTo: 'accidents';
-        value: number | Accident;
-      } | null)
-    | ({
-        relationTo: 'cupfinals';
-        value: number | Cupfinal;
       } | null)
     | ({
         relationTo: 'kampioenen';
@@ -4087,192 +4176,16 @@ export interface PayloadLockedDocument {
         value: number | Bekerwinnaar;
       } | null)
     | ({
-        relationTo: 'referendum-awards';
-        value: number | ReferendumAward;
-      } | null)
-    | ({
-        relationTo: 'referendum-rondes';
-        value: number | ReferendumRonde;
-      } | null)
-    | ({
-        relationTo: 'referendum-stemmen';
-        value: number | ReferendumStemman;
-      } | null)
-    | ({
-        relationTo: 'reglementen';
-        value: number | Reglementen;
-      } | null)
-    | ({
-        relationTo: 'reglement-verslagen';
-        value: number | ReglementVerslagen;
-      } | null)
-    | ({
-        relationTo: 'competitieregels';
-        value: number | Competitieregel;
-      } | null)
-    | ({
-        relationTo: 'eindrondes';
-        value: number | Eindronde;
-      } | null)
-    | ({
-        relationTo: 'sanctions';
-        value: number | Sanction;
-      } | null)
-    | ({
         relationTo: 'tournaments';
         value: number | Tournament;
-      } | null)
-    | ({
-        relationTo: 'tournament-matches';
-        value: number | TournamentMatch;
-      } | null)
-    | ({
-        relationTo: 'tornooi-fotos';
-        value: number | TornooiFoto;
-      } | null)
-    | ({
-        relationTo: 'trainingmetingen';
-        value: number | Trainingmetingen;
-      } | null)
-    | ({
-        relationTo: 'trainingdoelen';
-        value: number | Trainingdoelen;
-      } | null)
-    | ({
-        relationTo: 'trainingen';
-        value: number | Trainingen;
-      } | null)
-    | ({
-        relationTo: 'oefeningen';
-        value: number | Oefeningen;
-      } | null)
-    | ({
-        relationTo: 'sessiesjablonen';
-        value: number | Sessiesjablonen;
-      } | null)
-    | ({
-        relationTo: 'possessions';
-        value: number | Possession;
-      } | null)
-    | ({
-        relationTo: 'throws';
-        value: number | Throw;
-      } | null)
-    | ({
-        relationTo: 'match-events';
-        value: number | MatchEvent;
-      } | null)
-    | ({
-        relationTo: 'match-instants';
-        value: number | MatchInstant;
       } | null)
     | ({
         relationTo: 'users';
         value: number | User;
       } | null)
     | ({
-        relationTo: 'media';
-        value: number | Media;
-      } | null)
-    | ({
-        relationTo: 'push-subscriptions';
-        value: number | PushSubscription;
-      } | null)
-    | ({
-        relationTo: 'advertenties';
-        value: number | Advertenty;
-      } | null)
-    | ({
         relationTo: 'news';
         value: number | News;
-      } | null)
-    | ({
-        relationTo: 'news-photos';
-        value: number | NewsPhoto;
-      } | null)
-    | ({
-        relationTo: 'ideas';
-        value: number | Idea;
-      } | null)
-    | ({
-        relationTo: 'idea-screenshots';
-        value: number | IdeaScreenshot;
-      } | null)
-    | ({
-        relationTo: 'match-mvp-votes';
-        value: number | MatchMvpVote;
-      } | null)
-    | ({
-        relationTo: 'processed-ops';
-        value: number | ProcessedOp;
-      } | null)
-    | ({
-        relationTo: 'cv-events';
-        value: number | CvEvent;
-      } | null)
-    | ({
-        relationTo: 'function-grants';
-        value: number | FunctionGrant;
-      } | null)
-    | ({
-        relationTo: 'graffiti-tags';
-        value: number | GraffitiTag;
-      } | null)
-    | ({
-        relationTo: 'virtuele-sporen';
-        value: number | VirtueleSporen;
-      } | null)
-    | ({
-        relationTo: 'photobooth-fotos';
-        value: number | PhotoboothFoto;
-      } | null)
-    | ({
-        relationTo: 'virtuele-metingen';
-        value: number | VirtueleMetingen;
-      } | null)
-    | ({
-        relationTo: 'analyse-notities';
-        value: number | AnalyseNotity;
-      } | null)
-    | ({
-        relationTo: 'paginas';
-        value: number | Pagina;
-      } | null)
-    | ({
-        relationTo: 'organen';
-        value: number | Organen;
-      } | null)
-    | ({
-        relationTo: 'vergaderingen';
-        value: number | Vergaderingen;
-      } | null)
-    | ({
-        relationTo: 'documenten';
-        value: number | Documenten;
-      } | null)
-    | ({
-        relationTo: 'nieuwsbrieven';
-        value: number | Nieuwsbrieven;
-      } | null)
-    | ({
-        relationTo: 'nieuwsbrief-abonnees';
-        value: number | NieuwsbriefAbonnee;
-      } | null)
-    | ({
-        relationTo: 'activiteiten';
-        value: number | Activiteiten;
-      } | null)
-    | ({
-        relationTo: 'activiteit-inschrijvingen';
-        value: number | ActiviteitInschrijvingen;
-      } | null)
-    | ({
-        relationTo: 'artikelen';
-        value: number | Artikelen;
-      } | null)
-    | ({
-        relationTo: 'bestellingen';
-        value: number | Bestellingen;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -4409,6 +4322,7 @@ export interface PlayersSelect<T extends boolean = true> {
   helpt?: T;
   helptNota?: T;
   lidSinds?: T;
+  importRef?: T;
   ficheBijgewerktOp?: T;
   ouder2Email?: T;
   soortLid?: T;
@@ -5206,6 +5120,8 @@ export interface MatchesSelect<T extends boolean = true> {
   bekerCode?: T;
   bekerRonde?: T;
   eindronde?: T;
+  testVoor?: T;
+  plaats?: T;
   seizoen?: T;
   homeTeam?: T;
   awayTeam?: T;
@@ -6263,6 +6179,125 @@ export interface VergaderingenSelect<T extends boolean = true> {
   aanwezig?: T;
   punten?: T;
   door?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seizoenen_select".
+ */
+export interface SeizoenenSelect<T extends boolean = true> {
+  seizoen?: T;
+  keuzes?: T;
+  besluit?: T;
+  strafpunten?: T;
+  vastgelegdOp?: T;
+  doorgeschovenOp?: T;
+  door?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clubwissels_select".
+ */
+export interface ClubwisselsSelect<T extends boolean = true> {
+  speler?: T;
+  spelerNaam?: T;
+  vanClub?: T;
+  naarClub?: T;
+  naarPloeg?: T;
+  soort?: T;
+  status?: T;
+  brief?: T;
+  ingang?: T;
+  door?: T;
+  clubDoor?: T;
+  clubOp?: T;
+  behandeldDoor?: T;
+  behandeldOp?: T;
+  toelichting?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tuchtzaken_select".
+ */
+export interface TuchtzakenSelect<T extends boolean = true> {
+  speler?: T;
+  naam?: T;
+  club?: T;
+  tegenClub?: T;
+  match?: T;
+  beker?: T;
+  bron?: T;
+  sleutel?: T;
+  feiten?: T;
+  ontvangen?: T;
+  status?: T;
+  rondes?: T;
+  verweer?: T;
+  boete?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-loopbanen_select".
+ */
+export interface SrLoopbanenSelect<T extends boolean = true> {
+  official?: T;
+  gestart?: T;
+  theorie?: T;
+  praktijk?: T;
+  stageDoel?: T;
+  begeleider?: T;
+  club?: T;
+  brevetNr?: T;
+  brevetOp?: T;
+  inactief?: T;
+  seizoenen?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sr-evaluaties_select".
+ */
+export interface SrEvaluatiesSelect<T extends boolean = true> {
+  official?: T;
+  match?: T;
+  sleutel?: T;
+  wat?: T;
+  door?: T;
+  doorNaam?: T;
+  op?: T;
+  stage?: T;
+  gunstig?: T;
+  scores?: T;
+  tekst?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "algemene-vergaderingen_select".
+ */
+export interface AlgemeneVergaderingenSelect<T extends boolean = true> {
+  datum?: T;
+  plaats?: T;
+  soort?: T;
+  status?: T;
+  opgeroepenOp?: T;
+  leden?: T;
+  punten?: T;
+  komt?: T;
+  aanwezig?: T;
+  volmachten?: T;
+  stemmen?: T;
+  voorstellen?: T;
+  boeteOp?: T;
   updatedAt?: T;
   createdAt?: T;
 }

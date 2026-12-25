@@ -21,6 +21,7 @@ import {
 } from '@/lib/nutrition-extras'
 import { buildShoppingList, buildWeekPlan, spreadTrainingDays } from '@/lib/nutrition-week'
 import type { TrackerStore } from '@/lib/calorie-tracker'
+import Ic from '@/components/Ic'
 import { CalorieTracker } from './CalorieTracker'
 import './voeding.css'
 import { formatDateBE } from '@/lib/datetime'
@@ -220,7 +221,7 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
     <div className="vd">
       <form className="vd-form" onSubmit={(e) => e.preventDefault()}>
         <div className="vd-form-head">
-          <span className="vd-form-live">⚡ Live — alles past zich meteen aan</span>
+          <span className="vd-form-live"><Ic>⚡</Ic> Live — alles past zich meteen aan</span>
           {plan && formOpen && (
             <button type="button" className="vd-form-toggle" onClick={() => setFormOpen(false)} aria-expanded={formOpen}>
               ▲ Inklappen
@@ -233,7 +234,7 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
               {sex === 'm' ? '♂ Man' : '♀ Vrouw'} · {age} j · {height} cm · {weight} kg
               {' · '}{GOALS.find((g) => g.v === goal)?.label ?? ''}{goal !== 'onderhoud' && target ? ` → ${target} kg` : ''}
             </span>
-            <span className="vd-summary-edit">✏️ Aanpassen</span>
+            <span className="vd-summary-edit"><Ic>✏️</Ic> Aanpassen</span>
           </button>
         ) : (
         <>
@@ -263,7 +264,7 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
           <span className="vd-lbl">Doel</span>
           <div className="vd-chips">
             {GOALS.map((g) => (
-              <button key={g.v} type="button" className={`vd-chip${goal === g.v ? ' on' : ''}`} onClick={() => setGoal(g.v)}>{g.ico} {g.label}</button>
+              <button key={g.v} type="button" className={`vd-chip${goal === g.v ? ' on' : ''}`} onClick={() => setGoal(g.v)}><Ic>{g.ico}</Ic> {g.label}</button>
             ))}
           </div>
         </div>
@@ -287,7 +288,7 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
           <span className="vd-lbl">Macro-stijl</span>
           <div className="vd-chips">
             {STYLES.map((s) => (
-              <button key={s.v} type="button" className={`vd-chip${style === s.v ? ' on' : ''}`} onClick={() => setStyle(s.v)}>{s.ico} {s.label}</button>
+              <button key={s.v} type="button" className={`vd-chip${style === s.v ? ' on' : ''}`} onClick={() => setStyle(s.v)}><Ic>{s.ico}</Ic> {s.label}</button>
             ))}
           </div>
         </div>
@@ -295,7 +296,7 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
           <span className="vd-lbl">Dieet</span>
           <div className="vd-chips">
             {DIETS.map((d) => (
-              <button key={d.v} type="button" className={`vd-chip${diet === d.v ? ' on' : ''}`} onClick={() => setDiet(d.v)}>{d.ico} {d.label}</button>
+              <button key={d.v} type="button" className={`vd-chip${diet === d.v ? ' on' : ''}`} onClick={() => setDiet(d.v)}><Ic>{d.ico}</Ic> {d.label}</button>
             ))}
           </div>
         </div>
@@ -308,7 +309,7 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
               onClick={save}
               disabled={saveState === 'saving' || !!err}
             >
-              {saveState === 'saving' ? '⏳ Bewaren…' : saveState === 'saved' ? '✓ Opgeslagen in mijn profiel' : '💾 Bewaar in mijn profiel'}
+              <Ic>{saveState === 'saving' ? '⏳ Bewaren…' : saveState === 'saved' ? '✓ Opgeslagen in mijn profiel' : '💾 Bewaar in mijn profiel'}</Ic>
             </button>
             <span className="vd-save-hint">
               {saveState === 'error'
@@ -327,7 +328,7 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
           <nav className="vd-tabs" aria-label="Voedingsplan-onderdelen">
             {TABS.map((t) => (
               <button key={t.k} type="button" className={`vd-tab${tab === t.k ? ' on' : ''}`} onClick={() => setTab(t.k)} aria-pressed={tab === t.k}>
-                <span aria-hidden>{t.ico}</span> <span className="vd-tab-lbl">{t.label}</span>
+                <span aria-hidden><Ic>{t.ico}</Ic></span> <span className="vd-tab-lbl">{t.label}</span>
               </button>
             ))}
           </nav>
@@ -351,17 +352,17 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
               <span className="vd-hero-goal">{plan.goalLabel}</span>
               <span className="vd-hero-kcal">{plan.calories.toLocaleString('nl-BE')}</span>
               <span className="vd-hero-unit">kcal / dag (gemiddeld)</span>
-              <span className="vd-hero-sub">basis {plan.bmr} · verbruik ±{plan.tdee} kcal · 💧 {(plan.hydrationMl / 1000).toFixed(1)} L water/dag</span>
+              <span className="vd-hero-sub">basis {plan.bmr} · verbruik ±{plan.tdee} kcal · <Ic>💧</Ic> {(plan.hydrationMl / 1000).toFixed(1)} L water/dag</span>
               <span className="vd-hero-sub">BMI {plan.bmi.toString().replace('.', ',')} ({plan.bmiText}) · {changeText(plan.weeklyChangeKg)} · 🥄 {plan.proteinPerMeal} g eiwit per maaltijd</span>
               <div className="vd-hero-pills">
                 <span className="vd-pill">{plan.macroStyleLabel}</span>
-                <span className="vd-pill">🍽️ {plan.dietLabel}</span>
+                <span className="vd-pill"><Ic>🍽️</Ic> {plan.dietLabel}</span>
               </div>
             </div>
 
             {plan.target && (
               <div className={`vd-target${plan.target.weeks == null ? ' off' : ''}`}>
-                <span className="vd-target-ico" aria-hidden>🎯</span>
+                <span className="vd-target-ico" aria-hidden><Ic>🎯</Ic></span>
                 {plan.target.weeks == null ? (
                   <span className="vd-target-txt">
                     Met dit doel ga je niet richting <b>{plan.target.weightKg} kg</b>. Kies een passend doel
@@ -397,10 +398,10 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
 
           {/* Maaltijden */}
           <section className={`vd-panel${tab === 'maaltijden' ? ' on' : ''}`}>
-            <h3 className="vd-h3">📅 Koolhydraten timen: trainingsdag vs rustdag</h3>
+            <h3 className="vd-h3"><Ic>📅</Ic> Koolhydraten timen: trainingsdag vs rustdag</h3>
             <div className="vd-split">
               <div className="vd-day train">
-                <span className="vd-day-h">🏃 Trainings-/wedstrijddag</span>
+                <span className="vd-day-h"><Ic>🏃</Ic> Trainings-/wedstrijddag</span>
                 <span className="vd-day-kcal">{plan.trainingDayCalories.toLocaleString('nl-BE')} kcal</span>
                 <span className="vd-day-sub">{plan.trainingDayCarbs} g koolhydraten — meer brandstof rond inspanning</span>
               </div>
@@ -425,7 +426,7 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
               ))}
             </div>
 
-            <h3 className="vd-h3">🍽️ Verdeling over de dag</h3>
+            <h3 className="vd-h3"><Ic>🍽️</Ic> Verdeling over de dag</h3>
             <div className="vd-meals">
               {plan.meals.map((m) => (
                 <div key={m.name} className="vd-meal">
@@ -453,7 +454,7 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
             )}
             {hydration && (
               <>
-                <h3 className="vd-h3">💧 Hydratatieschema <span className="vd-h3-sub">±{(plan.hydrationMl / 1000).toFixed(1)} L/dag</span></h3>
+                <h3 className="vd-h3"><Ic>💧</Ic> Hydratatieschema <span className="vd-h3-sub">±{(plan.hydrationMl / 1000).toFixed(1)} L/dag</span></h3>
                 <div className="vd-timeline">
                   {hydration.map((s) => (
                     <div key={s.moment} className="vd-tl-item">
@@ -470,7 +471,7 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
           <section className={`vd-panel${tab === 'wedstrijd' ? ' on' : ''}`}>
             {fuel && (
               <>
-                <h3 className="vd-h3">🏟️ Wedstrijddag-fueling <span className="vd-h3-sub">tijdlijn op maat</span></h3>
+                <h3 className="vd-h3"><Ic>🏟️</Ic> Wedstrijddag-fueling <span className="vd-h3-sub">tijdlijn op maat</span></h3>
                 <div className="vd-fuel">
                   {fuel.map((s, i) => (
                     <div key={i} className="vd-fuel-step">
@@ -488,7 +489,7 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
           <section className={`vd-panel${tab === 'aanvulling' ? ' on' : ''}`}>
             {supps && (
               <>
-                <h3 className="vd-h3">💊 Supplementen <span className="vd-h3-sub">evidence-based</span></h3>
+                <h3 className="vd-h3"><Ic>💊</Ic> Supplementen <span className="vd-h3-sub">evidence-based</span></h3>
                 <div className="vd-supps">
                   {supps.map((s, i) => (
                     <div key={i} className={`vd-supp${s.name === 'Let op' ? ' note' : ''}`}>
@@ -505,19 +506,19 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
             )}
             {micros && (
               <>
-                <h3 className="vd-h3">🔬 Aandachtspunten <span className="vd-h3-sub">{plan.dietLabel.toLowerCase()}</span></h3>
+                <h3 className="vd-h3"><Ic>🔬</Ic> Aandachtspunten <span className="vd-h3-sub">{plan.dietLabel.toLowerCase()}</span></h3>
                 <div className="vd-micros">
                   {micros.map((m, i) => (
                     <div key={i} className="vd-micro">
                       <span className="vd-micro-n">{m.nutrient}</span>
                       <span className="vd-micro-why">{m.why}</span>
-                      <span className="vd-micro-src">📍 {m.sources}</span>
+                      <span className="vd-micro-src"><Ic>📍</Ic> {m.sources}</span>
                     </div>
                   ))}
                 </div>
               </>
             )}
-            <h3 className="vd-h3">⚡ Sporttips</h3>
+            <h3 className="vd-h3"><Ic>⚡</Ic> Sporttips</h3>
             <ul className="vd-tips">
               {plan.tips.map((t, i) => <li key={i}>{t}</li>)}
             </ul>
@@ -528,13 +529,13 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
             {week && shopping && (
               <div className="vd-week">
                 <h3 className="vd-h3">
-                  📅 Jouw week-eetplan <span className="vd-h3-sub">7 dagen, gevarieerd</span>
-                  <button type="button" className="vd-copy" onClick={() => window.print()}>🖨️ Print / PDF</button>
+                  <Ic>📅</Ic> Jouw week-eetplan <span className="vd-h3-sub">7 dagen, gevarieerd</span>
+                  <button type="button" className="vd-copy" onClick={() => window.print()}><Ic>🖨️</Ic> Print / PDF</button>
                 </h3>
 
                 {/* Carb-cycling: kies je trainingsdagen → meer koolhydraten/calorieën op die dagen. */}
                 <div className="vd-cycle">
-                  <span className="vd-cycle-lbl">🏃 Trainingsdagen (meer koolhydraten):</span>
+                  <span className="vd-cycle-lbl"><Ic>🏃</Ic> Trainingsdagen (meer koolhydraten):</span>
                   <div className="vd-chips">
                     {DAY_ABBR.map((d, i) => (
                       <button
@@ -547,7 +548,7 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
                       </button>
                     ))}
                   </div>
-                  <button type="button" className="vd-week-print vd-shuffle" onClick={() => setWeekShift((s) => s + 1)}>🔀 Andere variatie</button>
+                  <button type="button" className="vd-week-print vd-shuffle" onClick={() => setWeekShift((s) => s + 1)}><Ic>🔀</Ic> Andere variatie</button>
                 </div>
 
                 <div className="vd-week-grid">
@@ -556,7 +557,7 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
                       <span className="vd-wday-h">
                         {d.day}
                         <span className="vd-wday-meta">
-                          {d.kind === 'train' ? '🏃 ' : d.kind === 'rest' ? '🛋️ ' : ''}{d.calories.toLocaleString('nl-BE')} kcal
+                          <Ic>{d.kind === 'train' ? '🏃 ' : d.kind === 'rest' ? '🛋️ ' : ''}</Ic>{d.calories.toLocaleString('nl-BE')} kcal
                         </span>
                       </span>
                       {d.meals.map((m) => (
@@ -570,8 +571,8 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
                 </div>
 
                 <h3 className="vd-h3">
-                  🛒 Boodschappenlijst voor de week <span className="vd-h3-sub">{plan.dietLabel.toLowerCase()}</span>
-                  <button type="button" className="vd-copy" onClick={copyShopping}>{copied ? '✓ Gekopieerd' : '📋 Kopieer lijst'}</button>
+                  <Ic>🛒</Ic> Boodschappenlijst voor de week <span className="vd-h3-sub">{plan.dietLabel.toLowerCase()}</span>
+                  <button type="button" className="vd-copy" onClick={copyShopping}><Ic>{copied ? '✓ Gekopieerd' : '📋 Kopieer lijst'}</Ic></button>
                 </h3>
                 <div className="vd-shop">
                   {shopping.map((g) => (
