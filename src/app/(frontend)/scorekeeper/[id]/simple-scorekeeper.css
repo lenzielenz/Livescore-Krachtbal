@@ -392,7 +392,7 @@
   border-radius: 14px;
   padding: 16px;
 }
-.ssk-after { margin-top: 12px; }
+.ssk-after { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
 .ssk-error {
   text-align: center;
   color: #ef476f;
@@ -659,19 +659,17 @@
 .ssk-startklaar-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
 
 /* Testspelers in de supportersmodus (lib/testspelers.ts). */
-.ssk-testknop { padding: 5px 12px; border: 1px solid var(--line); border-radius: 99px; }
-.ssk-testknop.aan { border-color: #f6c544; background: #f6c54422; color: #f6c544; opacity: 1; }
-.ssk-test { display: grid; gap: 12px; margin-top: 18px; padding: 14px; border: 1px dashed #f6c544; border-radius: 16px; }
-.ssk-test ul, .ssk-test ol { margin: 0; padding: 0; list-style: none; }
-.ssk-test-ploegen { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.ssk-test-ploeg > b { display: block; overflow: hidden; margin-bottom: 6px; font-size: 0.86rem; text-overflow: ellipsis; white-space: nowrap; }
-.ssk-test-ploeg li { display: flex; align-items: center; gap: 8px; min-height: 32px; opacity: 0.55; }
-.ssk-test-ploeg li.veld { opacity: 1; }
-.ssk-test-ploeg i { display: grid; place-items: center; flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; background: var(--panel-2); font-size: 0.78rem; font-style: normal; font-weight: 800; }
-.ssk-test-ploeg li.veld i { background: var(--home-c); color: #fff; }
-.ssk-test-ploeg.away li.veld i { background: var(--away-c); }
-.ssk-test-ploeg span { flex: 1; min-width: 0; font-size: 0.92rem; }
-.ssk-test ol { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; }
-.ssk-test ol li { display: flex; gap: 12px; padding: 7px 11px; border-left: 4px solid var(--home-c); border-radius: 8px; background: var(--panel); font-size: 0.9rem; }
-.ssk-test ol li.away { border-color: var(--away-c); }
-.ssk-test time { min-width: 72px; color: var(--dim-strong); font-variant-numeric: tabular-nums; }
+.ssk-testknop { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--dim-strong); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+.ssk-testknop.aan { border-color: #f6c544; background: #f6c54422; color: #f6c544; }
+/* Op een gsm zit alles wat je zelden nodig hebt achter één knop: de tafel krijgt de plaats. */
+.ssk-meerknop { display: none; place-items: center; width: 46px; height: 44px; border: 1px solid var(--line); border-radius: 13px; background: transparent; color: var(--txt); cursor: pointer; }
+@media (max-width: 640px) {
+  .ssk-top { flex-wrap: wrap; }
+  .ssk-top { gap: 10px; }
+  .ssk-top .ssk-home { flex: 1; }
+  .ssk-home-rest { display: none; }
+  .ssk-meerknop { display: grid; }
+  .ssk-top .ssk-toplinks { display: none; }
+  .ssk-top .ssk-toplinks.open { display: grid; flex: 1 1 100%; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ssk-toplinks.open .ssk-toplink { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); font-size: 0.92rem; text-align: center; text-decoration: none; opacity: 1; }
+}

@@ -11,7 +11,8 @@ import config from '@/payload.config'
 import { POST as actie } from '@/app/api/match/[id]/action/route'
 import { POST as afgelastenRoute } from '@/app/api/match/[id]/afgelasten/route'
 import { POST as afgelastingRoute } from '@/app/api/federatie/afgelastingen/route'
-import { magOpmerkingenZien } from '@/lib/wedstrijdblad-toegang'
+import { buildMatchSheet, buildMatchState, buildTimeline } from '@/lib/match-engine'
+import { magOpmerkingenZien, magTekenenVoor, ONDERTEKENAARS } from '@/lib/wedstrijdblad-toegang'
 import { GET as blessureLijst, POST as blessureRoute } from '@/app/api/matchsheet/[matchId]/blessure/route'
 import { POST as deelnameRoute } from '@/app/api/matchsheet/[matchId]/deelname/route'
 import { GET as lineupGet, POST as lineupRoute } from '@/app/api/matchsheet/[matchId]/lineup/route'
@@ -20,6 +21,7 @@ import { POST as signRoute } from '@/app/api/matchsheet/[matchId]/sign/route'
 import { POST as submitRoute } from '@/app/api/matchsheet/[matchId]/submit/route'
 import { POST as ongevalRoute } from '@/app/api/ongeval/[id]/route'
 import { POST as documentRoute } from '@/app/api/ongeval/[id]/document/route'
+import { deelnameRijen, speeldeMee, wisselNotas } from '@/lib/deelname'
 import { federatieStatistieken } from '@/lib/federatie-statistieken'
 
 // De volledige wedstrijddag in de federatieflow, rol per rol, met echte logins:
@@ -164,6 +166,35 @@ describe('wedstrijddag van selectie tot indienen', () => {
     expect((await signRoute(json('/x', 'ref', { who: 'scheidsrechter', akkoord: true, handtekening: 'data:image/png;base64,AAAA' }), p(ids.match))).status).toBe(409)
   })
 
+  it('wisselen: op het blad met het nummer van deze wedstrijd en de juiste klok; meteen terugdraaien wist hem', async () => {
+    const doe = async (body: unknown) => {
+      const r = await actie(json('/x', 'tafel', body), p(ids.match))
+      return { s: r.status, j: await r.json() }
+    }
+    const wissels = async () => (await payload.find({ collection: 'match-events', where: { and: [{ match: { equals: ids.match } }, { type: { equals: 'substitution' } }] }, depth: 0, overrideAccess: true })).docs
+    await doe({ action: 'clock', seconds: 300 })
+    const begin = (await buildMatchState(payload, ids.match)).lineup.home
+    const erin = begin.includes(ids.geleend) ? ids.spelersA.find((x) => !begin.includes(x))! : ids.geleend
+    const na = begin.map((x, i) => (i === 3 ? erin : x))
+    expect((await doe({ action: 'setlineup', side: 'home', playerIds: na })).j.lineup.home).toEqual(na)
+    const [w] = await wissels()
+    expect([w.half, Number(w.gameClock) >= 300 && Number(w.gameClock) < 330]).toEqual([1, true])
+    // Vergist: terug binnen de 20 seconden.
+    expect((await doe({ action: 'setlineup', side: 'home', playerIds: begin })).j.lineup.home).toEqual(begin)
+    expect(await wissels()).toHaveLength(0)
+    await doe({ action: 'setlineup', side: 'home', playerIds: na })
+    // De geleende speler draagt 13 in deze wedstrijd (3 in zijn eigen ploeg): zo staat hij overal op het blad.
+    const b = await buildMatchSheet(payload, ids.match)
+    expect(b.goals.map((g) => g.shirtNumber)).toEqual([13])
+    expect(b.substitutions).toHaveLength(1)
+    expect(b.substitutions[0].wissel).toMatch(new RegExp(`^#\\d+ .+ → #\\d+ .+$`))
+    expect(b.substitutions[0].wissel).not.toContain(`#3 Geleend`)
+    expect((await buildTimeline(payload, ids.match)).find((t) => t.kind === 'goal')?.label).toContain('#13 Geleend')
+    // Wie speelde staat klaar: het veld en wie gewisseld werd.
+    const rijen = deelnameRijen((await payload.find({ collection: 'matchsheets', where: { match: { equals: ids.match } }, depth: 1, overrideAccess: true })).docs[0].homeLineup)
+    expect(speeldeMee(rijen, na, await wisselNotas(payload, ids.match, ids.teamA)).sort()).toEqual([...new Set([...begin, ...na])].sort())
+  })
+
   it('de coach geeft een blessure door: op het blad, aangifte klaar, speler verwittigd', async () => {
     const r = await blessureRoute(json('/x', 'coachB', { side: 'away', playerId: ids.spelersB[1], omschrijving: 'Verzwikte enkel bij de landing' }), p(ids.match))
     expect(r.status).toBe(200)
@@ -210,6 +241,17 @@ describe('wedstrijddag van selectie tot indienen', () => {
     expect((await teken('ref', 'kapiteinThuis')).status).toBe(409)
     expect((await teken('coachA', 'kapiteinUit')).status).toBe(403)
     expect((await teken('coachB', 'kapiteinUit')).status).toBe(200)
+    // Elk scherm toont enkel de handtekeningen die daar gezet kunnen worden.
+    const mag = async (wie: string) => magTekenenVoor(payload, (await payload.auth({ headers: new Headers(auth(wie)) })).user, await payload.findByID({ collection: 'matches', id: ids.match, depth: 1, overrideAccess: true }), await blad())
+    expect(await Promise.all(['ref', 'fed', 'coachA', 'coachB', 'ref2', 'vreemd'].map(mag))).toEqual([[...ONDERTEKENAARS], [...ONDERTEKENAARS], ['kapiteinThuis'], ['kapiteinUit'], [], []])
+    expect(await magTekenenVoor(payload, null, { id: ids.match }, {})).toEqual([])
+
+    // Te vroeg afgesloten: de wedstrijd gaat weer open, en wie al tekende, tekent opnieuw voor de juiste stand.
+    expect((await actie(json('/x', 'tafel', { action: 'reopen' }), p(ids.match))).status).toBe(200)
+    expect([(await blad()).status, (await blad()).kapiteinThuis?.akkoord, (await blad()).kapiteinUit?.handtekening ?? null]).toEqual(['bezig', false, null])
+    expect((await actie(json('/x', 'tafel', { action: 'finish' }), p(ids.match))).status).toBe(200)
+    expect((await blad()).status).toBe('af_te_tekenen')
+    for (const w of ['kapiteinThuis', 'kapiteinUit']) expect((await teken('ref', w)).status).toBe(200)
 
     // Officials (1e nationale) invullen.
     await refereeRoute(
@@ -225,12 +267,17 @@ describe('wedstrijddag van selectie tot indienen', () => {
     const zonderRef = await submitRoute(json('/x', 'ref', {}), p(ids.match))
     expect(((await zonderRef.json()) as { error: string }).error).toContain('scheidsrechter moet eerst aftekenen')
     expect((await teken('ref', 'scheidsrechter')).status).toBe(200)
+    // Zijn handtekening bevestigt meteen de eindstand.
+    expect((await blad()).wedstrijdeinde).toMatchObject({ akkoord: true, naam: expect.stringContaining('Ref Eree') })
     const zonderDeelname = await submitRoute(json('/x', 'ref', {}), p(ids.match))
     expect(((await zonderDeelname.json()) as { error: string }).error).toContain('wie er speelde')
     expect((await deelnameRoute(json('/x', 'ref', { home: [...ids.spelersA.slice(0, 4), ids.geleend], away: ids.spelersB.slice(0, 4) }), p(ids.match))).status).toBe(200)
     const ingediend = await submitRoute(json('/x', 'ref', {}), p(ids.match))
     expect(ingediend.status).toBe(200)
     expect((await blad()).status).toBe('ingediend')
+    // Daarna ligt ook de uitslag vast, voor iedereen.
+    for (const wie of ['tafel', 'ref', 'fed']) for (const action of ['reopen', 'reset']) expect((await actie(json('/x', wie, { action }), p(ids.match))).status, `${wie} ${action}`).toBe(409)
+    expect((await payload.findByID({ collection: 'matches', id: ids.match, depth: 0, overrideAccess: true })).status).toBe('finished')
   })
 
   it('de speler laadt aangifte en getuigschrift op via zijn profiel en dient in; de federatie handelt af', async () => {

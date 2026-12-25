@@ -3,19 +3,20 @@
 import { useState } from 'react'
 
 import { toast } from '@/components/Toaster'
+import type { DeelnameRij } from '@/lib/deelname'
 
-export type DeelnameSpeler = { id: number; naam: string; rugnummer: number | null; deelgenomen: boolean }
-export type DeelnameKant = { side: 'home' | 'away'; teamNaam: string; spelers: DeelnameSpeler[] }
+/** `voorstel`: wie volgens het veld en de wissels speelde (lib/deelname.ts). */
+export type DeelnameKant = { side: 'home' | 'away'; teamNaam: string; spelers: DeelnameRij[]; voorstel: number[] }
 
 // Na de wedstrijd: de scheidsrechter bevestigt wie effectief speelde (O-markering op het blad).
 // Die bevestiging komt bij elke speler terecht ("Selecties / gespeeld" op de spelerspagina) en telt
-// mee voor bv. het minimum aantal wedstrijden voor het referendum. Voorgevuld met de selectie van de
-// coach; wie al bevestigd werd, blijft aangevinkt.
+// mee voor bv. het minimum aantal wedstrijden voor het referendum. Voorgevuld uit het veld en de
+// wissels; wie al bevestigd werd, blijft aangevinkt.
 export function DeelnameBevestigen({ matchId, kanten, vergrendeld }: { matchId: string; kanten: DeelnameKant[]; vergrendeld: boolean }) {
   const alBevestigd = kanten.some((k) => k.spelers.some((s) => s.deelgenomen))
   const [gekozen, setGekozen] = useState<Record<'home' | 'away', Set<number>>>(() => ({
-    home: new Set((kanten.find((k) => k.side === 'home')?.spelers ?? []).filter((s) => !alBevestigd || s.deelgenomen).map((s) => s.id)),
-    away: new Set((kanten.find((k) => k.side === 'away')?.spelers ?? []).filter((s) => !alBevestigd || s.deelgenomen).map((s) => s.id)),
+    home: new Set(kanten.find((k) => k.side === 'home')?.voorstel),
+    away: new Set(kanten.find((k) => k.side === 'away')?.voorstel),
   }))
   const [bewaard, setBewaard] = useState(alBevestigd)
   const [bezig, setBezig] = useState(false)
@@ -52,7 +53,7 @@ export function DeelnameBevestigen({ matchId, kanten, vergrendeld }: { matchId: 
     <section className="wb-card" id="deelname">
       <h2>Wie speelde?</h2>
       <p className="wb-sub">
-        Vink aan wie effectief deelnam. Voorgevuld met de selectie van de coach.
+        Al ingevuld uit het veld en de wissels.
         {bewaard ? ' ✓ Bevestigd.' : ''}
       </p>
       <div className="wb-grid">

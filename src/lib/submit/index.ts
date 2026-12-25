@@ -216,7 +216,7 @@ export async function submitMatchSheet(
   if (!forfait) {
     const gespeeld = (rows: unknown) => (Array.isArray(rows) ? rows : []).some((r) => (r as { deelgenomen?: boolean }).deelgenomen)
     if (!gespeeld(sheet.homeLineup) || !gespeeld(sheet.awayLineup)) {
-      return { ok: false, error: 'Bevestig eerst wie er speelde (scheidsrechterspagina, "Wie speelde").' }
+      return { ok: false, error: 'Bevestig eerst wie er speelde.' }
     }
   }
 

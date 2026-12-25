@@ -7,7 +7,7 @@
 //
 // Pure module — gedeeld door de match-engine en de simple-match-engine (voorkomt een circulaire import).
 
-import { leesTestStand, TEST_AANTAL, type TestStand } from './testspelers'
+import { leesTestStand, type TestStand } from './testspelers'
 
 export type SimpleSide = 'home' | 'away'
 
@@ -32,14 +32,14 @@ export interface SimpleGoal {
   /** Rugnummer + naam van de scorer, bewaard voor weergave op blad/tijdlijn. */
   scorerNumber?: number
   scorerName?: string
-  /** Rugnummer van de testspeler (lib/testspelers.ts). Voor het publiek blijft het doelpunt anoniem. */
+  /** Volgnummer van de testspeler (lib/testspelers.ts). Voor het publiek blijft het doelpunt anoniem. */
   test?: number
 }
 
 export interface SimpleScoreState {
   goals: SimpleGoal[]
   crosses: { home: number; away: number }
-  /** Opstelling en wissels van de testspelers; ontbreekt als niemand ermee aantekende. */
+  /** Spelers, wissels en handtekeningen van een test; ontbreekt als niemand ermee aantekende. */
   test?: TestStand
 }
 
@@ -67,7 +67,7 @@ export function readSimpleScore(match: { simpleScore?: unknown } | null | undefi
             : {}),
           ...(Number.isFinite(Number(g.scorerNumber)) ? { scorerNumber: Number(g.scorerNumber) } : {}),
           ...(typeof g.scorerName === 'string' && g.scorerName ? { scorerName: g.scorerName } : {}),
-          ...(Number.isInteger(g.test) && g.test! >= 1 && g.test! <= TEST_AANTAL ? { test: g.test } : {}),
+          ...(Number.isInteger(g.test) && g.test! >= 1 && g.test! < 100 ? { test: g.test } : {}),
         }))
     : []
   const crosses = {
@@ -89,6 +89,30 @@ export function buildFixedSimpleScore(home: number, away: number): SimpleScoreSt
   for (let k = 0; k < home; k++) goals.push({ side: 'home', points: 1, half: 1, clock: 0, ts: ts++ })
   for (let k = 0; k < away; k++) goals.push({ side: 'away', points: 1, half: 1, clock: 0, ts: ts++ })
   return { goals, crosses: { home: 0, away: 0 } }
+}
+
+// De LIVE klokstand (seconden): clockSeconds is enkel de vastgezette basis bij de laatste
+// pauze; terwijl de klok loopt moet de verstreken tijd sinds clockUpdatedAt erbij geteld
+// worden. Zonder dit kreeg elk snelscore-doelpunt clock 0 (en dus minuut 0 in de tijdlijn).
+export function liveClockSeconds(
+  m: { clockRunning?: boolean | null; clockUpdatedAt?: string | null; clockSeconds?: number | null },
+  nu: number = Date.now(),
+): number {
+  const base = m.clockSeconds ?? 0
+  if (!m.clockRunning || !m.clockUpdatedAt) return base
+  const elapsed = (nu - new Date(m.clockUpdatedAt).getTime()) / 1000
+  return base + Math.max(0, elapsed)
+}
+
+/**
+ * Het moment waarop de tik op het toestel gebeurde (`at` uit de wachtrij), begrensd: nooit in de
+ * toekomst en nooit vóór de laatste klokwijziging. Een doelpunt dat offline bewaard werd en een
+ * minuut later aankomt, krijgt zo toch de juiste minuut. Zonder (of met een onzinnig) `at`: nu.
+ */
+export function tikMoment(at: unknown, clockUpdatedAt?: string | null, nu: number = Date.now()): number {
+  const t = typeof at === 'number' && Number.isFinite(at) ? at : nu
+  const ondergrens = clockUpdatedAt ? new Date(clockUpdatedAt).getTime() : -Infinity
+  return Math.min(nu, Math.max(t, ondergrens))
 }
 
 /** Helft-scores [helft1, helft2] per ploeg, afgeleid uit de simpele doelpunten. */

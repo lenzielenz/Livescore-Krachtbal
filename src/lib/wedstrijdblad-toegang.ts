@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 
 import { hasRole, isClubStaff, isFederationLevel, userClubId, userPlayerId, userRoles } from './access'
-import { isAssignedReferee, type AuthedUser } from './api-auth'
+import { isAssignedReferee, refereeMayHandleMatch, type AuthedUser } from './api-auth'
 import { magOpstellingVoor } from './club-functies'
 
 // Wie mag het wedstrijdblad (de PDF) van een wedstrijd bekijken en afdrukken? Wie bij die wedstrijd
@@ -54,4 +54,35 @@ export async function magOpmerkingenZien(payload: Payload, user: unknown, matchI
   if (isFederationLevel(user) || !hasRole(user, 'scheidsrechter')) return magWedstrijdbladZien(payload, user, matchId)
   if (await isAssignedReferee(payload, user as AuthedUser, matchId)) return true
   return magWedstrijdbladZien(payload, { ...(user as object), roles: userRoles(user).filter((r) => r !== 'scheidsrechter') }, matchId)
+}
+
+export const ONDERTEKENAARS = ['kapiteinThuis', 'kapiteinUit', 'scheidsrechter'] as const
+export type Ondertekenaar = (typeof ONDERTEKENAARS)[number]
+
+/**
+ * Welke handtekeningen kan deze gebruiker op zijn toestel laten zetten (AUDIT §5: elke handtekening hoort bij de juiste
+ * persoon)? Het scherm toont enkel die, en de sign-route weigert de rest.
+ * - alles: de toegewezen (of backup-)scheidsrechter, want de kapiteins tekenen op zijn toestel, en de federatie;
+ * - de kapitein van een kant: iemand van die club (staf, de coach van die ploeg, een account met de rol kapitein), of een
+ *   speler die op het blad van die kant staat.
+ * `match` met de ploegen opgehaald (depth 1 of meer).
+ */
+export async function magTekenenVoor(
+  payload: Payload,
+  user: unknown,
+  match: { id: number | string; homeTeam?: unknown; awayTeam?: unknown },
+  sheet: { homeLineup?: unknown; awayLineup?: unknown },
+): Promise<Ondertekenaar[]> {
+  if (!user) return []
+  if (isFederationLevel(user) || (hasRole(user, 'scheidsrechter') && (await refereeMayHandleMatch(payload, user as AuthedUser, match.id)))) return [...ONDERTEKENAARS]
+  const speler = relId(userPlayerId(user))
+  const kant = (t: unknown, rijen: unknown): boolean => {
+    if (speler != null && (Array.isArray(rijen) ? rijen : []).some((r) => relId((r as { player?: unknown }).player) === speler)) return true
+    if (!t || typeof t !== 'object') return false
+    const team = t as { id: number; club?: unknown; category?: string | null }
+    const club = relId(team.club)
+    if (club == null || String(userClubId(user) ?? '') !== String(club)) return false
+    return isClubStaff(user) || hasRole(user, 'kapitein') || magOpstellingVoor(user, { id: team.id, club: team.club as number, category: team.category })
+  }
+  return [...(kant(match.homeTeam, sheet.homeLineup) ? ['kapiteinThuis' as const] : []), ...(kant(match.awayTeam, sheet.awayLineup) ? ['kapiteinUit' as const] : [])]
 }

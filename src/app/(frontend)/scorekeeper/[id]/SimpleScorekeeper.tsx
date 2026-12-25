@@ -1,5 +1,6 @@
 'use client'
 
+import { Ellipsis, PenLine, Users, X } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -12,25 +13,19 @@ import type { MatchState } from '@/lib/match-engine'
 import { genOpId } from '@/lib/op-id'
 import type { SimpleSide } from '@/lib/simple-score'
 import { doelSeconden, extraMinuten, speeltTotMinuut } from '@/lib/speeltijd'
-import { testId, testRoster, type TestRecht } from '@/lib/testspelers'
+import { korteNamen } from '@/lib/korte-namen'
+import { haalSpeler, type TestData, testId, testRoster, vanTestId, zetKapitein, zetSpeler, zetVeld } from '@/lib/testspelers'
+import { toast } from '@/components/Toaster'
 import { useActionQueue } from '@/lib/use-action-queue'
 import { fmtClock, useLiveClock } from '@/lib/use-live-clock'
+import { type BladSpeler, DoelBlad, KapiteinBlad, SpelersBlad, WisselBlad } from './Ploegbladen'
 import { TestVerloop } from './TestVerloop'
 import { WachtrijMeldingen } from './WachtrijMeldingen'
 import { useLiveStream } from '@/lib/use-live-stream'
 import './simple-scorekeeper.css'
 
-// Voornaam = eerste woord van de naam (compact tonen naast het rugnummer).
-function firstName(name: string): string {
-  return name.trim().split(/\s+/)[0] ?? ''
-}
-
-interface RosterPlayer {
-  id: number
-  name: string
-  shirtNumber: number
-  teamId: number
-}
+type RosterPlayer = Omit<BladSpeler, 'kort'> & { teamId: number }
+type Blad = { soort: 'doel'; side: SimpleSide; points: 1 | 2 } | { soort: 'wissel' | 'kapitein' | 'kapitein-moet' | 'spelers'; side: SimpleSide }
 
 // Simpele aantekenmodus (snelscoremodus): snel scoren met +1 (nekworp) / +2
 // (rugworp), zoals aan de tornooitafel. Geen veldschema, geen worp-per-worp data.
@@ -42,7 +37,7 @@ export function SimpleScorekeeper({
   reeks,
   exitHref = '/scorekeeper',
   supportersMode = false,
-  testspelers = null,
+  test: testStart = null,
   startKlaar = null,
 }: {
   matchId: number
@@ -53,21 +48,28 @@ export function SimpleScorekeeper({
   exitHref?: string
   /** Supporters-modus (vrije livescore): doel is doel — geen scorer kiezen, geen wissel. */
   supportersMode?: boolean
-  /** Supporters-modus, enkel met het recht ervoor: vijf testspelers per ploeg (lib/testspelers.ts). */
-  testspelers?: TestRecht
+  /** Supporters-modus, enkel met het recht ervoor: testspelers per ploeg (lib/testspelers.ts). */
+  test?: { aan: boolean; data: TestData } | null
   /** Federatieflow vóór de aftrap: wat ontbreekt er nog (opstelling, akkoord scheidsrechter)?
    *  null = startklaar (of niet van toepassing). */
   startKlaar?: { ontbreekt: string[] } | null
 }) {
   const [state, setState] = useState<MatchState>(initialState)
   const [error, setError] = useState<string | null>(null)
+  const [meer, setMeer] = useState(false)
+  const [test, setTest] = useState<TestData | null>(testStart?.data ?? null)
   // Met testspelers werkt dit scherm zoals in de federatieflow: een scorer kiezen en wisselen.
-  const [testAan, setTestAan] = useState(testspelers === 'aan')
-  const roster: RosterPlayer[] = testspelers ? testRoster(state.teams.home.id, state.teams.away.id) : echteSpelers
-  const metSpelers = !supportersMode || (testspelers != null && testAan)
-  const kapiteinVan = (side: SimpleSide) => (testspelers ? (state.test?.kapitein[side] ?? testId(side, 1)) : state.captain[side])
-  // Openstaand doelpunt dat wacht op een spelerkeuze (snel-scoren vereist een scorer).
-  const [pending, setPending] = useState<{ side: SimpleSide; points: 1 | 2 } | null>(null)
+  const [testAan, setTestAan] = useState(Boolean(testStart?.aan))
+  const roster: RosterPlayer[] = test ? testRoster(test.stand, state.teams.home.id, state.teams.away.id) : echteSpelers
+  const metSpelers = !supportersMode || (test != null && testAan)
+  // Welk blad staat er open (Ploegbladen.tsx), en wat kan je nog even terugdraaien?
+  const [blad, setBlad] = useState<Blad | null>(null)
+  const [terug, setTerug] = useState<{ tekst: string; doe: () => void } | null>(null)
+  useEffect(() => {
+    if (!terug) return
+    const t = setTimeout(() => setTerug(null), 7000)
+    return () => clearTimeout(t)
+  }, [terug])
   // Veldscherm koppelen: de code die op de veld-tv staat invoeren, zodat dat scherm naar het
   // scorebord van DEZE wedstrijd springt (zie /club/veldscherm + api/veldscherm/koppel). Puur
   // cosmetisch voor de tv — nooit kritiek pad, dus geen offline-wachtrij, gewoon een losse fetch.
@@ -77,25 +79,30 @@ export function SimpleScorekeeper({
   const [veldCode, setVeldCode] = useState('')
   const [veldBusy, setVeldBusy] = useState(false)
   const [veldMsg, setVeldMsg] = useState<{ ok: boolean; text: string } | null>(null)
-  // Veldspelers (max. 4 per ploeg) — enkel zij verschijnen in de scorerkeuze. Begint bij de
-  // voorbereide opstelling (of de eerste 4) en kan tijdens de match gewisseld worden.
+  // Veldspelers (max. 4 per ploeg) — zij staan vooraan in de scorerkeuze. Begint bij de voorbereide
+  // opstelling (of de eerste 4) en kan tijdens de match gewisseld worden.
   const teamRosterOf = (side: SimpleSide) =>
     roster.filter((p) => p.teamId === state.teams[side].id).sort((a, b) => a.shirtNumber - b.shirtNumber)
   const initField = (side: SimpleSide): number[] => {
     const tr = teamRosterOf(side)
-    const fromState = ((testspelers ? state.test?.veld[side] : state.lineup[side]) ?? []).filter((id) => tr.some((p) => p.id === id))
+    const fromState = (state.lineup[side] ?? []).filter((id) => tr.some((p) => p.id === id))
     return (fromState.length ? fromState : tr.slice(0, 4).map((p) => p.id)).slice(0, 4)
   }
   const [field, setField] = useState<{ home: number[]; away: number[] }>(() => ({ home: initField('home'), away: initField('away') }))
-  const fieldPlayersOf = (side: SimpleSide) => {
-    const tr = teamRosterOf(side)
-    return field[side].map((id) => tr.find((p) => p.id === id)).filter((p): p is RosterPlayer => !!p)
+  const ploeg = (side: SimpleSide) => {
+    const spelers = teamRosterOf(side)
+    const kort = korteNamen(spelers.map((p) => p.name))
+    const allen: BladSpeler[] = spelers.map((p, i) => ({ ...p, kort: kort[i] }))
+    // Bij testspelers staat alles in één stand; anders het veld van dit toestel.
+    const ids = test ? test.stand[side].veld.map((k) => testId(side, k)) : field[side]
+    return {
+      ploeg: state.teams[side].name,
+      kleur: side === 'home' ? homeC : awayC,
+      veld: ids.map((id) => allen.find((p) => p.id === id)).filter((p): p is BladSpeler => !!p),
+      bank: allen.filter((p) => !ids.includes(p.id)),
+      kapitein: test ? testId(side, test.stand[side].kapitein) : state.captain[side],
+    }
   }
-  // Wisselscherm: kies wie eruit gaat, dan wie erin komt.
-  const [subSide, setSubSide] = useState<SimpleSide | null>(null)
-  const [subOut, setSubOut] = useState<number | null>(null)
-  // Na het wisselen van de kapitein: dwingt het kiezen van een nieuwe kapitein af.
-  const [needCaptain, setNeedCaptain] = useState<SimpleSide | null>(null)
   // Scheidsrechter bevestigt de stand vóór de overgang naar de 2e helft.
   const [confirmHalfEnd, setConfirmHalfEnd] = useState(false)
   // Eén bevestigingsstap voor alles wat je niet per ongeluk wil doen: starten, beëindigen,
@@ -107,7 +114,23 @@ export function SimpleScorekeeper({
 
   // Offline-bestendigheid: gedeelde wachtrij-hook (localStorage + auto-nasturen + opId-idempotentie,
   // zie use-action-queue.ts). `busy` = er loopt een eigen actie → SSE-updates even negeren.
-  const { send, pendingCount, offline, geweigerd, opnieuw, weggooien, oudeWachtrij, oudeVersturen, oudeWeggooien, busyRef: busy } = useActionQueue(matchId, (data) => setState(data as MatchState))
+  const { send, pendingCount, offline, geweigerd, opnieuw, weggooien, oudeWachtrij, oudeVersturen, oudeWeggooien, busyRef: busy } = useActionQueue(matchId, (data) => {
+    const { test: t, ...rest } = data as MatchState & { test?: TestData }
+    setState(rest as MatchState)
+    if (t) setTest((oud) => (oud ? t : oud))
+  }, true)
+
+  // Elke tik is even onderweg; pas als dat lang duurt, is het de moeite om te melden (anders springt het scherm telkens).
+  const [traag, setTraag] = useState(false)
+  const onderweg = pendingCount > 0
+  useEffect(() => {
+    if (!onderweg) return
+    const t = setTimeout(() => setTraag(true), 3000)
+    return () => {
+      clearTimeout(t)
+      setTraag(false)
+    }
+  }, [onderweg])
 
   const half = state.match.currentHalf
   const status = state.match.status
@@ -160,9 +183,13 @@ export function SimpleScorekeeper({
       // Uitzondering: "al gestart". Een stopwatch lokt een dubbeltik uit, en dan is de wedstrijd
       // gewoon bezig — precies wat de aantekenaar wilde. Een rode foutbalk daarvoor is erger dan
       // de bevestigingspop-up die we net weghaalden.
-      if (r.status === 'error') setError(/al gestart/i.test(r.message) ? null : r.message)
+      if (r.status !== 'error') return
+      setError(/al gestart/i.test(r.message) ? null : r.message)
+      // Geweigerd: het scherm rekende al verder, dus de echte stand terughalen.
+      const echt = await fetch(`/api/match/${matchId}/state`, { cache: 'no-store' }).then((x) => (x.ok ? (x.json() as Promise<MatchState>) : null)).catch(() => null)
+      if (echt?.match && !busy.current) setState(echt)
     },
-    [send],
+    [send, matchId, busy],
   )
 
   // De klok werkt als een stopwatch: tik = starten, tik = pauzeren, tik = verder. Geen
@@ -249,6 +276,60 @@ export function SimpleScorekeeper({
       (s) => ({ ...s, score: { ...s.score, [side]: s.score[side] + points } }),
     )
 
+  // ── Spelers: scoren, wisselen, kapitein, erbij. Elk scherm rekent meteen verder, ook zonder internet. ──
+  const pasTest = (f: (t: TestData) => TestData) => setTest((t) => t && f(t))
+  const scoor = (side: SimpleSide, points: 1 | 2, p: BladSpeler | null) => {
+    setBlad(null)
+    if (!p) return scoreAnon(side, points)
+    if (test) pasTest((t) => ({ ...t, doelen: [...t.doelen, { side, k: vanTestId(p.id)!.k, punten: points, half, clock: Math.floor(clock), ts: Date.now() }] }))
+    void act({ action: 'simplegoal', side, points, playerId: p.id, ...(test ? {} : { shirtNumber: p.shirtNumber, playerName: p.name }) }, (s) => ({ ...s, score: { ...s.score, [side]: s.score[side] + points } }))
+  }
+  const zetOpVeld = (side: SimpleSide, ids: number[]) => {
+    if (test) pasTest((t) => ({ ...t, stand: zetVeld(t.stand, side, ids.map((id) => vanTestId(id)!.k), { live, half, clock: Math.floor(clock), ts: Date.now() }) }))
+    else setField((f) => ({ ...f, [side]: ids }))
+    // De wissel hoort op het wedstrijdblad (reglement §9: wie eruit, wie erin) en moet een refresh of een ander toestel
+    // overleven: naar de server, via de wachtrij. Enkel met een volledig veld — zo verwacht setLineup het.
+    if (ids.length === Math.min(4, teamRosterOf(side).length)) void act({ action: 'setlineup', side, playerIds: ids })
+  }
+  const zetKap = (side: SimpleSide, id: number) => {
+    if (test) pasTest((t) => ({ ...t, stand: zetKapitein(t.stand, side, vanTestId(id)!.k) }))
+    void act({ action: 'setcaptain', side, playerId: id }, test ? undefined : (s) => ({ ...s, captain: { ...s.captain, [side]: id } }))
+  }
+  const wissel = (side: SimpleSide, uit: BladSpeler, erin: BladSpeler) => {
+    const p = ploeg(side)
+    const oud = p.veld.map((x) => x.id)
+    const wasKapitein = p.kapitein === uit.id
+    zetOpVeld(side, oud.map((id) => (id === uit.id ? erin.id : id)))
+    setTerug({
+      tekst: `${erin.kort} erin, ${uit.kort} eruit`,
+      doe: () => {
+        zetOpVeld(side, oud)
+        if (wasKapitein) zetKap(side, uit.id)
+        setBlad(null)
+      },
+    })
+    // Ging de kapitein eruit, dan moet er meteen een nieuwe aangeduid worden.
+    setBlad(wasKapitein ? { soort: 'kapitein-moet', side } : null)
+  }
+  /** Een testspeler bijzetten of wijzigen; false als het niet klopt (nummer bezet…). */
+  const zetTestSpeler = (side: SimpleSide, sp: { id: number | null; nr: string; naam: string }) => {
+    if (!test) return false
+    try {
+      const stand = zetSpeler(test.stand, side, { k: sp.id == null ? null : vanTestId(sp.id)!.k, nr: sp.nr, naam: sp.naam })
+      setTest({ ...test, stand })
+      void act({ action: 'testspeler', side, ...(sp.id == null ? {} : { playerId: sp.id }), nr: Number(sp.nr), naam: sp.naam })
+      return true
+    } catch (e) {
+      toast('error', (e as Error).message)
+      return false
+    }
+  }
+  const haalTestSpeler = (side: SimpleSide, id: number) => {
+    if (!test) return
+    setTest({ ...test, stand: haalSpeler(test, side, vanTestId(id)!.k) })
+    void act({ action: 'testweg', side, playerId: id })
+  }
+
   const overtime = live && clock >= targetSec
 
   // Volledig scherm (handig op een tablet bij het veld).
@@ -333,9 +414,18 @@ export function SimpleScorekeeper({
           className="ssk-home"
           title={`Terug naar ${exitHref === '/club' ? 'Mijn club' : 'het overzicht'} — de wedstrijd blijft gewoon live`}
         >
-          <span className="brand">Krachtbal</span> · Aantekentafel
+          <span className="brand">Krachtbal</span>
+          <span className="ssk-home-rest"> · Aantekentafel</span>
         </Link>
-        <span className="ssk-toplinks">
+        {test && !finished && (
+          <button type="button" className={`ssk-testknop${testAan ? ' aan' : ''}`} aria-pressed={testAan} onClick={() => setTestAan((v) => !v)}>
+            🧪 Testspelers {testAan ? 'aan' : 'uit'}
+          </button>
+        )}
+        <button type="button" className="ssk-meerknop" aria-expanded={meer} aria-label="Meer" onClick={() => setMeer((v) => !v)}>
+          {meer ? <X size={22} aria-hidden /> : <Ellipsis size={24} aria-hidden />}
+        </button>
+        <span className={`ssk-toplinks${meer ? ' open' : ''}`}>
           <button type="button" className="ssk-toplink" onClick={toggleFullscreen}>
             {isFullscreen ? '⛶ Verlaten' : '⛶ Volledig scherm'}
           </button>
@@ -355,11 +445,6 @@ export function SimpleScorekeeper({
             <a href={`/api/matchsheet/${matchId}/pdf?nood=1`} target="_blank" rel="noreferrer" className="ssk-toplink">
               📝 Noodblad
             </a>
-          )}
-          {testspelers && !finished && (
-            <button type="button" className={`ssk-toplink ssk-testknop${testAan ? ' aan' : ''}`} aria-pressed={testAan} onClick={() => setTestAan((v) => !v)}>
-              🧪 Testspelers {testAan ? 'aan' : 'uit'}
-            </button>
           )}
           <Link href={`/veld/${matchId}`} className="ssk-toplink">Veldscherm →</Link>
         </span>
@@ -401,7 +486,7 @@ export function SimpleScorekeeper({
         oudeVersturen={oudeVersturen}
         oudeWeggooien={oudeWeggooien}
       />
-      {(offline || pendingCount > 0) && (
+      {(offline || (traag && onderweg)) && (
         <div className="ssk-offline" role="status">
           📴 Offline — je blijft aantekenen; {pendingCount > 0 ? `${pendingCount} wijziging${pendingCount === 1 ? '' : 'en'} word${pendingCount === 1 ? 't' : 'en'} bewaard` : 'wijzigingen worden bewaard'} en automatisch gesynct zodra je weer verbinding hebt.
         </div>
@@ -520,24 +605,35 @@ export function SimpleScorekeeper({
                   <button
                     type="button"
                     className="ssk-goal nek"
-                    onClick={() => (metSpelers ? setPending({ side, points: 1 }) : scoreAnon(side, 1))}
+                    onClick={() => (metSpelers ? setBlad({ soort: 'doel', side, points: 1 }) : scoreAnon(side, 1))}
                   >
                     +1 <small>nekworp</small>
                   </button>
                   <button
                     type="button"
                     className="ssk-goal rug"
-                    onClick={() => (metSpelers ? setPending({ side, points: 2 }) : scoreAnon(side, 2))}
+                    onClick={() => (metSpelers ? setBlad({ soort: 'doel', side, points: 2 }) : scoreAnon(side, 2))}
                   >
                     +2 <small>rugworp</small>
                   </button>
                 </div>
               )}
-              {/* Wissel/veldspelers enkel in de gewone modus — in supporters-modus tellen we geen
-                  spelers (doel is doel). */}
+              {/* Wisselen enkel als er met spelers aangetekend wordt — in supporters-modus is een doel gewoon een doel. */}
               {!finished && metSpelers && teamRosterOf(side).length > 0 && (
-                <button type="button" className="ssk-wissel" onClick={() => { setSubSide(side); setSubOut(null) }}>
-                  ⇄ Wissel · veld: {fieldPlayersOf(side).map((p) => (p.id === kapiteinVan(side) ? `👑${p.shirtNumber}` : `${p.shirtNumber}`)).join(' ') || '—'}
+                <button type="button" className="ssk-veld" aria-label={`Wisselen bij ${team.name}`} onClick={() => setBlad({ soort: 'wissel', side })}>
+                  <span>
+                    {ploeg(side).veld.map((p) => (
+                      <i key={p.id} className={p.id === ploeg(side).kapitein ? 'c' : ''}>
+                        {p.shirtNumber}
+                      </i>
+                    ))}
+                  </span>
+                  <strong>⇄ Wissel</strong>
+                </button>
+              )}
+              {!live && !finished && test && metSpelers && (
+                <button type="button" className="ssk-spelers" onClick={() => setBlad({ soort: 'spelers', side })}>
+                  <Users size={18} aria-hidden /> Spelers
                 </button>
               )}
               <div className="ssk-stats">
@@ -613,11 +709,7 @@ export function SimpleScorekeeper({
                   'Gebruik dit als de wedstrijd per ongeluk gestart is. Alles wat al ingevoerd werd — doelpunten, kruisjes en de klok — verdwijnt, en de wedstrijd staat weer klaar om later gewoon te beginnen. Dit kan niet ongedaan gemaakt worden.',
                 knop: '↺ Ja, terugzetten',
                 gevaar: true,
-                doe: () => {
-                  // Terugzetten wist ook de testwissels: de eerste vier staan er weer.
-                  if (testspelers) setField({ home: roster.slice(0, 4).map((p) => p.id), away: roster.slice(5, 9).map((p) => p.id) })
-                  return act({ action: 'reset' })
-                },
+                doe: () => act({ action: 'reset' }),
               })
             }
           >
@@ -630,12 +722,14 @@ export function SimpleScorekeeper({
       {finished && (
         <div className="ssk-done">
           ✅ Afgelopen — eindstand <strong>{state.score.home} – {state.score.away}</strong>
+          {/* Na de laatste worp volgt het aftekenen: in de federatieflow op het wedstrijdblad, met testspelers als oefening.
+              Zonder deze knop wist de tafel niet waar verder. */}
+          {metSpelers && (
+            <Link href={`/aftekenen/${matchId}`} className="ssk-aftekenen">
+              <PenLine size={22} aria-hidden /> Aftekenen
+            </Link>
+          )}
           <div className="ssk-after">
-            {/* Federatieflow: na de laatste worp volgt het aftekenen (stap 4). Zonder deze knop
-                verdween een afgelopen wedstrijd uit Mijn club en wist de tafel niet waar verder. */}
-            {!supportersMode && (
-              <Link href={`/aftekenen/${matchId}`} className="ssk-btn">✍️ Naar aftekenen →</Link>
-            )}
             <Link href={`/match/${matchId}`} className="ssk-btn">Naar wedstrijdpagina</Link>
             {/* Te vroeg op "Einde" gedrukt? Verder doen waar je stond, zonder iets te verliezen. */}
             <button
@@ -657,7 +751,7 @@ export function SimpleScorekeeper({
         </div>
       )}
 
-      {testspelers && <TestVerloop state={state} />}
+      {test && (testAan || test.doelen.length > 0) && <TestVerloop data={test} thuis={state.teams.home.name} uit={state.teams.away.name} />}
 
       {error && <p className="ssk-error">{error}</p>}
 
@@ -717,169 +811,64 @@ export function SimpleScorekeeper({
         </div>
       )}
 
-      {pending && (() => {
-        const team = state.teams[pending.side]
-        const teamPlayers = fieldPlayersOf(pending.side)
-        return (
-          <div className="ssk-modal-overlay" onClick={() => setPending(null)}>
-            <div className="ssk-modal" onClick={(e) => e.stopPropagation()}>
-              <h3>
-                Wie scoorde? <span className="ssk-modal-pts">+{pending.points} {pending.points === 2 ? 'rugworp' : 'nekworp'}</span>
-              </h3>
-              <div className="ssk-modal-team">
-                <TeamLogo
-                  name={team.name}
-                  logoUrl={team.logoUrl}
-                  logoFit={team.logoFit}
-                  side={pending.side}
-                  size="sm"
-                  ringColor={team.colors?.primary ?? null}
-                />
-                <span>{team.name}</span>
-              </div>
-              {teamPlayers.length === 0 ? (
-                <>
-                  <p className="ssk-dim">
-                    Nog geen spelers ingevuld voor deze ploeg. Je kan het doelpunt tóch noteren en de
-                    spelers later aanvullen in de opstelling.
-                  </p>
-                  <button
-                    type="button"
-                    className="ssk-goal"
-                    onClick={() => {
-                      const { side, points } = pending
-                      setPending(null)
-                      void act(
-                        { action: 'simplegoal', side, points },
-                        (s) => ({ ...s, score: { ...s.score, [side]: s.score[side] + points } }),
-                      )
-                    }}
-                  >
-                    ✓ Noteer +{pending.points} {pending.points === 2 ? 'rugworp' : 'nekworp'} <small>zonder speler</small>
-                  </button>
-                </>
-              ) : (
-                <div className="ssk-pick-grid">
-                  {teamPlayers.map((p) => (
-                    <button
-                      type="button"
-                      key={p.id}
-                      className="ssk-pick-player"
-                      onClick={() => {
-                        const { side, points } = pending
-                        setPending(null)
-                        void act(
-                          { action: 'simplegoal', side, points, playerId: p.id, shirtNumber: p.shirtNumber, playerName: p.name },
-                          // Optimistisch: de score loopt meteen verder, ook zonder internet.
-                          (s) => ({ ...s, score: { ...s.score, [side]: s.score[side] + points } }),
-                        )
-                      }}
-                    >
-                      <span className="ssk-pick-num">{p.shirtNumber}</span>
-                      <span className="ssk-pick-naam">{firstName(p.name)}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-              <div className="ssk-modal-btns">
-                <button type="button" className="ssk-btn" onClick={() => { const s = pending.side; setPending(null); setSubSide(s); setSubOut(null) }}>⇄ Wissel</button>
-                <button type="button" className="ssk-btn" onClick={() => setPending(null)}>Annuleren</button>
-              </div>
-            </div>
-          </div>
-        )
-      })()}
-
-      {subSide && (() => {
-        const side = subSide
-        const team = state.teams[side]
-        const onField = fieldPlayersOf(side)
-        const bench = teamRosterOf(side).filter((p) => !field[side].includes(p.id))
-        const captainId = kapiteinVan(side)
-        // De kapitein ging eruit (of staat niet meer op het veld) → er moet een nieuwe aangeduid worden.
-        const mustPickCaptain = needCaptain === side
-        return (
-          <div className="ssk-modal-overlay" onClick={() => { if (!mustPickCaptain) { setSubSide(null); setSubOut(null) } }}>
-            <div className="ssk-modal" onClick={(e) => e.stopPropagation()}>
-              <h3>{mustPickCaptain ? 'Nieuwe kapitein' : 'Wissel'} <span className="ssk-modal-pts">{team.name}</span></h3>
-              {mustPickCaptain ? (
-                <>
-                  <p className="ssk-sub-hint">👑 De kapitein ging eruit — tik wie nu kapitein is.</p>
-                  <div className="ssk-sub-sec">
-                    <div className="ssk-pick-grid">
-                      {onField.map((p) => (
-                        <button
-                          type="button"
-                          key={p.id}
-                          className="ssk-pick-player"
-                          onClick={() => { void act({ action: 'setcaptain', side, playerId: p.id }); setNeedCaptain(null) }}
-                        >
-                          <span className="ssk-pick-num">{p.shirtNumber}</span>
-                          <span className="ssk-pick-naam">{firstName(p.name)}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <p className="ssk-sub-hint">{subOut == null ? 'Tik wie eruit gaat …' : 'Tik wie erin komt …'}</p>
-                  <div className="ssk-sub-sec">
-                    <span className="ssk-sub-lbl">Op het veld</span>
-                    <div className="ssk-pick-grid">
-                      {onField.map((p) => (
-                        <button type="button" key={p.id} className={`ssk-pick-player ${subOut === p.id ? 'sel' : ''}`} onClick={() => setSubOut(subOut === p.id ? null : p.id)}>
-                          {p.id === captainId && <span className="ssk-cap-badge" aria-hidden>👑</span>}
-                          <span className="ssk-pick-num">{p.shirtNumber}</span>
-                          <span className="ssk-pick-naam">{firstName(p.name)}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="ssk-sub-sec">
-                    <span className="ssk-sub-lbl">Bank</span>
-                    {bench.length === 0 ? (
-                      <p className="ssk-dim">Geen wisselspelers.</p>
-                    ) : (
-                      <div className="ssk-pick-grid">
-                        {bench.map((p) => (
-                          <button
-                            type="button"
-                            key={p.id}
-                            className="ssk-pick-player bench"
-                            disabled={subOut == null && field[side].length >= 4}
-                            onClick={() => {
-                              const wasCaptain = subOut != null && subOut === captainId
-                              const cur = field[side]
-                              const next = subOut != null ? cur.map((id) => (id === subOut ? p.id : id)) : cur.length < 4 ? [...cur, p.id] : cur
-                              setField((f) => ({ ...f, [side]: next }))
-                              setSubOut(null)
-                              // De wissel hoort op het wedstrijdblad (reglement §9: wie eruit, wie erin) en
-                              // moet een refresh of een ander toestel overleven: naar de server, via de
-                              // wachtrij (ook offline). Enkel met een volledig veld — zo verwacht setLineup het.
-                              if (next.length === Math.min(4, teamRosterOf(side).length)) {
-                                void act({ action: 'setlineup', side, playerIds: next })
-                              }
-                              // Ging de kapitein eruit, dan moet er meteen een nieuwe aangeduid worden.
-                              if (wasCaptain) setNeedCaptain(side)
-                            }}
-                          >
-                            <span className="ssk-pick-num">{p.shirtNumber}</span>
-                            <span className="ssk-pick-naam">{firstName(p.name)}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <div className="ssk-modal-btns">
-                    <button type="button" className="ssk-btn primary" onClick={() => { setSubSide(null); setSubOut(null) }}>Klaar</button>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        )
-      })()}
+      {blad?.soort === 'doel' && (
+        <DoelBlad
+          {...ploeg(blad.side)}
+          punten={blad.points}
+          onKies={(p) => scoor(blad.side, blad.points, p)}
+          onVanBank={(uit, erin) => {
+            const { side, points } = blad
+            // Eerst scoren (sluit het blad), dan wisselen: die kan nog een nieuwe kapitein vragen.
+            scoor(side, points, erin)
+            wissel(side, uit, erin)
+          }}
+          onZonder={supportersMode || !teamRosterOf(blad.side).length ? () => scoor(blad.side, blad.points, null) : undefined}
+          onDicht={() => setBlad(null)}
+        />
+      )}
+      {blad?.soort === 'wissel' && (
+        <WisselBlad
+          {...ploeg(blad.side)}
+          plaats={field[blad.side].length < 4 && !test}
+          onWissel={(uit, erin) => wissel(blad.side, uit, erin)}
+          onErbij={(p) => {
+            zetOpVeld(blad.side, [...field[blad.side], p.id])
+            setBlad(null)
+          }}
+          onSpelers={test ? () => setBlad({ soort: 'spelers', side: blad.side }) : undefined}
+          onKapitein={() => setBlad({ soort: 'kapitein', side: blad.side })}
+          onDicht={() => setBlad(null)}
+        />
+      )}
+      {(blad?.soort === 'kapitein' || blad?.soort === 'kapitein-moet') && (
+        <KapiteinBlad
+          key={blad.soort}
+          {...ploeg(blad.side)}
+          onKies={(p) => {
+            zetKap(blad.side, p.id)
+            setBlad(null)
+          }}
+          onDicht={blad.soort === 'kapitein' ? () => setBlad(null) : undefined}
+        />
+      )}
+      {blad?.soort === 'spelers' && test && (
+        <SpelersBlad side={blad.side} ploeg={state.teams[blad.side].name} kleur={blad.side === 'home' ? homeC : awayC} data={test} onZet={(sp) => zetTestSpeler(blad.side, sp)} onWeg={(id) => haalTestSpeler(blad.side, id)} onDicht={() => setBlad(null)} />
+      )}
+      {terug && !blad && (
+        <div className="ssk-terug" role="status">
+          <span>⇄ {terug.tekst}</span>
+          <button
+            type="button"
+            onClick={() => {
+              const { doe } = terug
+              setTerug(null)
+              doe()
+            }}
+          >
+            Ongedaan
+          </button>
+        </div>
+      )}
     </div>
   )
 }

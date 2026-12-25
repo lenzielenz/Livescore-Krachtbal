@@ -690,6 +690,9 @@ export const Matches: CollectionConfig = {
       name: 'simpleScore',
       label: 'Simpele score (Starter-modus)',
       type: 'json',
+      // Bij een test staan er zelf ingetikte namen en handtekeningen in (lib/testspelers.ts). De stand zelf blijft publiek
+      // via buildMatchState.
+      access: { read: ({ req }) => isFederationLevel(req.user) },
       admin: {
         hidden: true,
         description: 'Beheerd via het simpele aantekenscherm. Niet handmatig bewerken.',

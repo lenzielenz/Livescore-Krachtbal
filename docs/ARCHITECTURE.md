@@ -230,10 +230,16 @@ Concreet:
   wedstrijd die er geen hoort te hebben.
 - `MatchDayNav` (de vier genummerde stappen) staat er dan nergens.
 - **Testspelers** (`lib/testspelers.ts`): wie op `/beheer/rechten` het recht *Aantekenen met testspelers* kreeg, heeft in
-  supporters-modus bij elke ploeg vijf vaste namen. Hij kiest dan wie scoorde, wisselt en duidt een nieuwe kapitein aan,
-  zoals in de federatieflow. Een admin zonder dat recht zet ze zelf aan. Ze staan niet in de databank: hun id is negatief
-  en alles zit in `matches.simpleScore`. Voor het publiek blijft het doelpunt anoniem en geen enkele statistiek leest ze.
+  supporters-modus bij elke ploeg vijf namen, die hij zelf wijzigt en aanvult (tot acht). Hij kiest dan wie scoorde,
+  wisselt, duidt een nieuwe kapitein aan en tekent na afloop af (`/aftekenen/[id]`), op dezelfde schermen als in de
+  federatieflow. Een admin zonder dat recht zet ze zelf aan. Ze staan niet in de databank: hun id is negatief en alles
+  zit in `matches.simpleScore`. De ingetikte namen en handtekeningen gaan nooit naar het publiek: ze staan niet in
+  `MatchState`, enkel in het antwoord op een actie van wie mag testen, en `simpleScore` is via REST dicht. Heropenen wist
+  de handtekeningen; terugzetten wist wat er gebeurde, niet de namen.
   Dezelfde mensen krijgen op `/scorekeeper` een *Testwedstrijd* (`/demo`, die na een uur verdwijnt).
+- **Bladen op het aantekenscherm** (`scorekeeper/[id]/Ploegbladen.tsx`): scoren, wisselen, kapitein en spelers schuiven
+  onderaan open, binnen duimbereik. Het scherm rekent elke tik zelf uit; `useActionQueue(…, true)` past dan enkel het
+  antwoord op de laatste tik toe, anders springt de stand even terug bij snel tikken.
 - Analyse-opnames (`match.analyseOnly`) houden hun opstellingscontrole altijd — zonder
   opstelling kan een worp niet aan een speler gekoppeld worden.
 - Wat **niet** wegvalt: de scheidsrechter-*aanduiding*. `/api/scheidsrechter/wedstrijd/[matchId]`

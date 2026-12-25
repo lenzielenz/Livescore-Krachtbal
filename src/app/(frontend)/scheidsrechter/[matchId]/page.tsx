@@ -20,6 +20,7 @@ import { getAuthUser } from '@/lib/auth-user'
 import { getPayloadClient } from '@/lib/payload-client'
 import { vereisteOfficialsTekst } from '@/lib/reeksen'
 import { isSupportersMode } from '@/lib/score-mode'
+import { deelnameRijen, speeldeMee, wisselNotas } from '@/lib/deelname'
 import { DeelnameBevestigen, type DeelnameKant } from './DeelnameBevestigen'
 import { Afgelasten } from './Afgelasten'
 import { RapportPaneel } from './RapportPaneel'
@@ -152,9 +153,12 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
   const backupRefereeName = backupRef && typeof backupRef === 'object' ? (backupRef.name ?? null) : null
 
   const deelnameKanten: DeelnameKant[] = [
-    { side: 'home', teamNaam: liveState?.teams.home.name ?? 'Thuis', spelers: deelnameSpelers(sheet?.homeLineup as DeelnameRij[]) },
-    { side: 'away', teamNaam: liveState?.teams.away.name ?? 'Uit', spelers: deelnameSpelers(sheet?.awayLineup as DeelnameRij[]) },
+    { side: 'home', teamNaam: liveState?.teams.home.name ?? 'Thuis', spelers: deelnameRijen(sheet?.homeLineup), voorstel: [] },
+    { side: 'away', teamNaam: liveState?.teams.away.name ?? 'Uit', spelers: deelnameRijen(sheet?.awayLineup), voorstel: [] },
   ]
+  for (const k of deelnameKanten) {
+    k.voorstel = speeldeMee(k.spelers, liveState?.lineup[k.side] ?? [], liveState ? await wisselNotas(payload, Number(matchId), liveState.teams[k.side].id) : [])
+  }
 
   const releaseAt = new Date(new Date(match.date as string).getTime() - releaseMinutes * 60_000)
 
@@ -397,16 +401,4 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
       </div>
     </>
   )
-}
-
-type DeelnameRij = { player?: { id?: number; name?: string } | number; rugnummer?: number | null; deelgenomen?: boolean | null }
-function deelnameSpelers(rows: DeelnameRij[] | undefined): DeelnameKant['spelers'] {
-  return (rows ?? [])
-    .map((r) => ({
-      id: typeof r.player === 'object' ? Number(r.player?.id) : Number(r.player),
-      naam: typeof r.player === 'object' ? (r.player?.name ?? '—') : `#${r.player}`,
-      rugnummer: r.rugnummer ?? null,
-      deelgenomen: Boolean(r.deelgenomen),
-    }))
-    .filter((s) => Number.isFinite(s.id))
 }

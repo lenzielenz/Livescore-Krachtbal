@@ -2,15 +2,19 @@ import type { Payload } from 'payload'
 
 import { buildMatchState, recordRefereeStop, recordTimeout } from './match-engine'
 import { isSupportersMode } from './score-mode'
-import { hoortBijKant } from './wedstrijd-selectie'
+import { bladNummers, hoortBijKant, wedstrijdSelectie } from './wedstrijd-selectie'
 import {
   buildFixedSimpleScore,
+  liveClockSeconds,
   MATCH_ASSUMED_DONE_MS,
   readSimpleScore,
   type SimpleScoreState,
   type SimpleSide,
+  tikMoment,
 } from './simple-score'
-import { startStand, vanTestId, zetVeld } from './testspelers'
+import { haalSpeler, startStand, testData, type TestData, type TestStand, vanTestId, zetKapitein, zetSpeler, zetTeken, zetVeld } from './testspelers'
+
+export { liveClockSeconds, tikMoment }
 
 // Engine voor de SIMPELE aantekenmodus (snelscoremodus). Werkt op een gewone
 // `matches`-record maar zonder het worp-/balbezit-model: doelpunten worden als
@@ -19,30 +23,6 @@ import { startStand, vanTestId, zetVeld } from './testspelers'
 
 const relId = (v: unknown): number =>
   typeof v === 'object' && v ? Number((v as { id: number }).id) : Number(v)
-
-// De LIVE klokstand (seconden): clockSeconds is enkel de vastgezette basis bij de laatste
-// pauze; terwijl de klok loopt moet de verstreken tijd sinds clockUpdatedAt erbij geteld
-// worden. Zonder dit kreeg elk snelscore-doelpunt clock 0 (en dus minuut 0 in de tijdlijn).
-export function liveClockSeconds(
-  m: { clockRunning?: boolean | null; clockUpdatedAt?: string | null; clockSeconds?: number | null },
-  nu: number = Date.now(),
-): number {
-  const base = m.clockSeconds ?? 0
-  if (!m.clockRunning || !m.clockUpdatedAt) return base
-  const elapsed = (nu - new Date(m.clockUpdatedAt).getTime()) / 1000
-  return base + Math.max(0, elapsed)
-}
-
-/**
- * Het moment waarop de tik op het toestel gebeurde (`at` uit de wachtrij), begrensd: nooit in de
- * toekomst en nooit vóór de laatste klokwijziging. Een doelpunt dat offline bewaard werd en een
- * minuut later aankomt, krijgt zo toch de juiste minuut. Zonder (of met een onzinnig) `at`: nu.
- */
-export function tikMoment(at: unknown, clockUpdatedAt?: string | null, nu: number = Date.now()): number {
-  const t = typeof at === 'number' && Number.isFinite(at) ? at : nu
-  const ondergrens = clockUpdatedAt ? new Date(clockUpdatedAt).getTime() : -Infinity
-  return Math.min(nu, Math.max(t, ondergrens))
-}
 
 /**
  * Finished-guard (CLAUDE.md, invariant 3). De aantekentafel verbergt de knoppen bij een afgelopen
@@ -126,7 +106,7 @@ export async function recordSimpleGoal(
   points: 1 | 2,
   scorer?: SimpleScorer,
   at?: number,
-  /** Rugnummer van een testspeler (lib/testspelers.ts); het recht ervoor controleert de route. */
+  /** Volgnummer van een testspeler (lib/testspelers.ts); het recht ervoor controleert de route. */
   test?: number,
 ) {
   const { match, score, half } = await loadSimpleMatch(payload, matchId)
@@ -175,7 +155,7 @@ export async function recordSimpleGoal(
     ...(player ? { scorerId: player.id } : {}),
     ...(player
       ? {
-          scorerNumber: typeof player.shirtNumber === 'number' ? player.shirtNumber : scorer?.number,
+          scorerNumber: bladNummers(await wedstrijdSelectie(payload, matchId)).get(player.id) ?? player.shirtNumber ?? scorer?.number,
           scorerName: typeof player.name === 'string' ? player.name : scorer?.name,
         }
       : {}),
@@ -211,25 +191,44 @@ export async function undoSimpleGoal(payload: Payload, matchId: number, side?: S
   return writeSimpleScore(payload, matchId, score)
 }
 
-/** De vier testspelers op het veld van één ploeg. Tijdens de wedstrijd telt elk verschil als wissel. */
-export async function zetTestVeld(payload: Payload, matchId: number, side: SimpleSide, ids: unknown[], at?: number) {
-  const { match, score, half } = await loadSimpleMatch(payload, matchId)
-  eisNietAfgelopen(match)
-  const nrs = ids.map((id) => vanTestId(id))
-  if (nrs.some((x) => x?.side !== side)) throw new Error('Die testspelers horen niet bij deze ploeg.')
-  const ts = tikMoment(at, match.clockUpdatedAt)
-  const nu = { live: match.status === 'live', half, clock: Math.floor(liveClockSeconds(match, ts)), ts }
-  return writeSimpleScore(payload, matchId, { ...score, test: zetVeld(score.test ?? startStand(), side, nrs.map((x) => x!.nr), nu) })
+/** Wat er van de testspelers bewaard is; enkel voor wie dat recht heeft (nooit in de publieke stand). */
+export async function testDataVan(payload: Payload, matchId: number): Promise<TestData> {
+  return testData(readSimpleScore(await payload.findByID({ collection: 'matches', id: matchId, depth: 0, overrideAccess: true })))
 }
 
-/** De testkapitein van één ploeg. */
-export async function zetTestKapitein(payload: Payload, matchId: number, side: SimpleSide, id: unknown) {
-  const { match, score } = await loadSimpleMatch(payload, matchId)
+/** Iets aan de testspelers wijzigen: wie op het veld staat, de kapitein, een speler erbij, anders of weg. */
+export async function wijzigTest(payload: Payload, matchId: number, body: Record<string, unknown>) {
+  const { match, score, half } = await loadSimpleMatch(payload, matchId)
   eisNietAfgelopen(match)
-  const x = vanTestId(id)
-  if (x?.side !== side) throw new Error('Die testspeler hoort niet bij deze ploeg.')
-  const test = score.test ?? startStand()
-  return writeSimpleScore(payload, matchId, { ...score, test: { ...test, [side]: { ...test[side], kapitein: x.nr } } })
+  const side: SimpleSide = body.side === 'away' ? 'away' : 'home'
+  const oud = score.test ?? startStand()
+  const van = (id: unknown) => {
+    const x = vanTestId(id)
+    if (x?.side !== side) throw new Error('Die speler hoort niet bij deze ploeg.')
+    return x.k
+  }
+  let test: TestStand
+  if (body.action === 'setlineup') {
+    const ts = tikMoment(body.at, match.clockUpdatedAt)
+    const nu = { live: match.status === 'live', half, clock: Math.floor(liveClockSeconds(match, ts)), ts }
+    test = zetVeld(oud, side, (Array.isArray(body.playerIds) ? body.playerIds : []).map(van), nu)
+  } else if (body.action === 'setcaptain') test = zetKapitein(oud, side, van(body.playerId))
+  else if (body.action === 'testweg') test = haalSpeler(testData(score), side, van(body.playerId))
+  else test = zetSpeler(oud, side, { k: body.playerId == null ? null : van(body.playerId), nr: body.nr, naam: body.naam })
+  return writeSimpleScore(payload, matchId, { ...score, test })
+}
+
+/** Na een testwedstrijd aftekenen: kapitein thuis, kapitein uit en de scheidsrechter. */
+export async function tekenTest(payload: Payload, matchId: number, body: Record<string, unknown>) {
+  const { match, score } = await loadSimpleMatch(payload, matchId)
+  if (match.status !== 'finished') throw new Error('Aftekenen kan na het eindsignaal.')
+  return writeSimpleScore(payload, matchId, { ...score, test: zetTeken(score.test ?? startStand(), body.who, body.naam, body.beeld, new Date().toISOString()) })
+}
+
+/** Gaat de wedstrijd weer open, dan gelden de handtekeningen niet meer. */
+export async function wisTestTekens(payload: Payload, matchId: number) {
+  const { score } = await loadSimpleMatch(payload, matchId)
+  if (score.test && Object.keys(score.test.tekens).length) await writeSimpleScore(payload, matchId, { ...score, test: { ...score.test, tekens: {} } })
 }
 
 /** Pas het aantal kruisjes aan (+1 / −1, niet onder 0). */

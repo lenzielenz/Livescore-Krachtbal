@@ -8,7 +8,7 @@ import { POST as rechtRoute } from '@/app/api/rechten/route'
 import { mayScoreMatch } from '@/lib/api-auth'
 import { ensureDemoMatch } from '@/lib/demo'
 import { buildMatchSheet, buildMatchState, buildTimeline } from '@/lib/match-engine'
-import { testId, testNaam } from '@/lib/testspelers'
+import { startStand, testId } from '@/lib/testspelers'
 import { testRecht } from '@/lib/testspelers-server'
 import config from '@/payload.config'
 
@@ -67,7 +67,18 @@ describe('testspelers in de supportersmodus', () => {
     expect((await doel('fan', testId('home', 1))).s).toBe(403)
     expect((await doe('fan', { action: 'setlineup', side: 'home', playerIds: [5, 2, 3, 4].map((n) => testId('home', n)) })).s).toBe(403)
     expect((await doe('fan', { action: 'setcaptain', side: 'home', playerId: testId('home', 2) })).s).toBe(403)
-    expect(await doe('fan', { action: 'simplegoal', side: 'home', points: 1 }, match2)).toMatchObject({ s: 200, j: { score: { home: 1 }, test: null } })
+    expect(await doe('fan', { action: 'simplegoal', side: 'home', points: 1 }, match2)).toMatchObject({ s: 200, j: { score: { home: 1 } } })
+    expect((await doe('fan', { action: 'simplecross', side: 'home', delta: 1 }, match2)).j).not.toHaveProperty('test')
+    for (const action of ['testspeler', 'testweg', 'testteken']) expect((await doe('fan', { action, side: 'home', nr: 6, naam: 'x' })).s).toBe(403)
+  })
+
+  it('spelers invullen vóór de wedstrijd', async () => {
+    const r = await doe('tester', { action: 'testspeler', side: 'home', nr: 12, naam: 'Noor Geheim' })
+    expect(r.j.test.stand.home.spelers.at(-1)).toEqual({ k: 6, nr: 12, naam: 'Noor Geheim' })
+    expect((await doe('tester', { action: 'testspeler', side: 'home', playerId: testId('home', 1), nr: 12, naam: 'x' })).s).toBe(400)
+    expect((await doe('tester', { action: 'testspeler', side: 'home', playerId: testId('home', 1), nr: 21, naam: 'Anke' })).j.test.stand.home.spelers[0]).toEqual({ k: 1, nr: 21, naam: 'Anke' })
+    expect((await doe('tester', { action: 'testweg', side: 'home', playerId: testId('home', 5) })).j.test.stand.home.spelers).toHaveLength(5)
+    expect((await doe('tester', { action: 'testweg', side: 'home', playerId: testId('home', 1) })).s).toBe(400)
   })
 
   it('doelpunten, wissel, kapitein en ondoen', async () => {
@@ -75,39 +86,53 @@ describe('testspelers in de supportersmodus', () => {
     expect(await doel('tester', testId('home', 3))).toMatchObject({ s: 200, j: { score: { home: 1, away: 0 } } })
     expect((await doel('tester', testId('away', 2), 'away', 2)).j.score).toEqual({ home: 1, away: 2 })
     expect((await doel('tester', testId('away', 2), 'home')).s).toBe(400)
-    expect((await doel('tester', -99)).s).toBe(400)
-    const w = await doe('tester', { action: 'setlineup', side: 'home', playerIds: [5, 2, 3, 4].map((n) => testId('home', n)) })
-    expect(w.j.test.veld.home).toEqual([5, 2, 3, 4].map((n) => testId('home', n)))
+    const w = await doe('tester', { action: 'setlineup', side: 'home', playerIds: [6, 2, 3, 4].map((n) => testId('home', n)) })
+    expect(w.j.test.stand).toMatchObject({ home: { veld: [6, 2, 3, 4] }, wissels: [{ uit: 1, in: 6 }] })
     expect((await doe('tester', { action: 'setlineup', side: 'home', playerIds: [testId('home', 1), testId('home', 2)] })).s).toBe(400)
     expect((await doe('tester', { action: 'setlineup', side: 'home', playerIds: [1, 2, 3, 4].map((n) => testId('away', n)) })).s).toBe(400)
-    expect((await doe('tester', { action: 'setcaptain', side: 'home', playerId: testId('home', 5) })).j.test.kapitein.home).toBe(testId('home', 5))
-    const na = await doel('tester', testId('home', 5), 'home', 2)
-    expect(na.j.test.verloop.map((r: { soort: string }) => r.soort)).toEqual(['doel', 'doel', 'wissel', 'doel'])
+    // Meteen teruggedraaid: er blijft geen wissel staan.
+    expect((await doe('tester', { action: 'setlineup', side: 'home', playerIds: [1, 2, 3, 4].map((n) => testId('home', n)) })).j.test.stand.wissels).toEqual([])
+    await doe('tester', { action: 'setlineup', side: 'home', playerIds: [6, 2, 3, 4].map((n) => testId('home', n)) })
+    expect((await doe('tester', { action: 'setcaptain', side: 'home', playerId: testId('home', 6) })).j.test.stand.home.kapitein).toBe(6)
+    expect((await doel('tester', testId('home', 6), 'home', 2)).j.test.doelen).toHaveLength(3)
     // Een kruisje of ondoen laat de opstelling staan.
     await doe('tester', { action: 'simplecross', side: 'home', delta: 1 })
     const o = await doe('tester', { action: 'simpleundo', side: 'home' })
-    expect(o.j).toMatchObject({ score: { home: 1, away: 2 }, crosses: { home: 1 } })
-    expect(o.j.test.veld.home[0]).toBe(testId('home', 5))
-    expect(o.j.test.verloop).toHaveLength(3)
+    expect(o.j).toMatchObject({ score: { home: 1, away: 2 }, crosses: { home: 1 }, test: { stand: { home: { veld: [6, 2, 3, 4] } } } })
+    expect(o.j.test.doelen).toHaveLength(2)
   })
 
-  it('het publiek ziet enkel de stand; niets komt bij echte spelers of op het blad', async () => {
-    const [lijn, blad] = [JSON.stringify(await buildTimeline(payload, match)), JSON.stringify(await buildMatchSheet(payload, match))]
-    for (const n of [1, 2, 3, 4, 5]) for (const side of ['home', 'away'] as const) for (const tekst of [lijn, blad]) expect(tekst).not.toContain(testNaam(side, n))
-    const m = await payload.findByID({ collection: 'matches', id: match, depth: 0, overrideAccess: true })
-    expect([m.homeLineup ?? [], m.homeCaptain ?? null]).toEqual([[], null])
+  it('het publiek ziet enkel de stand: geen ingetikte naam in de stand, de tijdlijn, het blad of de REST-api', async () => {
+    const rest = await payload.findByID({ collection: 'matches', id: match, depth: 0, overrideAccess: false, user: null })
+    const rauw = await payload.findByID({ collection: 'matches', id: match, depth: 0, overrideAccess: true })
+    expect(JSON.stringify(rauw)).toContain('Noor Geheim')
+    for (const x of [rest, await buildMatchState(payload, match), await buildTimeline(payload, match), await buildMatchSheet(payload, match)]) expect(JSON.stringify(x)).not.toContain('Noor Geheim')
+    expect([rauw.homeLineup ?? [], rauw.homeCaptain ?? null]).toEqual([[], null])
     expect((await payload.count({ collection: 'match-events', where: { and: [{ match: { equals: match } }, { type: { equals: 'substitution' } }] }, overrideAccess: true })).totalDocs).toBe(0)
   })
 
-  it('na het einde ligt alles vast; terugzetten wist ook de testspelers', async () => {
+  it('aftekenen: pas na het einde, elk één keer; heropenen wist de handtekeningen', async () => {
+    const teken = (wie: string, who: string, naam = 'Noor') => doe(wie, { action: 'testteken', who, naam, beeld: `data:image/png;base64,${'A'.repeat(200)}` })
+    expect((await teken('tester', 'kapiteinThuis')).s).toBe(400)
     await payload.update({ collection: 'matches', id: match, data: { status: 'finished' } as never, overrideAccess: true })
+    expect((await teken('fan', 'kapiteinThuis')).s).toBe(403)
+    for (const w of ['kapiteinThuis', 'kapiteinUit', 'scheidsrechter']) expect((await teken('tester', w)).s, w).toBe(200)
+    expect((await teken('tester', 'scheidsrechter')).s).toBe(400)
+    expect((await payload.count({ collection: 'matchsheets', where: { match: { equals: match } }, overrideAccess: true })).totalDocs).toBe(0)
+    // Na het einde ligt de rest vast, ook voor wie zonder testspelers meetelt.
     expect((await doe('tester', { action: 'setlineup', side: 'home', playerIds: [1, 2, 3, 4].map((n) => testId('home', n)) })).s).toBe(400)
-    expect((await doe('tester', { action: 'setcaptain', side: 'home', playerId: testId('home', 2) })).s).toBe(400)
+    expect((await doe('tester', { action: 'testspeler', side: 'home', nr: 7, naam: 'x' })).s).toBe(400)
     expect((await doel('tester', testId('home', 2))).s).toBeGreaterThanOrEqual(400)
     expect((await doe('fan', { action: 'simplegoal', side: 'home', points: 1 })).s).toBeGreaterThanOrEqual(400)
-    await payload.update({ collection: 'matches', id: match, data: { status: 'live' } as never, overrideAccess: true })
-    expect((await doe('admin', { action: 'reset' })).s).toBe(200)
-    expect((await buildMatchState(payload, match)).test).toBeNull()
+    expect((await doe('admin', { action: 'reopen' })).j.test.stand.tekens).toEqual({})
+  })
+
+  it('terugzetten wist wat er gebeurde, niet wie je invulde', async () => {
+    const r = await doe('admin', { action: 'reset' })
+    expect(r.s).toBe(200)
+    expect(r.j).toMatchObject({ score: { home: 0, away: 0 }, test: { doelen: [], stand: { wissels: [], tekens: {} } } })
+    expect(r.j.test.stand.home.spelers.map((x: { naam: string }) => x.naam)).toContain('Noor Geheim')
+    expect((await doe('admin', { action: 'reset' }, match2)).j.test).toEqual({ stand: startStand(), doelen: [] })
   })
 
   it('de testwedstrijd is er enkel voor wie mag testen, en staat niet tussen de clubs', async () => {
