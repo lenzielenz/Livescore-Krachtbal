@@ -61,17 +61,4 @@ describe('demoruimte', () => {
     expect(demoToegang(codeHash('krachtbal'))).toBe(true)
     delete process.env.DEMO_TOEGANGSCODE
   })
-  it('verbergt virtueel krachtbal enkel in de demo; training blijft (trainers in de proefomgeving)', async () => {
-    const { verborgenInDemo } = await import('@/lib/omgeving')
-    process.env.PLATFORM_OMGEVING = 'demo'
-    expect(verborgenInDemo('/virtueel')).toBe(true)
-    expect(verborgenInDemo('/virtueel/stadion?x=1')).toBe(true)
-    expect(verborgenInDemo('/beheer/training/progressie')).toBe(false)
-    expect(verborgenInDemo('/beheer/trainingen')).toBe(false)
-    expect(verborgenInDemo('/club')).toBe(false)
-    process.env.PLATFORM_OMGEVING = 'federatie-test'
-    expect(verborgenInDemo('/virtueel')).toBe(false)
-    delete process.env.PLATFORM_OMGEVING
-    expect(verborgenInDemo('/beheer/training')).toBe(false)
-  })
 })

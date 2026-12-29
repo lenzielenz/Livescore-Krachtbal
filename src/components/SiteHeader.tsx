@@ -10,7 +10,6 @@ import { useInFedShell } from '@/components/fed-shell/context'
 import { WeatherWidget } from '@/components/WeatherWidget'
 import { menuRechten } from '@/lib/menu-rechten'
 import { readNavAuth, writeNavAuth } from '@/lib/nav-auth-cache'
-import { verborgenInDemo } from '@/lib/omgeving'
 import { uitloggen, zetKijkmodus } from '@/lib/sessie-client'
 import './site-header.css'
 
@@ -45,7 +44,6 @@ const ONTDEKKEN: { href: string; label: string }[] = [
   { href: '/clubs', label: '🏠 Clubs' },
   { href: '/erelijst', label: '🏅 Erelijst' },
   { href: '/kantine', label: '📺 Kantinescherm' },
-  { href: '/virtueel', label: '🥽 Virtueel krachtbal' },
   { href: '/info', label: 'ℹ️ Info & contact' },
 ]
 
@@ -181,7 +179,7 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
                   </div>
                   <div className="sh-more-group">
                     <div className="sh-more-grouphead">Ontdekken</div>
-                    {ONTDEKKEN.filter((l) => !verborgenInDemo(l.href)).map((l) => (
+                    {ONTDEKKEN.map((l) => (
                       <Link key={l.href} href={l.href} className="sh-more-item" onClick={() => setOpen(false)}>
                         <Ic>{l.label}</Ic>
                       </Link>

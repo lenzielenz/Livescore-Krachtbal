@@ -1,7 +1,6 @@
 import { hasRole, isFederationLevel, userClubId, userOfficialId, userPlayerId } from './access'
 import { CLUB_NAV, clubNavVoor, clubRechtenVan, clubRolLabel } from './club-nav'
 import { FED_NAV, navVoor, type FedNavGroup, type FedNavItem } from './federatie-nav'
-import { verborgenInDemo } from './omgeving'
 import { TEST_FUNCTIE } from './testspelers'
 
 // Eén platform voor iedereen die inlogt: "Mijn Krachtbal". Het menu is opgebouwd uit BLOKKEN. Elk blok
@@ -83,7 +82,7 @@ function taakItems(functies: string[], al: Set<string>): FedNavItem[] {
   const uit: FedNavItem[] = []
   for (const f of new Set(functies)) {
     const i = f === TEST_FUNCTIE ? TESTEN : alle.find((x) => x.href === `/${f}`)
-    if (i && !al.has(i.href) && !verborgenInDemo(i.href)) uit.push({ key: `taak-${i.key}`, label: i.label, hint: i.hint, href: i.href, icon: i.icon, zoek: i.zoek, ook: i.ook })
+    if (i && !al.has(i.href)) uit.push({ key: `taak-${i.key}`, label: i.label, hint: i.hint, href: i.href, icon: i.icon, zoek: i.zoek, ook: i.ook })
   }
   return uit
 }

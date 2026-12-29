@@ -4,7 +4,7 @@
     "builder": "RAILPACK"
   },
   "deploy": {
-    "startCommand": "pnpm payload migrate && pnpm start",
+    "startCommand": "pnpm payload migrate && NODE_OPTIONS='--no-deprecation --max-old-space-size=768' MALLOC_ARENA_MAX=2 exec node node_modules/next/dist/bin/next start",
     "restartPolicyType": "ON_FAILURE",
     "restartPolicyMaxRetries": 10
   }

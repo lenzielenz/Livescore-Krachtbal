@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
-import { verborgenInDemo } from './lib/omgeving'
 import { normaliseerPad } from './lib/pad-normaliseren'
+import { isGeweerdeRobot } from './lib/robots-weren'
 import { PRIVE_HEADER, heeftSessie, isSchermPagina } from './lib/prive-pagina'
 
 /**
@@ -34,6 +34,10 @@ const DICHT: Record<string, string> = {
 
 export function middleware(req: NextRequest) {
   const pad = normaliseerPad(req.nextUrl.pathname)
+  // Robots die enkel kosten: meteen weg, vóór er een pagina opgebouwd wordt. robots.txt mogen ze wel lezen.
+  if (pad !== '/robots.txt' && isGeweerdeRobot(req.headers.get('user-agent'))) {
+    return new NextResponse(null, { status: 403 })
+  }
   const dicht = DICHT[pad]
   // Elke methode, niet enkel POST: een endpoint dat hier niet hoort te bestaan, bestaat ook niet
   // voor GET of PUT.
@@ -45,10 +49,6 @@ export function middleware(req: NextRequest) {
   // naar de uitleg die wél klopt.
   if (pad === '/admin/forgot') {
     return NextResponse.redirect(new URL('/wachtwoord-vergeten', req.url))
-  }
-  // Demoruimte: het virtuele stadion hoort niet bij de voorstelling (lib/omgeving.ts, DEMO_VERBORGEN).
-  if (verborgenInDemo(pad)) {
-    return NextResponse.redirect(new URL('/demoruimte', req.url))
   }
   const res = NextResponse.next()
   // Een kantine- of tornooischerm blijft openbaar, ook wanneer de tv een sessiecookie draagt:

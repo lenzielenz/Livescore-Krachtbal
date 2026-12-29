@@ -1,5 +1,4 @@
 import {
-  Activity,
   ArrowLeftRight,
   ArrowRightLeft,
   Award,
@@ -90,7 +89,6 @@ const ICONEN: Record<FedIconNaam, LucideIcon> = {
   referendum: Award,
   reglement: BookOpen,
   beker: Trophy,
-  stadion: Activity,
   accounts: Users,
   rechten: KeyRound,
   admin: Settings,
