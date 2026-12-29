@@ -49,6 +49,8 @@ export interface VakUit {
   uit: Deelnemer | null
   /** Mogelijke ploegen zolang een kant nog niet vaststaat ("winnaar van … of …"). */
   kandidaten: { thuis: string[]; uit: string[] }
+  /** Zelfde, als sleutels (Deelnemer.key) — om de mogelijke weg van een ploeg te tonen. */
+  kandidaatKeys: { thuis: string[]; uit: string[] }
   voorgift: { thuis: number; uit: number }
   status: VakStatus
   /** Score zoals op het bord, zonder voorgift. */
@@ -214,6 +216,7 @@ export function leidBoomAf(def: BoomDef, echte: EchteBekerMatch[], zoekPloeg: (p
         thuis: a.d,
         uit: b.d,
         kandidaten: { thuis: a.d ? [] : a.kand.map((d) => d.naam), uit: b.d ? [] : b.kand.map((d) => d.naam) },
+        kandidaatKeys: { thuis: a.d ? [] : a.kand.map((d) => d.key), uit: b.d ? [] : b.kand.map((d) => d.key) },
         voorgift: a.d && b.d ? voorgiftUitCodes(a.d.code, b.d.code) : { thuis: 0, uit: 0 },
         status,
         score: e?.status === 'live' || e?.status === 'finished' ? score : null,
