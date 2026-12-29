@@ -1,4 +1,3 @@
-
 // De navigatie van het federatieplatform (zijbalk + zoekpalet). Eén bron van waarheid voor álle
 // federatietools: wat er in de zijbalk staat, wat Ctrl+K vindt en waar de tellers (open taken)
 // terechtkomen. Puur — geen React, geen DB — zodat de indeling getest kan worden. De iconen zijn
@@ -31,6 +30,7 @@ export type FedIcon =
   | 'referendum'
   | 'reglement'
   | 'beker'
+  | 'live'
   | 'accounts'
   | 'rechten'
   | 'admin'

@@ -1,7 +1,8 @@
 /* Bekerboom (tornooi/beker/[code]) — bovenop tornooi.css, dat de boom zelf tekent.
    Sfeer: een donker podium met goud. De finale en de trofee staan in het licht; winnaars kleuren
    goud; byes zijn slanke regels zodat de echte wedstrijden opvallen. */
-.bkb-page {
+.bkb-page,
+.bkb-scherm {
   --goud: #f5b301;
   --goud-licht: #fde68a;
 }
@@ -54,9 +55,7 @@
 .bkb-titel-boven {
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #f5b301;
+  color: var(--goud);
 }
 .bkb-titel {
   margin: 0;
@@ -89,15 +88,15 @@
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
-  color: #f1f5f2;
+  color: var(--txt);
   text-decoration: none;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.18);
   backdrop-filter: blur(6px);
 }
 .bkb-knop.goud {
-  background: linear-gradient(135deg, #fde68a, #f5b301);
-  color: #1a1405;
+  background: var(--goud);
+  color: var(--bg);
   border-color: transparent;
 }
 .bkb-live {
@@ -144,8 +143,7 @@
 }
 .bkb-centrum .trn-final-title {
   text-align: center;
-  color: #fde68a;
-  letter-spacing: 0.2em;
+  color: var(--goud-licht);
 }
 .bkb-centrum .trn-match {
   border-color: rgba(245, 179, 1, 0.55);
@@ -167,9 +165,7 @@
 .bkb-winnaar-lbl {
   font-size: 0.62rem;
   font-weight: 800;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #f5b301;
+  color: var(--goud);
 }
 .bkb-winnaar-naam {
   display: inline-flex;
@@ -177,7 +173,7 @@
   gap: 8px;
   font-weight: 900;
   font-size: 1rem;
-  color: #fde68a;
+  color: var(--goud-licht);
 }
 .bkb-winnaar-naam.leeg {
   font-size: 1.4rem;
@@ -199,10 +195,10 @@
 }
 /* Wie doorging: goud. */
 .bkb-vak .trn-row.won .trn-row-name {
-  color: #fde68a;
+  color: var(--goud-licht);
 }
 .bkb-vak .trn-row.won .trn-row-score {
-  color: #f5b301;
+  color: var(--goud);
 }
 .bkb-vak.bkb-beslist:not(.bkb-vrij) {
   border-left: 3px solid rgba(245, 179, 1, 0.7);
@@ -295,7 +291,7 @@
   background: linear-gradient(90deg, rgba(245, 179, 1, 0.28), rgba(245, 179, 1, 0.06));
 }
 .bkb-volgt .trn-row.volg .trn-row-name {
-  color: #fff3c4;
+  color: var(--goud-licht);
   font-weight: 800;
 }
 
@@ -304,7 +300,7 @@
   position: fixed;
   inset: 0;
   background: #050907;
-  color: #f1f5f2;
+  color: var(--txt);
   z-index: 50;
 }
 .bkb-fit {
@@ -357,9 +353,7 @@
   margin: 4px 0 2px;
   font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #f5b301;
+  color: var(--goud);
 }
 @media (max-width: 760px) {
   .bkb-lijst {
@@ -392,6 +386,6 @@
   border-color: rgba(245, 179, 1, 0.75);
 }
 .bkb-volgt .trn-row.mogelijk .bkb-kand {
-  color: #fde68a;
+  color: var(--goud-licht);
   opacity: 0.95;
 }

@@ -70,7 +70,7 @@ export default async function BekerBoomPagina({
           ))}
         </nav>
 
-        <section className="bkb-podium">
+        <section className="bkb-podium donker">
           <Titelband data={data} />
           {live.length > 0 && (
             <div className="bkb-live">
@@ -166,7 +166,7 @@ function Schermweergave({
   ploegen: { key: string; naam: string }[]
 }) {
   return (
-    <div className="bkb-scherm">
+    <div className="bkb-scherm donker">
       <Volg ploegen={ploegen} compact>
         <FitScherm
           knoppen={

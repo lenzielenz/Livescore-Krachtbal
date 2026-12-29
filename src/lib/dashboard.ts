@@ -18,7 +18,7 @@ export type TegelKeuze = { k: string; titel: string; icoon: FedIcon; groep: stri
 export type Indeling = { tegels: Tegel[]; ken: string[] }
 
 const ALGEMEEN: [string, string, FedIcon, string][] = [
-  ['live', 'Live', 'stadion', '/live'],
+  ['live', 'Live', 'live', '/live'],
   ['stand', 'Rangschikking', 'statistieken', '/rangschikking'],
   ['clubs', 'Clubs', 'clubs', '/clubs'],
   ['tornooi', 'Tornooien', 'beker', '/tornooi'],
