@@ -87,7 +87,7 @@ export default async function BekerBoomPagina({
           )}
           <div className="bkb-acties">
             <Link href={`/tornooi/beker/${code}?weergave=scherm`} className="bkb-knop goud">
-              Schermvullend bekijken
+              <Ic>⛶</Ic> Schermvullend bekijken
             </Link>
           </div>
           <Volg ploegen={ploegen}>

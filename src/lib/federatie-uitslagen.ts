@@ -202,6 +202,48 @@ export function parseKalenderGrid(html: string): RawResult[] {
   return out
 }
 
+/** Een wedstrijd die de federatie als uitgesteld ("Uitg.") toont: geen uitslag, en een forfait dat er
+ *  eerder op stond, vervalt (RCVK item 34). */
+export interface UitgesteldeWedstrijd {
+  reeksCode: string
+  reeks: string | null
+  date: string
+  home: string
+  away: string
+}
+
+/** Kaarten met "Uitg." in plaats van een score. */
+export function parseUitgesteld(html: string): UitgesteldeWedstrijd[] {
+  const out: UitgesteldeWedstrijd[] = []
+  for (const m of html.matchAll(GRID_ITEM)) {
+    const [reeksCode, dateText] = spans(m[1])
+    const [home, scoreText, away] = spans(m[2])
+    if (!reeksCode || !home || !away || !/^uitg/i.test(scoreText ?? '')) continue
+    out.push({ reeksCode, reeks: mapReeks(reeksCode), date: toISO(dateText ?? ''), home, away })
+  }
+  return out
+}
+
+/** Alle speeldata (ISO) op een kalenderpagina, gespeeld of niet — om te weten tot welke week we lezen. */
+export function kalenderDatums(html: string): string[] {
+  const out: string[] = []
+  for (const m of html.matchAll(GRID_ITEM)) {
+    const d = toISO(spans(m[1])[1] ?? '')
+    if (d) out.push(d)
+  }
+  return out
+}
+
+/** De speelweken uit de keuzelijst van de kalender: filter_kalender.php?kal_datum=N. */
+export function kalenderWeken(html: string): number[] {
+  const nrs = new Set<number>()
+  for (const m of html.matchAll(/filter_kalender\.php\?kal_datum=(\d+)/g)) {
+    const n = Number(m[1])
+    if (n > 0) nrs.add(n)
+  }
+  return [...nrs].sort((a, b) => a - b)
+}
+
 /** Dedup-sleutel: dezelfde wedstrijd mag maar één keer in de lijst staan. */
 const sleutel = (r: RawResult) =>
   r.number ? `#${r.number}` : `${r.reeks ?? '?'}|${r.date}|${r.home.toLowerCase()}|${r.away.toLowerCase()}`

@@ -1,5 +1,6 @@
 'use client'
 
+import Ic from '@/components/Ic'
 import { useEffect, useRef, useState } from 'react'
 
 // Schaalt de boom zodat hij in zijn GEHEEL op het scherm past (breedte én hoogte), gecentreerd —
@@ -63,7 +64,7 @@ export function VolledigSchermKnop() {
         else void document.documentElement.requestFullscreen?.().catch(() => {})
       }}
     >
-      ⛶ Volledig scherm
+      <Ic>⛶</Ic> Volledig scherm
     </button>
   )
 }

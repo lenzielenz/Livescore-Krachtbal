@@ -1,5 +1,6 @@
 'use client'
 
+import Ic from '@/components/Ic'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 // "Volg je ploeg": tik op een ploeg (of kies ze bovenaan) en haar weg door de bekerboom licht op;
@@ -63,7 +64,7 @@ export function Volg({
       {!compact && (
         <div className="bkb-volgbalk">
           <label>
-            <span>⭐ Volg je ploeg</span>
+            <span><Ic>⭐</Ic> Volg je ploeg</span>
             <select value={volg} onChange={(e) => kies(e.target.value)}>
               <option value="">— kies een ploeg —</option>
               {ploegen.map((p) => (

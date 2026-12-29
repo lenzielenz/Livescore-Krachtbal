@@ -1,3 +1,4 @@
+import Ic from '@/components/Ic'
 import Link from 'next/link'
 
 import { TeamLogo } from '@/components/TeamLogo'
@@ -50,7 +51,7 @@ export function BoomTekening({ data }: { data: BekerBoomPagina }) {
       {finale && (
         <div className="trn-center bkb-centrum">
           <div className="bkb-trofee" aria-hidden>
-            🏆
+            <Ic>🏆</Ic>
           </div>
           <h2 className="trn-col-title trn-final-title">{finale.label}</h2>
           <div className="trn-center-body">
@@ -205,7 +206,7 @@ export function VakKaart({ v, logos }: { v: VakUit; logos: Record<string, ClubLo
       ) : (
         kop
       )}
-      {v.terrein && <div className="trn-match-plan">📍 {v.terrein}</div>}
+      {v.terrein && <div className="trn-match-plan"><Ic>📍</Ic> {v.terrein}</div>}
       <Rij kant="thuis" />
       <Rij kant="uit" />
     </>
