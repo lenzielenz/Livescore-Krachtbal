@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 
 import { bekerLabel, bekerRondeUitTekst, isBekerMatch, regelReeks } from '@/lib/beker'
 import { parseBekerHtml, splitsPloeg } from '@/lib/beker-import'
-import { zoekBekerPloeg } from '@/lib/beker-toepassen'
+import { zoekBekerPloeg, zoekPloegVoorBeker } from '@/lib/beker-toepassen'
 import { dedupeKey } from '@/lib/dedupe'
 import { isAdultReeks, reeksHalfDurationSeconds } from '@/lib/reeksen'
 
@@ -151,5 +151,14 @@ describe('zoekBekerPloeg — de reekscode beslist', () => {
   })
   it('clubafkorting mag ontbreken of anders zijn', () => {
     expect(zoekBekerPloeg(perNaam, 'Krachtbal Wingene', ['RHA', 'RHB', 'RHC'])).toBe(900)
+  })
+})
+
+describe('zoekPloegVoorBeker — bekerploegen', () => {
+  it('vindt een ploeg die de import als bekerploeg aanmaakte, maar enkel in haar categorie', () => {
+    const perNaam = new Map([[dedupeKey('HO Grote Brogel'), [{ id: 50, reeks: 'beker:senioren', naam: 'HO Grote Brogel' }]], [dedupeKey('KBK Temse'), [{ id: 51, reeks: 'beker:U18', naam: 'KBK Temse' }]]])
+    expect(zoekPloegVoorBeker(perNaam, 'HO Grote Brogel', 'RRL', 'BLH')).toBe(50)
+    expect(zoekPloegVoorBeker(perNaam, 'KBK Temse', null, 'BU18J')).toBe(51)
+    expect(zoekPloegVoorBeker(perNaam, 'KBK Temse', '2NH', 'BHH')).toBeNull()
   })
 })
