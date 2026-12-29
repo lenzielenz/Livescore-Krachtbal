@@ -1,0 +1,66 @@
+/* Sneeuw (components/Sneeuw.tsx). Het canvas dwarrelt over de pagina zonder klikken te hinderen;
+   de kapjes verschijnen enkel met html.sneeuw-aan. */
+.sneeuw-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 60;
+}
+
+/* Sneeuwkapje: een witte, licht golvende rand bovenop een knop. */
+.sneeuw-aan .wx-mini,
+.sneeuw-aan .sh-more-btn,
+.sneeuw-aan .bkb-knop,
+.sneeuw-aan .bkb-tab.actief {
+  position: relative;
+}
+.sneeuw-aan .wx-mini::before,
+.sneeuw-aan .sh-more-btn::before,
+.sneeuw-aan .bkb-knop::before,
+.sneeuw-aan .bkb-tab.actief::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 6%;
+  top: -5px;
+  height: 9px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 100%, #fff 0 4px, transparent 4.5px),
+    radial-gradient(circle at 72% 100%, #fff 0 3px, transparent 3.5px),
+    linear-gradient(#fff, #f1f6ff);
+  background-repeat: no-repeat;
+  background-size:
+    100% 13px,
+    100% 12px,
+    100% 7px;
+  background-position:
+    0 2px,
+    0 2px,
+    0 0;
+  border-radius: 9px 12px 5px 7px / 8px 8px 4px 4px;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
+}
+
+/* Sneeuwrand onder de sitekop: een rij hoopjes. */
+.sneeuw-aan .sh {
+  position: relative;
+}
+.sneeuw-aan .sh::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 8px;
+  pointer-events: none;
+  z-index: 5;
+  /* Drie lagen hoopjes met een andere breedte: zo herhaalt het patroon zich niet zichtbaar. */
+  background:
+    radial-gradient(ellipse 18px 5px at 50% 0, rgba(255, 255, 255, 0.92) 0 68%, transparent 72%) 0 0 / 53px 7px repeat-x,
+    radial-gradient(ellipse 11px 4px at 50% 0, rgba(240, 246, 255, 0.85) 0 68%, transparent 72%) 19px 0 / 37px 6px repeat-x,
+    radial-gradient(ellipse 26px 6px at 50% 0, rgba(255, 255, 255, 0.8) 0 66%, transparent 70%) 31px 0 / 89px 8px repeat-x;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
+}
