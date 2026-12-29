@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { TeamLogo } from '@/components/TeamLogo'
 import { getPayloadClient } from '@/lib/payload-client'
@@ -103,12 +104,12 @@ export default async function ErelijstClubPage({ params }: { params: Promise<{ n
           <div className="erl-club-hero-id">
             <h1 className="page-title">{naam}</h1>
             <p className="page-sub">
-              {totaal > 0 && <>{titels.length}× 🥇 kampioen · {bekers.length}× 🏆 beker</>}
-              {referendumLaureaten.length > 0 && <> · {referendumLaureaten.length}× ⭐ referendumprijs</>}
+              {totaal > 0 && <>{titels.length}× 🥇 kampioen · {bekers.length}× <Ic>🏆</Ic> beker</>}
+              {referendumLaureaten.length > 0 && <> · {referendumLaureaten.length}× <Ic>⭐</Ic> referendumprijs</>}
             </p>
             {Boolean(match) && !(match as { analyseOnly?: boolean }).analyseOnly && (
               <Link href={`/clubs/${(match as { id: number }).id}`} className="erl-club-hero-link">
-                Bekijk clubpagina →
+                Bekijk clubpagina
               </Link>
             )}
           </div>
@@ -116,7 +117,7 @@ export default async function ErelijstClubPage({ params }: { params: Promise<{ n
 
         {prijzenPerJaar.length > 1 && (
           <section className="erl-club-sec">
-            <h2 className="erl-section-title">📈 Prijzen per jaar</h2>
+            <h2 className="erl-section-title"><Ic>📈</Ic> Prijzen per jaar</h2>
             <PrijzenPerJaarChart data={prijzenPerJaar} />
           </section>
         )}
@@ -145,7 +146,7 @@ export default async function ErelijstClubPage({ params }: { params: Promise<{ n
 
         {bekers.length > 0 && (
           <section className="erl-club-sec">
-            <h2 className="erl-section-title">🏆 Bekers ({bekers.length})</h2>
+            <h2 className="erl-section-title"><Ic>🏆</Ic> Bekers ({bekers.length})</h2>
             {bekersPerCategorie.length > 1 && <ReeksTotaalKaart titel="Totaal per categorie" woord="categorieën" data={bekersPerCategorie} />}
             <ul className="erl-tijdlijn erl-tijdlijn-groepen">
               {bekerGroepen.map((g) => (
@@ -167,7 +168,7 @@ export default async function ErelijstClubPage({ params }: { params: Promise<{ n
 
         {referendumLaureaten.length > 0 && (
           <section className="erl-club-sec">
-            <h2 className="erl-section-title">⭐ Referendumlaureaten van deze club ({referendumLaureaten.length})</h2>
+            <h2 className="erl-section-title"><Ic>⭐</Ic> Referendumlaureaten van deze club ({referendumLaureaten.length})</h2>
             <ul className="erl-tijdlijn">
               {referendumLaureaten.map((r, i) => (
                 <li key={i} className="erl-tijdlijn-item">

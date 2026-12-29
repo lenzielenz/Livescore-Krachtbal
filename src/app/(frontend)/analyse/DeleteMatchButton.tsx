@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Ic from '@/components/Ic'
 
 // Verwijderknop op een analysewedstrijd-kaart (admin). Zit in een <Link>, dus we blokkeren de
 // navigatie bij een klik en bevestigen eerst.
@@ -36,7 +37,7 @@ export function DeleteMatchButton({ matchId, label }: { matchId: number; label: 
 
   return (
     <button type="button" className="an-del" onClick={del} disabled={busy} aria-label="Wedstrijd verwijderen" title="Verwijderen">
-      {busy ? '…' : '🗑'}
+      <Ic>{busy ? '…' : '🗑'}</Ic>
     </button>
   )
 }

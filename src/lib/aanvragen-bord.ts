@@ -17,6 +17,8 @@ export type Bron =
   | 'inschrijving'
   | 'rapport'
   | 'uitlening'
+  | 'clubwissel'
+  | 'tucht'
   | 'taak'
 export type WachtOp = 'club' | 'scheidsrechter' | 'speler' | 'extern'
 export type Kolom = 'nieuw' | 'bezig' | 'wacht' | 'klaar'
@@ -79,6 +81,8 @@ export const BRON_META: Record<Bron, { label: string; icoon: string; meervoud: s
   inschrijving: { label: 'Inschrijving', icoon: '📝', meervoud: 'Inschrijvingen' },
   rapport: { label: 'Scheidsrechtersrapport', icoon: '🧑‍⚖️', meervoud: 'Scheidsrechtersrapporten' },
   uitlening: { label: 'Uitlening', icoon: '🤝', meervoud: 'Uitleningen' },
+  clubwissel: { label: 'Clubwissel', icoon: '🔀', meervoud: 'Clubwissels' },
+  tucht: { label: 'Tucht', icoon: '🟥', meervoud: 'Tuchtzaken' },
   taak: { label: 'Taak', icoon: '📌', meervoud: 'Taken' },
 }
 
@@ -130,6 +134,13 @@ export function actiesVoor(a: Pick<Aanvraag, 'bron' | 'statusCode' | 'open' | 'b
         ? [
             { id: 'goedkeuren', label: 'Goedkeuren', stijl: 'primair', toelichting: 'optioneel' },
             { id: 'afwijzen', label: 'Afwijzen', stijl: 'gevaar', toelichting: 'optioneel' },
+          ]
+        : []
+    case 'clubwissel':
+      return a.statusCode === 'wacht_federatie'
+        ? [
+            { id: 'goedkeuren', label: 'Goedkeuren', stijl: 'primair', toelichting: 'optioneel' },
+            { id: 'afwijzen', label: 'Weigeren', stijl: 'gevaar', toelichting: 'verplicht' },
           ]
         : []
     case 'registratie':
@@ -184,6 +195,8 @@ export function actiesVoor(a: Pick<Aanvraag, 'bron' | 'statusCode' | 'open' | 'b
             { id: 'afhandelen', label: 'Afhandelen', stijl: 'primair', toelichting: 'optioneel' },
           ]
         : []
+    case 'tucht':
+      return [{ id: 'openen', label: 'Openen', stijl: 'primair', href: `/beheer/tucht/${a.bronId}` }]
     case 'uitlening':
       // RCVK item 45: pas als beide clubs tekenden, ligt de overeenkomst bij de federatie.
       return a.statusCode === 'wacht_federatie'

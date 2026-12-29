@@ -4,6 +4,7 @@ import { Check, Link2, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState, useSyncExternalStore } from 'react'
 
+import Ic from '@/components/Ic'
 import { QrCode } from '@/components/QrCode'
 import { toast } from '@/components/Toaster'
 import { formatDateBE } from '@/lib/datetime'
@@ -66,7 +67,7 @@ export function NieuweLeden({ clubId, open, startJaar, emailVanaf, spelers, ploe
                 <p>{formatDateBE(a.birthDate)} · {a.geslacht.toUpperCase()} · {a.adres}</p>
                 <p><a href={`tel:${a.telefoon.replace(/[^\d+]/g, '')}`}>{a.telefoon}</a> · <a href={`mailto:${a.ouderEmail || a.email}`}>{a.ouderEmail || a.email}</a></p>
                 {a.ouderNaam && <p>Ouder: {a.ouderNaam} · <a href={`tel:${a.ouderTelefoon.replace(/[^\d+]/g, '')}`}>{a.ouderTelefoon}</a></p>}
-                {(a.helpt.length > 0 || a.opmerking) && <p>🙋 {[a.helpt.map((h) => HELPT[h]).join(', '), a.opmerking].filter(Boolean).join(' · ')}</p>}
+                {(a.helpt.length > 0 || a.opmerking) && <p><Ic>🙋</Ic> {[a.helpt.map((h) => HELPT[h]).join(', '), a.opmerking].filter(Boolean).join(' · ')}</p>}
               </div>
               {weiger === a.id ? (
                 <div className="lg-acties">

@@ -77,7 +77,7 @@ export function RefereePortal({ naam, qrValue, code }: { naam: string; qrValue: 
           <button onClick={maakDelegatie} disabled={busy} className="wb-btn wb-btn-primary" style={{ marginTop: 12 }}>
             {busy ? 'Bezig…' : 'Maak QR'}
           </button>
-          {error && <p className="wb-msg" style={{ color: '#e0533d' }}>{error}</p>}
+          {error && <p className="wb-msg" style={{ color: 'var(--fout)' }}>{error}</p>}
 
           {delegation && (
             <div style={{ marginTop: 16, textAlign: 'center' }}>

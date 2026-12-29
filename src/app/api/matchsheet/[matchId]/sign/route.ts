@@ -1,26 +1,13 @@
-import { hasRole, isClubStaff, isFederationLevel, userClubId } from '@/lib/access'
+import { hasRole, isFederationLevel } from '@/lib/access'
 import { submitMatchSheet } from '@/lib/submit'
 import { authUser, refereeMayHandleMatch } from '@/lib/api-auth'
-import { magOpstellingVoor } from '@/lib/club-functies'
 import { getOrCreateMatchSheet } from '@/lib/matchsheet-data'
 import { getPayloadClient } from '@/lib/payload-client'
-
-const SIGNERS = ['kapiteinThuis', 'kapiteinUit', 'scheidsrechter'] as const
-type Signer = (typeof SIGNERS)[number]
-
-const idVan = (v: unknown): number | null => {
-  const id = v && typeof v === 'object' ? (v as { id?: unknown }).id : v
-  return id == null || !Number.isFinite(Number(id)) ? null : Number(id)
-}
+import { magTekenenVoor, ONDERTEKENAARS, type Ondertekenaar } from '@/lib/wedstrijdblad-toegang'
 
 // Bewaart een digitale handtekening (akkoord + naam + canvas data-URL + tijdstip). Na de wedstrijd
 // tekenen beide kapiteins en de scheidsrechter af; daarna dient de scheidsrechter in.
-//
-// Wie mag tekenen (AUDIT §5: elke handtekening hoort bij de juiste persoon):
-// - scheidsrechter: de toegewezen (of backup-)scheidsrechter, of de federatie;
-// - kapitein van een kant: de federatie; de scheidsrechter van deze wedstrijd (de kapiteins tekenen
-//   op zijn toestel — zo gaat het op het terrein); of iemand van die club: clubstaf, de coach van die
-//   ploeg, een account met de rol kapitein, of de speler zelf als hij op het blad van die kant staat.
+// Wie mag tekenen: magTekenenVoor in lib/wedstrijdblad-toegang.ts.
 export async function POST(req: Request, { params }: { params: Promise<{ matchId: string }> }) {
   const { matchId } = await params
   let body: { who?: string; naam?: string; handtekening?: string; akkoord?: boolean }
@@ -29,8 +16,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
   } catch {
     return Response.json({ error: 'Ongeldige JSON' }, { status: 400 })
   }
-  const who = body.who as Signer
-  if (!SIGNERS.includes(who)) return Response.json({ error: 'Ongeldige ondertekenaar.' }, { status: 400 })
+  const who = body.who as Ondertekenaar
+  if (!ONDERTEKENAARS.includes(who)) return Response.json({ error: 'Ongeldige ondertekenaar.' }, { status: 400 })
 
   try {
     const payload = await getPayloadClient()
@@ -52,26 +39,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
     const federatie = isFederationLevel(user)
     const scheidsrechter = federatie || (hasRole(user, 'scheidsrechter') && (await refereeMayHandleMatch(payload, user, matchId)))
 
-    if (who === 'scheidsrechter') {
-      if (!scheidsrechter) {
-        return Response.json({ error: 'Enkel de scheidsrechter van deze wedstrijd kan hier tekenen.' }, { status: 403 })
-      }
-    } else if (!scheidsrechter) {
-      const side = who === 'kapiteinThuis' ? 'home' : 'away'
-      const team = (side === 'home' ? match.homeTeam : match.awayTeam) as { id: number; club?: unknown; category?: string | null } | number
-      const teamDoc = typeof team === 'object' ? team : null
-      const club = idVan(teamDoc?.club)
-      const eigenClub = club != null && String(userClubId(user) ?? '') === String(club)
-      const lineup = (side === 'home' ? sheet.homeLineup : sheet.awayLineup) as { player?: unknown }[] | undefined
-      const eigenSpeler = idVan((user as { player?: unknown }).player)
-      const opBlad = eigenSpeler != null && (lineup ?? []).some((r) => idVan(r.player) === eigenSpeler)
-      const mag =
-        opBlad ||
-        (eigenClub &&
-          (isClubStaff(user) ||
-            hasRole(user, 'kapitein') ||
-            (teamDoc != null && magOpstellingVoor(user, { id: teamDoc.id, club: teamDoc.club, category: teamDoc.category }))))
-      if (!mag) return Response.json({ error: 'Je kan enkel voor je eigen ploeg tekenen.' }, { status: 403 })
+    if (!(await magTekenenVoor(payload, user, match, sheet)).includes(who)) {
+      return Response.json({ error: who === 'scheidsrechter' ? 'Enkel de scheidsrechter van deze wedstrijd kan hier tekenen.' : 'Je kan enkel voor je eigen ploeg tekenen.' }, { status: 403 })
     }
 
     // Een gezette handtekening is definitief (Item 37); enkel de federatie kan ze nog vervangen.
@@ -115,12 +84,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
           tijdstip: body.akkoord ? new Date().toISOString() : null,
         },
         ...(floot != null && body.akkoord ? { geflotenDoor: floot } : {}),
+        // De scheidsrechter tekent voor de eindstand: die is hiermee bevestigd, zonder aparte stap op zijn pagina.
+        ...(who === 'scheidsrechter' && body.akkoord && !(sheet.wedstrijdeinde as { akkoord?: boolean } | undefined)?.akkoord ? { wedstrijdeinde: { akkoord: true, naam, tijdstip: new Date().toISOString() } } : {}),
       },
       overrideAccess: true,
     })
     // Staat hiermee de laatste nodige handtekening? Dan dient het systeem meteen in: het blad gaat
-    // naar de federatie en beide clubs (lib/submit). Lukt dat nog niet (bv. wie speelde is nog niet
-    // bevestigd), dan blijft het blad af te tekenen en zegt het antwoord wat er nog moet gebeuren.
+    // naar de federatie en beide clubs (lib/submit). Lukt dat nog niet (bv. een official
+    // ontbreekt), dan blijft het blad af te tekenen en zegt het antwoord wat er nog moet gebeuren.
     let ingediend = false
     let nogTeDoen: string | null = null
     if (body.akkoord) {

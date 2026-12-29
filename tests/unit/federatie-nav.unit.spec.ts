@@ -152,7 +152,7 @@ describe('federatie-nav: elk luik met de shell-poort heeft ook een laadskelet', 
   })
 
   // De zes luiken van de federatie, plus die van het clubplatform (club, lid, opstelling) en meldingen.
-  const LUIKEN = ['beheer', 'bekerfinale', 'club', 'federatie', 'hub', 'knipjes', 'lid', 'meldingen', 'ongevallen', 'ontwikkeling', 'opstelling', 'profiel', 'vergoedingen', 'wedstrijdbladen']
+  const LUIKEN = ['algemene-vergadering', 'beheer', 'bekerfinale', 'club', 'federatie', 'hub', 'knipjes', 'lid', 'meldingen', 'ongevallen', 'ontwikkeling', 'opstelling', 'profiel', 'tucht', 'vergoedingen', 'wedstrijdbladen']
 
   it('vindt de luiken van de federatie en de club', () => {
     expect(luiken.sort()).toEqual(LUIKEN)

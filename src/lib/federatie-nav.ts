@@ -1,5 +1,3 @@
-import { verborgenInDemo } from './omgeving'
-
 // De navigatie van het federatieplatform (zijbalk + zoekpalet). Eén bron van waarheid voor álle
 // federatietools: wat er in de zijbalk staat, wat Ctrl+K vindt en waar de tellers (open taken)
 // terechtkomen. Puur — geen React, geen DB — zodat de indeling getest kan worden. De iconen zijn
@@ -32,7 +30,7 @@ export type FedIcon =
   | 'referendum'
   | 'reglement'
   | 'beker'
-  | 'stadion'
+  | 'live'
   | 'accounts'
   | 'rechten'
   | 'admin'
@@ -64,6 +62,13 @@ export type FedIcon =
   | 'nieuws'
   | 'nieuwsbrief'
   | 'bestellen'
+  // Seizoen, clubwissel, tucht, opleiding en stemmen.
+  | 'seizoen'
+  | 'ledenbestand'
+  | 'clubwissel'
+  | 'tucht'
+  | 'opleiding'
+  | 'stemmen'
 
 export type FedNavItem = {
   /** Stabiele sleutel (ook voor testen en voor het onthouden van ingeklapte groepen). */
@@ -117,6 +122,7 @@ export const FED_NAV: FedNavGroup[] = [
     items: [
       { key: 'bladen', label: 'Wedstrijdbladen', hint: 'Elk ingediend blad met de PDF; zoeken op ploeg, reeks en status', href: '/wedstrijdbladen', icon: 'bladen', zoek: ['pdf', 'blad', 'uitslag'] },
       { key: 'scheidsrechters', label: 'Scheidsrechters', hint: 'Verdelen per speelweekend, zien wie kan, en de afspraken per scheidsrechter', href: '/beheer/scheidsrechters', icon: 'scheidsrechters', zoek: ['toewijzen', 'verdelen', 'fluiten', 'beschikbaar', 'fiets', 'vervoer'] },
+      { key: 'opleiding', label: 'Opleiding & brevet', hint: 'Kandidaten van theorie tot brevet, evaluaties, en clubs zonder scheidsrechter', href: '/beheer/opleiding', icon: 'opleiding', zoek: ['examen', 'stage', 'brevet', 'kandidaat', 'evaluatie', 'stagiair', 'scheidsrechter worden'] },
       { key: 'aantekenaars', label: 'Aantekenaars', hint: 'Wie de wedstrijden aan de tafel mag aantekenen', href: '/beheer/aantekenaars', icon: 'aantekenaars', zoek: ['tafel', 'score'] },
       { key: 'ongevallen', label: 'Blessures & ongevallen', hint: 'Aangiften en getuigschriften van spelers behandelen', href: '/ongevallen', icon: 'ongevallen', zoek: ['blessure', 'ongeval', 'getuigschrift', 'verzekering'] },
     ],
@@ -125,6 +131,7 @@ export const FED_NAV: FedNavGroup[] = [
     key: 'tucht',
     titel: 'Tucht & geld',
     items: [
+      { key: 'tuchtzaken', label: 'Tuchtzaken', hint: 'Uitnodigen, horen, beslissen en beroep; een schorsing blokkeert vanzelf', href: '/beheer/tucht', icon: 'tucht', zoek: ['schorsing', 'uitsluiting', 'beroep', 'zitting', 'sanctie', 'cassatie'] },
       { key: 'klachten', label: 'Klachten', hint: 'Klachten van clubs over een blad: heropenen of afwijzen', href: '/beheer/klachten', icon: 'klachten', zoek: ['protest'] },
       { key: 'facturen', label: 'Facturen & betalingen', hint: 'Facturen aan de clubs opmaken en versturen; bankafschrift inlezen; wat open staat', href: '/beheer/facturen', icon: 'boetes', zoek: ['factuur', 'betaling', 'lidgeld', 'aansluiting', 'bank', 'mededeling', 'ogm', 'boekhouding', 'twizzit'] },
       { key: 'boetes', label: 'Boetes', hint: 'Voorstellen beoordelen, opleggen en betalingen bevestigen', href: '/beheer/boetes', icon: 'boetes', zoek: ['forfait', 'betaling', 'sanctie'] },
@@ -136,6 +143,7 @@ export const FED_NAV: FedNavGroup[] = [
     titel: 'Clubs & leden',
     items: [
       { key: 'clubs', label: 'Clubs & logins', hint: 'Club aanmaken, clubbeheerder uitnodigen', href: '/beheer/clubs', icon: 'clubs', zoek: ['uitnodigen', 'beheerder'] },
+      { key: 'ledenbestand', label: 'Ledenbestand inlezen', hint: 'Alle leden in één keer uit Excel of csv', href: '/beheer/ledenbestand', icon: 'ledenbestand', zoek: ['excel', 'csv', 'import', 'leden', 'bestand', 'opladen'] },
       { key: 'attesten', label: 'Medische kaarten', hint: 'Kaarten opladen, nakijken en aan een lid toekennen', href: '/beheer/attesten', icon: 'leden', zoek: ['medische kaart', 'attest', 'medisch', 'keuring', 'blanco', 'arts', 'dokter', 'opladen', 'toekennen', 'scan'], ook: ['/medische-kaart/opladen'] },
       { key: 'verzekerden', label: 'Verzekerden', hint: 'Wie per seizoen aangesloten en verzekerd is; lijst voor de verzekeraar', href: '/beheer/verzekerden', icon: 'leden', zoek: ['verzekering', 'verzekeraar', 'aansluiting', 'lidmaatschap', 'ethias', 'arena'] },
       { key: 'leden', label: 'Ledenkeuring', hint: 'Aanvragen van clubs goedkeuren of afkeuren; medische kaarten', href: '/beheer/leden', icon: 'leden', zoek: ['keuring', 'spelers', 'registratie', 'kaart', 'herinnering'] },
@@ -150,6 +158,7 @@ export const FED_NAV: FedNavGroup[] = [
       { key: 'agenda', label: 'Agenda', hint: 'Instaptornooien, opleidingen en activiteiten, met inschrijvingen', href: '/agenda', icon: 'kalender', zoek: ['tornooi', 'instap', 'opleiding', 'activiteit', 'inschrijven', 'evenement'] },
       { key: 'bestellingen', label: 'Bestellingen', hint: 'Bestelde ballen afwerken; prijzen en voorraad', href: '/beheer/bestellingen', icon: 'bestellen', zoek: ['bal', 'ballen', 'winkel', 'shop', 'prijs', 'voorraad'] },
       { key: 'vergaderingen', label: 'Vergaderingen', hint: 'Agenda, aanwezigen, verslag en taken per comité', href: '/vergaderingen', icon: 'vergadering', zoek: ['verslag', 'agenda', 'comité', 'notulen', 'taken'] },
+      { key: 'algemene-vergadering', label: 'Algemene vergadering', hint: 'Oproepen, volmachten, stemmen op de gsm en het register van de besluiten', href: '/algemene-vergadering', icon: 'stemmen', zoek: ['stemmen', 'stemming', 'volmacht', 'mandaat', 'quorum', 'av', 'statuten', 'verkiezing', 'besluit'] },
       { key: 'documenten', label: 'Documenten', hint: 'Verslagen, formulieren, reglementen en folders', href: '/documenten', icon: 'documenten', zoek: ['verslag', 'formulier', 'pdf', 'opladen', 'bestand', 'krachtbal.be'] },
       { key: 'comites', label: 'Comités', hint: 'Wie zit waar in: bestuur, sportcomité, scheidsrechterscomités', href: '/beheer/comites', icon: 'accounts', zoek: ['bestuur', 'leden', 'commissie', 'contact'] },
       { key: 'paginas', label: "Infopagina's", hint: 'Opleidingen, tarieven, ethisch sporten: de teksten op de site', href: '/beheer/paginas', icon: 'info', zoek: ['tekst', 'site', 'tarieven', 'opleiding', 'uitleg'] },
@@ -159,11 +168,11 @@ export const FED_NAV: FedNavGroup[] = [
     key: 'seizoen',
     titel: 'Seizoen',
     items: [
+      { key: 'seizoen', label: 'Seizoen afsluiten', hint: 'Kampioenen, stijgers en dalers; het nieuwe seizoen starten', href: '/beheer/seizoen', icon: 'seizoen', zoek: ['kampioen', 'stijger', 'daler', 'testwedstrijd', 'eindstand', 'nieuw seizoen'] },
       { key: 'statistieken', label: 'Statistieken', hint: 'Leden, jeugd, forfaits en scheidsrechters, per club', href: '/federatie/statistieken', icon: 'statistieken', zoek: ['cijfers', 'rapport'] },
       { key: 'referendum', label: 'Speler van het jaar', hint: 'Stemronde openen, sluiten en uitslag bekendmaken', href: '/federatie/referendum', icon: 'referendum', zoek: ['referendum', 'stemmen', 'erelijst', 'rha', 'rda'] },
       { key: 'reglement', label: 'Reglement & regels', hint: 'Versies, verslagen, vastspelen en eindrondes', href: '/federatie/reglement', icon: 'reglement', zoek: ['regels', 'eindronde', 'versie'] },
       { key: 'bekerfinale', label: 'Bekerfinale', hint: 'Finaledag voorbereiden', href: '/bekerfinale', icon: 'beker', zoek: ['beker', 'finale'] },
-      { key: 'stadion', label: 'Vlotheid stadion', hint: 'Hoe vlot het virtuele stadion draait', href: '/federatie/stadion', icon: 'stadion', zoek: ['virtueel'] },
     ],
   },
   {
@@ -172,6 +181,7 @@ export const FED_NAV: FedNavGroup[] = [
     items: [
       { key: 'accounts', label: 'Accounts', hint: 'Gebruikersaccounts beheren', href: '/beheer/accounts', icon: 'accounts', adminOnly: true, zoek: ['gebruikers', 'wachtwoord'] },
       { key: 'rechten', label: 'Functies toekennen', hint: 'Wie welke functie heeft', href: '/beheer/rechten', icon: 'rechten', zoek: ['rollen', 'functies'] },
+      { key: 'export', label: 'Alles downloaden', hint: 'Alle gegevens van de federatie als Excel-bestanden', href: '/beheer/export', icon: 'import', zoek: ['export', 'back-up', 'csv', 'excel', 'zip', 'gegevens'] },
       { key: 'admin', label: 'Beheerpaneel', hint: 'Het volledige databeheer (admin)', href: '/admin', icon: 'admin', adminOnly: true, zoek: ['payload', 'database'] },
     ],
   },
@@ -181,7 +191,7 @@ export const FED_NAV: FedNavGroup[] = [
 export function navVoor({ isAdmin }: { isAdmin: boolean }): FedNavGroup[] {
   return FED_NAV.map((g) => ({
     ...g,
-    items: g.items.filter((i) => (isAdmin || !i.adminOnly) && !verborgenInDemo(i.href)),
+    items: g.items.filter((i) => (isAdmin || !i.adminOnly)),
   })).filter((g) => g.items.length > 0)
 }
 

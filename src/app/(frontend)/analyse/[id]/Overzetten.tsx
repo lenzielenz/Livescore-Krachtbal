@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Ic from '@/components/Ic'
 
 import './video-tijdlijn.css'
 
@@ -80,7 +81,7 @@ export function Overzetten({ matchId, alWorpen }: { matchId: number; alWorpen: n
   if (gedaan) {
     return (
       <section className="sa" id="overzetten">
-        <h3 className="sa-h3">✅ In de wedstrijd gezet</h3>
+        <h3 className="sa-h3"><Ic>✅</Ic> In de wedstrijd gezet</h3>
         <p className="sa-klaar">
           {gedaan.overgezet} worpen overgezet. De veldkaart, de statistieken en het scoreverloop
           hieronder zijn nu gevuld.
@@ -108,7 +109,7 @@ export function Overzetten({ matchId, alWorpen }: { matchId: number; alWorpen: n
 
   return (
     <section className="sa" id="overzetten">
-      <h3 className="sa-h3">🎬 De voorstellen in de wedstrijd zetten</h3>
+      <h3 className="sa-h3"><Ic>🎬</Ic> De voorstellen in de wedstrijd zetten</h3>
       <p className="sa-lead">
         Wat je bevestigd hebt, wordt hiermee een échte worp — met score, balbezit, zone en
         afstand, alsof het aangetekend was. Daarna werken de veldkaart, de spelerskaarten en het
@@ -163,7 +164,7 @@ export function Overzetten({ matchId, alWorpen }: { matchId: number; alWorpen: n
               disabled={bezig || !zeker || plan.overgezet === 0}
               onClick={() => void overzetten()}
             >
-              {bezig ? 'Bezig…' : `▶ ${plan.overgezet} worpen in de wedstrijd zetten`}
+              <Ic>{bezig ? 'Bezig…' : `▶ ${plan.overgezet} worpen in de wedstrijd zetten`}</Ic>
             </button>
           </div>
         </>

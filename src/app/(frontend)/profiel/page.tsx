@@ -32,7 +32,7 @@ export default async function ProfielPage() {
           <h1 className="page-title"><span className="brand">Mijn profiel</span></h1>
           <section className="wb-card" style={{ maxWidth: 440 }}>
             <p className="wb-sub">Log in om je profiel te beheren.</p>
-            <Link href="/inloggen" className="wb-btn wb-btn-primary">Inloggen →</Link>
+            <Link href="/inloggen" className="wb-btn wb-btn-primary">Inloggen</Link>
           </section>
         </div>
       </>
@@ -97,7 +97,7 @@ export default async function ProfielPage() {
         <h1 className="page-title"><span className="brand">Mijn profiel</span></h1>
         <p className="wb-intro">
           Stel hier je eigen profiel samen: je naam, je club, je positie in het spel en je profielfoto
-          (uploaden, inzoomen en verschuiven). Klaar? <Link href="/profiel/scorecard" style={{ color: 'var(--accent)', fontWeight: 700 }}>Bekijk je scorecard →</Link> · <Link href="/profiel/paspoort" style={{ color: 'var(--accent)', fontWeight: 700 }}>Supporterpaspoort →</Link> · <Link href="/profiel/badges" style={{ color: 'var(--accent)', fontWeight: 700 }}>Badges →</Link> · <Link href="/profiel/ideeen" style={{ color: 'var(--accent)', fontWeight: 700 }}>Mijn ideeën →</Link>
+          (uploaden, inzoomen en verschuiven). Klaar? <Link href="/profiel/scorecard" style={{ color: 'var(--accent)', fontWeight: 700 }}>Bekijk je scorecard</Link> · <Link href="/profiel/paspoort" style={{ color: 'var(--accent)', fontWeight: 700 }}>Supporterpaspoort</Link> · <Link href="/profiel/badges" style={{ color: 'var(--accent)', fontWeight: 700 }}>Badges</Link> · <Link href="/profiel/ideeen" style={{ color: 'var(--accent)', fontWeight: 700 }}>Mijn ideeën</Link>
         </p>
         <MijnOngevallen
           payload={payload}

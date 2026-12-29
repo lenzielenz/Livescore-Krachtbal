@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 
 import { loginNaarEmail, TESTER_ROLLEN, type TesterRol } from '@/lib/demoruimte/rollen'
 import { clearNavAuth } from '@/lib/nav-auth-cache'
+import Ic from '@/components/Ic'
 
 // Eigen account in de proefomgeving (lib/demoruimte/testers.ts): naam, loginnaam, wachtwoord, rol en club.
 // Wie zijn club niet ziet staan, maakt ze aan (met een heren- en damesploeg). Na het aanmaken ben je meteen
@@ -56,14 +57,14 @@ export function EigenAccount({ clubs }: { clubs: ClubKeuze[] }) {
   if (klaar) {
     return (
       <div className="dr-eigen-klaar" role="status">
-        <strong>✅ Je account staat klaar.</strong>
+        <strong><Ic>✅</Ic> Je account staat klaar.</strong>
         <p>
           Je loginnaam is <code>{klaar.login.split('@')[0]}</code> — onthoud hem samen met je
           wachtwoord. Je kan altijd opnieuw inloggen via <a href="/inloggen">Inloggen</a>; alles wat
           je doet, blijft bewaard.
         </p>
         <a className="dr-knop dr-knop-link" href={klaar.start}>
-          Naar mijn werkplek →
+          Naar mijn werkplek
         </a>
       </div>
     )

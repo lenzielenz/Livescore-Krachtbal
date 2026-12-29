@@ -38,9 +38,9 @@
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
-  background: linear-gradient(180deg, #122a1d, #0b1c13);
+  background: linear-gradient(180deg, light-dark(#ffffff, #122a1d), light-dark(#f3f5f8, #0b1c13));
   border: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line));
-  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 26px -12px light-dark(#10182831, rgba(0, 0, 0, 0.6));
   touch-action: none;
   display: grid;
   place-items: center;
@@ -66,18 +66,17 @@
 .av-link { color: var(--accent); }
 .av-label { display: block; font-size: 0.82rem; margin-bottom: 6px; }
 .av-input {
-  width: 100%; max-width: 240px; padding: 9px 12px; border-radius: 10px; margin-bottom: 12px;
-  border: 1px solid var(--line); background: rgba(0, 0, 0, 0.25); color: var(--txt); font: inherit;
-  letter-spacing: 0.08em; text-transform: uppercase;
+  width: 100%; max-width: 240px; padding: 9px 12px; border-radius: var(--r-control); margin-bottom: 12px;
+  border: 1px solid var(--line); background: light-dark(#1018280e, rgba(0, 0, 0, 0.25)); color: var(--txt); font: inherit;
 }
-.av-fout { margin: 0 0 12px; font-size: 0.84rem; font-weight: 600; color: #ffd5e0; }
+.av-fout { margin: 0 0 12px; font-size: 0.84rem; font-weight: 600; color: light-dark(#7d5963, #ffd5e0); }
 .av-knoppen { display: flex; flex-wrap: wrap; gap: 8px; }
-.av-btn.danger { background: #3a1018; border-color: #5a1828; color: #ffd5e0; }
+.av-btn.danger { background: light-dark(#fee4e6, #3a1018); border-color: #5a1828; color: light-dark(#7d5963, #ffd5e0); }
 .av-btn.danger:disabled { opacity: 0.45; }
 
 /* Keuring invoeren (Mijn spelersdossier / dossier van je kind) */
 .pf-dossier-acties { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
-.pf-keuring { display: grid; gap: 10px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.pf-keuring { display: grid; gap: 10px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-control); }
 .pf-keuring label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--dim); }
 .pf-keuring input[type='date'] { max-width: 220px; }
 .pf-keuring-acties { display: flex; gap: 8px; }

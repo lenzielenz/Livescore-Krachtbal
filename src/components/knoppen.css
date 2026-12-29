@@ -1,0 +1,53 @@
+/* Knoppen: één familie voor het hele platform.
+   De schermen hebben elk hun eigen klasnaam (wb-btn, vk-knop, trn-btn …); wat ze delen staat hier:
+   kleur, rand, hoek en gewicht. Hun eigen stijlblad bepaalt enkel nog de maat.
+
+   - Eén volle knop per scherm of kaart: dat is de volgende stap.
+   - Al de rest is een grijs vlak. Geen gekleurde rand, geen verloop, geen gloed, geen pijltje.
+   - Rood is enkel voor iets dat je niet zomaar terugdraait.
+   Zie docs/AFWERKING.md. tests/unit/afwerking.unit.spec.ts bewaakt het. */
+.btn, .vk-knop, .wb-btn, .ft-btn, .db-knop, .trn-btn, .sk-btn, .va-btn, .ssk-btn, .pb-knop, .fs-knop, .lg-knop, .cl-btn,
+.srp-knop, .lb-empty-btn, .cast-btn, .rf-knop, .appa-knop, .zk-knop, .vb-btn, .tut-btn, .av-knop, .trust-btn, .ins-knop,
+.mt-knop, .fo-btn, .fd-knop, .login-btn, .pn-send, .pr-cta {
+  border: 1px solid var(--knop-rand);
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--txt);
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+
+.btn-primary, .vk-knop.vol, .wb-btn-primary, .trn-btn.primary, .sk-btn.primary, .va-btn.primary, .ssk-btn.primary,
+.pb-knop.vol, .fs-knop-primair, .lg-knop.hoofd, .cl-btn-primary, .srp-knop.primair, .lb-empty-btn.primary,
+.cast-btn:not(.ghost):not(.stop), .rf-knop:not(.rf-sec), .appa-knop.vol, .vb-btn:not(.ghost):not(.danger), .tut-btn.primary,
+.av-knop, .ins-knop, .mt-knop.hoofd, .fo-btn.primair, .login-btn, .pn-send, .pr-cta:not(.pr-cta-ghost), .db-knop.aan {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--knop-txt);
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  :is(.btn, .vk-knop, .wb-btn, .ft-btn, .db-knop, .trn-btn, .sk-btn, .va-btn, .ssk-btn, .pb-knop, .fs-knop, .lg-knop,
+    .cl-btn, .srp-knop, .lb-empty-btn, .cast-btn, .rf-knop, .appa-knop, .zk-knop, .vb-btn, .tut-btn, .trust-btn, .mt-knop,
+    .fo-btn, .fd-knop, .pr-cta-ghost):hover:not(:disabled) {
+    background: var(--knop-2-hover);
+  }
+  :is(.btn-primary, .vk-knop.vol, .wb-btn-primary, .trn-btn.primary, .sk-btn.primary, .va-btn.primary, .ssk-btn.primary,
+    .pb-knop.vol, .fs-knop-primair, .lg-knop.hoofd, .cl-btn-primary, .srp-knop.primair, .lb-empty-btn.primary,
+    .cast-btn:not(.ghost, .stop), .rf-knop:not(.rf-sec), .appa-knop.vol, .vb-btn:not(.ghost, .danger), .tut-btn.primary,
+    .av-knop, .ins-knop, .mt-knop.hoofd, .fo-btn.primair, .login-btn, .pn-send, .pr-cta:not(.pr-cta-ghost),
+    .db-knop.aan):hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 86%, #fff);
+  }
+}
+
+/* Lijniconen in de kleur en de grootte van de tekst ernaast, zie components/Ic.tsx. */
+.ic {
+  display: inline-block;
+  font: 400 1.15em / 1 var(--font-iconen);
+  vertical-align: -0.16em;
+  -webkit-font-smoothing: antialiased;
+}
+.ic::before { content: attr(data-i); }

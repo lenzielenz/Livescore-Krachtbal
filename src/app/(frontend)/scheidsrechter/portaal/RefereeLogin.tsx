@@ -68,7 +68,7 @@ export function RefereeLogin() {
         <button type="submit" disabled={busy} className="wb-btn wb-btn-primary">
           {busy ? 'Bezig…' : 'Inloggen'}
         </button>
-        {error && <p className="wb-msg" style={{ color: '#e0533d' }}>{error}</p>}
+        {error && <p className="wb-msg" style={{ color: 'var(--fout)' }}>{error}</p>}
       </form>
     </section>
   )

@@ -95,8 +95,11 @@ export async function ensureDemoMatch(payload: Payload): Promise<number> {
 
   const club =
     (await findByName(payload, 'clubs', DEMO_CLUB)) ??
-    (await payload.create({ collection: 'clubs', data: { name: DEMO_CLUB }, overrideAccess: true }))
+    (await payload.create({ collection: 'clubs', data: { name: DEMO_CLUB, analyseOnly: true }, overrideAccess: true }))
   const clubId = club.id as number
+  // Niet in de clublijsten van de site (analyse-access.ts, competitionWhere). De ploegen kunnen dat niet krijgen: een
+  // gewone wedstrijd aanvaardt geen verborgen ploegen. Hun reeks "andere" houdt ze al uit de competitie.
+  if (!(club as { analyseOnly?: boolean }).analyseOnly) await payload.update({ collection: 'clubs', id: clubId, data: { analyseOnly: true }, overrideAccess: true }).catch(() => undefined)
 
   const homeId = await ensureTeam(payload, DEMO_HOME, clubId)
   const awayId = await ensureTeam(payload, DEMO_AWAY, clubId)

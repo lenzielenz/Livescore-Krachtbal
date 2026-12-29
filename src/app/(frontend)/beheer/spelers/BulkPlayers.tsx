@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 import './bulk.css'
 
@@ -139,7 +140,7 @@ export function BulkPlayers({ teams }: { teams: Team[] }) {
       </label>
 
       <details className="bulk-guide">
-        <summary>📋 Excel/CSV opladen — hoe opbouwen?</summary>
+        <summary><Ic>📋</Ic> Excel/CSV opladen — hoe opbouwen?</summary>
         <ol>
           <li>Maak in Excel drie kolommen: <b>Rugnummer</b> · <b>Naam</b> · <b>Geboortedatum</b> (de eerste rij mag de koppen zijn).</li>
           <li>Eén speler per rij. Geboortedatum als <b>dd/mm/jjjj</b> (of enkel het geboortejaar).</li>
@@ -150,7 +151,7 @@ export function BulkPlayers({ teams }: { teams: Team[] }) {
 
       <label className="bulk-file">
         <input type="file" accept=".csv,.xls,.xlsx,.txt,text/csv" onChange={(e) => void onFile(e.target.files?.[0] ?? null)} />
-        <span>📤 Excel/CSV opladen…</span>
+        <span><Ic>📤</Ic> Excel/CSV opladen…</span>
       </label>
 
       <div className="bulk-table-wrap">

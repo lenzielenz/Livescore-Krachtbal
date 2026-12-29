@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { TeamLogo } from '@/components/TeamLogo'
 import { PRONOSTIEK_OP_CATEGORIE } from '@/lib/pronostiek-schakelaar'
 import { tornooiBasisPad } from '@/lib/tornooi-paden'
@@ -51,7 +52,7 @@ function PlanUur({ tournamentId, m }: { tournamentId: number; m: TMatchState }) 
   }
   return (
     <label className="trn-plan" onClick={(e) => e.stopPropagation()}>
-      <span aria-hidden>🕐</span>
+      <span aria-hidden><Ic>🕐</Ic></span>
       <input
         type="datetime-local"
         value={val}
@@ -62,8 +63,8 @@ function PlanUur({ tournamentId, m }: { tournamentId: number; m: TMatchState }) 
         }}
         aria-label="Gepland aanvangsuur"
       />
-      {status === 'ok' && <span className="trn-plan-ok" aria-label="Bewaard">✔</span>}
-      {status === 'fout' && <span className="trn-plan-fout" aria-label="Bewaren mislukt">✕</span>}
+      {status === 'ok' && <span className="trn-plan-ok" aria-label="Bewaard"><Ic>✔</Ic></span>}
+      {status === 'fout' && <span className="trn-plan-fout" aria-label="Bewaren mislukt"><Ic>✕</Ic></span>}
     </label>
   )
 }
@@ -191,11 +192,11 @@ function MatchCard({ id, m, canManage, magScoren = false, supportersModus = fals
         {/* Klein pijltje: zonder aanwijzing raadt niemand dat een afgelopen kaart open kan. */}
         {done && !bye && <span className="trn-match-klap" aria-hidden>{open ? '▴' : '▾'}</span>}
       </div>
-      {neutral && !ingeklapt && <div className="trn-match-neutral">⚖️ neutraal terrein</div>}
+      {neutral && !ingeklapt && <div className="trn-match-neutral"><Ic>⚖️</Ic> neutraal terrein</div>}
       {/* Supporters zien hier wanneer én waar de wedstrijd gespeeld wordt. */}
       {!bye && !done && (m.plannedAt || m.veld != null) && (
         <div className="trn-match-plan">
-          {m.plannedAt && <span>🕐 {tijdBE(m.plannedAt)}</span>}
+          {m.plannedAt && <span><Ic>🕐</Ic> {tijdBE(m.plannedAt)}</span>}
           {m.veld != null && <span className="trn-match-veld">Veld {m.veld}</span>}
         </div>
       )}
@@ -229,7 +230,7 @@ function MatchCard({ id, m, canManage, magScoren = false, supportersModus = fals
           organisatie aantekende — juist dié moet de federatie kunnen natrekken als er achteraf
           discussie over de stand ontstaat. */}
       {m.aantekenaar && !ingeklapt && m.status !== 'pending' && (
-        <p className="trn-aantekenaar">✏️ {m.aantekenaar.tekst}</p>
+        <p className="trn-aantekenaar"><Ic>✏️</Ic> {m.aantekenaar.tekst}</p>
       )}
       {/* Meespelen kan tot de aftrap — óók hier, zodat een supporter zijn tip kwijt kan waar hij
           de wedstrijd ook tegenkomt. */}
@@ -363,7 +364,7 @@ export function BracketBoard({ id, initial, canManage = false, magScoren = false
           {/* Uitleg vóór de andere links: aan een tornooitafel zit vaak iemand die dit voor het
               eerst doet, en die moet niet eerst door het schema hoeven te zoeken. Enkel voor wie
               ook echt mag aantekenen — een supporter volgt hier gewoon het schema. */}
-          {(canManage || magScoren) && <Link href={UITLEG_PAD} className="trn-btn">📖 Hoe aantekenen?</Link>}
+          {(canManage || magScoren) && <Link href={UITLEG_PAD} className="trn-btn"><Ic>📖</Ic> Hoe aantekenen?</Link>}
           {/* Het kantinescherm is de tv-link van de organisator — supporters volgen hier. Hoort
               deze reeks bij een tornooidag, dan wijst hij naar het scherm van de héle dag; een
               losse beker houdt zijn eigen scherm (zie lib/tornooi-paden.ts). */}
@@ -373,7 +374,7 @@ export function BracketBoard({ id, initial, canManage = false, magScoren = false
       </header>
 
       {state.champion && (
-        <div className="trn-champion">🏆 Winnaar: {logos[state.champion] && <TeamLogo name={state.champion} logoUrl={logos[state.champion]} size="sm" />}<strong>{state.champion}</strong></div>
+        <div className="trn-champion"><Ic>🏆</Ic> Winnaar: {logos[state.champion] && <TeamLogo name={state.champion} logoUrl={logos[state.champion]} size="sm" />}<strong>{state.champion}</strong></div>
       )}
 
       {state.format === 'roundrobin' ? (

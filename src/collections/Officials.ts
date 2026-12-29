@@ -30,7 +30,7 @@ export const Officials: CollectionConfig = {
     // het verwijderen tegen.
     beforeDelete: [
       async ({ id, req }) => {
-        for (const collection of ['sr-profielen', 'sr-beschikbaarheid'] as const) {
+        for (const collection of ['sr-profielen', 'sr-beschikbaarheid', 'sr-evaluaties', 'sr-loopbanen'] as const) {
           await req.payload.delete({ collection, where: { official: { equals: id } }, overrideAccess: true, req })
         }
       },

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { VeldenKiezer } from '@/components/VeldenKiezer'
 
@@ -67,7 +68,7 @@ function Uitnodigen({ club }: { club: ClubRij }) {
               toast('success', 'Gekopieerd.')
             }}
           >
-            🔗 Kopieer
+            <Ic>🔗</Ic> Kopieer
           </button>
         </div>
       )}
@@ -89,7 +90,7 @@ export function ClubsBeheer({ clubs }: { clubs: ClubRij[] }) {
   return (
     <div className="ft-wrap">
       <div className="ft-kaart">
-        <h2>➕ Nieuwe club</h2>
+        <h2><Ic>➕</Ic> Nieuwe club</h2>
         <div className="ft-velden" style={{ alignItems: 'end' }}>
           <label className="ft-veld">
             Naam
@@ -137,7 +138,7 @@ export function ClubsBeheer({ clubs }: { clubs: ClubRij[] }) {
             </div>
             <VeldenKiezer clubId={c.id} velden={c.velden} naam={c.naam} />
             <button type="button" className="ft-btn" onClick={() => setOpen(open === c.id ? null : c.id)}>
-              {open === c.id ? 'Sluiten' : '✉️ Beheerder uitnodigen'}
+              <Ic>{open === c.id ? 'Sluiten' : '✉️ Beheerder uitnodigen'}</Ic>
             </button>
           </div>
           {open === c.id && <Uitnodigen club={c} />}

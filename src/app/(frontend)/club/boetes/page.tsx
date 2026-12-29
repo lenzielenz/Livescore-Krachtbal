@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { hasRole, userClubId } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -27,7 +28,7 @@ export default async function ClubBoetesPage() {
         <div className="site site-breed">
           <h1 className="page-title">Boetes &amp; kosten</h1>
           <p className="empty">
-            Enkel de staf van een club ziet de boetes. {!me && <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>}
+            Enkel de staf van een club ziet de boetes. {!me && <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>}
           </p>
         </div>
       </>
@@ -42,13 +43,13 @@ export default async function ClubBoetesPage() {
     <>
       <SiteHeader active="clubs" />
       <div className="site site-breed">
-        <h1 className="page-title">💶 Boetes &amp; kosten</h1>
+        <h1 className="page-title"><Ic>💶</Ic> Boetes &amp; kosten</h1>
         <p className="acc-page-intro">
           Openstaand: <strong>{formatEuro(open.reduce((t, b) => t + b.bedrag, 0))}</strong>. Betaald? Meld het hier, de federatie bevestigt. Niet akkoord? Betwist met een woordje uitleg.
         </p>
         <ClubBoetes boetes={boetes} />
 
-        <h2 style={{ margin: '24px 0 6px', fontSize: '1.05rem' }}>🧑‍⚖️ Scheidsrechterskosten dit seizoen</h2>
+        <h2 style={{ margin: '24px 0 6px', fontSize: '1.05rem' }}><Ic>🧑</Ic>‍<Ic>⚖️</Ic> Scheidsrechterskosten dit seizoen</h2>
         {!kosten.betaler && !kosten.forfaitBetaler ? (
           <p className="empty">De federatie heeft nog niet ingesteld wie de scheidsrechterskosten draagt.</p>
         ) : (

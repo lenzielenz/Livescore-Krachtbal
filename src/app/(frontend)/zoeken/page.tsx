@@ -2,6 +2,7 @@ import { headers } from 'next/headers'
 import Link from 'next/link'
 import type { Where } from 'payload'
 
+import Ic from '@/components/Ic'
 import { BewaarWedstrijd } from '@/components/BewaarWedstrijd'
 import { SiteHeader } from '@/components/SiteHeader'
 import { TeamLogo } from '@/components/TeamLogo'
@@ -45,14 +46,14 @@ async function zoekPloegen(payload: Awaited<ReturnType<typeof getPayloadClient>>
   const q = term.trim()
   if (q.length < 2) return []
   const res = await payload
-    .find({ collection: 'teams', where: competitionWhere(), sort: 'name', depth: 2, limit: 5000 })
+    .find({ collection: 'teams', where: competitionWhere(), sort: 'name', depth: 1, limit: 5000, select: { name: true, reeks: true, club: true }, populate: { clubs: { name: true } } })
     .catch(() => ({ docs: [] as TeamDoc[] }))
   return (res.docs as TeamDoc[])
     .filter((t) => pastBijZoekterm(q, String(t.name ?? ''), clubNaamVan(t)))
     .slice(0, MAX_TEAMS)
 }
 
-/** Clubnaam van een ploeg (bij depth 2 zit de club als object mee). */
+/** Clubnaam van een ploeg (bij depth 1 zit de club als object mee). */
 function clubNaamVan(t: TeamDoc): string | null {
   const c = t.club
   return c && typeof c === 'object' ? String((c as { name?: unknown }).name ?? '') || null : null
@@ -142,7 +143,7 @@ export default async function ZoekenPage({
             <span>Tegen (optioneel)</span>
             <input name="tegen" defaultValue={tegen} placeholder="bv. Beveren" autoComplete="off" />
           </label>
-          <button type="submit" className="zk-knop">🔎 Zoeken</button>
+          <button type="submit" className="zk-knop"><Ic>🔎</Ic> Zoeken</button>
         </form>
 
         {/* Wat je op een wedstrijdpagina bewaarde, staat hier klaar (uit je browser, geen account
@@ -223,7 +224,7 @@ export default async function ZoekenPage({
 
                 {agendaAlles && komend.length > 0 && (
                   <p className="zk-alles">
-                    <a className="zk-knop klein" href={agendaAlles}>📅 Hele seizoensagenda (.ics, met melding)</a>
+                    <a className="zk-knop klein" href={agendaAlles}><Ic>📅</Ic> Hele seizoensagenda (.ics, met melding)</a>
                   </p>
                 )}
 
@@ -322,7 +323,7 @@ function WedstrijdRegel({
       <div className="zk-meta">
         <span className="zk-wanneer">{datum ? formatDateTimeBE(datum) : 'Datum nog niet bekend'}</span>
         {reeksLabel && <span className="zk-chip">{reeksLabel}</span>}
-        {plaats && <span className="zk-chip">📍 {plaats}</span>}
+        {plaats && <span className="zk-chip"><Ic>📍</Ic> {plaats}</span>}
       </div>
       {!gespeeld && datum && (
         <div className="zk-agenda">
@@ -332,11 +333,11 @@ function WedstrijdRegel({
           />
           {google && (
             <a className="zk-knop klein" href={google} target="_blank" rel="noopener noreferrer">
-              📅 Google Agenda
+              <Ic>📅</Ic> Google Agenda
             </a>
           )}
           <a className="zk-knop klein zacht" href={`/api/match/${id}/ics`}>
-            ⬇ Met melding (.ics)
+            <Ic>⬇</Ic> Met melding (.ics)
           </a>
         </div>
       )}

@@ -1,19 +1,19 @@
 /* Scheidsrechters verdelen (/beheer/scheidsrechters): verdelen, beschikbaarheid, afspraken. */
-.srp { --ja: #2fd18b; --nee: #ff6b6b; --open: #f6c544; display: grid; gap: 14px; margin-top: 14px; padding-bottom: 90px; min-width: 0; }
+.srp { --ja: light-dark(#0e7249, #2fd18b); --nee: light-dark(#bb2a34, #ff6b6b); --open: light-dark(#7d600c, #f6c544); display: grid; gap: 14px; margin-top: 14px; padding-bottom: 90px; min-width: 0; }
 .srp > * { min-width: 0; }
 :where(.srp) :where(button) { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 :where(.srp) :where(button:disabled) { cursor: default; }
 .srp :is(button, input, textarea, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ── Tabbladen en weekends ── */
-.srp-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: var(--panel); max-width: 560px; }
-.srp-tabs button { min-height: 44px; padding: 0 8px; border: 0; border-radius: 10px; background: transparent; color: var(--dim-strong); font-size: 0.9rem; font-weight: 700; }
+.srp-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: var(--r-card); background: var(--panel); max-width: 560px; }
+.srp-tabs button { min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--dim-strong); font-size: 0.9rem; font-weight: 700; }
 .srp-tabs button.aan { background: var(--panel-2); color: var(--txt); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
 .srp-weekends { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x proximity; scrollbar-width: thin; }
-.srp-weekend { flex: 0 0 auto; display: grid; gap: 3px; min-width: 104px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); text-align: left; scroll-snap-align: start; }
+.srp-weekend { flex: 0 0 auto; display: grid; gap: 3px; min-width: 104px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); text-align: left; scroll-snap-align: start; }
 .srp-weekend strong { font-size: 0.88rem; white-space: nowrap; }
 .srp-weekend span { font-size: 0.76rem; color: var(--dim-strong); font-variant-numeric: tabular-nums; }
-.srp-weekend progress { appearance: none; width: 100%; height: 4px; margin-top: 3px; border: 0; border-radius: 9px; overflow: hidden; background: var(--line); }
+.srp-weekend progress { appearance: none; width: 100%; height: 4px; margin-top: 3px; border: 0; border-radius: var(--r-control); overflow: hidden; background: var(--line); }
 .srp-weekend progress::-webkit-progress-bar { background: var(--line); }
 .srp-weekend progress::-webkit-progress-value { background: var(--open); }
 .srp-weekend progress::-moz-progress-bar { background: var(--open); }
@@ -25,11 +25,10 @@
 
 /* ── Knoppen en filters ── */
 .srp-balk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.srp-knop { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 15px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); font-size: 0.88rem; font-weight: 600; white-space: nowrap; }
-.srp-knop.primair { border-color: transparent; background: var(--accent); color: #06121f; font-weight: 700; }
+.srp-knop { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 15px; font-size: 0.88rem; white-space: nowrap; }
 .srp-knop.filter.aan { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--panel)); }
 .srp-knop:disabled { opacity: 0.45; }
-.srp-zoek { flex: 1 1 200px; max-width: 340px; min-height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); color: var(--txt); font: inherit; font-size: 1rem; }
+.srp-zoek { flex: 1 1 200px; max-width: 340px; min-height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--panel); color: var(--txt); font: inherit; font-size: 1rem; }
 
 /* ── Wedstrijden ── */
 .srp-werkvlak { display: block; }
@@ -41,7 +40,7 @@
 .srp-blok h3 { margin: 0; font-size: 0.82rem; font-weight: 600; color: var(--dim-strong); }
 .srp-blok h3::first-letter { text-transform: uppercase; }
 .srp-kaarten { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 8px; }
-.srp-wedstrijd { display: grid; grid-template-columns: 46px minmax(0, 1fr) minmax(84px, auto); gap: 4px 10px; align-items: center; width: 100%; min-height: 58px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); text-align: left; transition: border-color var(--dur-1) var(--ease-soft); }
+.srp-wedstrijd { display: grid; grid-template-columns: 46px minmax(0, 1fr) minmax(84px, auto); gap: 4px 10px; align-items: center; width: 100%; min-height: 58px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); text-align: left; transition: border-color var(--dur-1) var(--ease-soft); }
 .srp-wedstrijd.aan { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
 .srp-uur { font-size: 0.94rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .srp-wie { display: grid; gap: 3px; min-width: 0; }
@@ -49,7 +48,7 @@
 .srp-wie i { color: var(--dim); font-style: normal; font-weight: 400; }
 .srp-wie small { font-size: 0.76rem; color: var(--dim-strong); }
 .srp-wie small svg { vertical-align: -1px; }
-.srp-ref { display: grid; justify-items: center; max-width: 130px; padding: 7px 11px; border-radius: 10px; background: color-mix(in srgb, var(--ja) 17%, var(--panel)); text-align: center; line-height: 1.2; }
+.srp-ref { display: grid; justify-items: center; max-width: 130px; padding: 7px 11px; border-radius: var(--r-control); background: color-mix(in srgb, var(--ja) 17%, var(--panel)); text-align: center; line-height: 1.2; }
 .srp-ref b { font-size: 0.82rem; overflow-wrap: anywhere; }
 .srp-ref small { font-size: 0.72rem; color: var(--dim-strong); }
 .srp-ref small.geen { color: var(--nee); font-weight: 700; }
@@ -58,12 +57,12 @@
 .srp-wedstrijd.nieuw .srp-ref { box-shadow: inset 0 0 0 2px var(--accent); }
 .srp-wedstrijd.fout { border-color: var(--nee); }
 .srp-wedstrijd.fout .srp-ref { background: color-mix(in srgb, var(--nee) 20%, var(--panel)); }
-.srp-fout { grid-column: 1 / -1; font-size: 0.8rem; font-weight: 600; color: #ff8f8f; }
+.srp-fout { grid-column: 1 / -1; font-size: 0.8rem; font-weight: 600; color: light-dark(#a94246, #ff8f8f); }
 .srp-fout svg { vertical-align: -2px; }
 
 /* ── Paneel: blad op een gsm, kolom op een pc ── */
 .srp-waas { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.62); }
-.srp-paneel { position: fixed; inset: auto 0 0 0; z-index: 91; display: flex; flex-direction: column; max-height: 88dvh; border-radius: 20px 20px 0 0; background: var(--panel); box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.55); outline: none; animation: srp-op var(--dur-2) var(--ease-out); }
+.srp-paneel { position: fixed; inset: auto 0 0 0; z-index: 91; display: flex; flex-direction: column; max-height: 88dvh; border-radius: 20px 20px 0 0; background: var(--panel); box-shadow: 0 -18px 50px light-dark(#1018282d, rgba(0, 0, 0, 0.55)); outline: none; animation: srp-op var(--dur-2) var(--ease-out); }
 @keyframes srp-op { from { transform: translateY(24px); opacity: 0; } }
 .srp-paneel-kop { display: flex; justify-content: space-between; gap: 12px; padding: 16px 16px 12px; border-bottom: 1px solid var(--line); }
 .srp-paneel-kop h2 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
@@ -76,13 +75,13 @@
 .srp-groep:first-child { margin-top: 0; }
 .srp-groep.kan { color: var(--ja); }
 .srp-kandidaten { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
-.srp-kandidaat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: center; width: 100%; min-height: 50px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--bg-2); text-align: left; }
+.srp-kandidaat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: center; width: 100%; min-height: 50px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--bg-2); text-align: left; }
 .srp-kandidaat.kan { border-color: color-mix(in srgb, var(--ja) 55%, transparent); background: color-mix(in srgb, var(--ja) 11%, var(--bg-2)); }
 .srp-kandidaat.nu { border-color: var(--accent); }
 .srp-kandidaat-naam { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; min-width: 0; }
 .srp-kandidaat-naam strong { font-size: 0.92rem; }
 .srp-kandidaat-naam small, .srp-last { font-size: 0.77rem; color: var(--dim-strong); font-variant-numeric: tabular-nums; }
-.srp-reden { grid-column: 1 / -1; font-size: 0.8rem; color: #ff8f8f; }
+.srp-reden { grid-column: 1 / -1; font-size: 0.8rem; color: light-dark(#a94246, #ff8f8f); }
 .srp-nota { grid-column: 1 / -1; font-size: 0.8rem; color: var(--dim-strong); }
 .srp-niemand { margin: 0 0 8px; font-size: 0.84rem; color: var(--dim-strong); }
 .srp-nee { margin-top: 14px; }
@@ -90,35 +89,34 @@
 .srp-vervoer { flex: 0 0 auto; color: var(--accent); vertical-align: -2px; }
 
 /* ── Beschikbaarheid: iedereen naast elkaar ── */
-.srp-tabel-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.srp-tabel-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
 .srp-tabel { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.86rem; }
 .srp-tabel :is(th, td) { padding: 5px 4px; border-bottom: 1px solid var(--line); text-align: center; font-weight: 600; }
 .srp-tabel tbody tr:last-child > * { border-bottom: 0; }
 .srp-tabel .eerste { border-left: 1px solid var(--line); }
 .srp-tabel thead th { padding: 9px 4px; vertical-align: bottom; line-height: 1.3; }
-.srp-tabel thead span.lang::first-letter { text-transform: uppercase; }
 .srp-tabel thead em { display: block; margin-top: 3px; font-style: normal; font-size: 0.75rem; font-weight: 500; color: var(--dim-strong); font-variant-numeric: tabular-nums; }
 .srp-tabel thead em b { color: var(--ja); font-size: 0.86rem; }
 .srp-tabel .srp-naamkolom { position: sticky; left: 0; z-index: 1; min-width: 118px; padding-left: 12px; background: var(--panel); text-align: left; }
 .srp-naamkolom small { display: block; margin-top: 2px; font-size: 0.74rem; font-weight: 500; color: var(--dim-strong); overflow-wrap: anywhere; }
-.srp-cel { position: relative; display: grid; place-items: center; width: 100%; min-width: 38px; height: 42px; border: 1.5px dashed color-mix(in srgb, var(--dim) 42%, transparent); border-radius: 9px; background: transparent; }
-.srp-cel.ja { border: 0; background: color-mix(in srgb, var(--ja) 32%, var(--panel)); color: #a8f5d2; }
-.srp-cel.nee { border: 0; background: color-mix(in srgb, var(--nee) 20%, var(--panel)); color: #ff9a9a; }
+.srp-cel { position: relative; display: grid; place-items: center; width: 100%; min-width: 38px; height: 42px; border: 1.5px dashed color-mix(in srgb, var(--dim) 42%, transparent); border-radius: var(--r-control); background: transparent; }
+.srp-cel.ja { border: 0; background: color-mix(in srgb, var(--ja) 32%, var(--panel)); color: light-dark(#217053, #a8f5d2); }
+.srp-cel.nee { border: 0; background: color-mix(in srgb, var(--nee) 20%, var(--panel)); color: light-dark(#a1474a, #ff9a9a); }
 .srp-cel:disabled { opacity: 0.4; }
-.srp-fluit { position: absolute; top: -5px; right: -3px; padding: 1px 5px; border-radius: 9px; background: var(--accent); color: #06121f; font-size: 0.68rem; font-weight: 800; }
+.srp-fluit { position: absolute; top: -5px; right: -3px; padding: 1px 5px; border-radius: var(--r-control); background: var(--accent); color: var(--knop-txt); font-size: 0.68rem; font-weight: 800; }
 .srp-tabel thead em b.krap { color: var(--nee); }
 .srp-tabel .kort { display: none; }
 .srp-verborgen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* ── Scheidsrechters en hun afspraken ── */
 .srp-personen { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; align-items: start; }
-.srp-persoon { display: grid; gap: 6px; width: 100%; padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); text-align: left; }
+.srp-persoon { display: grid; gap: 6px; width: 100%; padding: 13px 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); text-align: left; }
 .srp-persoon.aan { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
 .srp-persoon-kop { display: flex; justify-content: space-between; align-items: center; }
 .srp-persoon-kop strong { font-size: 0.98rem; }
 .srp-persoon-kop svg { color: var(--dim); }
 .srp-persoon-sub { display: flex; align-items: center; gap: 7px; font-size: 0.81rem; color: var(--dim-strong); }
-.srp-merk { justify-self: start; padding: 4px 9px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 17%, var(--panel)); font-size: 0.79rem; line-height: 1.35; }
+.srp-merk { justify-self: start; padding: 4px 9px; border-radius: var(--r-control); background: color-mix(in srgb, var(--accent) 17%, var(--panel)); font-size: 0.79rem; line-height: 1.35; }
 .srp-merk.nee { background: color-mix(in srgb, var(--nee) 17%, var(--panel)); }
 .srp-persoon-nota { font-size: 0.81rem; color: var(--dim-strong); }
 
@@ -127,17 +125,17 @@
 .srp-form legend, .srp-veld { padding: 0; font-size: 0.9rem; font-weight: 700; }
 .srp-form legend { margin-bottom: 9px; }
 .srp-veld { display: grid; gap: 8px; }
-.srp-veld :is(input, textarea) { width: 100%; min-height: 46px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--bg-2); color: var(--txt); font: inherit; font-size: 1rem; font-weight: 400; resize: vertical; }
+.srp-veld :is(input, textarea) { width: 100%; min-height: 46px; padding: 10px 13px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--bg-2); color: var(--txt); font: inherit; font-size: 1rem; font-weight: 400; resize: vertical; }
 .srp-keuze { display: grid; gap: 7px; }
 .srp-keuze.vier { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .srp-keuze.twee { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.srp-keuze button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 50px; padding: 7px 4px; border: 1px solid var(--line); border-radius: 11px; background: var(--bg-2); font-size: 0.8rem; font-weight: 600; line-height: 1.2; }
+.srp-keuze button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 50px; padding: 7px 4px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--bg-2); font-size: 0.8rem; font-weight: 600; line-height: 1.2; }
 .srp-keuze button.aan { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 24%, var(--bg-2)); }
 .srp-straal { display: flex; align-items: end; gap: 12px; }
 .srp-straal label { flex: 1; display: grid; gap: 6px; font-size: 0.86rem; }
 .srp-straal input { width: 100%; height: 28px; accent-color: var(--accent); }
 .srp-chips { display: flex; flex-wrap: wrap; gap: 7px; }
-.srp-chips button { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; background: transparent; font-size: 0.83rem; }
+.srp-chips button { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-control); background: transparent; font-size: 0.83rem; }
 .srp-chips button small { color: var(--dim-strong); font-size: 0.75rem; }
 .srp-chips button.aan { border-color: var(--ja); background: color-mix(in srgb, var(--ja) 24%, var(--panel)); font-weight: 700; }
 .srp-chips.nee button.aan { border-color: var(--nee); background: color-mix(in srgb, var(--nee) 24%, var(--panel)); }
@@ -147,7 +145,7 @@
 .srp-form-voet .srp-knop { width: 100%; }
 
 /* ── Bewaren: altijd in beeld zolang er iets te bewaren valt ── */
-.srp-bewaar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 60; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 24px); padding: 9px 9px 9px 17px; border: 1px solid var(--accent); border-radius: 16px; background: var(--panel-2); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6); font-size: 0.88rem; }
+.srp-bewaar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 60; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 24px); padding: 9px 9px 9px 17px; border: 1px solid var(--accent); border-radius: var(--r-card); background: var(--panel-2); box-shadow: 0 14px 40px light-dark(#10182831, rgba(0, 0, 0, 0.6)); font-size: 0.88rem; }
 
 /* De melding hoort boven de bewaarbalk, niet erop. */
 body:has(.srp-bewaar) .toaster { bottom: calc(92px + env(safe-area-inset-bottom)); }
@@ -175,37 +173,39 @@ body:has(.srp-bewaar) .toaster { bottom: calc(92px + env(safe-area-inset-bottom)
 @media (min-width: 1100px) {
   .srp-werkvlak.open { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
   .srp-waas { display: none; }
-  .srp-paneel { position: sticky; inset: auto; top: 78px; z-index: 1; max-height: calc(100dvh - 100px); border: 1px solid var(--line); border-radius: 16px; box-shadow: none; }
+  .srp-paneel { position: sticky; inset: auto; top: 78px; z-index: 1; max-height: calc(100dvh - 100px); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .srp-paneel { animation: none; }
 }
 
 /* ── Per terrein, met de velden naast elkaar ── */
-.srp-na { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px 0 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); }
+.srp-na { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px 0 12px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--panel); }
 .srp-na select { min-height: 42px; border: 0; background: transparent; color: var(--txt); font: inherit; font-size: 0.88rem; font-weight: 600; }
 .srp-na select option { background: var(--panel); }
-.srp-terrein { display: grid; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 18px; background: color-mix(in srgb, var(--panel) 55%, transparent); }
+.srp-terrein { display: grid; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-card); background: color-mix(in srgb, var(--panel) 55%, transparent); }
 .srp-terrein > header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .srp-terrein h3 { margin: 0; min-width: 0; font-size: 1rem; }
 .srp-terrein h3 small { display: block; font-size: 0.78rem; font-weight: 500; color: var(--dim-strong); }
 .srp-velden { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; align-items: start; }
 .srp-velden > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; min-width: 0; }
-.srp-veldkop { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 11px; background: color-mix(in srgb, var(--accent) 13%, var(--panel)); text-align: left; }
+.srp-veldkop { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: var(--r-control); background: color-mix(in srgb, var(--accent) 13%, var(--panel)); text-align: left; }
 .srp-veldkop.aan { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 28%, var(--panel)); }
 .srp-veldkop span { margin-left: auto; font-size: 0.84rem; font-weight: 700; color: var(--open); font-variant-numeric: tabular-nums; }
 .srp-veldkop span.vol { color: var(--ja); }
 .srp-veldkop svg { color: var(--accent); }
 .srp-reeks-uren { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
-.srp-reeks-uren li { padding: 6px 10px; border-radius: 9px; background: color-mix(in srgb, var(--ja) 16%, var(--bg-2)); font-size: 0.8rem; }
+.srp-reeks-uren li { padding: 6px 10px; border-radius: var(--r-control); background: color-mix(in srgb, var(--ja) 16%, var(--bg-2)); font-size: 0.8rem; }
 .srp-reeks-uren li.leeg { background: transparent; box-shadow: inset 0 0 0 1px var(--open); }
 .srp-aantal { font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .srp-kandidaat.kan .srp-aantal { color: var(--ja); }
 .srp-strook { grid-column: 1 / -1; display: flex; gap: 4px; margin-top: 3px; }
-.srp-strook i { flex: 1 1 0; min-width: 0; padding: 3px 0; border-radius: 6px; background: var(--panel-2); font-size: 0.7rem; font-style: normal; text-align: center; color: var(--dim); font-variant-numeric: tabular-nums; }
-.srp-strook i.kan { background: var(--ja); color: #04150d; font-weight: 700; }
+.srp-strook i { flex: 1 1 0; min-width: 0; padding: 3px 0; border-radius: var(--r-tag); background: var(--panel-2); font-size: 0.7rem; font-style: normal; text-align: center; color: var(--dim); font-variant-numeric: tabular-nums; }
+.srp-strook i.kan { background: var(--ja); color: var(--knop-txt); font-weight: 700; }
 .srp-strook i.onbekend { background: color-mix(in srgb, var(--open) 35%, var(--panel)); color: var(--txt); font-weight: 700; }
 .srp-ref small.ok, .srp-ref small.wacht { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
 .srp-ref small.ok { color: var(--ja); }
 .srp-ref small.wacht { color: var(--open); }
 .srp-rondvraag { width: 100%; justify-content: center; margin-bottom: 10px; }
+.sr-kop-knoppen { display: flex; gap: 8px; }
+.srp-tabel thead span.lang::first-letter { text-transform: uppercase; }

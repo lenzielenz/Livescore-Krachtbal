@@ -1,7 +1,23 @@
-import type { CollectionConfig, Where } from 'payload'
+import type { CollectionConfig, PayloadRequest, Where } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from '../lib/access'
+import { hasRole, isFederationLevel, userClubId, userOfficialId } from '../lib/access'
 import { formatDateBE } from '@/lib/datetime'
+
+/**
+ * Een scheidsrechter ziet de aangiften van zijn eigen wedstrijden (hij of zijn vervanger staat op het blad) en wat hij
+ * zelf doorgaf. Niet die van andere wedstrijden: er staan adres en letsel in.
+ */
+async function vanScheidsrechter(req: PayloadRequest): Promise<Where[]> {
+  if (!req.user || !hasRole(req.user, 'scheidsrechter')) return []
+  const uit: Where[] = [{ gemeldDoor: { equals: req.user.id } }]
+  const official = userOfficialId(req.user)
+  if (official != null) {
+    const bladen = await req.payload.find({ collection: 'matchsheets', where: { or: [{ assignedReferee: { equals: official } }, { backupReferee: { equals: official } }] }, select: { match: true }, depth: 0, limit: 0, pagination: false, overrideAccess: true })
+    const matchen = bladen.docs.map((b) => (b.match && typeof b.match === 'object' ? b.match.id : b.match)).filter((x) => x != null)
+    if (matchen.length) uit.push({ match: { in: matchen } })
+  }
+  return uit
+}
 
 // Aangifte lichamelijk ongeval (formulier_14 — DVV/OKRA-SPORT). Verzekeringsaangifte bij blessure,
 // gekoppeld aan een wedstrijd en (optioneel) een speler. Het geneeskundig getuigschrift is een
@@ -16,11 +32,11 @@ export const Accidents: CollectionConfig = {
   },
   access: {
     // Bijzondere-categorie (medische) data: NIET elke ingelogde gebruiker (GDPR Art. 9, AUDIT §4).
-    // Federatie en scheidsrechters; de staf van de club van de speler (die vult de aangifte aan);
-    // de speler zelf en zijn ouders. Doorgeven gebeurt via /api/matchsheet/[id]/blessure.
-    read: ({ req }) => {
-      if (isFederationLevel(req.user) || hasRole(req.user, 'scheidsrechter')) return true
-      const ors: Where[] = []
+    // Federatie; de scheidsrechter van die wedstrijd; de staf van de club van de speler (die vult de
+    // aangifte aan); de speler zelf en zijn ouders. Doorgeven gebeurt via /api/matchsheet/[id]/blessure.
+    read: async ({ req }) => {
+      if (isFederationLevel(req.user)) return true
+      const ors: Where[] = await vanScheidsrechter(req)
       const club = userClubId(req.user)
       if (club != null && hasRole(req.user, 'club-beheerder', 'club-medewerker')) ors.push({ club: { equals: club } })
       const u = req.user as { player?: unknown; kinderen?: unknown[] } | null
@@ -31,10 +47,12 @@ export const Accidents: CollectionConfig = {
     },
     create: ({ req }) => isFederationLevel(req.user) || hasRole(req.user, 'scheidsrechter'),
     // Een club werkt enkel de aangiften van haar eigen leden bij (vroeger: elke club-beheerder elke aangifte).
-    update: ({ req }) => {
-      if (isFederationLevel(req.user) || hasRole(req.user, 'scheidsrechter')) return true
+    update: async ({ req }) => {
+      if (isFederationLevel(req.user)) return true
+      const ors: Where[] = await vanScheidsrechter(req)
       const club = userClubId(req.user)
-      return club != null && hasRole(req.user, 'club-beheerder') ? { club: { equals: club } } : false
+      if (club != null && hasRole(req.user, 'club-beheerder')) ors.push({ club: { equals: club } })
+      return ors.length ? { or: ors } : false
     },
     delete: ({ req }) => isFederationLevel(req.user),
   },

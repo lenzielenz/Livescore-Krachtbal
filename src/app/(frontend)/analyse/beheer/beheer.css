@@ -15,7 +15,7 @@
   display: inline-block;
   margin-left: 8px;
   padding: 1px 9px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-tag);
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
   color: var(--dim-strong);
@@ -30,11 +30,11 @@
   position: relative;
   margin-top: 18px;
   --tone: var(--accent);
-  --tone-glow: var(--glow-accent);
+  --tone-glow: 0 0 #0000;
 }
-.anb-panel[data-tone='home'] { --tone: var(--home); --tone-glow: var(--glow-home); }
-.anb-panel[data-tone='away'] { --tone: var(--away); --tone-glow: var(--glow-away); }
-.anb-panel[data-tone='accent'] { --tone: var(--accent); --tone-glow: var(--glow-accent); }
+.anb-panel[data-tone='home'] { --tone: var(--home); --tone-glow: 0 0 #0000; }
+.anb-panel[data-tone='away'] { --tone: var(--away); --tone-glow: 0 0 #0000; }
+.anb-panel[data-tone='accent'] { --tone: var(--accent); --tone-glow: 0 0 #0000; }
 
 /* Toevoegrij als kaart: panel-grad + tone-getinte rand, zodat het invoeren tactiel aanvoelt. */
 .anb-addrow {
@@ -44,9 +44,9 @@
   flex-wrap: wrap;
   padding: 12px;
   margin-bottom: 16px;
-  background: var(--panel-grad);
+  background: var(--panel);
   border: 1px solid color-mix(in srgb, var(--tone) 24%, var(--line));
-  border-radius: var(--r-card-lg);
+  border-radius: var(--r-card);
   box-shadow: var(--card-shadow);
 }
 .anb-addrow .rang-picker {
@@ -67,10 +67,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--dim);
   margin: 0 0 8px;
 }
@@ -78,7 +76,7 @@
   content: '';
   width: 6px;
   height: 6px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-tag);
   background: var(--tone);
   box-shadow: 0 0 9px color-mix(in srgb, var(--tone) 70%, transparent);
 }
@@ -99,7 +97,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 11px 14px;
-  background: var(--panel-grad);
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   box-shadow: var(--card-shadow);
@@ -108,7 +106,6 @@
 }
 .anb-row:hover {
   border-color: color-mix(in srgb, var(--tone) 50%, var(--line));
-  transform: translateY(-1px);
   box-shadow: var(--tone-glow);
 }
 
@@ -132,7 +129,7 @@
   justify-content: center;
   min-width: 2em;
   padding: 2px 7px;
-  border-radius: 9px;
+  border-radius: var(--r-control);
   background: color-mix(in srgb, var(--tone) 22%, transparent);
   border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--line));
   color: var(--txt);

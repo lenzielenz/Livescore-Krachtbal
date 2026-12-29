@@ -339,6 +339,8 @@ export const Players: CollectionConfig = {
             { name: 'helpt', type: 'json', access: { read: persoonsgegevensRead }, admin: { hidden: true } },
             { name: 'helptNota', type: 'text', access: { read: persoonsgegevensRead }, admin: { hidden: true } },
             { name: 'lidSinds', label: 'Lid sinds', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } },
+            // Kwam dit lid mee met het ledenbestand (lib/ledenbestand-server.ts)? Om die invoer terug te kunnen draaien.
+            { name: 'importRef', type: 'text', index: true, access: { read: persoonsgegevensRead }, admin: { hidden: true } },
             { name: 'ficheBijgewerktOp', label: 'Ledenfiche bijgewerkt op', type: 'date', admin: { readOnly: true } },
           ],
         },

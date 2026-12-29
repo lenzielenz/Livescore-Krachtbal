@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { FieldSchema, type FieldMarker } from '@/components/FieldSchema'
 import { saveOrShareBlob, slugFilename, svgToPngBlob } from '@/lib/client-download'
 import type { ShotPoint } from '@/lib/match-engine'
@@ -214,7 +215,7 @@ export function Veldkaart({
 
       <div className="vk-acties">
         <button type="button" className="vk-dl" onClick={download} disabled={imgBusy || gefilterd.length === 0}>
-          {imgBusy ? '⏳ Bezig…' : '⬇ Bewaar als afbeelding'}
+          <Ic>{imgBusy ? '⏳ Bezig…' : '⬇ Bewaar als afbeelding'}</Ic>
         </button>
       </div>
     </section>

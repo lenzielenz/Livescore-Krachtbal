@@ -24,7 +24,7 @@ export default async function PaniniPage({ searchParams }: { searchParams: Promi
         <SiteHeader active="analyse" />
         <div className="site">
           <h1 className="page-title"><span className="brand">Panini</span></h1>
-          <p className="empty">Je hebt geen toegang tot de analyse.{' '}<Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link></p>
+          <p className="empty">Je hebt geen toegang tot de analyse.{' '}<Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link></p>
         </div>
       </>
     )

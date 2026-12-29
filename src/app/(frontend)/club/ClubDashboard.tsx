@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { TeamLogo } from '@/components/TeamLogo'
 import type { Kerncijfer, PloegRij, TeDoen } from '@/lib/club-overzicht'
 
@@ -31,7 +32,7 @@ export function ClubDashboard({
           <h2 className="cdash-naam">{club.naam}</h2>
           <span className="cdash-sub">
             {seizoen ? `Seizoen ${seizoen} · ` : ''}
-            <Link href="/club/seizoen" className="cdash-knop">📊 Seizoensstatistieken →</Link>
+            <Link href="/club/seizoen" className="cdash-knop"><Ic>📊</Ic> Seizoensstatistieken</Link>
           </span>
         </div>
       </header>
@@ -52,7 +53,7 @@ export function ClubDashboard({
       <div className="cdash-blok">
         <h3 className="cmenu-titel">Te doen</h3>
         {teDoen.length === 0 ? (
-          <p className="cdash-rust">✓ Alles in orde — niets dat op de club wacht.</p>
+          <p className="cdash-rust"><Ic>✓</Ic> Alles in orde — niets dat op de club wacht.</p>
         ) : (
           <ul className="cdash-taken">
             {teDoen.map((t) => (
@@ -74,7 +75,7 @@ export function ClubDashboard({
           <div className="cdash-blok-kop">
             <h3 className="cmenu-titel">Ledenbestand per ploeg</h3>
             <span className="cdash-acties">
-              <Link href="/club/leden" className="cdash-knop">Volledig ledenbestand →</Link>
+              <Link href="/club/leden" className="cdash-knop">Volledig ledenbestand</Link>
             </span>
           </div>
           <div className="cdash-tabel-wrap">
@@ -83,9 +84,9 @@ export function ClubDashboard({
                 <tr>
                   <th scope="col">Ploeg</th>
                   <th scope="col" className="getal">Leden</th>
-                  <th scope="col" className="getal" title="Mogen spelen">✅</th>
-                  <th scope="col" className="getal" title="Wacht op de federatie">⏳</th>
-                  <th scope="col" className="getal" title="Aan te vullen">✎</th>
+                  <th scope="col" className="getal" title="Mogen spelen"><Ic>✅</Ic></th>
+                  <th scope="col" className="getal" title="Wacht op de federatie"><Ic>⏳</Ic></th>
+                  <th scope="col" className="getal" title="Aan te vullen"><Ic>✎</Ic></th>
                 </tr>
               </thead>
               <tbody>

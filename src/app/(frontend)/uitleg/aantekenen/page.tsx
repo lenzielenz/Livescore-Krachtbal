@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { AANTEKEN_STAPPEN, UITLEG_PDF_PAD } from '@/lib/aantekenen-uitleg'
 import { Oefenen } from './Oefenen'
@@ -29,10 +30,10 @@ export default function UitlegAantekenenPage() {
 
         <div className="uit-snel">
           <a className="va-btn primary" href={UITLEG_PDF_PAD} target="_blank" rel="noopener noreferrer">
-            🖨 Handleiding afdrukken (PDF)
+            <Ic>🖨</Ic> Handleiding afdrukken (PDF)
           </a>
           <Link className="va-btn" href="/tornooi">
-            Naar de tornooien →
+            Naar de tornooien
           </Link>
         </div>
 
@@ -46,7 +47,7 @@ export default function UitlegAantekenenPage() {
             {AANTEKEN_STAPPEN.map((s) => (
               <li key={s.nr}>
                 <strong>
-                  <span aria-hidden>{s.icoon}</span> {s.titel}
+                  <span aria-hidden><Ic>{s.icoon}</Ic></span> {s.titel}
                 </strong>
                 <p>{s.tekst}</p>
                 {s.knop && <p className="uit-knopnaam">Knop: {s.knop}</p>}

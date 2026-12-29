@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import type { BoeteRij } from '@/lib/boetes'
 import { formatDateBE } from '@/lib/datetime'
@@ -121,7 +122,7 @@ export function BoetesBeheer({ lijst, soorten, clubs }: { lijst: BoeteRij[]; soo
         </div>
       </section>
 
-      {groepen.length === 0 && <p className="empty">Geen openstaande boetes of voorstellen. ✅</p>}
+      {groepen.length === 0 && <p className="empty">Geen openstaande boetes of voorstellen. <Ic>✅</Ic></p>}
       {groepen.map((g) => {
         const actief = ['voorstel', 'opgelegd', 'betaling_gemeld', 'betwist'].includes(g.s)
         const kiesIds = g.rijen.map((b) => b.id).filter((id) => gekozen.has(id))
@@ -163,7 +164,7 @@ export function BoetesBeheer({ lijst, soorten, clubs }: { lijst: BoeteRij[]; soo
               )}
               {(g.s === 'opgelegd' || g.s === 'betaling_gemeld') && (
                 <button type="button" className="ft-btn ft-primair" disabled={bezig != null} onClick={() => void bulk(kiesIds, 'betaald', 'Betaald')}>
-                  Betaald ✓ ({kiesIds.length})
+                  Betaald <Ic>✓</Ic> ({kiesIds.length})
                 </button>
               )}
               {g.s === 'betwist' && (
@@ -194,7 +195,7 @@ export function BoetesBeheer({ lijst, soorten, clubs }: { lijst: BoeteRij[]; soo
                     </>
                   ) : null}
                 </p>
-                {b.clubOpmerking && <p className="od-tekst">🗨️ Club: {b.clubOpmerking}</p>}
+                {b.clubOpmerking && <p className="od-tekst"><Ic>🗨️</Ic> Club: {b.clubOpmerking}</p>}
                 {b.federatieOpmerking && <p className="od-dim">Federatie: {b.federatieOpmerking}</p>}
                 {['voorstel', 'opgelegd', 'betaling_gemeld', 'betwist'].includes(b.status) && (
                   <>
@@ -222,7 +223,7 @@ export function BoetesBeheer({ lijst, soorten, clubs }: { lijst: BoeteRij[]; soo
                       )}
                       {(b.status === 'opgelegd' || b.status === 'betaling_gemeld') && (
                         <button type="button" className="ft-btn ft-primair" disabled={bezig === b.id} onClick={() => void post(b.id, { actie: 'betaald', id: b.id }, 'Als betaald gemarkeerd.')}>
-                          Betaald ✓
+                          Betaald <Ic>✓</Ic>
                         </button>
                       )}
                       {b.status === 'betwist' && (

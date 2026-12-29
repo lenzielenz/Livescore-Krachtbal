@@ -66,15 +66,12 @@
 }
 .vc-code-label {
   font-size: 2vmin;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   opacity: 0.7;
   margin-bottom: 1vmin;
 }
 .vc-code {
   font-size: 11vmin;
   font-weight: 900;
-  letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;
   color: var(--vc-accent);
   line-height: 1;
@@ -146,8 +143,6 @@
 .vc-plan-status {
   font-size: 1.7vmin;
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   opacity: 0.7;
   white-space: nowrap;
 }

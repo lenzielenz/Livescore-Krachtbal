@@ -11,9 +11,9 @@
 .mi-item {
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--panel-grad, var(--panel));
-  box-shadow: var(--card-shadow, 0 10px 30px rgba(0, 0, 0, 0.3));
+  border-radius: var(--r-card);
+  background: var(--panel);
+  box-shadow: var(--card-shadow, 0 10px 30px light-dark(#10182818, rgba(0, 0, 0, 0.3)));
 }
 .mi-item-top {
   display: flex;
@@ -27,13 +27,11 @@
 .mi-status {
   flex: none;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   border: 1px solid var(--line);
   color: var(--dim);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 .mi-status-reviewing,
 .mi-status-planned {
@@ -42,12 +40,12 @@
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .mi-status-done {
-  color: #0fe0a6;
+  color: light-dark(#057253, #0fe0a6);
   border-color: color-mix(in srgb, #0fe0a6 45%, var(--line));
   background: color-mix(in srgb, #0fe0a6 14%, transparent);
 }
 .mi-status-declined {
-  color: #ff8d91;
+  color: light-dark(#a84048, #ff8d91);
   border-color: color-mix(in srgb, #ff8d91 40%, var(--line));
   background: color-mix(in srgb, #ff8d91 12%, transparent);
 }

@@ -15,8 +15,9 @@ import { buildPassNetwork, type PlayerPassStats } from './pass-network'
 import { isForwardPass, passGainM } from './pass-rules'
 import { sanitizeTrust, trustView, type TrustView } from './score-trust'
 import { isOfficialScore } from './score-trust-store'
-import { readSimpleScore } from './simple-score'
-import { hoortBijKant, toegelatenSpelers, wedstrijdSelectie } from './wedstrijd-selectie'
+import { liveClockSeconds, readSimpleScore, tikMoment } from './simple-score'
+import { TERUG_MS } from './testspelers'
+import { bladNummers, hoortBijKant, toegelatenSpelers, wedstrijdSelectie } from './wedstrijd-selectie'
 import type { ResetImpact } from './match-reset-policy'
 import {
   type SetupSide,
@@ -1017,7 +1018,9 @@ export async function matchResetImpact(payload: Payload, matchId: number): Promi
  * administratie die niets met de aantekening te maken heeft.
  */
 export async function resetMatch(payload: Payload, matchId: number) {
-  await loadMatch(payload, matchId)
+  const { match } = await loadMatch(payload, matchId)
+  // De spelers die een tester invulde (lib/testspelers.ts) blijven staan, wat ermee gebeurde niet.
+  const { test } = readSimpleScore(match)
 
   for (const collection of ['throws', 'possessions', 'match-events', 'processed-ops'] as const) {
     await payload.delete({ collection, where: { match: { equals: matchId } }, overrideAccess: true }).catch(() => {})
@@ -1031,7 +1034,7 @@ export async function resetMatch(payload: Payload, matchId: number) {
       clockSeconds: 0,
       clockRunning: false,
       clockUpdatedAt: null,
-      simpleScore: null,
+      simpleScore: test ? { goals: [], crosses: { home: 0, away: 0 }, test: { ...test, wissels: [], tekens: {} } } : null,
       // Een volledige reset maakt ook de aantekenaarclaim en alle bijdragen/stemmen leeg.
       scoreTrust: null,
     },
@@ -1090,6 +1093,7 @@ export async function substitute(
   side: TeamSide,
   outPlayerId: number,
   inPlayerId: number,
+  at?: number,
 ) {
   const { match, homeId, awayId } = await loadMatch(payload, matchId)
   assertNietAfgelopen(match, 'nog te wisselen')
@@ -1100,14 +1104,8 @@ export async function substitute(
   if (!current.includes(outPlayerId) || current.includes(inPlayerId)) {
     return buildMatchState(payload, matchId)
   }
-  const next = current.map((id) => (id === outPlayerId ? inPlayerId : id))
-  await payload.update({
-    collection: 'matches',
-    id: matchId,
-    data: side === 'home' ? { homeLineup: next } : { awayLineup: next },
-    overrideAccess: true,
-  })
-  return buildMatchState(payload, matchId)
+  // Langs dezelfde weg als het snelscorescherm, zodat de wissel op het wedstrijdblad komt (reglement §9).
+  return setLineup(payload, matchId, side, current.map((id) => (id === outPlayerId ? inPlayerId : id)), at)
 }
 
 /**
@@ -1121,6 +1119,7 @@ export async function setLineup(
   matchId: number,
   side: TeamSide,
   playerIds: number[],
+  at?: number,
 ) {
   const { match, homeId, awayId } = await loadMatch(payload, matchId)
   assertNietAfgelopen(match, 'de opstelling nog te wijzigen')
@@ -1166,12 +1165,24 @@ export async function setLineup(
 
   if (match.status === 'live' && prev.length) {
     const byId = new Map(res.docs.map((p) => [p.id, p]))
+    // Het rugnummer van deze wedstrijd (het blad van de coach), zoals op de rest van het blad.
+    const nummers = bladNummers(await wedstrijdSelectie(payload, matchId))
     const wie = (id: number | undefined) => {
       const p = id != null ? byId.get(id) : undefined
-      return p ? `#${p.shirtNumber} ${p.name}` : '—'
+      return p ? `#${nummers.get(p.id) ?? p.shirtNumber} ${p.name}` : '—'
     }
     const outs = prev.filter((id) => !chosen.includes(id))
     const ins = chosen.filter((id) => !prev.includes(id))
+    // Een vergissing die meteen teruggedraaid wordt, hoort niet als twee vervangingen op het blad.
+    if (outs.length === 1 && ins.length === 1) {
+      const l = (await payload.find({ collection: 'match-events', where: { and: [{ match: { equals: matchId } }, { type: { equals: 'substitution' } }, { team: { equals: teamId } }] }, sort: '-id', depth: 0, limit: 1, overrideAccess: true })).docs[0]
+      if (l && l.note === `${wie(ins[0])} → ${wie(outs[0])}` && Date.now() - new Date(l.createdAt).getTime() < TERUG_MS) {
+        await payload.delete({ collection: 'match-events', id: l.id, overrideAccess: true })
+        return buildMatchState(payload, matchId)
+      }
+    }
+    // De klok loopt door sinds de laatste pauze: tel die tijd mee, anders staat elke wissel op de minuut van die pauze.
+    const gameClock = Math.floor(liveClockSeconds(match, tikMoment(at, match.clockUpdatedAt)))
     for (let i = 0; i < Math.max(outs.length, ins.length); i++) {
       await payload
         .create({
@@ -1181,7 +1192,7 @@ export async function setLineup(
             type: 'substitution',
             team: teamId,
             half: match.currentHalf ?? 1,
-            gameClock: match.clockSeconds ?? 0,
+            gameClock,
             note: `${wie(outs[i])} → ${wie(ins[i])}`,
           },
           overrideAccess: true,
@@ -1378,6 +1389,8 @@ export async function buildMatchSheet(payload: Payload, matchId: number): Promis
   // zonder selectie zijn het de spelers van de ploegen (lib/wedstrijd-selectie.ts).
   const selectie = await wedstrijdSelectie(payload, matchId)
   const selectieIds = [...selectie.home, ...selectie.away].map((r) => r.id)
+  // Eén nummer per speler op heel het blad: dat van deze wedstrijd, ook bij de doelpunten en de kapitein.
+  const nummers = bladNummers(selectie)
   const playersRes = await payload.find({
     collection: 'players',
     where: { or: [{ team: { in: [homeId, awayId] } }, ...(selectieIds.length ? [{ id: { in: selectieIds } }] : [])] },
@@ -1404,7 +1417,7 @@ export async function buildMatchSheet(payload: Payload, matchId: number): Promis
   const captainOf = (v: unknown) => {
     const id = captainIdOf(v)
     const p = id == null ? null : playersRes.docs.find((d) => d.id === id)
-    return p ? { shirtNumber: p.shirtNumber, name: p.name } : null
+    return p ? { shirtNumber: nummers.get(p.id) ?? p.shirtNumber, name: p.name } : null
   }
   const homeCaptain = captainOf((match as { homeCaptain?: unknown }).homeCaptain)
   const awayCaptain = captainOf((match as { awayCaptain?: unknown }).awayCaptain)
@@ -1437,7 +1450,7 @@ export async function buildMatchSheet(payload: Payload, matchId: number): Promis
         half: t.period,
         gameClock: t.gameClock,
         side,
-        shirtNumber: player?.shirtNumber ?? 0,
+        shirtNumber: (player && nummers.get(player.id)) ?? player?.shirtNumber ?? 0,
         playerName: player?.name ?? '—',
         type: t.type,
         points,
@@ -1482,7 +1495,7 @@ export async function buildMatchSheet(payload: Payload, matchId: number): Promis
       half: g.half,
       gameClock: g.clock,
       side: g.side,
-      shirtNumber: g.scorerNumber ?? 0,
+      shirtNumber: nummers.get(g.scorerId ?? 0) ?? g.scorerNumber ?? 0,
       playerName: g.scorerName ?? '—',
       type: g.points === 2 ? 'rug' : 'nek',
       points: g.points,
@@ -1804,6 +1817,7 @@ export async function buildTimeline(payload: Payload, matchId: number): Promise<
   })
   const tlPoss = await payload.find({ collection: 'possessions', where: { match: { equals: matchId } }, depth: 0, limit: 1000 })
   const tlPossById = new Map(tlPoss.docs.map((p) => [p.id, p]))
+  const nummers = bladNummers(await wedstrijdSelectie(payload, matchId))
 
   const items: (TimelineItem & { _t: string })[] = []
 
@@ -1817,7 +1831,7 @@ export async function buildTimeline(payload: Payload, matchId: number): Promise<
     if (t.outcome === 'goal') {
       const pts = pointsForThrow({ type: t.type, outcome: t.outcome, freeThrow: tlFreeThrow })
       const player = typeof t.player === 'object' && t.player ? t.player : null
-      const who = player ? `#${player.shirtNumber} ${player.name}` : ''
+      const who = player ? `#${nummers.get(player.id) ?? player.shirtNumber} ${player.name}` : ''
       items.push({
         id: `t${t.id}`,
         kind: 'goal',
@@ -1830,7 +1844,7 @@ export async function buildTimeline(payload: Payload, matchId: number): Promise<
     } else if (t.outcome === 'own_goal') {
       // Het punt staat op de tegenpartij (§6.6) — dus ook op hun kant van de tijdlijn.
       const player = typeof t.player === 'object' && t.player ? t.player : null
-      const who = player ? `#${player.shirtNumber} ${player.name}` : ''
+      const who = player ? `#${nummers.get(player.id) ?? player.shirtNumber} ${player.name}` : ''
       items.push({
         id: `t${t.id}`,
         kind: 'goal',
@@ -1863,7 +1877,7 @@ export async function buildTimeline(payload: Payload, matchId: number): Promise<
       gameClock: g.clock,
       side: g.side,
       label: g.scorerName
-        ? `Doelpunt +${g.points} #${g.scorerNumber ?? '?'} ${g.scorerName}`.trim()
+        ? `Doelpunt +${g.points} #${nummers.get(g.scorerId ?? 0) ?? g.scorerNumber ?? '?'} ${g.scorerName}`.trim()
         : `Doelpunt +${g.points}`,
       _t: new Date(g.ts).toISOString(),
     })

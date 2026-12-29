@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import './match-weather.css'
 import { dateStrBE } from '@/lib/datetime'
 
@@ -225,29 +226,29 @@ export function MatchWeather({
         <div className="mw-detail">
           <div className="mw-hero-facts">
             <span className="mw-fact">
-              <span className="mw-fact-ico" aria-hidden>🌡️</span>
+              <span className="mw-fact-ico" aria-hidden><Ic>🌡️</Ic></span>
               {hero.temp}°{hero.feels !== hero.temp ? ` · voelt als ${hero.feels}°` : ''}
             </span>
             <span className="mw-fact">
-              <span className="mw-fact-ico" aria-hidden>💨</span>
+              <span className="mw-fact-ico" aria-hidden><Ic>💨</Ic></span>
               {hero.wind} km/u {windStreek(hero.dir)}
               <span className="mw-wind-arrow" aria-hidden style={{ transform: `rotate(${hero.dir + 180}deg)` }}>↑</span>
             </span>
             {gustWorthy && (
               <span className="mw-fact mw-fact-warn">
-                <span className="mw-fact-ico" aria-hidden>🌬️</span>rukwinden tot {hero.gust} km/u
+                <span className="mw-fact-ico" aria-hidden><Ic>🌬️</Ic></span>rukwinden tot {hero.gust} km/u
               </span>
             )}
             {(hero.prob >= 20 || hero.mm > 0) && (
               <span className="mw-fact">
-                <span className="mw-fact-ico" aria-hidden>☔</span>
+                <span className="mw-fact-ico" aria-hidden><Ic>☔</Ic></span>
                 {hero.prob}%{hero.mm > 0 ? ` · ${hero.mm} mm` : ''}
               </span>
             )}
           </div>
 
           <div className="mw-verdict">
-            <span aria-hidden>{verdict.icon}</span>
+            <span aria-hidden><Ic>{verdict.icon}</Ic></span>
             <span>{verdict.text}</span>
             {fc.sumMm > 0 && <span className="mw-verdict-mm" title="Verwachte neerslag tijdens de wedstrijd">{fc.sumMm} mm</span>}
           </div>
@@ -255,8 +256,8 @@ export function MatchWeather({
           <div className="mw-hours">
             {fc.slots.map((s, i) => (
               <span className={`mw-hour ${s.kickoff ? 'kickoff' : ''}`} key={i} title={`${s.label}: ${s.temp}° · ${s.prob}% kans op neerslag · ${s.wind} km/u wind`}>
-                <span className="mw-hour-time">{s.kickoff ? '🏁 ' : ''}{s.label}</span>
-                <span className="mw-hour-ico" aria-hidden>{s.emoji}</span>
+                <span className="mw-hour-time"><Ic>{s.kickoff ? '🏁 ' : ''}</Ic>{s.label}</span>
+                <span className="mw-hour-ico" aria-hidden><Ic>{s.emoji}</Ic></span>
                 <span className="mw-hour-temp">{s.temp}°</span>
                 <span className="mw-hour-bar"><i style={{ width: `${s.prob}%` }} /></span>
                 <span className="mw-hour-prob">{s.prob >= 10 ? `${s.prob}%` : '·'}</span>
@@ -278,16 +279,16 @@ export function MatchWeather({
           aria-expanded={open}
           title={`Weer aan het veld: ${verdict.text}`}
         >
-          <span aria-hidden>{hero.emoji}</span> {hero.temp}°
-          {summaryChip && <span className="mw-chip-extra">{summaryChip.ico} {summaryChip.val}</span>}
+          <span aria-hidden><Ic>{hero.emoji}</Ic></span> {hero.temp}°
+          {summaryChip && <span className="mw-chip-extra"><Ic>{summaryChip.ico}</Ic> {summaryChip.val}</span>}
           <span className="mw-chip-chev" aria-hidden>{open ? '▴' : '▾'}</span>
         </button>
         {open && (
           <section className={`mw mw-c mw-uit ${verdict.cls}`} aria-label="Weerbericht aan het veld">
             <div className="mw-uit-kop">
               <b>Weer aan het veld</b>
-              {fc.place && <span className="mw-sum-place">📍 {fc.place}</span>}
-              <button type="button" className="mw-uit-sluit" onClick={() => setOpen(false)} aria-label="Weerbericht sluiten">✕</button>
+              {fc.place && <span className="mw-sum-place"><Ic>📍</Ic> {fc.place}</span>}
+              <button type="button" className="mw-uit-sluit" onClick={() => setOpen(false)} aria-label="Weerbericht sluiten"><Ic>✕</Ic></button>
             </div>
             {detail}
           </section>
@@ -300,11 +301,11 @@ export function MatchWeather({
     <section className={`mw mw-c ${verdict.cls}`} aria-label="Weerbericht aan het veld">
       {/* Ingeklapte samenvatting: één rustig regeltje dat past op een drukke matchpagina. */}
       <button type="button" className="mw-sum" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <span className="mw-sum-ico" aria-hidden>{hero.emoji}</span>
+        <span className="mw-sum-ico" aria-hidden><Ic>{hero.emoji}</Ic></span>
         <span className="mw-sum-temp">{hero.temp}°</span>
         <span className="mw-sum-txt">{shortVerdict}</span>
-        {summaryChip && <span className="mw-sum-rain">{summaryChip.ico} {summaryChip.val}</span>}
-        {fc.place && <span className="mw-sum-place">📍 {fc.place}</span>}
+        {summaryChip && <span className="mw-sum-rain"><Ic>{summaryChip.ico}</Ic> {summaryChip.val}</span>}
+        {fc.place && <span className="mw-sum-place"><Ic>📍</Ic> {fc.place}</span>}
         <span className="mw-sum-chev" aria-hidden>{open ? '▴' : '▾'}</span>
       </button>
 

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { formatDateTimeBE } from '@/lib/datetime'
 import { getPayloadClient } from '@/lib/payload-client'
@@ -25,13 +26,13 @@ export default async function EindrondePage({ params }: { params: Promise<{ id: 
   const naam = new Map(ploegen.map((p) => [Number(p.id), String(p.name ?? '')]))
   const wedstrijden = await payload.find({ collection: 'matches', where: { eindronde: { equals: er.id } }, sort: 'date', depth: 0, limit: 500, pagination: false })
   const gespeeld = wedstrijden.docs.filter((m) => m.status === 'finished')
-  const { standings } = await standingsUitWedstrijden(payload, gespeeld as unknown as Record<string, unknown>[], [...naam.keys()])
+  const { standings } = await standingsUitWedstrijden(payload, gespeeld as unknown as Record<string, unknown>[], [...naam.keys()], { gelijk: 'nacompetitie' })
 
   return (
     <>
       <SiteHeader active="stand" />
       <div className="site">
-        <h1 className="page-title">🏁 {String(er.naam)}</h1>
+        <h1 className="page-title"><Ic>🏁</Ic> {String(er.naam)}</h1>
         <p className="page-sub">
           Seizoen {String(er.seizoen)}
           {regel ? ` · volgens "${String(regel.naam)}" (${(regel.bronReeksen ?? []).join(', ')}, beste ${regel.topPerReeks} per reeks)` : ''} ·{' '}

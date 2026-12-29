@@ -269,7 +269,7 @@ export async function generateMatchSheetPdf(data: MatchSheetPdfData): Promise<Ui
     y -= rowH
   }
   y -= 12
-  line('(K) = kapitein  -  gespeeld = effectief deelgenomen, bevestigd door de scheidsrechter', { size: 7.5, color: DIM, gap: 10 })
+  line('(K) = kapitein  -  gespeeld = stond op het veld', { size: 7.5, color: DIM, gap: 10 })
 
   // ── Doelpuntenmakers ─────────────────────────────────────────────────────
   const goals = data.goals ?? []

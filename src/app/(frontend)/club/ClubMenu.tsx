@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { BuitenWerkplatform } from '@/components/fed-shell/BuitenWerkplatform'
-import { verborgenInDemo } from '@/lib/omgeving'
 
 // De indeling van "Mijn club": vijf vaste plekken in een tabbalk, zodat niet alles onder elkaar staat.
 //   Overzicht   — wat te doen is en de wedstrijden van dit en volgend weekend (startpunt)
@@ -60,7 +60,7 @@ export function ClubTabs({ actief, staf, tellers = {} }: { actief: ClubTab; staf
         {zichtbareTabs(staf).map((t) => (
           <Link key={t} href={t === 'overzicht' ? '/club' : `/club?tab=${t}`} className={`ctab${t === actief ? ' actief' : ''}`} aria-current={t === actief ? 'page' : undefined}>
             <span className="ctab-icoon" aria-hidden>
-              {LABEL[t].icoon}
+              <Ic>{LABEL[t].icoon}</Ic>
             </span>
             <span className="ctab-tekst">{LABEL[t].tekst}</span>
             {tellers[t] ? <span className="ctab-teller">{tellers[t]}</span> : null}
@@ -73,7 +73,7 @@ export function ClubTabs({ actief, staf, tellers = {} }: { actief: ClubTab; staf
 
 /** De tegels van één tabblad. */
 export function ClubTegels({ tab, staf, beheerder, titel }: { tab: Exclude<ClubTab, 'overzicht'>; staf: boolean; beheerder: boolean; titel?: string }) {
-  const tegels = TEGELS.filter((t) => t.tab === tab && (!t.staf || staf) && (!t.beheerder || beheerder) && !verborgenInDemo(t.href))
+  const tegels = TEGELS.filter((t) => t.tab === tab && (!t.staf || staf) && (!t.beheerder || beheerder))
   if (!tegels.length) return null
   return (
     <BuitenWerkplatform>
@@ -83,7 +83,7 @@ export function ClubTegels({ tab, staf, beheerder, titel }: { tab: Exclude<ClubT
           {tegels.map((t) => (
             <Link key={t.href} href={t.href} className="cmenu-tegel">
               <span className="cmenu-icoon" aria-hidden>
-                {t.icoon}
+                <Ic>{t.icoon}</Ic>
               </span>
               <span className="cmenu-label">{t.label}</span>
             </Link>

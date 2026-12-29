@@ -41,7 +41,7 @@ export function MeldingenLijst() {
         const inhoud = (
           <>
             <strong style={{ display: 'block' }}>
-              {!m.gelezen && <span style={{ color: '#e0533d' }}>● </span>}
+              {!m.gelezen && <span style={{ color: 'var(--fout)' }}>● </span>}
               {m.titel}
             </strong>
             {m.tekst && <span style={{ display: 'block', color: 'var(--dim)', fontSize: '0.86rem', whiteSpace: 'pre-line' }}>{m.tekst}</span>}

@@ -4,6 +4,7 @@ import { ArrowRightLeft, Check, CheckCheck, ClipboardCheck, Hand, MapPin, Naviga
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { useActie } from '@/components/use-actie'
 import { dateStrBE, formatDateBE } from '@/lib/datetime'
@@ -167,7 +168,7 @@ export function VrijFluiten({ lijst }: { lijst: FluitWedstrijd[] }) {
           Alle ({lijst.length})
         </button>
       </div>
-      {!toon.length && <p className="fl-leeg">✓ Geen vrije wedstrijden</p>}
+      {!toon.length && <p className="fl-leeg"><Ic>✓</Ic> Geen vrije wedstrijden</p>}
       {perDag(toon).map(([dag, ws]) => (
         <section key={dag} className="fl-dag">
           <h2>{dagNaam(dag)}</h2>

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Where } from 'payload'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { canTraining, userClubId } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
@@ -47,7 +48,7 @@ export default async function TrainingKalenderPage({ searchParams }: { searchPar
           <h1 className="page-title">Training <span className="brand">·</span> kalender</h1>
           <p className="empty">
             Enkel voor admin/federatie of club-beheerders.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>
@@ -162,7 +163,7 @@ export default async function TrainingKalenderPage({ searchParams }: { searchPar
         <div className="kal-bar">
           <Link className="kal-nav" href={`/beheer/training/kalender?seizoen=${shiftSeason(season, -1)}`}>← {shiftSeason(season, -1)}</Link>
           <span className="kal-season">Seizoen {season}</span>
-          <Link className="kal-nav" href={`/beheer/training/kalender?seizoen=${shiftSeason(season, 1)}`}>{shiftSeason(season, 1)} →</Link>
+          <Link className="kal-nav" href={`/beheer/training/kalender?seizoen=${shiftSeason(season, 1)}`}>{shiftSeason(season, 1)}</Link>
         </div>
 
         <section className="kal-plan" aria-label="Jaarplan">
@@ -199,7 +200,7 @@ export default async function TrainingKalenderPage({ searchParams }: { searchPar
                         <b>{d.getDate()}</b>
                         <small>{formatDateBE(d, { weekday: 'short' })}</small>
                       </span>
-                      <span className="kal-ev-ico" aria-hidden>{e.kind === 'training' ? '🏋️' : '🏆'}</span>
+                      <span className="kal-ev-ico" aria-hidden><Ic>{e.kind === 'training' ? '🏋️' : '🏆'}</Ic></span>
                       <span className="kal-ev-body">
                         <span className="kal-ev-title">{e.title}</span>
                         <span className="kal-ev-sub">{e.sub}</span>

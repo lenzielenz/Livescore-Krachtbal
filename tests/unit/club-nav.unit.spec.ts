@@ -80,13 +80,14 @@ describe('club-nav: wie wat ziet', () => {
     expect(k).toContain('facturen')
   })
 
-  it('een coach ziet wedstrijden, training en de clubpagina’s voor iedereen — geen leden en geen geld', () => {
+  it('een coach ziet zijn ploeg, wedstrijden, training en de clubpagina’s voor iedereen — geen ledenbeheer en geen geld', () => {
     const groepen = clubNavVoor(clubShellRechten(coach)!)
     const k = groepen.flatMap((g) => g.items.map((i) => i.key))
     expect(k).toEqual(expect.arrayContaining(['dashboard', 'wedstrijden', 'bladen', 'training', 'aanwezigheid', 'seizoen', 'referendum']))
     for (const verboden of ['leden', 'lid-toevoegen', 'staf', 'facturen', 'boetes', 'geld', 'inschrijving', 'veldscherm']) expect(k).not.toContain(verboden)
-    // Lege groepen verdwijnen: een coach heeft geen groep "Leden & ploegen" of "Geld".
-    expect(groepen.map((g) => g.key)).toEqual(['overzicht', 'wedstrijden', 'training', 'club'])
+    // Van "Leden & ploegen" enkel zijn ploeg; lege groepen verdwijnen: een coach heeft geen groep "Geld".
+    expect(groepen.find((g) => g.key === 'leden')?.items.map((i) => i.key)).toEqual(['ploegen'])
+    expect(groepen.map((g) => g.key)).toEqual(['overzicht', 'wedstrijden', 'leden', 'training', 'club'])
   })
 
   it('zonder trainingsrecht geen trainingsluik', () => {
@@ -111,6 +112,7 @@ describe('club-nav: welk item oplicht', () => {
     expect(sleutel('/club', 'tab=geld')).toBe('geld')
     expect(sleutel('/club', 'tab=leden&alle=1')).toBe('ploegen')
     expect(sleutel('/club', 'tab=onbekend')).toBe('dashboard')
+    expect(sleutel('/club/ploegen')).toBe('ploegen')
   })
 
   it('subpagina’s horen bij hun eigen item, niet bij het overzicht', () => {

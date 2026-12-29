@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Ic from '@/components/Ic'
 
 // Compacte weer-indicator per wedstrijd op het live-bord: temperatuur + (regen)icoon op het uur van
 // de aftrap, op de thuislocatie. Data via Open-Meteo (gratis, geen sleutel). Per locatie wordt de
@@ -93,7 +94,7 @@ export function RowWeather({
   if (!out) return null
   return (
     <span className="lb-weather" title={`Weer rond de aftrap${plaats ? ` · ${plaats}` : ''}`}>
-      <span className="lb-weather-ico" aria-hidden>{icon(out.code, out.prob)}</span>
+      <span className="lb-weather-ico" aria-hidden><Ic>{icon(out.code, out.prob)}</Ic></span>
       <span className="lb-weather-t">{out.temp}°</span>
       {out.prob >= 30 && <span className="lb-weather-p">{out.prob}%</span>}
     </span>

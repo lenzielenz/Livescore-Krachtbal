@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -30,7 +31,7 @@ export default async function BekerfinalePage() {
           <h1 className="page-title">Bekerfinales — organisatie</h1>
           <p className="wb-intro">
             Enkel de federatie/admin kan de bekerfinale-organisatie bekijken.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>
@@ -72,7 +73,7 @@ export default async function BekerfinalePage() {
                     <ul className="wb-rows" style={{ marginTop: 4 }}>
                       {items.map((t, i) => (
                         <li key={i} className="wb-row" style={{ cursor: 'default', opacity: t.gedaan ? 0.55 : 1 }}>
-                          <span className="nm">{t.gedaan ? '✅' : '⬜'} {t.taak}</span>
+                          <span className="nm"><Ic>{t.gedaan ? '✅' : '⬜'}</Ic> {t.taak}</span>
                         </li>
                       ))}
                     </ul>

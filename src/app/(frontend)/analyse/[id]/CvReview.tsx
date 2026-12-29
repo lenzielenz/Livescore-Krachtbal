@@ -6,6 +6,7 @@ import { richtingTekst } from '@/lib/cv-naar-worp'
 import { volgendOpen } from '@/lib/cv-review'
 import { fmtVideoTime } from '@/lib/video-sync'
 
+import Ic from '@/components/Ic'
 import { CvBeeld } from './CvBeeld'
 
 // ── CV-review: de voorstellen van de computer-vision-pipeline naast de manuele tijdlijn ────────
@@ -338,7 +339,7 @@ export function CvReview({
       {/* Het reviewpaneel: het actieve voorstel groot in beeld, met de drie oordelen. */}
       <div className="va-cv-paneel">
         <div className="va-cv-kop">
-          <strong>🤖 CV-voorstellen</strong>
+          <strong><Ic>🤖</Ic> CV-voorstellen</strong>
           <span className={`va-cv-teller${open.length === 0 ? ' klaar' : ''}`}>
             {open.length === 0
               ? 'alles gereviewd'
@@ -373,7 +374,7 @@ export function CvReview({
             />
             <div className="va-cv-info">
               <button type="button" className="va-cv-tijd" onClick={() => kies(actief)} title="Spring naar dit moment in de video">
-                ⏱ {fmtVideoTime(actief.videoTimeS)}
+                <Ic>⏱</Ic> {fmtVideoTime(actief.videoTimeS)}
               </button>
               <span className="va-cv-type">
                 {EVENT_NAAM[actief.eventType]}
@@ -381,7 +382,7 @@ export function CvReview({
               </span>
               {actief.camera === 2 && (
                 <span className="va-cv-wie" title="Gezien door de tweede camera (andere kant van het veld)">
-                  🎥 cam 2
+                  <Ic>🎥</Ic> cam 2
                 </span>
               )}
               {actief.side != null && (
@@ -392,7 +393,7 @@ export function CvReview({
               )}
               {actief.xM != null && actief.yM != null && (
                 <span className="va-cv-zone" title="Landingspunt volgens het model (veldmeters)">
-                  {actief.uitbal ? '↗ uitbal' : actief.inDoelgebied ? '🎯 doelgebied' : 'veld'} · {actief.xM.toFixed(1)}, {actief.yM.toFixed(1)} m
+                  <Ic>{actief.uitbal ? '↗ uitbal' : actief.inDoelgebied ? '🎯 doelgebied' : 'veld'}</Ic> · {actief.xM.toFixed(1)}, {actief.yM.toFixed(1)} m
                   {actief.afstandM != null ? ` · worp ${actief.afstandM.toFixed(1)} m` : ''}
                   {richtingTekst(actief.richtingGraden) != null
                     ? ` · ${richtingTekst(actief.richtingGraden)}`
@@ -403,7 +404,7 @@ export function CvReview({
                 {Math.round(actief.confidence * 100)}%
               </span>
               <span className={`va-cv-pil ${actief.verdict ?? 'open'}`}>
-                {actief.verdict === 'bevestigd' ? '✓ bevestigd' : actief.verdict === 'afgewezen' ? '✗ afgewezen' : 'open'}
+                <Ic>{actief.verdict === 'bevestigd' ? '✓ bevestigd' : actief.verdict === 'afgewezen' ? '✗ afgewezen' : 'open'}</Ic>
               </span>
             </div>
             <div className="va-cv-acties">
@@ -414,7 +415,7 @@ export function CvReview({
                 disabled={bezigId != null}
                 title="Bevestigen (Enter)"
               >
-                ✓ Bevestigen
+                <Ic>✓</Ic> Bevestigen
               </button>
               <button
                 type="button"
@@ -423,7 +424,7 @@ export function CvReview({
                 disabled={bezigId != null}
                 title="Afwijzen (x)"
               >
-                ✗ Afwijzen
+                <Ic>✗</Ic> Afwijzen
               </button>
               {isWorp && (
                 <>
@@ -434,7 +435,7 @@ export function CvReview({
                     disabled={bezigId != null}
                     title="Worptype op nekworp zetten en bevestigen (n)"
                   >
-                    nekworp ✓
+                    nekworp <Ic>✓</Ic>
                   </button>
                   <button
                     type="button"
@@ -443,7 +444,7 @@ export function CvReview({
                     disabled={bezigId != null}
                     title="Worptype op rugworp zetten en bevestigen (r)"
                   >
-                    rugworp ✓
+                    rugworp <Ic>✓</Ic>
                   </button>
                 </>
               )}

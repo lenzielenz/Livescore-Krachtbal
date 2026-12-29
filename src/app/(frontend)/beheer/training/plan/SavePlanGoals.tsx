@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 import type { PlanTarget } from '@/lib/training-plan'
+import Ic from '@/components/Ic'
 
 // Schrijft de voorgestelde 6-weken-doelen in één klik weg naar de Trainingdoelen (upsert per
 // metriek), zodat de progressie-balken er meteen tegen aflopen.
@@ -42,7 +43,7 @@ export function SavePlanGoals({ speler, targets }: { speler: number; targets: Pl
   return (
     <span className="tp-savewrap">
       <button type="button" className="tp-save" onClick={save} disabled={busy}>
-        {busy ? '⏳ Bezig…' : '🎯 Zet als doelen'}
+        <Ic>{busy ? '⏳ Bezig…' : '🎯 Zet als doelen'}</Ic>
       </button>
       {msg && <span className="tp-savemsg">{msg}</span>}
     </span>

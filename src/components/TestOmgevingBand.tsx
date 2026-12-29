@@ -1,5 +1,6 @@
 import { andereOmgeving, isDemoOmgeving, isTestOmgeving } from '@/lib/omgeving'
 
+import Ic from '@/components/Ic'
 import { DemoRolBand } from './DemoRolBand'
 
 // Een duidelijke band bovenaan elke pagina van de federatie-testomgeving en de demoruimte: wie een
@@ -12,12 +13,12 @@ export function TestOmgevingBand() {
   return (
     <div className="test-omgeving-band" role="note">
       <span>
-        🧪 <b>Federatie-testomgeving</b>
+        <Ic>🧪</Ic> <b>Federatie-testomgeving</b>
         <span className="test-omgeving-uitleg"> · volledige federatieflow, aparte databank — niets hier raakt de live site</span>
       </span>
       {terug && (
         <a href={terug.url} className="test-omgeving-link">
-          {terug.label} ↗
+          {terug.label} <Ic>↗</Ic>
         </a>
       )}
     </div>

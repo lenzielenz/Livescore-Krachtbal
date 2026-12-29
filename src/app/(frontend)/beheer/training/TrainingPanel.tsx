@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 
 import { TRAINING_METRICS, metricAttempts, type TrainingMeting, type TrainingMetricKey } from '@/lib/training-metrics'
 import { trainingGroupOf } from '@/lib/training-groups'
+import Ic from '@/components/Ic'
 import { ProgressieChart } from './ProgressieChart'
 import './training.css'
 import { dateStrBE, formatDateBE } from '@/lib/datetime'
@@ -308,7 +309,7 @@ export function TrainingPanel({
                   )}
                 </span>
                 <span className="tr-vbt-zone">
-                  {r.level === 'pr' ? '🏆 PR-niveau' : r.level === 'top' ? '💪 Sterk' : r.level === 'ok' ? '✔ Op niveau' : '⚠️ Laag (vermoeid?)'}
+                  <Ic>{r.level === 'pr' ? '🏆 PR-niveau' : r.level === 'top' ? '💪 Sterk' : r.level === 'ok' ? '✔ Op niveau' : '⚠️ Laag (vermoeid?)'}</Ic>
                 </span>
               </div>
             ))}
@@ -359,8 +360,8 @@ export function TrainingPanel({
                   <div className={`tr-doel ${done ? 'done' : ''}`} key={d.id}>
                     <span className="tr-doel-lbl">{m?.kort ?? d.metriek}</span>
                     <span className="tr-doel-track"><span className="tr-doel-fill" style={{ width: `${pct}%` }} /></span>
-                    <span className="tr-doel-val">{best ?? 0}/{d.doel} {m?.unit}{done ? ' 🏆' : ''}</span>
-                    {canWrite && <button type="button" className="tr-doel-x" onClick={() => delDoel(d.id)} aria-label="Verwijder doel">✕</button>}
+                    <span className="tr-doel-val">{best ?? 0}/{d.doel} {m?.unit}<Ic>{done ? ' 🏆' : ''}</Ic></span>
+                    {canWrite && <button type="button" className="tr-doel-x" onClick={() => delDoel(d.id)} aria-label="Verwijder doel"><Ic>✕</Ic></button>}
                   </div>
                 )
               })}

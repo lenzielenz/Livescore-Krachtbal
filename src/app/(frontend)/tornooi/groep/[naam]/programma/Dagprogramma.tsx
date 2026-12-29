@@ -236,7 +236,7 @@ export function Dagprogramma({
           <span className="brand">Krachtbal</span> · {naam}
         </Link>
         <nav className="trn-topnav">
-          <Link href={`/tornooi/groep/${encodeURIComponent(naam)}`} className="trn-toplink">Categorieën →</Link>
+          <Link href={`/tornooi/groep/${encodeURIComponent(naam)}`} className="trn-toplink">Categorieën</Link>
         </nav>
       </header>
 

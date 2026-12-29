@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -28,7 +29,7 @@ export default async function ReferendumBeheerPage() {
     <>
       <SiteHeader active="federatie" />
       <div className="site site-breed">
-        <h1 className="page-title">🏅 Referendum</h1>
+        <h1 className="page-title"><Ic>🏅</Ic> Referendum</h1>
         <p className="acc-page-intro">
           Spelers uit {huidig?.reeksHeren ?? '1NAH'} en {huidig?.reeksDames ?? '1NAD'} met minstens {huidig?.minWedstrijden ?? 5} gespeelde
           wedstrijden stemmen op <Link href="/referendum">/referendum</Link>: 5 tot 1 punt aan vijf spelers van hun competitie, niet

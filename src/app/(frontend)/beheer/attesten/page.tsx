@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { KaartenOpladen } from '@/components/KaartenOpladen'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
@@ -28,7 +29,7 @@ export default async function AttestenPage({ searchParams }: { searchParams: Pro
     <>
       <SiteHeader active="federatie" />
       <div className="site site-breed">
-        <h1 className="page-title">🩺 Medische kaarten</h1>
+        <h1 className="page-title"><Ic>🩺</Ic> Medische kaarten</h1>
         <p className="acc-page-intro">
           Hier laad je ingevulde medische kaarten (attesten) op en ken je ze toe. Een kaart met de QR-code van een lid komt vanzelf bij dat lid
           en is meteen goedgekeurd als alles juist staat. Al de rest komt in de lijst <strong>Ter nakijken</strong> hieronder: daar kies je het lid
@@ -37,7 +38,7 @@ export default async function AttestenPage({ searchParams }: { searchParams: Pro
 
         {toon === 'nakijken' && (
           <section className="wb-card" style={{ marginBottom: 18 }}>
-            <h2>📷 Kaarten opladen</h2>
+            <h2><Ic>📷</Ic> Kaarten opladen</h2>
             <p className="wb-sub">
               Selecteer een stapel foto&apos;s of scans tegelijk (ook een PDF). Kaarten zonder leesbare QR-code of blanco kaarten komen ter nakijken
               om toe te kennen.
@@ -59,17 +60,17 @@ export default async function AttestenPage({ searchParams }: { searchParams: Pro
             </Link>
           )}
           <a className="wb-btn" href="/api/attest/blanco" target="_blank" rel="noopener">
-            🖨️ Blanco kaart
+            <Ic>🖨️</Ic> Blanco kaart
           </a>
           <Link className="wb-btn" href="/beheer/leden">
-            🖨️ Kaart van een lid (ledenregister)
+            <Ic>🖨️</Ic> Kaart van een lid (ledenregister)
           </Link>
           <Link className="wb-btn" href="/attest">
-            🔗 Publieke link
+            <Ic>🔗</Ic> Publieke link
           </Link>
         </div>
         {lijst.length === 0 ? (
-          <p className="empty">{toon === 'nakijken' ? 'Niets na te kijken. ✅' : 'Geen afgekeurde attesten.'}</p>
+          <p className="empty"><Ic>{toon === 'nakijken' ? 'Niets na te kijken. ✅' : 'Geen afgekeurde attesten.'}</Ic></p>
         ) : (
           <AttestenNakijken lijst={lijst} vandaag={dateStrBE()} alleenLezen={toon !== 'nakijken'} />
         )}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { DateNav, FavPopover, MatchGroups, ReeksSelect, useDemoFilters } from '../shared'
 import type { DayMatch } from '../../../live/LiveBoard'
 import type { Speeldag } from '@/lib/speeldagen'
@@ -39,7 +40,7 @@ export function Proposal2Toolbar({
         <ReeksSelect filters={filters} label="Reeks" />
         {myClubId != null && (
           <button type="button" className={`lb-reeks fav ${filters.onlyMyClub ? 'on' : ''}`} onClick={() => filters.setOnlyMyClub((v) => !v)}>
-            <span>🏠 Mijn club</span>
+            <span><Ic>🏠</Ic> Mijn club</span>
             {filters.myClubCount > 0 && <span className="lb-reeks-n">{filters.myClubCount}</span>}
           </button>
         )}
@@ -63,10 +64,10 @@ export function Proposal2Toolbar({
                 placeholder="Zoek een ploeg of reeks…"
                 aria-label="Zoek een ploeg of reeks"
               />
-              <button type="button" className="lb-search-clear" onClick={() => { filters.setQuery(''); setSearchOpen(false) }} aria-label="Sluit zoeken">✕</button>
+              <button type="button" className="lb-search-clear" onClick={() => { filters.setQuery(''); setSearchOpen(false) }} aria-label="Sluit zoeken"><Ic>✕</Ic></button>
             </>
           ) : (
-            <button type="button" className="fp2-search-btn" onClick={() => setSearchOpen(true)} aria-label="Zoek een ploeg of reeks">🔍</button>
+            <button type="button" className="fp2-search-btn" onClick={() => setSearchOpen(true)} aria-label="Zoek een ploeg of reeks"><Ic>🔍</Ic></button>
           )}
         </div>
       </div>

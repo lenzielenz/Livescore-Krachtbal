@@ -3,6 +3,7 @@
 import { BellRing, Check, MessageSquareText, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { dateStrBE, formatDateBE } from '@/lib/datetime'
 import type { Beschikbaarheid } from '@/lib/scheidsrechter-planning'
@@ -141,7 +142,7 @@ export function BeschikbaarTab({
             })}
           </tbody>
         </table>
-        {zichtbaar.length === 0 && <p className="empty">{enkelOpen && !q ? '✓ Iedereen vulde in' : 'Niemand gevonden.'}</p>}
+        {zichtbaar.length === 0 && <p className="empty"><Ic>{enkelOpen && !q ? '✓ Iedereen vulde in' : 'Niemand gevonden.'}</Ic></p>}
       </div>
     </>
   )

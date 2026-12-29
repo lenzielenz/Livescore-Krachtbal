@@ -22,10 +22,14 @@ export type SelectablePlayerInput = {
   soortLid?: string | null
   /** Geblokkeerd door administratieve knipjes (fase 8). */
   knipjesGeblokkeerd?: boolean
+  /** Waarom deze speler nu geschorst is (lib/tucht-server.ts schorsingenVoor), of null. */
+  geschorst?: string | null
   /** Datum van de medische keuring; ze geldt het seizoen waarin ze valt (lib/registratie.ts). */
   medischeKeuringOp?: string | Date | null
   /** Wat een verlopen keuring doet (Settings.keuringVerlopen); standaard waarschuwen. */
   keuringBeleid?: 'waarschuwen' | 'blokkeren' | null
+  /** Supportersmodus: de federatie doet niet mee, dus geen vergunning, attest of geboortedatum om op te wachten. */
+  zonderFederatie?: boolean
 }
 
 const worst = (a: Selectability['level'], b: Selectability['level']): Selectability['level'] => {
@@ -56,7 +60,7 @@ export function playerSelectability(
     reasons.push('Gewoon lid — geen speler.')
   }
 
-  if (player.vergunningsstatus !== 'geldig') {
+  if (player.vergunningsstatus !== 'geldig' && !player.zonderFederatie) {
     level = worst(level, 'block')
     // Meest voorkomende reden bij een net toegevoegde speler: hij wacht nog op de keuring van de
     // federatie. Maak dat expliciet (i.p.v. enkel "geen geldige vergunning"), zodat een club weet
@@ -75,6 +79,12 @@ export function playerSelectability(
     reasons.push('Medische keuring verlopen — nieuwe keuring nodig.')
   }
 
+  // Een schorsing uit een tuchtzaak, of eerder dit weekend uitgesloten (lib/tucht-server.ts).
+  if (player.geschorst) {
+    level = worst(level, 'block')
+    reasons.push(`${player.geschorst}.`)
+  }
+
   if (player.knipjesGeblokkeerd) {
     level = worst(level, 'block')
     reasons.push('Geblokkeerd door knipjes (sanctiedrempel).')
@@ -83,8 +93,10 @@ export function playerSelectability(
   // Leeftijdscategorie t.o.v. de ploegcategorie.
   const spelerCat = categorieVoorGeboortedatum(player.birthDate, seasonStartYear)
   if (!spelerCat) {
-    level = worst(level, 'warn')
-    reasons.push('Geen geboortedatum — categorie onbekend.')
+    if (!player.zonderFederatie) {
+      level = worst(level, 'warn')
+      reasons.push('Geen geboortedatum — categorie onbekend.')
+    }
   } else {
     const verdict = magSpelen(spelerCat, teamCategory as AgeCategory, Boolean(player.hogerSpelenVerbod))
     if (verdict === 'WARN_VERBOD') {
@@ -99,7 +111,7 @@ export function playerSelectability(
     }
   }
 
-  if (!player.medischAttest) {
+  if (!player.medischAttest && !player.zonderFederatie) {
     level = worst(level, 'warn')
     reasons.push('Geen medisch attest geregistreerd.')
   }

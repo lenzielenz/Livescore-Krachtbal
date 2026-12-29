@@ -21,16 +21,16 @@ binnenkomt op één plek, oppakken, doorgeven aan een collega, op wacht zetten, 
 
 | # | Wat | Waarom | Grootte |
 |---|---|---|---|
-| 1 | **Transfers / clubwissel** | Elke federatie regelt hoe een speler van club verandert: aanvraag, akkoord van de oude club, transferperiode, bevestiging door de federatie, en pas dan speelgerechtigd bij de nieuwe. Nu moet dat via het beheerpaneel. | middel |
-| 2 | **Beschikbaarheid en licentie van scheidsrechters** | Een scheidsrechter geeft op wanneer hij niet kan; "Vul automatisch" houdt er rekening mee. Licentie of bijscholing met geldigheidsdatum, zodat wie niet in orde is niet toegewezen wordt. | middel |
+| 1 | ~~**Transfers / clubwissel**~~ | **Gebouwd (december 2026)**, zie FEDERATIEFLOW. | — |
+| 2 | ~~**Beschikbaarheid en licentie van scheidsrechters**~~ | **Gebouwd (december 2026)**, zie FEDERATIEFLOW. | — |
 | 3 | **Meldpunt / aanspreekpunt integriteit (API)** | Verplicht sinds het decreet veilig sportklimaat (2024): elke erkende federatie heeft een aanspreekpunt en een kanaal voor meldingen van grensoverschrijdend gedrag. Vertrouwelijk, enkel de API leest het; past in de dossierlaag van het bord maar met strikte toegang. | middel; GDPR-gevoelig |
-| 4 | **Bestuur: vergaderingen, besluiten en documenten** | Goed bestuur (Sport Vlaanderen) vraagt een spoor van beslissingen: agenda, verslag, besluiten met datum, statuten, verzekeringspolis, beleidsplan. Nu bestaan enkel de reglementsverslagen. | klein–middel |
+| 4 | ~~**Bestuur: vergaderingen, besluiten en documenten**~~ | **Gebouwd (december 2026)**, zie FEDERATIEFLOW. | — |
 | 5 | ~~**Lidgeld en facturatie per club**~~ | **Gebouwd (november 2026)**: facturen met gestructureerde mededeling, bankafschrift-import, online betalen (Mollie), betaal-QR, boekhoudexport — zie FEDERATIEFLOW "Facturen en betalingen". Nog open: Peppol, export in het formaat van een boekhoudpakket. | — |
 | 6 | **Opleidingen en bijscholingen** | Cursussen voor scheidsrechters, trainers en tafelmensen: inschrijven, aanwezigheid, attest. Koppelt aan punt 2. | middel |
 | 7 | **Jaarrapport voor Sport Vlaanderen** | Ledenaantallen per leeftijd, geslacht en club, ongevallen, scheidsrechters — de statistieken bestaan al; een export in het formaat van de subsidieaanvraag ontbreekt. | klein |
 | 8 | **Vrijwilligers en functies op de wedstrijddag** | Wie doet tafel, kantine, veld op welke dag; herinneringen. De clubfuncties bestaan; een rooster per speeldag niet. | middel |
-| 9 | **Evaluatie van scheidsrechters** | Kort verslag van club of waarnemer na een wedstrijd; gemiddelde per scheidsrechter. | klein |
-| 10 | **Archief per seizoen** | Seizoen afsluiten: klassementen, bladen en boetes bevriezen, nieuw seizoen openen met de inschrijvingsronde. | middel |
+| 9 | ~~**Evaluatie van scheidsrechters**~~ | **Gebouwd (december 2026)**, zie FEDERATIEFLOW. | — |
+| 10 | ~~**Archief per seizoen**~~ | **Gebouwd (december 2026)**, zie FEDERATIEFLOW. | — |
 
 ## Gedaan in november 2026 (de keten)
 
@@ -50,6 +50,11 @@ binnenkomt op één plek, oppakken, doorgeven aan een collega, op wacht zetten, 
 - **Voorbehoud per comité** (item 25.3): het onderwerp bepaalt sportcomité of scheidsrechterscomité.
 - **Termijnen in werkdagen met de wettelijke feestdagen**, en **herinneringen** (voorbehoud, ongeval, rapport,
   uitlening) elke ochtend, één keer per termijn; de boetevoorstellen lopen voortaan ook dagelijks.
+
+## Gedaan in december 2026 (de federatie draait erop)
+
+- **Seizoen afsluiten**, **ledenbestand inlezen**, **clubwissel**, **tucht** met beroep, **opleiding en brevet** van
+  scheidsrechters, **algemene vergadering** met stemmen op de gsm, en **alles downloaden**.
 
 ## Wat bewust niet
 

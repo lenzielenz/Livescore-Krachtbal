@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 
 export type BladRij = {
@@ -80,10 +81,10 @@ export function BladenLijst({ rijen, federatie = false }: { rijen: BladRij[]; fe
       {federatie && tel.af > 0 && (
         <div className="wbl-bulk">
           {gekozen.size > 0 ? (
-            <button type="button" className="wb-btn wb-btn-primary" disabled={bezig} onClick={() => void herinner([...gekozen])}>🔔 Herinner ({gekozen.size})</button>
+            <button type="button" className="wb-btn wb-btn-primary" disabled={bezig} onClick={() => void herinner([...gekozen])}><Ic>🔔</Ic> Herinner ({gekozen.size})</button>
           ) : (
             <button type="button" className="wb-btn wb-btn-primary" disabled={bezig} onClick={() => void herinner(rijen.filter((r) => r.status === 'af_te_tekenen').map((r) => r.matchId))}>
-              🔔 Herinner alle {tel.af} nog af te tekenen bladen
+              <Ic>🔔</Ic> Herinner alle {tel.af} nog af te tekenen bladen
             </button>
           )}
           <span className="wbl-meta">Clubs en scheidsrechter krijgen een melding met de link naar het blad.</span>
@@ -120,8 +121,8 @@ export function BladenLijst({ rijen, federatie = false }: { rijen: BladRij[]; fe
                   {r.thuis} <strong>{r.score ? `${r.score.home} – ${r.score.away}` : '–'}</strong> {r.uit}
                 </span>
                 <span className="wbl-badges">
-                  <span className={`wbl-badge ${r.status === 'ingediend' ? 'ok' : 'wacht'}`}>{r.status === 'ingediend' ? '✓ Ingediend' : '✍️ Af te tekenen'}</span>
-                  {r.klacht === 'open' && <span className="wbl-badge klacht">⚖️ Klacht</span>}
+                  <span className={`wbl-badge ${r.status === 'ingediend' ? 'ok' : 'wacht'}`}><Ic>{r.status === 'ingediend' ? '✓ Ingediend' : '✍️ Af te tekenen'}</Ic></span>
+                  {r.klacht === 'open' && <span className="wbl-badge klacht"><Ic>⚖️</Ic> Klacht</span>}
                   {r.klacht === 'heropend' && <span className="wbl-badge wacht">↺ Heropend na klacht</span>}
                 </span>
               </div>

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { competitionWhere } from '@/lib/analyse-access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -99,20 +100,20 @@ export default async function FansPage() {
     <>
       <SiteHeader />
       <div className="site">
-        <h1 className="page-title">📣 <span className="brand">Supportersklassement</span></h1>
+        <h1 className="page-title"><Ic>📣</Ic> <span className="brand">Supportersklassement</span></h1>
         <p className="fan-intro">
-          Seizoen {seizoen} — verdien punten door wedstrijden bij te wonen (<b>🙋 ik ben erbij</b>) en uitslagen te
-          voorspellen. Hoe actiever je bent, hoe hoger je staat. <Link href="/hub" style={{ color: 'var(--accent)', fontWeight: 700 }}>Naar je hub →</Link>
+          Seizoen {seizoen} — verdien punten door wedstrijden bij te wonen (<b><Ic>🙋</Ic> ik ben erbij</b>) en uitslagen te
+          voorspellen. Hoe actiever je bent, hoe hoger je staat. <Link href="/hub" style={{ color: 'var(--accent)', fontWeight: 700 }}>Naar je hub</Link>
         </p>
 
         {leaderboard.length === 0 ? (
-          <section className="fan-card"><p className="fan-empty">Nog geen supporterspunten dit seizoen. <Link href="/">Woon een wedstrijd bij of voorspel een uitslag →</Link></p></section>
+          <section className="fan-card"><p className="fan-empty">Nog geen supporterspunten dit seizoen. <Link href="/">Woon een wedstrijd bij of voorspel een uitslag</Link></p></section>
         ) : (
           <>
             {/* Fanbase-rivaliteit */}
             {clubRanking.length > 0 && (
               <section className="fan-card">
-                <h2 className="fan-h2">🏟️ Luidste fanbase</h2>
+                <h2 className="fan-h2"><Ic>🏟️</Ic> Luidste fanbase</h2>
                 <div className="fan-clubs">
                   {clubRanking.slice(0, 6).map((c, i) => (
                     <Link key={c.clubId} href={`/clubs/${c.clubId}`} className={`fan-club${i === 0 ? ' is-top' : ''}`}>
@@ -157,7 +158,7 @@ export default async function FansPage() {
         {/* Publiekslievelingen: held van de match over het seizoen. */}
         {mvpAwards.length > 0 && (
           <section className="fan-card">
-            <h2 className="fan-h2">🏆 Publiekslievelingen <span className="fan-h2-sub">held van de match · dit seizoen</span></h2>
+            <h2 className="fan-h2"><Ic>🏆</Ic> Publiekslievelingen <span className="fan-h2-sub">held van de match · dit seizoen</span></h2>
             <ol className="fan-list">
               {mvpAwards.map((a, i) => (
                 <li key={a.playerId} className="fan-row">
@@ -177,7 +178,7 @@ export default async function FansPage() {
         <details className="fan-rules">
           <summary>Hoe verdien je punten?</summary>
           <ul>
-            <li><b>{FAN_POINTS.checkin} punten</b> per wedstrijd die je bijwoont (🙋 ik ben erbij op de wedstrijdpagina)</li>
+            <li><b>{FAN_POINTS.checkin} punten</b> per wedstrijd die je bijwoont (<Ic>🙋</Ic> ik ben erbij op de wedstrijdpagina)</li>
             <li><b>Je pronostiekpunten</b> tellen mee — voorspel uitslagen op een livewedstrijd</li>
             <li>De fanbase-stand telt alle supporterscores van een club samen</li>
           </ul>

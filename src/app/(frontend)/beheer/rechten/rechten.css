@@ -8,9 +8,9 @@
   max-width: 70ch;
 }
 .acc-add {
-  background: var(--panel-grad, var(--panel));
+  background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   padding: 14px 16px;
   margin-bottom: 8px;
 }

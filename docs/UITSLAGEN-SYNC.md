@@ -6,7 +6,13 @@ dat iemand cijfers overtypt.
 
 ## Hoe het werkt
 
-1. **De server haalt de pagina op.** Niet de browser: die mag krachtbal.be niet uitlezen (CORS), en
+1. **De server haalt de volledige seizoenskalender op, week per week.** `kalender.php` toont
+   standaard enkel de huidige speelweek; wie alleen die leest, mist alles wat de federatie achteraf
+   verandert (een forfait na een gespeelde wedstrijd, een verbeterde score, een uitstel). Een
+   andere week kies je met `filter_kalender.php?kal_datum=N`, dat de keuze in de PHP-sessie zet —
+   daarom één sessiecookie en de weken na elkaar, tot de eerste week die volledig na vandaag valt
+   (`src/lib/federatie-seizoen.ts`, ±20 s voor een half seizoen).
+   **De server haalt de pagina op.** Niet de browser: die mag krachtbal.be niet uitlezen (CORS), en
    zo hoeft niemand eerst een bestand te downloaden. Enkel adressen op `krachtbal.be` worden
    aanvaard — het endpoint is geen open proxy (`src/lib/federatie-fetch.ts`).
 2. **De pagina wordt gelezen.** Twee leeswijzen na elkaar: de strikte kolomvolgorde van de
@@ -22,9 +28,10 @@ dat iemand cijfers overtypt.
 | Situatie | Wat er gebeurt |
 | --- | --- |
 | Wedstrijd staat bij ons zonder eigen registratie | Eindstand wordt overgenomen, status op *afgelopen* |
-| Wij tekenden ze **zelf** aan (worpen of een ingediend wedstrijdblad) | **Onaangeroerd**, en gemeld in het rapport |
+| **Manueel ingegeven**: worpen, een ingediend wedstrijdblad, een gemeld forfait, of een score die met de hand (niet via de import) werd ingetikt | **Onaangeroerd** — de opbouw van de wedstrijd blijft bewaard. In het rapport, met "bij ons x–y" als de uitslag van die van de federatie verschilt |
+| Eerder geïmporteerde uitslag, en de federatie verbetert die later (ook: maakt er een forfait van) | De federatie wint, het verschil wordt gemeld |
+| De federatie toont de wedstrijd als **uitgesteld** ("Uitg.") en bij ons staat een geïmporteerde uitslag (of een lege 0–0) | Terug naar *gepland*, score leeg — een forfait vervalt bij uitstel (RCVK item 34) |
 | Zelfde stand als wat er al staat | Niets — telt als "al gelijk" |
-| Andere stand dan bij ons | De federatie wint (officiële bron), maar het verschil wordt gemeld |
 | Ploeg of wedstrijd niet gevonden | Gemeld, **geen** nieuwe ploeg of wedstrijd aangemaakt |
 
 Die eerste twee regels zijn de belangrijkste. De geïmporteerde eindstand wordt in de match-state
@@ -35,6 +42,11 @@ Het wedstrijdblad gaat trouwens sowieso vóór een webpagina: dat is het offici�
 Er worden bewust **geen nieuwe wedstrijden of ploegen** aangemaakt. Het speelplan importeer je één
 keer per seizoen (reeksindeling + kalender); deze sync vult daar enkel de uitslagen in. Zo levert
 een tikfout in een ploegnaam een melding op in plaats van een spookploeg.
+
+Een wedstrijd die bij de federatie meer dan een week verschoven is, koppelt aan de dichtstbijzijnde
+**vroegere** wedstrijd van hetzelfde paar (een wedstrijd schuift op, niet vooruit). De uitslagen
+worden chronologisch toegepast, zodat in reeksen waar ploegen elkaar drie keer treffen elke
+uitslag bij de juiste wedstrijd belandt.
 
 ## Met de hand
 

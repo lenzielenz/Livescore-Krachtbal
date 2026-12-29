@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { TeamLogo } from '@/components/TeamLogo'
 import type { LogoFit } from '@/lib/logo-fit'
 import { seasonFromDate } from '@/lib/seasons'
@@ -98,7 +99,7 @@ export function AnalyseArchive({ rows, canDelete }: { rows: ArchiveRow[]; canDel
           // Nieuwste seizoen open; tijdens zoeken/filteren alle treffers open.
           <details key={season} className="an-season" open={i === 0 || filtering}>
             <summary className="an-season-sum">
-              <span className="an-season-name">📅 Seizoen {season}</span>
+              <span className="an-season-name"><Ic>📅</Ic> Seizoen {season}</span>
               <span className="an-season-count">{list.length}</span>
             </summary>
             <div className="an-list an-list-sm">
@@ -122,7 +123,7 @@ export function AnalyseArchive({ rows, canDelete }: { rows: ArchiveRow[]; canDel
                   </span>
                   {(r.hasVideo || r.canAddVideo) && (
                     <span className={`an-card-video${r.hasVideo ? ' on' : ''}`}>
-                      {r.hasVideo ? '🎥 video' : '🎥 video toevoegen'}
+                      <Ic>{r.hasVideo ? '🎥 video' : '🎥 video toevoegen'}</Ic>
                     </span>
                   )}
                   <span className="an-card-date">

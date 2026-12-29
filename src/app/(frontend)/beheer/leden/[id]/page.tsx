@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -57,7 +58,7 @@ export default async function LidDossierPage({ params }: { params: Promise<{ id:
         </p>
         <h1 className="page-title">{lid.naam || 'Lid'}</h1>
         <p>
-          <Link href={`/lid/${lid.id}`}>📇 Ledenfiche: adres, contact, toestemmingen en documenten →</Link>
+          <Link href={`/lid/${lid.id}`}><Ic>📇</Ic> Ledenfiche: adres, contact, toestemmingen en documenten</Link>
         </p>
         <p>
           <span className={`led-chip ${lid.toon === 'ok' ? 'ok' : lid.toon === 'fout' ? 'fout' : lid.toon === 'wacht' ? 'wacht' : lid.toon === 'todo' ? 'let' : 'nul'}`}>{TOON_LABEL[lid.toon]}</span>{' '}
@@ -136,7 +137,7 @@ export default async function LidDossierPage({ params }: { params: Promise<{ id:
               <dd>
                 {lid.attest ? (
                   <a href={lid.attest.url} target="_blank" rel="noreferrer">
-                    📄 Openen{lid.attest.op ? ` (opgeladen ${d(lid.attest.op)})` : ''}
+                    <Ic>📄</Ic> Openen{lid.attest.op ? ` (opgeladen ${d(lid.attest.op)})` : ''}
                   </a>
                 ) : (
                   'Geen attest opgeladen'
@@ -154,7 +155,7 @@ export default async function LidDossierPage({ params }: { params: Promise<{ id:
               <dd>
                 {lid.kaarten.length ? lid.kaarten.map((k) => `${k.status} (${d(k.op)})`).join(', ') : '—'} ·{' '}
                 <a href={`/api/medische-kaart/pdf?ids=${lid.id}`} target="_blank" rel="noopener">
-                  🖨️ kaart met QR afdrukken
+                  <Ic>🖨️</Ic> kaart met QR afdrukken
                 </a>
               </dd>
             </dl>

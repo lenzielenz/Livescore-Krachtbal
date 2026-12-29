@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { SpelerOntwikkeling } from '@/components/SpelerOntwikkeling'
 import { userPlayerId } from '@/lib/access'
@@ -43,7 +44,7 @@ export default async function MijnOntwikkelingPage() {
   if (!me) {
     return (
       <Shell>
-        <header className="mo-head"><h1>📈 Mijn ontwikkeling</h1></header>
+        <header className="mo-head"><h1><Ic>📈</Ic> Mijn ontwikkeling</h1></header>
         <p className="mo-empty">
           <Link href="/inloggen" style={{ color: 'var(--accent)', fontWeight: 700 }}>Log in</Link> om je eigen
           ontwikkeling (Skill &amp; Fame en badges) te zien.
@@ -56,7 +57,7 @@ export default async function MijnOntwikkelingPage() {
   if (myPlayerId == null) {
     return (
       <Shell>
-        <header className="mo-head"><h1>📈 Mijn ontwikkeling</h1></header>
+        <header className="mo-head"><h1><Ic>📈</Ic> Mijn ontwikkeling</h1></header>
         <p className="mo-empty">
           Je account is nog niet aan een speler-dossier gekoppeld. Vraag je club-beheerder om je te koppelen,
           dan zie je hier je eigen wedstrijden, doelpunten, rugworpen en badges.
@@ -97,9 +98,9 @@ export default async function MijnOntwikkelingPage() {
   return (
     <Shell>
       <header className="mo-head">
-        <h1>📈 Mijn ontwikkeling</h1>
+        <h1><Ic>📈</Ic> Mijn ontwikkeling</h1>
         <p className="mo-sub">{player?.name ?? 'Mijn'} — je eigen Skill &amp; Fame, kerncijfers en badges.</p>
-        <span className="mo-private">🔒 Alleen voor jou zichtbaar</span>
+        <span className="mo-private"><Ic>🔒</Ic> Alleen voor jou zichtbaar</span>
       </header>
 
       <section className="ps-kpis">
@@ -120,8 +121,8 @@ export default async function MijnOntwikkelingPage() {
       )}
 
       <div className="mo-links">
-        <Link href="/beheer/training/progressie" className="mo-link">🏋️ Mijn training →</Link>
-        <Link href="/profiel/scorecard" className="mo-link">🃏 Mijn scorecard →</Link>
+        <Link href="/beheer/training/progressie" className="mo-link"><Ic>🏋️</Ic> Mijn training</Link>
+        <Link href="/profiel/scorecard" className="mo-link">🃏 Mijn scorecard</Link>
       </div>
     </Shell>
   )

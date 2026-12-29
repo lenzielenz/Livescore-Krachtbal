@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Where } from 'payload'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { hasRole, userClubId } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -34,12 +35,12 @@ export default async function UitleningenPage() {
       <>
         <SiteHeader active="clubs" />
         <div className="site site-breed">
-          <h1 className="page-title">🤝 Uitleningen</h1>
+          <h1 className="page-title"><Ic>🤝</Ic> Uitleningen</h1>
           <p className="empty">
             Enkel de staf van een club, of de speler zelf, ziet de uitleningen.{' '}
             {!me && (
               <Link href="/inloggen" style={{ color: 'var(--accent)' }}>
-                Inloggen →
+                Inloggen
               </Link>
             )}
           </p>
@@ -89,7 +90,7 @@ export default async function UitleningenPage() {
     <>
       <SiteHeader active="clubs" />
       <div className="site site-breed">
-        <h1 className="page-title">🤝 Uitleningen van jeugdspelers</h1>
+        <h1 className="page-title"><Ic>🤝</Ic> Uitleningen van jeugdspelers</h1>
         <p className="acc-page-intro">
           Een jeugdspeler kan voor één competitie bij een andere club spelen (RCVK item 45). De uitlenende club stelt de overeenkomst op en tekent, de
           ontvangende club tekent, de federatie bevestigt. Pas dan staat de speler op de selectielijst van die ploeg. Hij blijft lid van zijn eigen club.

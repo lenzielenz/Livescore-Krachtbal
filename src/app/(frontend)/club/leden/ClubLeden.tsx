@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { Herstellink } from '@/components/Herstellink'
 import { toast } from '@/components/Toaster'
 import { KaartAanvragen } from '../../profiel/KaartAanvragen'
@@ -403,25 +404,25 @@ export function ClubLeden({
           className={`cl-teller ${filter === 'ok' ? 'on' : ''}`}
           onClick={() => setFilter(filter === 'ok' ? 'alle' : 'ok')}
         >
-          <strong>✅ {tel.ok}</strong> mag spelen
+          <strong><Ic>✅</Ic> {tel.ok}</strong> mag spelen
         </button>
         <button
           type="button"
           className={`cl-teller ${filter === 'wacht' ? 'on' : ''}`}
           onClick={() => setFilter(filter === 'wacht' ? 'alle' : 'wacht')}
         >
-          <strong>⏳ {tel.wacht}</strong> bij de federatie
+          <strong><Ic>⏳</Ic> {tel.wacht}</strong> bij de federatie
         </button>
         <button
           type="button"
           className={`cl-teller ${filter === 'todo' ? 'on' : ''}`}
           onClick={() => setFilter(filter === 'todo' ? 'alle' : 'todo')}
         >
-          <strong>✎ {tel.todo}</strong> te doen
+          <strong><Ic>✎</Ic> {tel.todo}</strong> te doen
         </button>
         {tel.keuring > 0 && (
           <button type="button" className={`cl-teller ${filter === 'keuring' ? 'on' : ''}`} onClick={() => setFilter(filter === 'keuring' ? 'alle' : 'keuring')}>
-            <strong>🩺 {tel.keuring}</strong> keuring (bijna) verlopen
+            <strong><Ic>🩺</Ic> {tel.keuring}</strong> keuring (bijna) verlopen
           </button>
         )}
       </div>
@@ -445,10 +446,10 @@ export function ClubLeden({
           onClick={() => dienIn(gekozen.size ? [...gekozen] : klaarVoorIndienen.map((l) => l.id))}
           title={gekozen.size ? 'Dien de aangevinkte leden in' : 'Dien alle volledige leden in'}
         >
-          📤 Indienen bij federatie ({gekozen.size || klaarVoorIndienen.length})
+          <Ic>📤</Ic> Indienen bij federatie ({gekozen.size || klaarVoorIndienen.length})
         </button>
         <button type="button" className="cl-btn" onClick={exporteer} disabled={leden.length === 0} title="Download het ledenbestand voor Excel">
-          ⬇ Exporteer ({leden.length})
+          <Ic>⬇</Ic> Exporteer ({leden.length})
         </button>
       </div>
 
@@ -486,7 +487,7 @@ export function ClubLeden({
                         aria-label={`Kies ${l.naam} om in te dienen`}
                       />
                       <span className="cl-icoon" title={ic.label} aria-label={ic.label}>
-                        {ic.icoon}
+                        <Ic>{ic.icoon}</Ic>
                       </span>
                       <span className="cl-id">
                         <span className="cl-naam">
@@ -498,7 +499,7 @@ export function ClubLeden({
                             ? ` — ${l.afkeurReden}`
                             : ''}
                         </span>
-                        {keuringLet(l) && <span className="cl-sub cl-keuring">🩺 {keuringTekst(l)}</span>}
+                        {keuringLet(l) && <span className="cl-sub cl-keuring"><Ic>🩺</Ic> {keuringTekst(l)}</span>}
                         {l.knipjes && <span className="cl-sub">{l.knipjes}</span>}
                       </span>
                       {l.attestUrl && (
@@ -508,7 +509,7 @@ export function ClubLeden({
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          📄 attest
+                          <Ic>📄</Ic> attest
                         </a>
                       )}
                       {/* Eigen login van het lid: klaar na goedkeuring als er een e-mailadres is. De
@@ -521,14 +522,14 @@ export function ClubLeden({
                             chipClassName="cl-btn"
                           />
                         ) : (
-                          <span className="cl-sub">🔑 login</span>
+                          <span className="cl-sub"><Ic>🔑</Ic> login</span>
                         )
                       ) : l.email ? (
                         <span
                           className="cl-sub"
                           title="De login wordt aangemaakt bij de goedkeuring"
                         >
-                          ✉️ {l.email}
+                          <Ic>✉️</Ic> {l.email}
                         </span>
                       ) : null}
                       {/* De ouder van een jeugdspeler heeft een login met het dossier van het kind. */}
@@ -536,12 +537,12 @@ export function ClubLeden({
                         magLinks ? (
                           <Herstellink userId={l.ouder.id} email={l.ouder.email} chipClassName="cl-btn" label="👪 ouder" />
                         ) : (
-                          <span className="cl-sub">👪 {l.ouder.email}</span>
+                          <span className="cl-sub"><Ic>👪</Ic> {l.ouder.email}</span>
                         )
                       ) : null}
                       {/* De ledenfiche: adres, contact, toestemmingen, documenten, attest van lidmaatschap. */}
                       <a className="cl-btn" href={`/lid/${l.id}`}>
-                        📇 fiche
+                        <Ic>📇</Ic> fiche
                       </a>
                       {l.soortLid !== 'lid' && (
                         <KaartAanvragen open={l.kaartOpen} playerId={l.id} klein />

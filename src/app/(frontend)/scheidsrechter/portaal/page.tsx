@@ -1,8 +1,9 @@
 
-import { Banknote, CalendarCheck, ClipboardList, Hand, QrCode, type LucideIcon } from 'lucide-react'
+import { Banknote, CalendarCheck, ClipboardList, GraduationCap, Hand, QrCode, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { hasRole, isFederationLevel, userOfficialId } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -10,8 +11,10 @@ import { getPayloadClient } from '@/lib/payload-client'
 import { personalCode, personalQrValue } from '@/lib/referee-credentials'
 import { isSupportersMode } from '@/lib/score-mode'
 import { portaal } from '@/lib/sr-aanduiding'
+import { mijnLoopbaan } from '@/lib/sr-loopbaan-server'
 import { Beschikbaarheid } from './Beschikbaarheid'
 import { MijnFluiten, VrijFluiten } from './Fluiten'
+import { MijnDossier } from './MijnDossier'
 import { laadMijnBeschikbaarheid } from './laad-beschikbaarheid'
 import { RefereeLogin } from './RefereeLogin'
 import { RefereePortal } from './RefereePortal'
@@ -26,16 +29,18 @@ export const dynamic = 'force-dynamic'
 //   Mijn wedstrijden (standaard) — jouw komende en net gespeelde wedstrijden, met "Open wedstrijdblad"
 //   Beschikbaarheid              — per speelweekend aantikken wanneer je kan fluiten
 //   Vrije wedstrijden            — zelf een wedstrijd zonder scheidsrechter opnemen
+//   Dossier                      — je opleiding, brevet en evaluaties; wie jij als begeleider beoordeelt
 //   Mijn QR                      — je persoonlijke QR (+ code) om een wedstrijd vrij te geven; tijdelijke QR bij ziekte
 //   Vergoedingen                 — je kwitantie
 // Verdelen over alle wedstrijden gebeurt op /beheer/scheidsrechters.
-type PortaalTab = 'mijn' | 'beschikbaar' | 'vrij' | 'qr' | 'vergoedingen'
+type PortaalTab = 'mijn' | 'beschikbaar' | 'vrij' | 'dossier' | 'qr' | 'vergoedingen'
 const TAB_LABEL: Record<PortaalTab, [LucideIcon, string]> = {
   mijn: [ClipboardList, 'Mijn'],
   beschikbaar: [CalendarCheck, 'Wanneer'],
   vrij: [Hand, 'Vrij'],
+  dossier: [GraduationCap, 'Dossier'],
   qr: [QrCode, 'QR'],
-  vergoedingen: [Banknote, 'Vergoeding'],
+  vergoedingen: [Banknote, 'Geld'],
 }
 const TABS = Object.keys(TAB_LABEL) as PortaalTab[]
 
@@ -76,6 +81,8 @@ export default async function RefereePortaalPage({ searchParams }: { searchParam
     }
   } else if (tab === 'beschikbaar') {
     inhoud = myOfficialId == null ? GEEN_DOSSIER : <Beschikbaarheid {...(await laadMijnBeschikbaarheid(myOfficialId))} />
+  } else if (tab === 'dossier') {
+    inhoud = myOfficialId == null ? GEEN_DOSSIER : <MijnDossier begin={await mijnLoopbaan(payload, myOfficialId)} />
   } else if (tab === 'qr') {
     if (officialId == null) {
       inhoud = GEEN_DOSSIER
@@ -92,7 +99,7 @@ export default async function RefereePortaalPage({ searchParams }: { searchParam
         <h2>Vergoedingen</h2>
         <p className="wb-sub">Je kwitantie bundelt al je gefloten wedstrijden van een periode: €13 per wedstrijd plus de kilometers.</p>
         <Link href="/vergoedingen" className="wb-btn wb-btn-primary">
-          💶 Kwitantie opmaken →
+          <Ic>💶</Ic> Kwitantie opmaken
         </Link>
       </section>
     )

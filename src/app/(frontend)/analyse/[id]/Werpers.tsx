@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import { dekking, werperLabel, type Werpergroep } from '@/lib/cv-werpers'
+import Ic from '@/components/Ic'
 import './video-tijdlijn.css'
 
 // Wie is wie: de werpers die de analyse onderscheidde een naam geven.
@@ -78,7 +79,7 @@ export function Werpers({ matchId, naarTijd }: { matchId: number; naarTijd?: (s:
 
   return (
     <section className="sa" id="werpers">
-      <h3 className="sa-h3">🙋 Wie wierp wat?</h3>
+      <h3 className="sa-h3"><Ic>🙋</Ic> Wie wierp wat?</h3>
       <p className="sa-lead">
         Het model kan geen rugnummer van een truitje lezen, maar het volgt wél dezelfde persoon
         zolang die in beeld blijft. Hieronder staat elke werper die het onderscheidde, met het

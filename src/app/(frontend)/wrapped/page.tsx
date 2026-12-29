@@ -36,7 +36,7 @@ export default async function WrappedPage() {
           <h1 className="page-title">🎁 <span className="brand">Krachtbal Wrapped</span></h1>
           <section className="wb-card" style={{ maxWidth: 440 }}>
             <p className="wb-sub">Log in om je persoonlijke seizoensterugblik te zien.</p>
-            <Link href="/inloggen" className="wb-btn wb-btn-primary">Inloggen →</Link>
+            <Link href="/inloggen" className="wb-btn wb-btn-primary">Inloggen</Link>
           </section>
         </div>
       </>
@@ -185,7 +185,7 @@ export default async function WrappedPage() {
         {empty ? (
           <p className="wr-empty">Je seizoen is nog maar net begonnen. Tik op een wedstrijd <b>🙋 Ik ben erbij</b> aan en voorspel een uitslag — dan vult je Wrapped zich vanzelf.</p>
         ) : (
-          <p className="wr-share">📸 Maak een screenshot van je kaart en deel ze met je ploegmaats! · <Link href="/fans" style={{ color: 'var(--accent)', fontWeight: 700 }}>Supportersklassement →</Link></p>
+          <p className="wr-share">📸 Maak een screenshot van je kaart en deel ze met je ploegmaats! · <Link href="/fans" style={{ color: 'var(--accent)', fontWeight: 700 }}>Supportersklassement</Link></p>
         )}
       </div>
     </>

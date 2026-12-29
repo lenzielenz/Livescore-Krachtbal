@@ -11,16 +11,17 @@ describe('clubActies in supportersmodus', () => {
   const supporters = { supportersMode: true, live: false, bladOpen: false } as const
 
   it('biedt meteen aantekenen aan, thuis én uit', () => {
-    expect(clubActies({ ...supporters, side: 'home' })).toEqual(['aantekenen', 'bekijk'])
-    expect(clubActies({ ...supporters, side: 'away' })).toEqual(['aantekenen', 'bekijk'])
+    expect(clubActies({ ...supporters, side: 'home' })).toEqual(['aantekenen', 'opstelling', 'bekijk'])
+    expect(clubActies({ ...supporters, side: 'away' })).toEqual(['aantekenen', 'opstelling', 'bekijk'])
   })
 
-  it('noemt de opstelling nergens meer', () => {
+  it('de opstelling is een extra vóór de wedstrijd, nooit de hoofdknop; op een scheidsrechter wacht niemand', () => {
     for (const side of ['home', 'away'] as const) {
       for (const live of [false, true]) {
         for (const bladOpen of [false, true]) {
           const acties = clubActies({ supportersMode: true, side, live, bladOpen })
-          expect(acties).not.toContain('opstelling')
+          expect(acties.includes('opstelling')).toBe(!live)
+          expect(primaireActie(acties)).toBe('aantekenen')
           expect(acties).not.toContain('wachtOpScheidsrechter')
         }
       }
@@ -93,8 +94,8 @@ describe('clubActies in federatiemodus', () => {
 
 describe('clubActies met claimedByOther (iemand anders tekent al aan)', () => {
   it('haalt aantekenen weg in supportersmodus en houdt bekijken over', () => {
-    expect(clubActies({ supportersMode: true, side: 'home', live: false, bladOpen: false, claimedByOther: true })).toEqual(['bekijk'])
-    expect(clubActies({ supportersMode: true, side: 'away', live: false, bladOpen: false, claimedByOther: true })).toEqual(['bekijk'])
+    expect(clubActies({ supportersMode: true, side: 'home', live: true, bladOpen: false, claimedByOther: true })).toEqual(['bekijk'])
+    expect(clubActies({ supportersMode: true, side: 'away', live: false, bladOpen: false, claimedByOther: true })).toEqual(['opstelling', 'bekijk'])
   })
 
   it('haalt aantekenen weg in federatiemodus (thuis) en voegt bekijken toe', () => {
@@ -119,7 +120,7 @@ describe('clubActies met claimedByOther (iemand anders tekent al aan)', () => {
   })
 
   it('doet niets wanneer claimedByOther niet meegegeven wordt (bestaand gedrag ongewijzigd)', () => {
-    expect(clubActies({ supportersMode: true, side: 'home', live: false, bladOpen: false })).toEqual(['aantekenen', 'bekijk'])
+    expect(clubActies({ supportersMode: true, side: 'home', live: false, bladOpen: false })).toEqual(['aantekenen', 'opstelling', 'bekijk'])
   })
 })
 

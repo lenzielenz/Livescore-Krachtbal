@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -11,6 +12,7 @@ import { LEEG_PROFIEL } from '@/lib/scheidsrechter-planning'
 import { speelWeekends } from '@/lib/sr-beschikbaarheid'
 import { isAkkoord } from '@/lib/sr-aanduiding'
 import { laadBeschikbaarheid, laadProfielen } from '@/lib/sr-beschikbaarheid-server'
+import { srStand } from '@/lib/sr-loopbaan-server'
 import { magScheidsrechtersVerdelen } from '@/lib/sr-toegang'
 import { aantalVelden, verdeelVelden } from '@/lib/velden'
 import { FederatieAlleen } from '../FederatieAlleen'
@@ -116,9 +118,11 @@ export default async function ScheidsrechtersPage() {
     const v = veldVan.get(w.matchId)!
     return { ...w, ...v, baan: `${w.dag}|${w.clubs[0]}|${v.veld}` }
   })
+  const stand = await srStand(payload, officials.docs)
   const personen: SrPersoon[] = officials.docs.map((o) => {
     const user = o.user && typeof o.user === 'object' ? (o.user as { club?: unknown }) : null
-    const club = relId(user?.club)
+    const s = stand.get(Number(o.id))
+    const club = relId(user?.club) ?? s?.club ?? null
     return {
       id: Number(o.id),
       naam: String(o.name ?? ''),
@@ -126,6 +130,8 @@ export default async function ScheidsrechtersPage() {
       clubNaam: club != null ? (clubVan.get(club)?.naam ?? null) : null,
       heeftLogin: o.user != null,
       profiel: profielen.get(Number(o.id)) ?? LEEG_PROFIEL,
+      beletsel: s?.beletsel ?? null,
+      stage: s?.stage ?? false,
     }
   })
   const weekends = speelWeekends(wedstrijden, wedstrijden.length ? [] : [eerste])
@@ -136,7 +142,12 @@ export default async function ScheidsrechtersPage() {
       <div className="site site-breed">
         <div className="sr-kop">
           <h1 className="page-title">Scheidsrechters</h1>
-          {isFederationLevel(me) && <ScheidsrechterKnop />}
+          <span className="sr-kop-knoppen">
+            <Link className="fs-knop" href="/beheer/opleiding">
+              <Ic>🎓</Ic> <span className="sr-knop-tekst">Opleiding</span>
+            </Link>
+            {isFederationLevel(me) && <ScheidsrechterKnop />}
+          </span>
         </div>
         {personen.length === 0 ? (
           <p className="empty">

@@ -26,7 +26,7 @@ export default async function SpelerAnalysePage({ searchParams }: { searchParams
           <h1 className="page-title"><span className="brand">Spelersradar</span></h1>
           <p className="empty">
             Je hebt geen toegang tot de analyse.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>

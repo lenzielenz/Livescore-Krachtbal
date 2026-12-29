@@ -45,3 +45,28 @@ export async function volgBladStatus(payload: Payload, matchId: number | string)
   })
   return naar
 }
+
+const LEEG = { naam: null, handtekening: null, akkoord: false, tijdstip: null }
+
+/** Ligt het blad vast? Dan ook de uitslag: enkel de federatie heropent het, na een klacht (lib/klacht.ts). */
+export async function bladIngediend(payload: Payload, matchId: number | string): Promise<boolean> {
+  const r = await payload.count({ collection: 'matchsheets', where: { and: [{ match: { equals: Number(matchId) } }, { status: { equals: 'ingediend' } }] }, overrideAccess: true })
+  return r.totalDocs > 0
+}
+
+/**
+ * De wedstrijd gaat weer open: wie al tekende, tekende voor een andere stand, en wie speelde kan nog veranderen. Alles
+ * wat na het eindsignaal bevestigd werd, begint opnieuw.
+ */
+export async function wisNaHeropenen(payload: Payload, matchId: number | string): Promise<void> {
+  const sheet = (await payload.find({ collection: 'matchsheets', where: { match: { equals: Number(matchId) } }, depth: 0, limit: 1, overrideAccess: true })).docs[0]
+  if (!sheet || sheet.status === 'ingediend') return
+  const opnieuw = <T extends { deelgenomen?: boolean | null }>(rijen: T[] | null | undefined) => (rijen ?? []).map((r) => ({ ...r, deelgenomen: false }))
+  await payload.update({
+    collection: 'matchsheets',
+    id: sheet.id,
+    data: { kapiteinThuis: LEEG, kapiteinUit: LEEG, scheidsrechter: LEEG, wedstrijdeinde: { akkoord: false, naam: null, tijdstip: null }, geflotenDoor: null, homeLineup: opnieuw(sheet.homeLineup), awayLineup: opnieuw(sheet.awayLineup) },
+    overrideAccess: true,
+    context: { [SYSTEEM_STATUS]: true },
+  })
+}

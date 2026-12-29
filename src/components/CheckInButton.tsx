@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import './checkin.css'
 
 // "Ik ben erbij"-knop op de wedstrijdpagina: supporters geven aan dat ze de match bijwoonden.
@@ -29,7 +30,7 @@ export function CheckInButton({ matchId, initial }: { matchId: number; initial: 
 
   return (
     <button type="button" className={`checkin-btn ${on ? 'on' : ''}`} onClick={() => void toggle()} disabled={busy} aria-pressed={on}>
-      {on ? '✓ Je was erbij' : '🙋 Ik ben erbij'}
+      <Ic>{on ? '✓ Je was erbij' : '🙋 Ik ben erbij'}</Ic>
     </button>
   )
 }

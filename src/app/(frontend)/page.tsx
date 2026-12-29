@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { userClubId, userTeamId, userTeamIds } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -62,7 +63,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               {/* Altijd zichtbare oriëntatie voor nieuwkomers — i.p.v. verstopt onder "Meer".
                   Zo weet elke bezoeker meteen waar hij uitleg over het platform vindt. */}
               <Link href="/uitleg" className="home-intro-link">
-                ❓ Zo werkt het
+                <Ic>❓</Ic> Zo werkt het
               </Link>
             </div>
             {nuLive > 0 && (
@@ -80,7 +81,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <span>
               <b>Gratis account:</b> volg, voorspel, verdien badges
             </span>
-            <span aria-hidden className="home-cta-pijl">→</span>
+            <span aria-hidden className="home-cta-pijl">›</span>
           </Link>
         )}
 

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Ic from '@/components/Ic'
 
 export type CleanupTeam = { id: number; name: string; reeks: string; club: string; players: number; matches: number }
 
@@ -53,11 +54,11 @@ export function TeamCleanup({ teams }: { teams: CleanupTeam[] }) {
     editId === t.id ? (
       <span className="tc-rename">
         <input className="rang-picker" value={editName} onChange={(e) => setEditName(e.target.value)} aria-label="Nieuwe ploegnaam" autoFocus />
-        <button type="button" className="tc-rn-ok" disabled={busyId === t.id} onClick={() => rename(t)} aria-label="Bewaar naam">✓</button>
-        <button type="button" className="tc-rn-x" onClick={() => setEditId(null)} aria-label="Annuleer">✕</button>
+        <button type="button" className="tc-rn-ok" disabled={busyId === t.id} onClick={() => rename(t)} aria-label="Bewaar naam"><Ic>✓</Ic></button>
+        <button type="button" className="tc-rn-x" onClick={() => setEditId(null)} aria-label="Annuleer"><Ic>✕</Ic></button>
       </span>
     ) : (
-      <button type="button" className="tc-rn" onClick={() => startRename(t)} aria-label="Hernoemen" title="Hernoemen">✏️</button>
+      <button type="button" className="tc-rn" onClick={() => startRename(t)} aria-label="Hernoemen" title="Hernoemen"><Ic>✏️</Ic></button>
     )
 
   // Markeer ploegen waarvan de naam (genormaliseerd) meermaals voorkomt — die zijn verdacht dubbel.
@@ -175,14 +176,14 @@ export function TeamCleanup({ teams }: { teams: CleanupTeam[] }) {
                       <div key={t.id} className={`tc-row ${t.id === keep.id ? 'keep' : 'dup'}`}>
                         <div className="tc-info">
                           <span className="tc-name">
-                            {t.id === keep.id && <span className="tc-keepbadge" title="Wordt behouden">✓ behouden</span>} {t.name}
+                            {t.id === keep.id && <span className="tc-keepbadge" title="Wordt behouden"><Ic>✓</Ic> behouden</span>} {t.name}
                           </span>
                           <span className="tc-meta">{[t.club, t.reeks].filter(Boolean).join(' · ')} — {t.players} spelers · {t.matches} wedstrijden</span>
                         </div>
                         <div className="tc-rowactions">
                           {renameControls(t)}
                           <button type="button" className="tc-del" disabled={busyId !== null} onClick={() => remove(t)}>
-                            {busyId === t.id ? 'Bezig…' : '🗑'}
+                            <Ic>{busyId === t.id ? 'Bezig…' : '🗑'}</Ic>
                           </button>
                         </div>
                       </div>
@@ -206,7 +207,7 @@ export function TeamCleanup({ teams }: { teams: CleanupTeam[] }) {
               <div className="tc-rowactions">
                 {renameControls(t)}
                 <button type="button" className="tc-del" disabled={busyId === t.id} onClick={() => remove(t)}>
-                  {busyId === t.id ? 'Bezig…' : '🗑'}
+                  <Ic>{busyId === t.id ? 'Bezig…' : '🗑'}</Ic>
                 </button>
               </div>
             </div>

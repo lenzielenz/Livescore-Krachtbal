@@ -10,6 +10,7 @@ import { reeksRang } from './reeksen'
 import { computeReadiness, type Readiness } from './match-readiness'
 import { isKnipjesBlocked, openKnipjes } from './sanctions'
 import { isSupportersMode } from './score-mode'
+import { schorsingenVoor } from './tucht-server'
 import { uitgeleendAanPloeg } from './uitlening'
 
 export type Side = 'home' | 'away'
@@ -217,7 +218,7 @@ export async function buildRoster(
       ? vastspelenVoorClub(payload, Number(clubId)).catch(() => new Map<number, VastStatus>())
       : Promise.resolve(new Map<number, VastStatus>()),
   ])
-  const usage = await teamLineupUsage(payload, team.id)
+  const [usage, zonderFederatie] = await Promise.all([teamLineupUsage(payload, team.id), isSupportersMode(payload)])
   const suggested = new Set(suggestedIds)
   const drempel = (settings as { knipjesDrempel?: number } | null)?.knipjesDrempel ?? 3
 
@@ -240,6 +241,14 @@ export async function buildRoster(
     }
   }
 
+  // Geschorst op de dag van deze wedstrijd (tucht)? Volgt uit de zaken zelf; hier staat niets apart bewaard.
+  const geschorst = zonderFederatie
+    ? new Map<number, string>()
+    : await schorsingenVoor(payload, roster.docs.map((p) => ({ id: Number(p.id), ploeg: typeof p.team === 'object' && p.team ? Number(p.team.id) : Number(p.team) })), { id: Number(matchId), date: String(match.date) }).catch((err) => {
+        payload.logger.error({ err }, `Schorsingen voor wedstrijd ${matchId} niet gelezen`)
+        return new Map<number, string>()
+      })
+
   const players: RosterEntry[] = roster.docs.map((p) => {
     const eigenTeam = typeof p.team === 'object' && p.team ? Number(p.team.id) : Number(p.team)
     const status = vast.get(p.id as number) ?? null
@@ -252,9 +261,11 @@ export async function buildRoster(
         medischAttest: p.medischAttest as boolean,
         actief: p.actief as boolean,
         soortLid: (p as { soortLid?: string | null }).soortLid,
+        geschorst: geschorst.get(p.id as number) ?? null,
         knipjesGeblokkeerd: isKnipjesBlocked(knipjesPerPlayer.get(p.id as number) ?? 0, drempel),
         medischeKeuringOp: (p as { medischeKeuringOp?: string | null }).medischeKeuringOp ?? null,
         keuringBeleid: (settings as { keuringVerlopen?: 'waarschuwen' | 'blokkeren' } | null)?.keuringVerlopen ?? 'waarschuwen',
+        zonderFederatie,
       },
       team.category,
       seasonStartYear,

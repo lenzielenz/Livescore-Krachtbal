@@ -8,26 +8,15 @@
   padding: 28px 16px 72px;
   isolation: isolate;
 }
-/* Premium ambient achter de kaart. */
-.login-wrap::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(70% 50% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
-    radial-gradient(60% 50% at 0% 100%, color-mix(in srgb, var(--home) 12%, transparent), transparent 60%),
-    radial-gradient(60% 50% at 100% 100%, color-mix(in srgb, var(--away) 12%, transparent), transparent 60%);
-}
 
 .login-card {
   width: 100%;
   max-width: 400px;
-  background: var(--panel-grad);
+  background: var(--panel);
   border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
-  border-radius: 20px;
+  border-radius: var(--r-card);
   padding: 30px 26px;
-  box-shadow: var(--card-shadow), 0 0 50px -18px color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: var(--card-shadow);
 }
 .login-brand {
   font-family: var(--font-display), var(--font-body), sans-serif;
@@ -35,9 +24,6 @@
   font-weight: 900;
   letter-spacing: -0.01em;
   text-align: center;
-}
-.login-brand .brand {
-  filter: drop-shadow(0 2px 16px color-mix(in srgb, var(--accent) 45%, transparent));
 }
 .login-sub {
   text-align: center;
@@ -55,18 +41,16 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
   color: var(--dim);
 }
 .login-input {
   padding: 13px 14px;
   border-radius: var(--r-control);
-  border: 1px solid color-mix(in srgb, #fff 14%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--txt) 14%, var(--line));
   /* Iets lichter dan de kaart: zo zie je meteen waar je tikt (zwart op donker viel weg). */
-  background: color-mix(in srgb, #fff 6%, var(--panel));
+  background: color-mix(in srgb, var(--txt) 6%, var(--panel));
   color: var(--txt);
   font-size: 1rem;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -82,18 +66,8 @@
   padding: 14px;
   /* Zelfde radius als .login-input: knop en velden staan in één kolom uitgelijnd,
      dus 12px vs. 11px viel daar juist op. */
-  border-radius: var(--r-control);
-  border: none;
-  background: var(--grad-accent);
-  color: #06140d;
-  font-weight: 800;
   font-size: 1.02rem;
   cursor: pointer;
-  transition: transform var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft);
-}
-.login-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 .login-btn:disabled {
   opacity: 0.6;
@@ -101,7 +75,7 @@
   cursor: default;
 }
 .login-error {
-  color: #e0533d;
+  color: light-dark(#bb2f1a, #e0533d);
   font-size: 0.85rem;
   margin: 2px 0 0;
 }
@@ -127,22 +101,22 @@
   gap: 10px;
   font-size: 0.94rem;
   line-height: 1.5;
-  color: var(--fg, #e8f0ea);
+  color: var(--fg, var(--txt));
 }
-.pw-stappen strong { color: var(--accent, #60a5fa); }
+.pw-stappen strong { color: var(--accent, light-dark(#1d64b4, #60a5fa)); }
 .pw-hint {
   margin: 10px 0 0;
   font-size: 0.85rem;
   line-height: 1.45;
-  color: var(--dim, #9fb3a6);
+  color: var(--dim, light-dark(#3e4a42, #9fb3a6));
 }
 .pw-klaar {
   margin: 6px 0 0;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   background: rgba(6, 214, 160, 0.12);
   border: 1px solid rgba(6, 214, 160, 0.35);
-  color: #06d6a0;
+  color: light-dark(#0d7154, #06d6a0);
   font-size: 0.95rem;
 }
 
@@ -151,12 +125,12 @@
 .login-oauth { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 2px; }
 .login-oauth-btn {
   display: flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #dadce0;
+  min-height: 44px; padding: 0 14px; border-radius: var(--r-control); border: 1px solid #dadce0;
   background: #fff; color: #1f1f1f; font-weight: 600; font-size: 0.95rem; text-decoration: none;
 }
 .login-oauth-btn:hover { filter: brightness(0.96); }
 .login-oauth-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.login-oauth-microsoft { border-color: #8c8c8c; color: #5e5e5e; }
-.login-oauth-apple { background: #000; border-color: #000; color: #fff; }
+.login-oauth-microsoft { border-color: #8c8c8c; color: light-dark(#636363, #5e5e5e); }
+.login-oauth-apple { background: #000; border-color: var(--line); color: var(--txt); }
 .login-of { display: flex; align-items: center; gap: 10px; color: var(--dim); font-size: 0.8rem; margin: 10px 0 2px; }
 .login-of::before, .login-of::after { content: ''; flex: 1; height: 1px; background: var(--line); }

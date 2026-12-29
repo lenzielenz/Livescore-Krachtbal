@@ -33,7 +33,7 @@ export default async function PaspoortPage() {
       <Shell>
         <section className="wb-card" style={{ maxWidth: 440 }}>
           <p className="wb-sub">Log in en duid op een wedstrijd aan dat je erbij bent — zo bouw je je paspoort op.</p>
-          <Link href="/inloggen" className="wb-btn wb-btn-primary">Inloggen →</Link>
+          <Link href="/inloggen" className="wb-btn wb-btn-primary">Inloggen</Link>
         </section>
       </Shell>
     )

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { Tekstvak } from '@/components/Tekstvak'
 import { toast } from '@/components/Toaster'
@@ -35,7 +36,7 @@ export function NieuwsRedactie({ nieuws, keuze }: { nieuws: NieuwsRij[]; keuze: 
               // eslint-disable-next-line @next/next/no-img-element
               <img src={n.foto} alt="" loading="lazy" />
             ) : (
-              <i aria-hidden>📰</i>
+              <i aria-hidden><Ic>📰</Ic></i>
             )}
             <span>
               {n.titel}

@@ -45,7 +45,7 @@ export default async function ScorecardPage({ searchParams }: { searchParams: Pr
       <Shell>
         <section className="wb-card" style={{ maxWidth: 440 }}>
           <p className="wb-sub">Log in om je scorecard te bekijken.</p>
-          <Link href="/inloggen" className="wb-btn wb-btn-primary">Inloggen →</Link>
+          <Link href="/inloggen" className="wb-btn wb-btn-primary">Inloggen</Link>
         </section>
       </Shell>
     )

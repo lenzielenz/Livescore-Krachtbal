@@ -91,7 +91,7 @@ export default async function RadPage() {
         ) : heldTokens.length > 0 ? (
           <div className="rad-card">
             <h2>🎟️ Je boosters staan klaar</h2>
-            <p>Gebruik ze bij het voorspellen op een livewedstrijd — jij kiest welke booster op welke wedstrijd. <Link href="/" style={{ color: '#ffd166' }}>Voorspel mee →</Link></p>
+            <p>Gebruik ze bij het voorspellen op een livewedstrijd — jij kiest welke booster op welke wedstrijd. <Link href="/" style={{ color: '#ffd166' }}>Voorspel mee</Link></p>
             <div className="rad-tokens" style={{ marginTop: 12 }}>
               {heldTokens.map((m, i) => (
                 <span key={i} className={`rad-token${m >= 5 ? ' big' : ''}`}>{fmt(m)}</span>
@@ -106,7 +106,7 @@ export default async function RadPage() {
         ) : (
           <div className="rad-card">
             <h2>Speel mee voor het rad</h2>
-            <p>Enkel de <strong>besten</strong> van het weekend mogen aan het rad draaien (hoe meer deelnemers, hoe meer winnaars). Voorspel mee en knok je naar de top! <Link href="/" style={{ color: '#ffd166' }}>Voorspel mee →</Link></p>
+            <p>Enkel de <strong>besten</strong> van het weekend mogen aan het rad draaien (hoe meer deelnemers, hoe meer winnaars). Voorspel mee en knok je naar de top! <Link href="/" style={{ color: '#ffd166' }}>Voorspel mee</Link></p>
           </div>
         )}
       </div>

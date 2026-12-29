@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { formatDateBE } from '@/lib/datetime'
 import { BETAALSTAND_LABEL, type Betaalstand, factuurTotaal, type Lijn, lijnBedrag } from '@/lib/facturatie'
@@ -161,7 +162,7 @@ function Concept({ r, onKlaar }: { r: FactuurRij; onKlaar: () => void }) {
               <td className="fa-r">{eur(lijnBedrag(l))}</td>
               <td>
                 <button type="button" className="fa-x" aria-label="Lijn weghalen" onClick={() => setLijnen(lijnen.filter((_, j) => j !== i))}>
-                  ✕
+                  <Ic>✕</Ic>
                 </button>
               </td>
             </tr>
@@ -334,7 +335,7 @@ function Verstuurd({ rijen, vandaag, onKlaar }: { rijen: FactuurRij[]; vandaag: 
         <h2>Verstuurde facturen</h2>
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- een CSV-download van een API-route, geen pagina */}
         <a className="wb-btn" href="/api/federatie/facturen?formaat=csv">
-          ⬇ Export voor de boekhouding (CSV)
+          <Ic>⬇</Ic> Export voor de boekhouding (CSV)
         </a>
       </div>
       <div className="fa-filters">
@@ -392,7 +393,7 @@ function Factuur({ r, vandaag, onKlaar }: { r: FactuurRij; vandaag: string; onKl
                       if (await post({ actie: 'betaling-schrappen', betalingId: b.id })) onKlaar()
                     }}
                   >
-                    ✕
+                    <Ic>✕</Ic>
                   </button>
                 </li>
               ))}

@@ -1,3 +1,4 @@
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -59,7 +60,7 @@ export default async function StatistiekenPage() {
     <>
       <SiteHeader active="federatie" />
       <div className="site site-breed">
-        <h1 className="page-title">📊 Statistieken</h1>
+        <h1 className="page-title"><Ic>📊</Ic> Statistieken</h1>
         <p className="acc-page-intro">Seizoen {s.seizoen}. Alles komt rechtstreeks uit de leden, ploegen, wedstrijden en wedstrijdbladen.</p>
 
         <h2 className="st-kop">Leden</h2>

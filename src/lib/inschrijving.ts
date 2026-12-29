@@ -5,6 +5,7 @@ import type { AuthedUser } from './api-auth'
 import { dateStrBE, formatDateTimeBE, shiftDateStr, zaterdagVan } from './datetime'
 import { clubStaf, federatieAccounts, meld, relId } from './meldingen'
 import { REEKS_OPTIONS, reeksCategorie, type Reeks } from './reeksen'
+import { nieuweReeksen } from './seizoen-server'
 import { aantalVelden } from './velden'
 
 // Inschrijving van ploegen per seizoen (collections/Inschrijvingen.ts):
@@ -120,6 +121,8 @@ export async function inschrijvingVanClub(payload: Payload, rondeId: number, clu
   }
   // Nog niets: start van de ploegen van vorig seizoen (in competitie), met hun thuisuur en koppel.
   const teams = await payload.find({ collection: 'teams', where: { and: [{ club: { equals: clubId } }, { analyseOnly: { not_equals: true } }] }, depth: 1, limit: 100, overrideAccess: true })
+  // Wie steeg of zakte, vertrekt van de nieuwe reeks (lib/seizoen-server.ts), ook vóór 1 juli.
+  const nieuweReeks = await nieuweReeksen(payload, (await rondeVan(payload, rondeId))?.seizoen ?? '')
   const competitie = teams.docs.filter((t) => t.reeks && REEKSEN.has(String(t.reeks)) && !['recreatief', 'beker', 'andere'].includes(String(t.reeks)))
   return {
     id: null,
@@ -132,7 +135,7 @@ export async function inschrijvingVanClub(payload: Payload, rondeId: number, clu
       return {
         team: Number(t.id),
         naam: String(t.name),
-        reeks: String(t.reeks),
+        reeks: nieuweReeks[String(t.id)] ?? String(t.reeks),
         thuisdag: ((t as { thuisdag?: 'za' | 'zo' | null }).thuisdag ?? dagTekst ?? null) as 'za' | 'zo' | null,
         thuisUur: uur,
         koppelMet: koppel,

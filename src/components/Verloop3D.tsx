@@ -8,6 +8,7 @@ import { DEFAULT_AWAY_COLOR, DEFAULT_HOME_COLOR, inkOn, readableOnDark, relative
 import { freeThrowNorm, goalLineNorm, totalLengthM } from '@/lib/field'
 import type { ShotPoint } from '@/lib/match-engine'
 import { afkorting, bouwTijdwarp, bouwVerloop, cijfersTot, klokOp, momentumOp, standOp, tijdLabelOp, type Verloop } from '@/lib/wedstrijdverloop'
+import Ic from '@/components/Ic'
 
 // Het wedstrijdverloop in 3D, in de stijl van de bekende voetbalanimaties (IntelliGoal en de
 // "data portraits" van Alexander Bogachev): het veld is een doek dat golft, in de kleuren van beide
@@ -1033,7 +1034,7 @@ export function Verloop3D({
         <>
           <div className="replay-controls">
             <button type="button" className="replay-play" onClick={() => (speelt ? pauze() : afspelen())} disabled={!!opname}>
-              {speelt ? '⏸ Pauze' : tijd >= 0.999 ? '↻ Opnieuw' : '▶ Afspelen'}
+              <Ic>{speelt ? '⏸ Pauze' : tijd >= 0.999 ? '↻ Opnieuw' : '▶ Afspelen'}</Ic>
             </button>
             <input type="range" className="replay-scrub" min={0} max={1000} value={Math.round(tijd * 1000)} onChange={(e) => spring(Number(e.target.value) / 1000)} disabled={!!opname} aria-label="Moment in de wedstrijd" />
             <select value={snelheid} onChange={(e) => setSnelheid(Number(e.target.value))} aria-label="Snelheid" disabled={!!opname}>
@@ -1049,13 +1050,13 @@ export function Verloop3D({
               {geschat ? ' · aangetekend zonder veldschema: de plaats van de doelpunten is geschat' : ''}
             </span>
             <span className="verloop3d-knoppen">
-              <button type="button" onClick={bewaarBeeld} disabled={!!opname}>🖼️ Beeld</button>
+              <button type="button" onClick={bewaarBeeld} disabled={!!opname}><Ic>🖼️</Ic> Beeld</button>
               <button type="button" onClick={neemOp} disabled={!!opname || speelt}>
-                {opname ? `⏺ ${opname.pct}%` : '🎬 Video maken'}
+                <Ic>{opname ? `⏺ ${opname.pct}%` : '🎬 Video maken'}</Ic>
               </button>
               {klaar && (
                 <button type="button" className="replay-rec-save" onClick={bewaarVideo}>
-                  📥 Bewaren / delen
+                  <Ic>📥</Ic> Bewaren / delen
                 </button>
               )}
             </span>

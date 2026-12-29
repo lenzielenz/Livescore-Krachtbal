@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { formatDateBE } from '@/lib/datetime'
 
@@ -41,10 +42,10 @@ export function KaartAanvragenLijst({ aanvragen }: { aanvragen: KaartAanvraag[] 
   return (
     <div className="fw-wrap" id="kaarten">
       <div className="fw-kop">
-        <h2>🩺 Aanvragen medische kaart ({aanvragen.length})</h2>
+        <h2><Ic>🩺</Ic> Aanvragen medische kaart ({aanvragen.length})</h2>
         {aanvragen.some((a) => a.playerId != null) && (
           <a className="cl-btn" href={pdfVan(aanvragen.slice(0, 300).map((a) => a.playerId))} target="_blank" rel="noopener">
-            🖨️ {aanvragen.length > 1 ? `Alle ${Math.min(aanvragen.length, 300)} afdrukken` : 'Afdrukken'}
+            <Ic>🖨️</Ic> {aanvragen.length > 1 ? `Alle ${Math.min(aanvragen.length, 300)} afdrukken` : 'Afdrukken'}
           </a>
         )}
         {aanvragen.length > 1 && (
@@ -56,7 +57,7 @@ export function KaartAanvragenLijst({ aanvragen }: { aanvragen: KaartAanvraag[] 
       {aanvragen.length === 0 && <span className="cl-sub">Geen openstaande aanvragen.</span>}
       {aanvragen.map((a) => (
         <div key={a.id} className="fw-rij">
-          <span aria-hidden>🩺</span>
+          <span aria-hidden><Ic>🩺</Ic></span>
           <div className="fw-gegevens">
             <span className="cl-naam">
               {a.naam} <span className="acc-count">· {a.clubNaam}</span>
@@ -68,11 +69,11 @@ export function KaartAanvragenLijst({ aanvragen }: { aanvragen: KaartAanvraag[] 
           <div className="fw-acties">
             {a.playerId != null && (
               <a className="cl-btn" href={pdfVan([a.playerId])} target="_blank" rel="noopener">
-                🖨️ Kaart
+                <Ic>🖨️</Ic> Kaart
               </a>
             )}
             <button type="button" className="cl-btn cl-btn-primary" disabled={bezig} onClick={() => behandel([a.id], 'verstuurd')}>
-              ✅ Verstuurd
+              <Ic>✅</Ic> Verstuurd
             </button>
             <button type="button" className="cl-btn cl-btn-danger" disabled={bezig} onClick={() => setWeiger(weiger === a.id ? null : a.id)}>
               Weigeren

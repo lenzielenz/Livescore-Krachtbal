@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { TRUST_TEXT } from '@/lib/score-trust'
 import type { TMatchState, TournamentState } from '@/lib/tournament-engine'
+import Ic from '@/components/Ic'
 
 type Stem = 'bevestig' | 'betwist'
 
@@ -81,7 +82,7 @@ export function MatchTrust({
           die bij élke wedstrijd hoort — anders zou dezelfde naam hier twee keer staan. */}
       <div className="trn-trust-kop">
         <span className="trn-trust-label">
-          <span aria-hidden>{tekst.emoji}</span> {tekst.short}
+          <span aria-hidden><Ic>{tekst.emoji}</Ic></span> {tekst.short}
         </span>
       </div>
       {(trust.confirms > 0 || trust.disputes > 0) && (
@@ -98,7 +99,7 @@ export function MatchTrust({
             disabled={bezig}
             onClick={() => void stuur('bevestig')}
           >
-            👍 Klopt
+            <Ic>👍</Ic> Klopt
           </button>
           <button
             type="button"
@@ -106,7 +107,7 @@ export function MatchTrust({
             disabled={bezig}
             onClick={() => void stuur('betwist')}
           >
-            👎 Klopt niet
+            <Ic>👎</Ic> Klopt niet
           </button>
         </div>
       )}

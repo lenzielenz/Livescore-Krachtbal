@@ -2,6 +2,7 @@ import { regelReeks } from '@/lib/beker'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import Ic from '@/components/Ic'
 import { ErrorCatch } from '@/components/ErrorCatch'
 import { SiteHeader } from '@/components/SiteHeader'
 import { TeamLogo } from '@/components/TeamLogo'
@@ -49,7 +50,7 @@ export default async function AnalyseDetailPage({ params }: { params: Promise<{ 
           <h1 className="page-title"><span className="brand">Analyse</span></h1>
           <p className="empty">
             Je hebt geen toegang tot de analyse.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>
@@ -335,10 +336,10 @@ export default async function AnalyseDetailPage({ params }: { params: Promise<{ 
             wist dat ze er waren. Deze ankers brengen je er in één tik (werkt zonder JS). */}
         <nav className="an-jump" aria-label="Snel naar">
           <a href="#video" className="an-jump-btn">
-            {matchDoc?.videoUrl ? '🎥 Video' : '🎥 Video koppelen'}
+            <Ic>{matchDoc?.videoUrl ? '🎥 Video' : '🎥 Video koppelen'}</Ic>
           </a>
-          {mayEditVideo && <a href="#terreinmaten" className="an-jump-btn">📐 Terreinmaten</a>}
-          <a href="#statistieken" className="an-jump-btn">📊 Statistieken</a>
+          {mayEditVideo && <a href="#terreinmaten" className="an-jump-btn"><Ic>📐</Ic> Terreinmaten</a>}
+          <a href="#statistieken" className="an-jump-btn"><Ic>📊</Ic> Statistieken</a>
         </nav>
 
         {/* Nog geen opname? Dan is video koppelen de hoofdtaak van deze pagina en hoort ze
@@ -532,7 +533,7 @@ export default async function AnalyseDetailPage({ params }: { params: Promise<{ 
             achter een klik die je moet raden. */}
         <details className="an-fold" id="statistieken" open={fysiek.length > 0}>
           <summary>
-            📊 Alle statistieken &amp; grafieken
+            <Ic>📊</Ic> Alle statistieken &amp; grafieken
             {fysiek.length > 0 && <span className="an-chart-hint"> · met loopafstand, sprintjes en topsnelheid</span>}
           </summary>
           <ErrorCatch label="De analyse-details">
@@ -553,7 +554,7 @@ export default async function AnalyseDetailPage({ params }: { params: Promise<{ 
         </details>
 
         <details className="an-fold">
-          <summary>📣 Deelkaart</summary>
+          <summary><Ic>📣</Ic> Deelkaart</summary>
         <ShareCard
           matchId={matchId}
           teams={teamNames}
@@ -569,10 +570,10 @@ export default async function AnalyseDetailPage({ params }: { params: Promise<{ 
 
         {(defense.length > 0 || (passen && passen.totaal > 0)) && (
           <details className="an-fold">
-            <summary>🛡️ Verdediging &amp; passen</summary>
+            <summary><Ic>🛡️</Ic> Verdediging &amp; passen</summary>
         {defense.length > 0 && (
           <section className="an-recap">
-            <h2 className="section-title">🛡️ Verdediging <span className="an-chart-hint">wie pakt de ballen af</span></h2>
+            <h2 className="section-title"><Ic>🛡️</Ic> Verdediging <span className="an-chart-hint">wie pakt de ballen af</span></h2>
             <div className="an-recap-cards">
               {defense.slice(0, 4).map((d) => (
                 <div key={d.playerId} className={`an-recap-card side-${d.teamSide}`}>
@@ -591,12 +592,12 @@ export default async function AnalyseDetailPage({ params }: { params: Promise<{ 
         {passen && passen.totaal > 0 && (
           <section className="an-recap">
             <h2 className="section-title">
-              🔗 Passen <span className="an-chart-hint">wie legt het klaar (§6.10)</span>
+              <Ic>🔗</Ic> Passen <span className="an-chart-hint">wie legt het klaar (§6.10)</span>
             </h2>
             <div className="an-recap-cards">
               {passen.spelers.slice(0, 4).map((s) => (
                 <div key={s.playerId} className={`an-recap-card side-${s.teamSide}`}>
-                  <span className="an-recap-ico" aria-hidden>🤝</span>
+                  <span className="an-recap-ico" aria-hidden><Ic>🤝</Ic></span>
                   <span className="an-recap-body">
                     <span className="an-recap-lbl">#{s.shirtNumber} {s.name.split(/\s+/)[0]}</span>
                     <span className="an-recap-val">

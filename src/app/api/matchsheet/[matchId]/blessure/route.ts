@@ -1,9 +1,9 @@
 import { authUser } from '@/lib/api-auth'
-import { blessureMelden, blessuresVanWedstrijd, magBlessuresZien } from '@/lib/blessure'
+import { blessureMelden, blessuresVanWedstrijd } from '@/lib/blessure'
 import { getPayloadClient } from '@/lib/payload-client'
 
 // Een blessure doorgeven bij een wedstrijd (lib/blessure.ts).
-//   GET  → de blessures van deze wedstrijd (enkel voor wie er mag doorgeven)
+//   GET  → de blessures van deze wedstrijd die je mag zien (zie zichtbaarVoor in lib/blessure.ts)
 //   POST { side, playerId?, naam?, omschrijving } → { ok, id }
 export async function GET(req: Request, { params }: { params: Promise<{ matchId: string }> }) {
   const matchId = Number((await params).matchId)
@@ -11,8 +11,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ matchId:
   const payload = await getPayloadClient()
   const user = await authUser(payload, req)
   if (!user) return Response.json({ error: 'Niet ingelogd.' }, { status: 401 })
-  if (!(await magBlessuresZien(payload, user, matchId))) return Response.json({ error: 'Geen rechten.' }, { status: 403 })
-  return Response.json({ blessures: await blessuresVanWedstrijd(payload, matchId) })
+  return Response.json({ blessures: await blessuresVanWedstrijd(payload, user, matchId) })
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ matchId: string }> }) {

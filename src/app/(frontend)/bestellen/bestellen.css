@@ -1,18 +1,18 @@
 /* Ballen bestellen (/bestellen) en de bestellingen bij de federatie (/beheer/bestellingen). */
 .bs-rek { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 11px; margin-top: 16px; }
-.bs-rek article { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 15px 9px 11px; border: 2px solid var(--line); border-radius: 20px; background: var(--panel-grad); text-align: center; }
+.bs-rek article { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 15px 9px 11px; border: 2px solid var(--line); border-radius: var(--r-card); background: var(--panel); text-align: center; }
 .bs-rek .gekozen { border-color: var(--accent); }
 .bs-rek .op svg { opacity: 0.35; }
 .bs-rek article > b { margin-top: 5px; font-size: 1.25rem; }
 .bs-rek small { min-height: 2.5em; color: var(--dim-strong); font-size: 0.84rem; line-height: 1.25; }
 .bs-rek em { min-height: 46px; display: grid; place-items: center; color: var(--dim-strong); font-size: 0.84rem; font-style: normal; }
 .bs-rek article > div { display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; width: 100%; }
-.bs-rek button { display: grid; place-items: center; height: 46px; border: 0; border-radius: 13px; background: var(--accent); color: #06121f; cursor: pointer; }
+.bs-rek button { display: grid; place-items: center; height: 46px; border: 0; border-radius: var(--r-control); background: var(--accent); color: var(--knop-txt); cursor: pointer; }
 .bs-rek .bs-neem { width: 100%; background: var(--panel-2); color: var(--txt); }
 .bs-rek output { font-size: 1.3rem; font-weight: 800; }
-.bs-form { max-width: 620px; margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
+.bs-form { max-width: 620px; margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
 .bs-lever { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.bs-lever button { display: grid; justify-items: center; gap: 3px; padding: 13px 8px; border: 2px solid var(--line); border-radius: 16px; background: transparent; color: var(--txt); font: inherit; text-align: center; cursor: pointer; }
+.bs-lever button { display: grid; justify-items: center; gap: 3px; padding: 13px 8px; border: 2px solid var(--line); border-radius: var(--r-control); background: transparent; color: var(--txt); font: inherit; text-align: center; cursor: pointer; }
 .bs-lever [aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
 .bs-lever svg { color: var(--accent); }
 .bs-lever small { color: var(--dim-strong); font-size: 0.83rem; }
@@ -20,36 +20,36 @@
 .bs-ja input { width: 24px; height: 24px; accent-color: var(--accent); }
 .bs-twee { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
 .bs-val { position: absolute !important; left: -9999px; width: 1px !important; height: 1px; min-height: 0 !important; opacity: 0; }
-.bs-koop { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; border: 0; border-radius: 16px; background: #2fd18b; color: #04150d; font: inherit; font-size: 1.12rem; font-weight: 800; cursor: pointer; }
+.bs-koop { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; border: 0; border-radius: var(--r-card); background: #2fd18b; color: #04150d; font: inherit; font-size: 1.12rem; font-weight: 800; cursor: pointer; }
 .bs-koop:disabled { opacity: 0.6; }
 .bs-mijn { max-width: 620px; margin-top: 26px; }
 .bs-mijn h2 { margin: 0 0 8px; color: var(--dim-strong); font-size: 1rem; }
 .bs-mijn li { padding-right: 12px; }
-.bs-status { flex: 0 0 auto; padding: 5px 12px; border-radius: 99px; background: #6fb2ff; color: #06121f; font-size: 0.8rem; font-style: normal; font-weight: 800; }
+.bs-status { flex: 0 0 auto; padding: 5px 12px; border-radius: var(--r-tag); background: #6fb2ff; color: #06121f; font-size: 0.8rem; font-style: normal; font-weight: 800; }
 .bs-status.klaar { background: #f6c544; color: #1d1503; }
 .bs-status.afgerond { background: #2fd18b; color: #04150d; }
 .bs-status.geannuleerd { background: var(--panel-2); color: var(--dim-strong); }
 .bs-klaar { display: grid; justify-items: center; gap: 12px; margin: 14px auto; text-align: center; }
-.bs-klaar > svg { color: #2fd18b; }
+.bs-klaar > svg { color: light-dark(#0e7249, #2fd18b); }
 .bs-klaar p { margin: 0; color: var(--dim-strong); }
 .bs-klaar h1 { margin: 0; }
-.bs-betaal { display: grid; justify-items: center; gap: 14px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
+.bs-betaal { display: grid; justify-items: center; gap: 14px; padding: 18px 22px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
 .bs-betaal dl { display: grid; grid-template-columns: auto auto; gap: 5px 16px; margin: 0; text-align: left; }
 .bs-betaal dt { color: var(--dim-strong); }
 .bs-betaal dd { margin: 0; font-weight: 800; overflow-wrap: anywhere; }
 
 /* Bij de federatie */
 .bs-beheer { display: grid; gap: 10px; margin-top: 14px; }
-.bs-beheer article { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 13px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+.bs-beheer article { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 13px 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
 .bs-beheer header { display: flex; align-items: center; gap: 10px; }
 .bs-beheer h3 { flex: 1; margin: 0; font-size: 1.08rem; overflow-wrap: anywhere; }
 .bs-beheer p { margin: 0; color: var(--dim-strong); font-size: 0.92rem; line-height: 1.45; overflow-wrap: anywhere; }
 .bs-beheer p a { color: var(--accent); }
 .bs-wat { display: flex; flex-wrap: wrap; gap: 6px; }
-.bs-wat span { padding: 5px 12px; border-radius: 99px; background: var(--panel-2); font-size: 0.92rem; font-weight: 700; }
+.bs-wat span { padding: 5px 12px; border-radius: var(--r-tag); background: var(--panel-2); font-size: 0.92rem; font-weight: 700; }
 .bs-wat b { margin-left: auto; font-size: 1.15rem; }
 .bs-acties { display: flex; flex-wrap: wrap; gap: 8px; }
 .bs-prijs { display: grid; grid-template-columns: 46px minmax(0, 1fr) 104px 54px; align-items: center; gap: 10px; }
 .bs-prijs small { display: block; color: var(--dim-strong); font-weight: 500; }
 .bs-prijs label { display: grid !important; place-items: center; }
-.bs-prijs input[type='checkbox'] { width: 26px; height: 26px; accent-color: #2fd18b; }
+.bs-prijs input[type='checkbox'] { width: 26px; height: 26px; accent-color: light-dark(#0b7e50, #2fd18b); }

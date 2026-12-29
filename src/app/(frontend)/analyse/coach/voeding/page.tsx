@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { canAnalyse } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -21,7 +22,7 @@ export default async function VoedingPage() {
         <SiteHeader active="analyse" />
         <div className="site">
           <h1 className="page-title"><span className="brand">Voedingsadvies</span></h1>
-          <p className="empty">Je hebt geen toegang tot de coach-app. <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link></p>
+          <p className="empty">Je hebt geen toegang tot de coach-app. <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link></p>
         </div>
       </>
     )
@@ -33,7 +34,7 @@ export default async function VoedingPage() {
       <div className="site">
         <AnalyseNav active="coach" />
         <div className="an-head-bar">
-          <h1 className="page-title">🥗 <span className="brand">Voedingsadvies</span></h1>
+          <h1 className="page-title"><Ic>🥗</Ic> <span className="brand">Voedingsadvies</span></h1>
           <Link className="sk-demo-cta" href="/analyse/coach">← Coach-dashboard</Link>
         </div>
         <p className="an-lead">Vul je gegevens en doel in → meteen een persoonlijk eetplan op maat, bewaard bij je profiel.</p>

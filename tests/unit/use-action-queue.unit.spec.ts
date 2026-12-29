@@ -50,6 +50,20 @@ describe('useActionQueue', () => {
     expect(result.current.pendingCount).toBe(0)
   })
 
+  it('een scherm dat zelf vooruitrekent, krijgt enkel het antwoord op de laatste tik', async () => {
+    for (const [plan, verwacht] of [[['ok', 'ok', 'ok'], [3]], [['ok', 'ok', 'reject'], [2]], [['ok', 'network'], []]] as [FetchPlan, number[]][]) {
+      localStorage.clear()
+      installFetch(plan, [])
+      const seen: number[] = []
+      const { result, unmount } = renderHook(() => useActionQueue(9, (d) => seen.push((d as { n: number }).n), true))
+      await act(async () => {
+        await Promise.all([1, 2, 3].map((n) => result.current.send({ action: 'simplegoal', opId: `op-${n}` })))
+      })
+      expect(seen, plan.join()).toEqual(verwacht)
+      unmount()
+    }
+  })
+
   it('toont een server-weigering als fout en queuet ze NIET', async () => {
     const calls: Record<string, unknown>[] = []
     installFetch(['reject'], calls)

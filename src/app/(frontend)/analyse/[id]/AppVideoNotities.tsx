@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { ClientNotitie } from '@/lib/analyse-notities'
+import Ic from '@/components/Ic'
 
 // De wedstrijdvideo met een tijdlijn eronder (zoals bij Veo): de worpen uit de app als merktekens
 // (doelpunten groen), je notities als gele vlaggetjes. Tik op een merkteken en de video springt
@@ -228,7 +229,7 @@ export function AppVideoNotities({
                 <div className="appv-notitie-kop">
                   {n.tijdS != null && videoUrl ? (
                     <button type="button" className="appv-tijd" onClick={() => spring(n.tijdS as number)}>
-                      ▶ {klok(n.tijdS)}
+                      <Ic>▶</Ic> {klok(n.tijdS)}
                     </button>
                   ) : n.tijdS != null ? (
                     <span className="appv-tijd">{klok(n.tijdS)}</span>

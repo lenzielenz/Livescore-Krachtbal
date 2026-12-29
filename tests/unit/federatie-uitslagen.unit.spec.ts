@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { parseKalenderGrid, parseUitslagen, parseUitslagenHtml } from '@/lib/federatie-uitslagen'
+import { kalenderDatums, kalenderWeken, parseKalenderGrid, parseUitgesteld, parseUitslagen, parseUitslagenHtml } from '@/lib/federatie-uitslagen'
 import { parseResultsHtml } from '@/lib/results-import'
 
 // De federatiesite is van hier niet bereikbaar, dus de parser is bewust HERKENNEND geschreven
@@ -196,5 +196,25 @@ describe('isToegelatenBron', () => {
     expect(isToegelatenBron('file:///etc/passwd')).toBe(false)
     expect(isToegelatenBron('http://localhost:3000/api/admin')).toBe(false)
     expect(isToegelatenBron('geen-url')).toBe(false)
+  })
+})
+
+describe('kalender: uitgestelde wedstrijden en speelweken', () => {
+  const kaart = (reeks: string, datum: string, thuis: string, score: string, uit: string) =>
+    `<div class="kb-griditem"><ul class="kb-nhadateholder"><li><span>${reeks}</span></li><li><span>${datum}</span></li><li><span>20:00</span></li></ul>
+     <ul class="kb-natlogoarea"><li><span>${thuis}</span></li><li><span> ${score} </span></li><li><span>${uit}</span></li></ul></div>`
+  const html =
+    `<ul><li><a href='filter_kalender.php?kal_datum=2'>19-20 sep</a></li><li><a href='filter_kalender.php?kal_datum=1'>12-13 sep</a></li></ul>` +
+    kaart('REGHA', '28/11/2026', 'KB Moerdamme', 'Uitg.', 'KBC St. Michiels') +
+    kaart('REGHA', '29/11/2026', 'HO Beitem', '19 - 17', 'KBC Male')
+
+  it('leest "Uitg." als uitgesteld, niet als uitslag', () => {
+    expect(parseUitgesteld(html)).toEqual([{ reeksCode: 'REGHA', reeks: 'RHA', date: '2026-11-28', home: 'KB Moerdamme', away: 'KBC St. Michiels' }])
+    expect(parseKalenderGrid(html)).toHaveLength(1)
+  })
+
+  it('kent de speelweken en de data op de pagina', () => {
+    expect(kalenderWeken(html)).toEqual([1, 2])
+    expect(kalenderDatums(html)).toEqual(['2026-11-28', '2026-11-29'])
   })
 })

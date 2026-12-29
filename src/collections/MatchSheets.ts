@@ -1,6 +1,6 @@
 import type { CollectionBeforeChangeHook, CollectionConfig, Field, Where } from 'payload'
 
-import { fieldIsFederation, hasRole, isFederationLevel, userClubId, userRoles } from '../lib/access'
+import { fieldIsFederation, hasRole, isFederationLevel, userClubId, userOfficialId, userRoles } from '../lib/access'
 import { KEURING_ITEMS, KEURING_OPTIONS } from '../lib/keuring'
 import {
   MATCHSHEET_STATUS_OPTIONS,
@@ -439,7 +439,19 @@ export const MatchSheets: CollectionConfig = {
         // RCVK item 27: "zie scheidsrechtersrapport" op het blad. Bij een voorbehoud of uitsluiting staat dat
         // er altijd (lib/sr-rapport.ts); dit vinkje is voor een andere onregelmatigheid.
         { name: 'rapportVolgt', label: 'Zie scheidsrechtersrapport', type: 'checkbox', defaultValue: false },
-        { name: 'opmerkingen', label: 'Opmerkingen / kwetsuren', type: 'textarea' },
+        {
+          name: 'opmerkingen',
+          label: 'Opmerkingen / kwetsuren',
+          type: 'textarea',
+          access: {
+            // Hier staan kwetsuren met naam: een scheidsrechter leest ze enkel op zijn eigen bladen.
+            read: ({ req, doc }) => {
+              if (isFederationLevel(req.user) || !hasRole(req.user, 'scheidsrechter')) return true
+              const eigen = userOfficialId(req.user)
+              return eigen != null && [doc?.assignedReferee, doc?.backupReferee].some((o) => o != null && String(typeof o === 'object' ? o.id : o) === String(eigen))
+            },
+          },
+        },
       ],
     },
     {

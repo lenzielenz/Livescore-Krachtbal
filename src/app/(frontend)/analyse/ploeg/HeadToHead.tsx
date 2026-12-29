@@ -1,5 +1,6 @@
 import type { Matchup } from '@/lib/matchup'
 import { efficiencyLabel, type TeamEfficiency } from '@/lib/team-efficiency'
+import Ic from '@/components/Ic'
 
 // Head-to-Head: het DNA-profiel van twee ploegen over elkaar. Dual-radar + per-as divergerende
 // vergelijking + een verdict-meter, en de scherpe conclusie: jullie troef ↔ het gevaar.
@@ -144,7 +145,7 @@ export function HeadToHead({
         <div className="h2h-edges">
           {exploit && (
             <div className="h2h-edge exploit">
-              <span className="h2h-edge-ico" aria-hidden>⚡</span>
+              <span className="h2h-edge-ico" aria-hidden><Ic>⚡</Ic></span>
               <span className="h2h-edge-body">
                 <span className="h2h-edge-lbl">Jullie troef</span>
                 <span className="h2h-edge-txt">{tips[0] ?? exploit.label}</span>
@@ -153,7 +154,7 @@ export function HeadToHead({
           )}
           {danger && (
             <div className="h2h-edge danger">
-              <span className="h2h-edge-ico" aria-hidden>🛡️</span>
+              <span className="h2h-edge-ico" aria-hidden><Ic>🛡️</Ic></span>
               <span className="h2h-edge-body">
                 <span className="h2h-edge-lbl">Het gevaar</span>
                 <span className="h2h-edge-txt">{(exploit ? tips[1] : tips[0]) ?? `${oppName} is sterker in ${danger.label}.`}</span>
@@ -162,7 +163,7 @@ export function HeadToHead({
           )}
           {!exploit && !danger && tips[0] && (
             <div className="h2h-edge even">
-              <span className="h2h-edge-ico" aria-hidden>⚖️</span>
+              <span className="h2h-edge-ico" aria-hidden><Ic>⚖️</Ic></span>
               <span className="h2h-edge-body">
                 <span className="h2h-edge-lbl">Evenwicht</span>
                 <span className="h2h-edge-txt">{tips[0]}</span>

@@ -213,18 +213,33 @@ puur en getest: **`lib/wedstrijddag-acties.ts`** (`clubActies` + `primaireActie`
 
 Concreet:
 
-- `/club` toont dan enkel *Aantekenen* (primair) + *Bekijk*, geen *Opstelling* en geen
-  «⏳ Wacht op scheidsrechter». Die laatste was een **doodlopende straat**: het
+- `/club` toont dan *Aantekenen* (primair) + *Opstelling* (vóór de wedstrijd, mag maar
+  hoeft niet) + *Bekijk*, en geen «⏳ Wacht op scheidsrechter». Die laatste was een **doodlopende straat**: het
   wedstrijdblad blijft in supporters-modus op `concept` staan, dus
   `sheetOpenForScoring()` werd nooit waar en een geplande thuiswedstrijd viel er niet
   te starten.
-- `/opstelling/[matchId]`, `/scheidsrechter/[matchId]` en `/aftekenen/[matchId]` tonen
-  een korte «niet nodig in supporters-modus»-pagina met één knop naar het aantekenen
+- `/opstelling/[matchId]` blijft er voor wie de ploeg leidt: zijn eerste vier staan dan op
+  het veld als de wedstrijd start. Vergunning, attest en geboortedatum tellen niet (de
+  federatie doet niet mee, `playerSelectability({ zonderFederatie })`), en tijdens de
+  wedstrijd kan er enkel nog iemand bij. Kijken maakt geen wedstrijdblad aan, bewaren wel;
+  zo'n blad geeft geen boete voor een laat blad (`boetes.ts`).
+- `/scheidsrechter/[matchId]`, `/aftekenen/[matchId]` en (voor alle anderen)
+  `/opstelling/[matchId]` tonen een korte «niet nodig in supporters-modus»-pagina met één knop naar het aantekenen
   (`components/FlowNietNodig.tsx`). Ze stoppen **vóór** `getOrCreateMatchSheet()`, want
   anders maakte het louter openen van zo'n pagina een wedstrijdblad aan voor een
   wedstrijd die er geen hoort te hebben.
-- `MatchDayNav` (de vier genummerde stappen) heeft daardoor geen eigen uitzondering
-  nodig: die drie pagina's zijn de enige rendersites ervan.
+- `MatchDayNav` (de vier genummerde stappen) staat er dan nergens.
+- **Testspelers** (`lib/testspelers.ts`): wie op `/beheer/rechten` het recht *Aantekenen met testspelers* kreeg, heeft in
+  supporters-modus bij elke ploeg vijf namen, die hij zelf wijzigt en aanvult (tot acht). Hij kiest dan wie scoorde,
+  wisselt, duidt een nieuwe kapitein aan en tekent na afloop af (`/aftekenen/[id]`), op dezelfde schermen als in de
+  federatieflow. Een admin zonder dat recht zet ze zelf aan. Ze staan niet in de databank: hun id is negatief en alles
+  zit in `matches.simpleScore`. De ingetikte namen en handtekeningen gaan nooit naar het publiek: ze staan niet in
+  `MatchState`, enkel in het antwoord op een actie van wie mag testen, en `simpleScore` is via REST dicht. Heropenen wist
+  de handtekeningen; terugzetten wist wat er gebeurde, niet de namen.
+  Dezelfde mensen krijgen op `/scorekeeper` een *Testwedstrijd* (`/demo`, die na een uur verdwijnt).
+- **Bladen op het aantekenscherm** (`scorekeeper/[id]/Ploegbladen.tsx`): scoren, wisselen, kapitein en spelers schuiven
+  onderaan open, binnen duimbereik. Het scherm rekent elke tik zelf uit; `useActionQueue(…, true)` past dan enkel het
+  antwoord op de laatste tik toe, anders springt de stand even terug bij snel tikken.
 - Analyse-opnames (`match.analyseOnly`) houden hun opstellingscontrole altijd — zonder
   opstelling kan een worp niet aan een speler gekoppeld worden.
 - Wat **niet** wegvalt: de scheidsrechter-*aanduiding*. `/api/scheidsrechter/wedstrijd/[matchId]`

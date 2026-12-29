@@ -41,4 +41,10 @@ describe('playerSelectability', () => {
   it('inactief lid → block', () => {
     expect(playerSelectability({ ...basis, actief: false }, 'U16', SEASON).level).toBe('block')
   })
+  it('zonder federatie (supportersmodus): vergunning, attest en geboortedatum tellen niet, de rest wel', () => {
+    const vrij = { zonderFederatie: true }
+    expect(playerSelectability({ ...vrij }, 'U16', SEASON)).toEqual({ level: 'ok', reasons: ['Selecteerbaar.'] })
+    expect(playerSelectability({ ...basis, ...vrij, actief: false }, 'U16', SEASON).level).toBe('block')
+    expect(playerSelectability({ ...basis, ...vrij }, 'U20', SEASON).level).toBe('block')
+  })
 })

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { formatDateBE } from '@/lib/datetime'
 import { keuringGeldig } from '@/lib/registratie'
@@ -79,7 +80,7 @@ export function RegistratieWachtrij({ aanvragen }: { aanvragen: Aanvraag[] }) {
     return (
       <div className="fw-wrap">
         <div className="fw-kop">
-          <h2>📥 Aanvragen van clubs</h2>
+          <h2><Ic>📥</Ic> Aanvragen van clubs</h2>
           <span className="cl-sub">Niets te doen — geen ingediende registraties.</span>
         </div>
       </div>
@@ -91,7 +92,7 @@ export function RegistratieWachtrij({ aanvragen }: { aanvragen: Aanvraag[] }) {
   return (
     <div className="fw-wrap">
       <div className="fw-kop">
-        <h2>📥 Aanvragen van clubs ({aanvragen.length})</h2>
+        <h2><Ic>📥</Ic> Aanvragen van clubs ({aanvragen.length})</h2>
         <span className="cl-sub">Open het attest, controleer en keur goed. Goedkeuren maakt de vergunning geldig.</span>
       </div>
       <div className="cl-toolbar">
@@ -115,7 +116,7 @@ export function RegistratieWachtrij({ aanvragen }: { aanvragen: Aanvraag[] }) {
           alles kiezen
         </label>
         <button type="button" className="cl-btn cl-btn-primary" disabled={bezig || gekozen.size === 0} onClick={() => beslis([...gekozen], 'goedkeuren')}>
-          ✅ Goedkeuren ({gekozen.size})
+          <Ic>✅</Ic> Goedkeuren ({gekozen.size})
         </button>
       </div>
       {zichtbaar.map((a) => {
@@ -154,7 +155,7 @@ export function RegistratieWachtrij({ aanvragen }: { aanvragen: Aanvraag[] }) {
             <div className="fw-acties">
               {a.attestUrl ? (
                 <a className="cl-btn" href={a.attestUrl} target="_blank" rel="noopener noreferrer">
-                  📄 Attest
+                  <Ic>📄</Ic> Attest
                 </a>
               ) : (
                 a.soortLid !== 'lid' && <span className="fw-warn">geen attest</span>
@@ -169,7 +170,7 @@ export function RegistratieWachtrij({ aanvragen }: { aanvragen: Aanvraag[] }) {
                 />
               )}
               <button type="button" className="cl-btn cl-btn-primary" disabled={bezig} onClick={() => beslis([a.id], 'goedkeuren')}>
-                ✅
+                <Ic>✅</Ic>
               </button>
               <button type="button" className="cl-btn cl-btn-danger" disabled={bezig} onClick={() => setAfkeurVoor(afkeurVoor === a.id ? null : a.id)}>
                 Afkeuren

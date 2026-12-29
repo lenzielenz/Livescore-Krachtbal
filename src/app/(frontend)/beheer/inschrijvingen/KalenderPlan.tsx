@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { formatDateBE } from '@/lib/datetime'
 import type { KalenderPlan as Plan } from '@/lib/kalender-plan-server'
@@ -70,11 +71,11 @@ export function KalenderPlan({ ronde }: { ronde: number }) {
         </button>
         {plan && (
           <button type="button" className="ft-btn" disabled={bezig || plan.wedstrijden.length === 0} onClick={() => void vraag(true)}>
-            ✅ Kalender aanmaken ({plan.wedstrijden.length} wedstrijden)
+            <Ic>✅</Ic> Kalender aanmaken ({plan.wedstrijden.length} wedstrijden)
           </button>
         )}
         <Link href="/beheer/planner" className="ft-btn">
-          Naar de planner →
+          Naar de planner
         </Link>
       </div>
       {plan && (
@@ -88,15 +89,15 @@ export function KalenderPlan({ ronde }: { ronde: number }) {
               {plan.stats.koppels ? ` (${Math.round((plan.stats.koppelsSamen / plan.stats.koppels) * 100)}%)` : ''}.
               {' '}Een koppel valt enkel samen tegen clubs die in beide reeksen een gekoppelde ploeg hebben.
             </span>
-            {hard.length === 0 && zacht.length === 0 && <span>✅ Alle wensen gerespecteerd.</span>}
+            {hard.length === 0 && zacht.length === 0 && <span><Ic>✅</Ic> Alle wensen gerespecteerd.</span>}
             {hard.map((p, i) => (
               <span key={`h${i}`} className="ft-fout">
-                ⛔ {p.tekst}
+                <Ic>⛔</Ic> {p.tekst}
               </span>
             ))}
             {zacht.map((p, i) => (
               <span key={`z${i}`} className="ft-stat">
-                ⚠️ {p.tekst}
+                <Ic>⚠️</Ic> {p.tekst}
               </span>
             ))}
           </section>
@@ -122,7 +123,7 @@ export function KalenderPlan({ ronde }: { ronde: number }) {
                           </strong>
                           <span className="ft-stat">
                             {w.reeks} · speeldag {w.speeldag}
-                            {w.koppel ? ' · 🔗 gekoppeld' : ''}
+                            <Ic>{w.koppel ? ' · 🔗 gekoppeld' : ''}</Ic>
                           </span>
                         </span>
                       </div>

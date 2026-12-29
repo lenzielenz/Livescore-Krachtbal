@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 
 import { buildBracket, nextPow2, seededSlots, shuffle } from '@/lib/tournament'
+import Ic from '@/components/Ic'
 
 type Method = 'auto' | 'manual'
 
@@ -236,7 +237,7 @@ export function NewTournament({
         </div>
         <label className="trn-livecheck" style={{ marginTop: 14 }}>
           <input type="checkbox" checked={toonOpLive} onChange={(e) => setToonOpLive(e.target.checked)} />
-          <span>📺 Tonen op de live-pagina <small>de lopende wedstrijden van deze beker verschijnen bovenaan de live-pagina</small></span>
+          <span><Ic>📺</Ic> Tonen op de live-pagina <small>de lopende wedstrijden van deze beker verschijnen bovenaan de live-pagina</small></span>
         </label>
       </section>
 
@@ -249,7 +250,7 @@ export function NewTournament({
         </p>
         {format === 'knockout' && (
           <p className="trn-hint trn-hint-sub">
-            ⭐ Duid de <strong>geplaatste ploegen</strong> aan (bv. de top van vorig seizoen). Zij krijgen een vrijstelling (bye)
+            <Ic>⭐</Ic> Duid de <strong>geplaatste ploegen</strong> aan (bv. de top van vorig seizoen). Zij krijgen een vrijstelling (bye)
             en worden uit elkaar geloot, zodat de sterkste ploegen elkaar pas in de finale tegenkomen.
           </p>
         )}
@@ -306,7 +307,7 @@ export function NewTournament({
                   title="Geplaatst (vrijstelling) — bv. top van vorig seizoen"
                   aria-label="Geplaatst"
                 >
-                  ⭐
+                  <Ic>⭐</Ic>
                 </button>
               )}
               {method === 'manual' && (
@@ -346,7 +347,7 @@ export function NewTournament({
                   {/* Gepland uur van dit wedstrijdslot — voedt het aftellen op het kantinescherm. */}
                   {(m.home || m.away) && (
                     <label className="trn-preview-tijd">
-                      <span aria-hidden>🕐</span>
+                      <span aria-hidden><Ic>🕐</Ic></span>
                       <input
                         type="datetime-local"
                         value={tijden[i] ?? ''}

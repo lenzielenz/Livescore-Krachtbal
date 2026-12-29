@@ -15,7 +15,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-radius: 26px;
+  border-radius: var(--r-card);
   padding: 26px 22px 18px;
   color: #f2f8ff;
   /* Elektrisch blauw/wit neon over een diep marineblauw-indigo. */
@@ -27,12 +27,7 @@
   border: 1px solid rgba(173, 214, 255, 0.26);
   /* 3D-diepte + een felle gloed die als halo achter de kaart uitwaaiert (elektrisch blauw + wit). */
   box-shadow:
-    0 40px 86px -30px rgba(0, 0, 0, 0.92),
-    0 0 80px -6px rgba(56, 189, 248, 0.55),
-    0 0 140px -10px rgba(59, 130, 246, 0.45),
-    0 0 110px -24px rgba(255, 255, 255, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.30),
-    inset 0 -34px 72px -44px rgba(0, 0, 0, 0.88);
+    0 40px 86px -30px rgba(0, 0, 0, 0.92), 0 0 80px -6px rgba(56, 189, 248, 0.55), 0 0 140px -10px rgba(59, 130, 246, 0.45), 0 0 110px -24px rgba(255, 255, 255, 0.14), inset 0 -34px 72px -44px rgba(0, 0, 0, 0.88);
 }
 /* Structuur + glans: fijne satijnweave plus een specularе lichtband bovenaan. */
 .sc-card::before {
@@ -99,7 +94,6 @@
   font-size: 1.7rem;
   font-weight: 900;
   line-height: 1.05;
-  letter-spacing: 0.01em;
   text-shadow: 0 0 20px rgba(56, 189, 248, 0.55), 0 0 8px rgba(255, 255, 255, 0.25), 0 2px 5px rgba(0, 0, 0, 0.55);
 }
 .sc-pos { font-size: 0.95rem; font-weight: 800; color: #7dd3fc; margin-top: 3px; text-shadow: 0 0 12px rgba(56, 189, 248, 0.7); }
@@ -111,16 +105,14 @@
   flex-direction: column;
   align-items: center;
   padding: 8px 12px;
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: linear-gradient(180deg, rgba(96, 165, 250, 0.26), rgba(56, 189, 248, 0.05));
   border: 1px solid rgba(125, 211, 252, 0.65);
   box-shadow:
-    0 0 26px -4px rgba(56, 189, 248, 0.7),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -10px 16px -10px rgba(0, 40, 90, 0.5);
+    0 0 26px -4px rgba(56, 189, 248, 0.7), inset 0 -10px 16px -10px rgba(0, 40, 90, 0.5);
 }
 .sc-rating-num { font-size: 1.9rem; font-weight: 900; color: #eaf6ff; line-height: 1; text-shadow: 0 0 18px rgba(56, 189, 248, 0.95); }
-.sc-rating-cap { font-size: 0.6rem; letter-spacing: 0.16em; color: rgba(186, 230, 253, 0.9); margin-top: 3px; }
+.sc-rating-cap { font-size: 0.6rem; color: rgba(186, 230, 253, 0.9); margin-top: 3px; }
 
 .sc-stats {
   display: flex;
@@ -133,7 +125,7 @@
 }
 .sc-stat { text-align: center; }
 .sc-stat b { display: block; font-size: 1.4rem; font-weight: 900; color: #eaf6ff; text-shadow: 0 0 14px rgba(56, 189, 248, 0.75); }
-.sc-stat span { font-size: 0.6rem; letter-spacing: 0.1em; color: rgba(214, 230, 255, 0.64); }
+.sc-stat span { font-size: 0.6rem; color: rgba(214, 230, 255, 0.64); }
 
 .sc-radar { width: 100%; height: auto; display: block; margin: 4px 0; overflow: visible; }
 .sc-ring { fill: none; stroke: rgba(125, 211, 252, 0.1); stroke-width: 1; }

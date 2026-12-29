@@ -66,10 +66,8 @@ body:has(.fs) .site-foot {
   letter-spacing: -0.01em;
 }
 .fs-merk-sub {
-  font-size: 0.66rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
   color: var(--dim);
   /* In het clubplatform staat hier de clubnaam: een lange naam wordt afgekapt, niet over de rand. */
   white-space: nowrap;
@@ -113,14 +111,12 @@ body:has(.fs) .site-foot {
   width: 100%;
   padding: 8px 8px 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--r-tag);
   background: none;
   color: var(--dim);
   font: inherit;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
   cursor: pointer;
   text-align: left;
 }
@@ -135,7 +131,7 @@ body:has(.fs) .site-foot {
   gap: 10px;
   min-height: 34px;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   color: var(--dim-strong);
   font-size: 0.875rem;
   font-weight: 500;
@@ -185,7 +181,7 @@ body:has(.fs) .site-foot {
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: var(--pop);
+  background: var(--live);
   color: #fff;
   font-size: 0.7rem;
   font-weight: 700;
@@ -289,7 +285,7 @@ body:has(.fs) .site-foot {
   margin: 0 auto;
   padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--r-control);
   background: var(--panel);
   color: var(--dim);
   font: inherit;
@@ -314,7 +310,7 @@ body:has(.fs) .site-foot {
 .fs kbd {
   padding: 1px 6px;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: var(--r-tag);
   background: var(--bg-2);
   color: var(--dim);
   font: inherit;
@@ -335,7 +331,7 @@ body:has(.fs) .site-foot {
   height: 36px;
   padding: 0;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--r-control);
   background: none;
   color: var(--dim-strong);
   cursor: pointer;
@@ -352,7 +348,7 @@ body:has(.fs) .site-foot {
   height: 16px;
   padding: 0 4px;
   border-radius: 999px;
-  background: var(--pop);
+  background: var(--live);
   color: #fff;
   font-size: 0.62rem;
   font-weight: 700;
@@ -366,7 +362,7 @@ body:has(.fs) .site-foot {
   height: 32px;
   padding: 0 10px 0 6px;
   border: 1px solid color-mix(in srgb, var(--pop) 40%, var(--line));
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   color: var(--dim-strong);
   font-size: 0.8rem;
   text-decoration: none;
@@ -384,7 +380,7 @@ body:has(.fs) .site-foot {
   align-items: center;
   gap: 10px;
   padding: 3px 8px 3px 3px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   list-style: none;
   cursor: pointer;
 }
@@ -405,9 +401,9 @@ body:has(.fs) .site-foot {
   min-width: 230px;
   padding: 6px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   background: var(--panel);
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--zweef-schaduw);
 }
 .fs-gebruiker-menu a,
 .fs-gebruiker-menu button {
@@ -416,7 +412,7 @@ body:has(.fs) .site-foot {
   gap: 10px;
   padding: 9px 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   background: none;
   color: var(--txt);
   font: inherit;
@@ -463,9 +459,9 @@ body:has(.fs) .site-foot {
   width: min(640px, 100%);
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: var(--panel);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 30px 80px light-dark(#10182831, rgba(0, 0, 0, 0.6));
 }
 .fs-pal-zoek {
   display: flex;
@@ -497,7 +493,7 @@ body:has(.fs) .site-foot {
   align-items: center;
   gap: 12px;
   padding: 9px 12px;
-  border-radius: 9px;
+  border-radius: var(--r-control);
   cursor: pointer;
 }
 .fs-pal-lijst li.on {
@@ -525,10 +521,8 @@ body:has(.fs) .site-foot {
 .fs-pal-groep {
   flex: none;
   color: var(--dim);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
 }
 .fs-pal-lijst .fs-pal-leeg {
   justify-content: center;
@@ -556,7 +550,7 @@ body:has(.fs) .site-foot {
     z-index: 60;
     transform: translateX(-100%);
     transition: transform var(--dur-2, 0.2s) var(--ease-out, ease-out);
-    box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 0 60px light-dark(#10182831, rgba(0, 0, 0, 0.6));
   }
   .fs-side.open {
     transform: translateX(0);
@@ -610,22 +604,13 @@ body:has(.fs) .site-foot {
   gap: 6px;
   min-height: 34px;
   padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--panel);
-  color: var(--txt);
-  font: inherit;
+  font-family: inherit;
   font-size: 0.85rem;
-  font-weight: 600;
-  text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
 }
-.fs-knop:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); background: var(--panel-2); }
 .fs-knop:disabled { opacity: 0.5; cursor: default; }
-.fs-knop-primair { background: color-mix(in srgb, var(--accent) 20%, var(--panel)); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: #fff; }
-.fs-knop-primair:hover { background: color-mix(in srgb, var(--accent) 32%, var(--panel)); border-color: var(--accent); }
-.fs-knop-gevaar { border-color: color-mix(in srgb, var(--pop) 45%, var(--line)); color: #ff8b7c; }
+.fs-knop-gevaar { border-color: color-mix(in srgb, var(--pop) 45%, var(--line)); color: light-dark(#ab3f34, #ff8b7c); }
 .fs-knop-gevaar:hover { background: color-mix(in srgb, var(--pop) 14%, var(--panel)); border-color: var(--pop); }
 
 .fs-snel { position: relative; }
@@ -636,9 +621,9 @@ body:has(.fs) .site-foot {
   height: 34px;
   padding: 0 12px 0 10px;
   border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
-  border-radius: 9px;
+  border-radius: var(--r-control);
   background: color-mix(in srgb, var(--accent) 18%, var(--panel));
-  color: #fff;
+  color: var(--txt);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
@@ -655,9 +640,9 @@ body:has(.fs) .site-foot {
   min-width: 280px;
   padding: 6px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   background: var(--panel);
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--zweef-schaduw);
 }
 .fs-snel-menu a,
 .fs-snel-menu button {
@@ -666,7 +651,7 @@ body:has(.fs) .site-foot {
   gap: 10px;
   padding: 9px 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--r-control);
   background: none;
   color: var(--txt);
   font: inherit;
@@ -686,9 +671,9 @@ body:has(.fs) .site-foot {
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   background: var(--panel);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 30px 80px light-dark(#10182831, rgba(0, 0, 0, 0.6));
 }
 .fs-dlg-breed { width: min(720px, 100%); }
 .fs-dlg-kop {
@@ -709,7 +694,7 @@ body:has(.fs) .site-foot {
 .fs-form label small { font-weight: 400; color: var(--dim); }
 .fs-form-rij { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .fs-link-vak { display: flex; gap: 8px; margin-top: 12px; }
-.fs-link-vak input { flex: 1; min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); color: var(--txt); font: inherit; font-size: 0.82rem; }
+.fs-link-vak input { flex: 1; min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--bg-2); color: var(--txt); font: inherit; font-size: 0.82rem; }
 @media (max-width: 900px) {
   .fs-snel-knop { padding: 0 8px; }
   .fs-form-rij { grid-template-columns: 1fr; }

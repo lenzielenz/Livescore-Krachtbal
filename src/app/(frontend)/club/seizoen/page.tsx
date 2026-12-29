@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { TeamLogo } from '@/components/TeamLogo'
 import { isFederationLevel, userClubId } from '@/lib/access'
@@ -35,10 +36,10 @@ export default async function ClubSeizoenPage() {
       <>
         <SiteHeader active="clubs" />
         <div className="site">
-          <h1 className="page-title">📊 Seizoen van de club</h1>
+          <h1 className="page-title"><Ic>📊</Ic> Seizoen van de club</h1>
           <p className="empty">
             {me ? 'Enkel de staf en de coaches van een club zien de seizoenscijfers van hun club.' : 'Log in als clubverantwoordelijke.'}{' '}
-            {!me && <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>}
+            {!me && <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>}
           </p>
         </div>
       </>
@@ -55,10 +56,8 @@ export default async function ClubSeizoenPage() {
   const perReeks = new Map(
     await Promise.all(
       reeksen.map(async (reeks) => {
-        const [stand, scorers] = await Promise.all([
-          buildReeksStandings(payload, reeks).catch(() => null),
-          buildSuperstars(payload, reeks, null, competitionWhere()).catch(() => []),
-        ])
+        const stand = await buildReeksStandings(payload, reeks).catch(() => null)
+        const scorers = await buildSuperstars(payload, reeks, stand?.seizoen ?? null, competitionWhere()).catch(() => [])
         return [reeks, { stand, scorers }] as const
       }),
     ),
@@ -108,7 +107,7 @@ export default async function ClubSeizoenPage() {
         <header className="cdash-kop">
           <TeamLogo name={String(club?.name ?? '')} logoUrl={clubLogoUrl({ club })} logoFit={clubLogoFit({ club }) as never} size={52} />
           <div className="cdash-kop-tekst">
-            <h1 className="cdash-naam">📊 Seizoen van {String(club?.name ?? 'de club')}</h1>
+            <h1 className="cdash-naam"><Ic>📊</Ic> Seizoen van {String(club?.name ?? 'de club')}</h1>
             <span className="cdash-sub">Alle ploegen, afgeleid uit de gespeelde wedstrijden</span>
           </div>
         </header>

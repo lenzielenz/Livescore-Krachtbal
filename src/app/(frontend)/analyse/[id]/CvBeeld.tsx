@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { beeldTijden } from '@/lib/cv-review'
+import Ic from '@/components/Ic'
 
 // Het beeld bij de vraag: een kort lusje rond het moment van één CV-voorstel.
 //
@@ -149,7 +150,7 @@ export function CvBeeld({
         )}
         {onSpring && (
           <button type="button" className="cvb-spring" onClick={onSpring} title="Dit moment in de video bekijken">
-            ▶ in de video
+            <Ic>▶</Ic> in de video
           </button>
         )}
       </div>

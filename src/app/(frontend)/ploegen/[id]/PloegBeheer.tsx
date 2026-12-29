@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
+import Ic from '@/components/Ic'
 import { PloegVelden, type BeheerClub, type BeheerPloeg } from '@/components/PloegVelden'
 
 // Beheerblok onderaan de ploegpagina (enkel federatie/admin): de ploegnaam rechtzetten en haar
@@ -48,7 +49,7 @@ export function PloegBeheer({ ploeg, club }: { ploeg: BeheerPloeg; club: BeheerC
   return (
     <section className="wb-beheer" aria-label="Ploeg beheren">
       {/* Met variatieteken (️): zonder rendert dit teken als een leeg blokje i.p.v. een emoji. */}
-      <h2 className="wb-beheer-h">🛠️ Ploeg rechtzetten</h2>
+      <h2 className="wb-beheer-h"><Ic>🛠️</Ic> Ploeg rechtzetten</h2>
       <p className="wb-beheer-sub">Enkel zichtbaar voor de federatie. Wijzigingen zijn meteen zichtbaar voor iedereen.</p>
 
       <PloegVelden
@@ -61,7 +62,7 @@ export function PloegBeheer({ ploeg, club }: { ploeg: BeheerPloeg; club: BeheerC
         voetnoot="De naam en de club gelden overal — op al haar wedstrijden, op het live-bord, in de rangschikking en op het kantinescherm."
       />
 
-      {melding && <p className={`wb-beheer-melding ${melding.ok ? 'ok' : 'fout'}`} role="status">{melding.ok ? '✅' : '⚠️'} {melding.tekst}</p>}
+      {melding && <p className={`wb-beheer-melding ${melding.ok ? 'ok' : 'fout'}`} role="status"><Ic>{melding.ok ? '✅' : '⚠️'}</Ic> {melding.tekst}</p>}
     </section>
   )
 }

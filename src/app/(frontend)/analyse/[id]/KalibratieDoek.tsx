@@ -338,7 +338,7 @@ export function KalibratieDoek({
           <span className="kd-pijlen">
             <button type="button" onClick={() => verschuif(0, -1)} aria-label="één pixel omhoog">↑</button>
             <button type="button" onClick={() => verschuif(-1, 0)} aria-label="één pixel naar links">←</button>
-            <button type="button" onClick={() => verschuif(1, 0)} aria-label="één pixel naar rechts">→</button>
+            <button type="button" onClick={() => verschuif(1, 0)} aria-label="één pixel naar rechts"></button>
             <button type="button" onClick={() => verschuif(0, 1)} aria-label="één pixel omlaag">↓</button>
           </span>
           <span className="kd-coord">

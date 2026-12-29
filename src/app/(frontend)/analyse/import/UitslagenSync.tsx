@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 type Rapport = {
   ok?: boolean
@@ -13,6 +14,8 @@ type Rapport = {
   ongewijzigd?: number
   zelfAangetekend?: string[]
   conflicten?: string[]
+  teruggezet?: string[]
+  weken?: number
   onbekend?: string[]
   reeksOnbekend?: string[]
   voorbeelden?: string[]
@@ -74,10 +77,10 @@ export function UitslagenSync() {
 
       <div className="imp-actions">
         <button type="button" className="sk-btn" disabled={busy} onClick={() => void run(false)}>
-          {busy ? 'Bezig…' : '👁 Ophalen en tonen (niets opslaan)'}
+          <Ic>{busy ? 'Bezig…' : '👁 Ophalen en tonen (niets opslaan)'}</Ic>
         </button>
         <button type="button" className="sk-btn primary" disabled={busy} onClick={() => void run(true)}>
-          {busy ? 'Bezig…' : '⬇ Uitslagen overnemen'}
+          <Ic>{busy ? 'Bezig…' : '⬇ Uitslagen overnemen'}</Ic>
         </button>
       </div>
 
@@ -94,21 +97,26 @@ export function UitslagenSync() {
               <div className="rep-card"><span className="rep-num">{rapport.zelfAangetekend?.length ?? 0}</span><span className="rep-lbl">Zelf geteld</span></div>
             </div>
             <p className="imp-note">
-              {rapport.commit
-                ? `✓ ${rapport.bijgewerkt ?? 0} uitslagen overgenomen van ${rapport.url ?? 'de federatie'}.`
-                : 'Voorbeeld — er is nog niets opgeslagen. Controleer hieronder en klik "Uitslagen overnemen".'}
+              <Ic>{rapport.commit
+                ? `✓ ${rapport.bijgewerkt ?? 0} uitslagen overgenomen van ${rapport.weken ? `${rapport.weken} speelweken` : (rapport.url ?? 'de federatie')}.`
+                : 'Voorbeeld — er is nog niets opgeslagen. Controleer hieronder en klik "Uitslagen overnemen".'}</Ic>
             </p>
 
             {lijst('Herkende uitslagen', rapport.voorbeelden, undefined, true)}
-            {lijst(
+            <Ic>{lijst(
               '⚠ Andere stand bij ons',
               rapport.conflicten,
               'De federatie is de officiële bron, dus haar uitslag wordt overgenomen. Loopt dit vaak op, kijk dan na wie er aantekende.',
+            )}</Ic>
+            {lijst(
+              '⏸ Uitgesteld — terug naar gepland',
+              rapport.teruggezet,
+              'De federatie toont deze wedstrijden als uitgesteld. De uitslag die de import er eerder op zette (vaak een forfait) vervalt.',
             )}
             {lijst(
-              '↷ Zelf aangetekend — niet aangeraakt',
+              '↷ Manueel ingegeven — niet aangeraakt',
               rapport.zelfAangetekend,
-              'Deze wedstrijden hebben eigen worpdata of een ingediend wedstrijdblad. Die tellen zwaarder dan een webpagina, dus we laten ze staan.',
+              'Deze wedstrijden zijn bij ons met de hand ingegeven: worpen, een wedstrijdblad, een gemeld forfait of een ingetikte score. Die blijven staan. Staat er "bij ons", dan verschilt onze uitslag van die van de federatie.',
             )}
             {lijst(
               '? Niet teruggevonden in onze kalender',

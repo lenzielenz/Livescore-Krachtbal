@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 
 import type { SpoorInfo } from '@/lib/cv-fysiek'
 import { CAMERA2_BASIS } from '@/lib/cv-samenvoegen'
+import Ic from '@/components/Ic'
 import './video-tijdlijn.css'
 
 // Wie is wie in de spelerstracking: de sporen die de analyse volgde een naam geven.
@@ -90,7 +91,7 @@ export function Sporen({ matchId }: { matchId: number }) {
 
   return (
     <section className="sa" id="sporen">
-      <h3 className="sa-h3">🏃 Wie liep waar?</h3>
+      <h3 className="sa-h3"><Ic>🏃</Ic> Wie liep waar?</h3>
       <p className="sa-lead">
         De tracker volgde deze sporen over het veld. Zeg per spoor welke speler het is — de
         loopafstand, sprintjes en topsnelheid komen dan op de juiste spelerskaart. Wisselde het

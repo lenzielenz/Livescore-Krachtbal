@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, BellRing, Check, CheckCheck, FileText, Gavel, ListP
 import { useRouter } from 'next/navigation'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { toast } from '@/components/Toaster'
 import type { Zicht } from '@/lib/documenten'
@@ -295,15 +296,15 @@ function PuntKaart({ p, nr, eerste, laatste, open, doe, taak }: { p: Punt; nr: n
         {open ? <Vak titel label="Punt" waarde={p.t} bewaar={(t) => doe({ actie: 'punt', punt: p.id, t })} /> : <h2>{p.t}</h2>}
         {open && (
           <span className="vg-orde">
-            {icoon('Hoger', ArrowUp, () => void doe({ actie: 'schuif', punt: p.id, stap: -1 }), eerste)}
-            {icoon('Lager', ArrowDown, () => void doe({ actie: 'schuif', punt: p.id, stap: 1 }), laatste)}
-            {zeker ? (
+            <Ic>{icoon('Hoger', ArrowUp, () => void doe({ actie: 'schuif', punt: p.id, stap: -1 }), eerste)}</Ic>
+            <Ic>{icoon('Lager', ArrowDown, () => void doe({ actie: 'schuif', punt: p.id, stap: 1 }), laatste)}</Ic>
+            <Ic>{zeker ? (
               <button type="button" className="zeker" onClick={() => void doe({ actie: 'puntweg', punt: p.id })} onBlur={() => setZeker(false)}>
                 Weg?
               </button>
             ) : (
               icoon('Punt verwijderen', Trash2, () => (leeg ? void doe({ actie: 'puntweg', punt: p.id }) : setZeker(true)))
-            )}
+            )}</Ic>
           </span>
         )}
       </header>

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { FieldSchema, type FieldMarker } from '@/components/FieldSchema'
 import { balgewichtLabel } from '@/lib/balgewicht'
 import { attackDirForSide, deriveOutcome } from '@/lib/krachtbal-rules'
@@ -716,7 +717,7 @@ export function Scorekeeper({
               <>
                 <button type="button" className="sk-rail-act warn" disabled={busy} onClick={() => act({ action: 'undo' })} title="Ongedaan maken">↶<span>Undo</span></button>
                 {isLive && (
-                  <button type="button" className="sk-rail-act" disabled={busy} onClick={() => act({ action: 'referee_stop' })} title="Scheidsrechter-minuut / onderbreking">⏱<span>SR-min</span></button>
+                  <button type="button" className="sk-rail-act" disabled={busy} onClick={() => act({ action: 'referee_stop' })} title="Scheidsrechter-minuut / onderbreking"><Ic>⏱</Ic><span>SR-min</span></button>
                 )}
               </>
             ) : (
@@ -735,7 +736,7 @@ export function Scorekeeper({
                       })
                     }
                     title="Einde eerste helft"
-                  >⏹<span>Einde 1e</span></button>
+                  ><Ic>⏹</Ic><span>Einde 1e</span></button>
                 )}
                 {isLive && (
                   <button
@@ -753,7 +754,7 @@ export function Scorekeeper({
                       })
                     }
                     title="Wedstrijd beëindigen"
-                  >🏁<span>Einde</span></button>
+                  ><Ic>🏁</Ic><span>Einde</span></button>
                 )}
               </>
             )}
@@ -784,7 +785,7 @@ export function Scorekeeper({
             disabled={busy}
             onClick={() => act({ action: 'clock', running: true, seconds: 0 })}
           >
-            ▶ Start de timer
+            <Ic>▶</Ic> Start de timer
           </button>
         </div>
       )}
@@ -802,7 +803,7 @@ export function Scorekeeper({
               </span>
             </div>
             {pendingThrow.tapCount === 2 && (
-              <div className="sk-caught-banner">✋ Gevangen — tik nogmaals op het veld voor “grond”</div>
+              <div className="sk-caught-banner"><Ic>✋</Ic> Gevangen — tik nogmaals op het veld voor “grond”</div>
             )}
             <div className="sk-pills sk-pick-pills">
               <button type="button" className={`pill ${throwType === 'nek' ? 'on' : ''}`} onClick={() => setThrowType('nek')}>Nek +1</button>
@@ -813,7 +814,7 @@ export function Scorekeeper({
                 onClick={() => setPendingThrow((c) => (c ? { p: c.p, tapCount: c.tapCount === 2 ? 1 : 2 } : c))}
                 title="Dubbeltik op het veld wisselt grond/gevangen — of tik hier"
               >
-                {pendingThrow.tapCount === 2 ? '✋ Gevangen' : '● Grond'}
+                <Ic>{pendingThrow.tapCount === 2 ? '✋ Gevangen' : '● Grond'}</Ic>
               </button>
             </div>
             <div className="sk-pick-grid">
@@ -920,7 +921,7 @@ export function Scorekeeper({
                         className={`sk-pick-player sk-suggest${i === 0 ? ' sk-suggest-top' : ''}`}
                         onClick={() => submit(c.id)}
                       >
-                        {i === 0 && <span className="sk-suggest-check" aria-hidden>✓</span>}
+                        {i === 0 && <span className="sk-suggest-check" aria-hidden><Ic>✓</Ic></span>}
                         <span className="sk-pick-num">{c.shirtNumber}</span>
                         <span className="sk-pick-naam">{firstName(c.name)}</span>
                         <span className="sk-pick-pos">{posLabel(posOf(c))}</span>
@@ -977,7 +978,7 @@ export function Scorekeeper({
                   </p>
                   <div className="sk-suggest-row">
                     <button type="button" className="sk-pick-player sk-suggest sk-suggest-top" onClick={() => submit(wing.id)}>
-                      <span className="sk-suggest-check" aria-hidden>✓</span>
+                      <span className="sk-suggest-check" aria-hidden><Ic>✓</Ic></span>
                       <span className="sk-pick-num">{wing.shirtNumber}</span>
                       <span className="sk-pick-naam">{firstName(wing.name)}</span>
                       <span className="sk-pick-pos">{zone === 'links' ? 'vleugel links' : 'vleugel rechts'}</span>
@@ -1239,7 +1240,7 @@ export function Scorekeeper({
           </button>
         )}
         <button type="button" className="sk-fs" onClick={toggleFullscreen} title="Volledig scherm aan/uit">
-          {isFullscreen ? '⤡ Sluiten' : '⛶ Volledig scherm'}
+          <Ic>{isFullscreen ? '⤡ Sluiten' : '⛶ Volledig scherm'}</Ic>
         </button>
       </div>
 
@@ -1253,7 +1254,7 @@ export function Scorekeeper({
       />
       {(offline || pendingCount > 0) && (
         <div className="sk-offline" role="status">
-          📴 Offline — je blijft aantekenen; {pendingCount > 0 ? `${pendingCount} worp${pendingCount === 1 ? '' : 'en'}/actie${pendingCount === 1 ? '' : 's'} word${pendingCount === 1 ? 't' : 'en'} bewaard` : 'alles wordt bewaard'} en automatisch gesynct zodra je weer verbinding hebt.
+          <Ic>📴</Ic> Offline — je blijft aantekenen; {pendingCount > 0 ? `${pendingCount} worp${pendingCount === 1 ? '' : 'en'}/actie${pendingCount === 1 ? '' : 's'} word${pendingCount === 1 ? 't' : 'en'} bewaard` : 'alles wordt bewaard'} en automatisch gesynct zodra je weer verbinding hebt.
         </div>
       )}
 
@@ -1269,7 +1270,7 @@ export function Scorekeeper({
             </button>
             <span className="sk-cross" title="Kruisjes — 3e = vrije worp voor de tegenstander">
               {[0, 1, 2].map((i) => (
-                <span key={i} className={`sk-cross-x ${i < state.crosses.home ? 'on' : ''}`}>✖</span>
+                <span key={i} className={`sk-cross-x ${i < state.crosses.home ? 'on' : ''}`}><Ic>✖</Ic></span>
               ))}
             </span>
           </div>
@@ -1293,8 +1294,8 @@ export function Scorekeeper({
             }
           >
             <span className="sk-half-chip">H{state.match.currentHalf}</span>
-            {clockStale ? <span className="sk-clock-stale">⚠️ corrigeren</span> : fmtClock(clock)}
-            <span className="sk-clock-ico">{isScheduled ? '🔒' : state.match.clockRunning ? '⏸' : '▶'}</span>
+            {clockStale ? <span className="sk-clock-stale"><Ic>⚠️</Ic> corrigeren</span> : fmtClock(clock)}
+            <span className="sk-clock-ico"><Ic>{isScheduled ? '🔒' : state.match.clockRunning ? '⏸' : '▶'}</Ic></span>
           </button>
           {isLive && !clockStale && (
             <button type="button" className="sk-clockadj" disabled={busy} onClick={() => klokBijstellen(1)} title="Eén minuut bij de klok (vergeten te starten?)" aria-label="Eén minuut bij de klok">
@@ -1312,7 +1313,7 @@ export function Scorekeeper({
             </button>
             <span className="sk-cross" title="Kruisjes — 3e = vrije worp voor de tegenstander">
               {[0, 1, 2].map((i) => (
-                <span key={i} className={`sk-cross-x ${i < state.crosses.away ? 'on' : ''}`}>✖</span>
+                <span key={i} className={`sk-cross-x ${i < state.crosses.away ? 'on' : ''}`}><Ic>✖</Ic></span>
               ))}
             </span>
           </div>
@@ -1324,7 +1325,7 @@ export function Scorekeeper({
       {isScheduled && !unlocked ? (
         <div className="sk-kickoff">
           <div className="sk-kickoff-card sk-lock-card">
-            <div className="sk-kickoff-title">Wedstrijd vergrendeld 🔒</div>
+            <div className="sk-kickoff-title">Wedstrijd vergrendeld <Ic>🔒</Ic></div>
             <div className="sk-kickoff-sub">
               {isAnalyseOnly
                 ? 'Voeg eerst de spelers toe in beide opstellingen — voor een analysewedstrijd heb je geen akkoord van de scheidsrechter nodig.'
@@ -1332,20 +1333,20 @@ export function Scorekeeper({
             </div>
             <ul className="sk-checklist">
               <li className={readiness.homeOk ? 'ok' : 'todo'}>
-                <span className="sk-check-ico">{readiness.homeOk ? '✓' : '○'}</span>
+                <span className="sk-check-ico"><Ic>{readiness.homeOk ? '✓' : '○'}</Ic></span>
                 Opstelling thuis ({readiness.homeCount}/{LINEUP_MIN})
-                {!readiness.homeOk && <a className="sk-check-link" href={`/opstelling/${matchId}`}>spelers toevoegen →</a>}
+                {!readiness.homeOk && <a className="sk-check-link" href={`/opstelling/${matchId}`}>spelers toevoegen</a>}
               </li>
               <li className={readiness.awayOk ? 'ok' : 'todo'}>
-                <span className="sk-check-ico">{readiness.awayOk ? '✓' : '○'}</span>
+                <span className="sk-check-ico"><Ic>{readiness.awayOk ? '✓' : '○'}</Ic></span>
                 Opstelling uit ({readiness.awayCount}/{LINEUP_MIN})
-                {!readiness.awayOk && <a className="sk-check-link" href={`/opstelling/${matchId}`}>spelers toevoegen →</a>}
+                {!readiness.awayOk && <a className="sk-check-link" href={`/opstelling/${matchId}`}>spelers toevoegen</a>}
               </li>
               {!isAnalyseOnly && (
                 <li className={readiness.refereeOk ? 'ok' : 'todo'}>
-                  <span className="sk-check-ico">{readiness.refereeOk ? '✓' : '○'}</span>
+                  <span className="sk-check-ico"><Ic>{readiness.refereeOk ? '✓' : '○'}</Ic></span>
                   Akkoord scheidsrechter
-                  {!readiness.refereeOk && <a className="sk-check-link" href={`/scheidsrechter/${matchId}`}>scheidsrechter →</a>}
+                  {!readiness.refereeOk && <a className="sk-check-link" href={`/scheidsrechter/${matchId}`}>scheidsrechter</a>}
                 </li>
               )}
             </ul>
@@ -1360,7 +1361,7 @@ export function Scorekeeper({
                 }}
                 title="Admin: startcontrole overslaan om te testen"
               >
-                🔧 Test — toch openen
+                <Ic>🔧</Ic> Test — toch openen
               </button>
             )}
           </div>
@@ -1403,7 +1404,7 @@ export function Scorekeeper({
                           onClick={() => { if (!isAnalyseOnly) pickCaptain(side, p.id) }}
                           title={isAnalyseOnly ? undefined : captainId === p.id ? 'Kapitein' : 'Tik aan om kapitein te maken'}
                         >
-                          {captainId === p.id && <span className="sk-cap-badge" aria-hidden>👑</span>}
+                          {captainId === p.id && <span className="sk-cap-badge" aria-hidden><Ic>👑</Ic></span>}
                           <span className="num">{p.shirtNumber}</span>
                           <span className="nm">{firstName(p.name)}</span>
                         </button>
@@ -1414,13 +1415,13 @@ export function Scorekeeper({
                       <div className={`sk-cap-status ${captainOk ? 'ok' : 'todo'}`}>
                         {captainOk ? (
                           <>
-                            <span aria-hidden>👑</span> Kapitein:{' '}
+                            <span aria-hidden><Ic>👑</Ic></span> Kapitein:{' '}
                             <strong>{firstName(field.find((p) => p.id === captainId)?.name ?? '')}</strong>
                             <span className="sk-cap-change"> — tik een ander aan om te wijzigen</span>
                           </>
                         ) : (
                           <>
-                            <span aria-hidden>👑</span> Kies de kapitein:{' '}
+                            <span aria-hidden><Ic>👑</Ic></span> Kies de kapitein:{' '}
                             <strong>tik een veldspeler aan</strong>
                           </>
                         )}
@@ -1445,7 +1446,7 @@ export function Scorekeeper({
                       )}
                       {lineupConfirmed[side] ? (
                         <button type="button" className="sk-btn sk-lineup-ok" disabled={busy} onClick={() => setConfirm(side, false)}>
-                          ✓ Bevestigd — wijzig
+                          <Ic>✓</Ic> Bevestigd — wijzig
                         </button>
                       ) : (
                         <>
@@ -1502,7 +1503,7 @@ export function Scorekeeper({
                               Toevoegen
                             </button>
                             <button type="button" className="sk-btn" disabled={addBusy} onClick={() => setAddSide(null)} aria-label="Annuleren">
-                              ✕
+                              <Ic>✕</Ic>
                             </button>
                           </form>
                         ) : (
@@ -1531,7 +1532,7 @@ export function Scorekeeper({
 
           {bothConfirmed && (
             <div className="sk-kickoff-card">
-              <div className="sk-kickoff-title">{bypass ? 'Test-modus 🔧' : isDemo ? 'Demo — klaar 🎓' : 'Klaar om te starten ✓'}</div>
+              <div className="sk-kickoff-title"><Ic>{bypass ? 'Test-modus 🔧' : isDemo ? 'Demo — klaar 🎓' : 'Klaar om te starten ✓'}</Ic></div>
               <div className="sk-kickoff-sub">
                 {isAnalyseOnly
                   ? 'Tik de ploeg die opzet — dan begint het aantekenen meteen.'
@@ -1540,7 +1541,7 @@ export function Scorekeeper({
               {/* Laatste materiaalcontrole vóór de aftrap: het reglement (§3) schrijft het balgewicht
                   voor per categorie en geslacht — handig net wanneer de bal op het veld komt. */}
               <div className="sk-kickoff-bal">
-                🏐 Voorgeschreven bal: <strong>{balgewichtLabel(state.match.category, state.match.reeks)}</strong>
+                <Ic>🏐</Ic> Voorgeschreven bal: <strong>{balgewichtLabel(state.match.category, state.match.reeks)}</strong>
               </div>
               {isAnalyseOnly ? (
                 <div className="sk-kickoff-teams">
@@ -1562,7 +1563,7 @@ export function Scorekeeper({
                 </button>
               )}
               <button type="button" className="sk-btn sk-kickoff-edit" disabled={busy} onClick={() => setLineupConfirmed({ home: false, away: false })}>
-                ✏️ Opstelling aanpassen
+                <Ic>✏️</Ic> Opstelling aanpassen
               </button>
             </div>
           )}
@@ -1570,7 +1571,7 @@ export function Scorekeeper({
       ) : isFinished ? (
         <div className="sk-kickoff">
           <div className="sk-kickoff-card sk-deelname-card">
-            <div className="sk-kickoff-title">{isAnalyseOnly ? 'Opgeslagen ✓' : 'Wie heeft gespeeld?'}</div>
+            <div className="sk-kickoff-title"><Ic>{isAnalyseOnly ? 'Opgeslagen ✓' : 'Wie heeft gespeeld?'}</Ic></div>
             <div className="sk-kickoff-sub">
               {isAnalyseOnly
                 ? 'Elke worp is bewaard terwijl je aantekende — er valt niets meer op te slaan. Bekijk de analyse of ga terug naar het overzicht.'
@@ -1595,7 +1596,7 @@ export function Scorekeeper({
                           className={`sk-deelname-item ${on ? 'on' : ''}`}
                           onClick={() => togglePlayed(side, p.id)}
                         >
-                          <span className="sk-check-ico">{on ? '✓' : '○'}</span>
+                          <span className="sk-check-ico"><Ic>{on ? '✓' : '○'}</Ic></span>
                           <span className="num">{p.shirtNumber}</span>
                           <span className="nm">{p.name}</span>
                         </button>
@@ -1610,7 +1611,7 @@ export function Scorekeeper({
             <div className="sk-modal-btns">
               {isAnalyseOnly ? (
                 <>
-                  <Link className="sk-btn primary" href={`/analyse/${matchId}`}>📊 Naar de analyse</Link>
+                  <Link className="sk-btn primary" href={`/analyse/${matchId}`}><Ic>📊</Ic> Naar de analyse</Link>
                   <Link className="sk-btn" href="/analyse">← Alle analyses</Link>
                 </>
               ) : (
@@ -1618,7 +1619,7 @@ export function Scorekeeper({
                   <button type="button" className="sk-btn primary" disabled={busy} onClick={saveDeelname}>
                     Deelname bewaren
                   </button>
-                  <a className="sk-btn" href={`/aftekenen/${matchId}`}>Naar aftekenen →</a>
+                  <a className="sk-btn" href={`/aftekenen/${matchId}`}>Naar aftekenen</a>
                 </>
               )}
             </div>
@@ -1637,7 +1638,7 @@ export function Scorekeeper({
                 })
               }
             >
-              🔓 Toch nog niet gedaan? Wedstrijd heropenen
+              <Ic>🔓</Ic> Toch nog niet gedaan? Wedstrijd heropenen
             </button>
           </div>
         </div>
@@ -1647,7 +1648,7 @@ export function Scorekeeper({
             <div className="sk-kickoff-title">Rust</div>
             <div className="sk-kickoff-sub">Eerste helft beëindigd. In de 2e helft zet de andere ploeg op.</div>
             <button type="button" className="sk-kickoff-start" disabled={busy} onClick={() => act({ action: 'starthalf' })}>
-              ▶ Start 2e helft
+              <Ic>▶</Ic> Start 2e helft
             </button>
           </div>
         </div>
@@ -1655,7 +1656,7 @@ export function Scorekeeper({
         <>
           {vrijeWorpNaRust && (
             <div className="sk-halftime-vw" role="status">
-              ⏸ Rust — nog één vrije worp te nemen (toegekend vóór het signaal). Registreer ze;
+              <Ic>⏸</Ic> Rust — nog één vrije worp te nemen (toegekend vóór het signaal). Registreer ze;
               daarna verschijnt het rustscherm.
             </div>
           )}

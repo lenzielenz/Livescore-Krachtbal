@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { TeamLogo } from '@/components/TeamLogo'
 import { fmtClock, useTicking } from '@/app/(frontend)/tornooi/useTournament'
 import type { LogoFit } from '@/lib/logo-fit'
@@ -80,7 +81,7 @@ export function TornooiLive({
           <span className="tlive-punt" aria-hidden /> Nu bezig op het tornooi
         </h2>
         <Link href={href} className="tlive-alles">
-          Alles bekijken →
+          Alles bekijken
         </Link>
       </div>
       <div className="tlive-lijst">
@@ -126,7 +127,7 @@ function TornooiLiveKaart({
       {/* Dezelfde uitnodiging als op het live-bord van de competitie. */}
       {magScoren && (
         <Link href={`/tornooi/${m.tournamentId}/aantekenen/${m.id}`} className="tlive-cta">
-          <span aria-hidden>✏️</span>
+          <span aria-hidden><Ic>✏️</Ic></span>
           <span className="tlive-cta-txt">Aantekenen — verder scoren</span>
           <span aria-hidden>→</span>
         </Link>

@@ -172,6 +172,13 @@ import * as migration_20261226_120000_paginas from './20261226_120000_paginas';
 import * as migration_20261226_140000_vergaderingen from './20261226_140000_vergaderingen';
 import * as migration_20261226_160000_nieuwsbrief from './20261226_160000_nieuwsbrief';
 import * as migration_20261226_180000_agenda_winkel from './20261226_180000_agenda_winkel';
+import * as migration_20261227_090000_testspelers from './20261227_090000_testspelers';
+import * as migration_20261227_120000_seizoen from './20261227_120000_seizoen';
+import * as migration_20261227_130000_ledenbestand from './20261227_130000_ledenbestand';
+import * as migration_20261227_140000_clubwissels from './20261227_140000_clubwissels';
+import * as migration_20261227_150000_tucht from './20261227_150000_tucht';
+import * as migration_20261227_160000_sr_loopbaan from './20261227_160000_sr_loopbaan';
+import * as migration_20261227_170000_algemene_vergadering from './20261227_170000_algemene_vergadering';
 
 export const migrations = [
   {
@@ -1038,5 +1045,40 @@ export const migrations = [
     up: migration_20261226_180000_agenda_winkel.up,
     down: migration_20261226_180000_agenda_winkel.down,
     name: '20261226_180000_agenda_winkel',
+  },
+  {
+    up: migration_20261227_090000_testspelers.up,
+    down: migration_20261227_090000_testspelers.down,
+    name: '20261227_090000_testspelers',
+  },
+  {
+    up: migration_20261227_120000_seizoen.up,
+    down: migration_20261227_120000_seizoen.down,
+    name: '20261227_120000_seizoen',
+  },
+  {
+    up: migration_20261227_130000_ledenbestand.up,
+    down: migration_20261227_130000_ledenbestand.down,
+    name: '20261227_130000_ledenbestand',
+  },
+  {
+    up: migration_20261227_140000_clubwissels.up,
+    down: migration_20261227_140000_clubwissels.down,
+    name: '20261227_140000_clubwissels',
+  },
+  {
+    up: migration_20261227_150000_tucht.up,
+    down: migration_20261227_150000_tucht.down,
+    name: '20261227_150000_tucht',
+  },
+  {
+    up: migration_20261227_160000_sr_loopbaan.up,
+    down: migration_20261227_160000_sr_loopbaan.down,
+    name: '20261227_160000_sr_loopbaan',
+  },
+  {
+    up: migration_20261227_170000_algemene_vergadering.up,
+    down: migration_20261227_170000_algemene_vergadering.down,
+    name: '20261227_170000_algemene_vergadering',
   },
 ];

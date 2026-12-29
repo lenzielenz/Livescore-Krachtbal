@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 type Rapport = {
   ok?: boolean
@@ -13,6 +14,7 @@ type Rapport = {
   uitslagen?: number
   zelfAangetekend?: string[]
   onbekend?: string[]
+  nieuwePloegen?: string[]
   voorbeelden?: string[]
   fouten?: string[]
   error?: string
@@ -56,10 +58,10 @@ export function BekerSync() {
     <div className="imp">
       <div className="imp-actions">
         <button type="button" className="sk-btn" disabled={busy} onClick={() => void run(false)}>
-          {busy ? 'Bezig…' : '👁 Loting ophalen en tonen (niets opslaan)'}
+          <Ic>{busy ? 'Bezig…' : '👁 Loting ophalen en tonen (niets opslaan)'}</Ic>
         </button>
         <button type="button" className="sk-btn primary" disabled={busy} onClick={() => void run(true)}>
-          {busy ? 'Bezig…' : '🏆 Bekerwedstrijden overnemen'}
+          <Ic>{busy ? 'Bezig…' : '🏆 Bekerwedstrijden overnemen'}</Ic>
         </button>
       </div>
 
@@ -76,15 +78,21 @@ export function BekerSync() {
               <div className="rep-card"><span className="rep-num">{rapport.ongewijzigd ?? 0}</span><span className="rep-lbl">Al gelijk</span></div>
             </div>
             <p className="imp-note">
-              {rapport.commit
+              <Ic>{rapport.commit
                 ? `✓ Bekerkalender bijgewerkt van ${rapport.url ?? 'krachtbal.be'}.`
-                : 'Voorbeeld — er is nog niets opgeslagen. Controleer hieronder en klik "Bekerwedstrijden overnemen".'}
+                : 'Voorbeeld — er is nog niets opgeslagen. Controleer hieronder en klik "Bekerwedstrijden overnemen".'}</Ic>
             </p>
             {lijst('Wedstrijden', rapport.voorbeelden, undefined, true)}
             {lijst(
-              '? Ploeg niet gevonden — niet aangemaakt',
+              '? Niet gelukt',
               rapport.onbekend,
-              'Die ploeg staat niet (of anders geschreven) in het platform. Maak ze aan of zet de naam recht en haal de loting opnieuw op.',
+              'Deze wedstrijden konden niet aangemaakt worden; de reden staat erbij.',
+              true,
+            )}
+            {lijst(
+              rapport.commit ? '＋ Nieuwe bekerploeg aangemaakt' : '＋ Nieuwe bekerploeg (wordt aangemaakt)',
+              rapport.nieuwePloegen,
+              'Bestond niet in livescore. Ze staat in de reeks "beker" en telt dus in geen rangschikking mee.',
               true,
             )}
             {lijst('↷ Zelf aangetekend — uitslag niet aangeraakt', rapport.zelfAangetekend)}

@@ -1,10 +1,10 @@
 import type { Payload } from 'payload'
 
 import { hasRole, isFederationLevel, userClubId } from './access'
-import { brusselsParts, brusselsWallUtc, dateStrBE, formatDateBE, shiftDateStr } from './datetime'
-import { feestdag } from './feestdagen'
+import { formatDateBE } from './datetime'
 import { comiteVoor, VOORBEHOUD_ONDERWERPEN, type VoorbehoudOnderwerp } from './voorbehoud-onderwerpen'
 import { clubStaf, federatieAccounts, meld } from './meldingen'
+import { VOORBEHOUD_WERKDAGEN, werkdagenNa } from './werkdagen'
 
 // Voorbehoud en uitsluiting op het wedstrijdblad (RCVK items 25 en 27), en wat er daarna gebeurt.
 //
@@ -22,10 +22,10 @@ import { clubStaf, federatieAccounts, meld } from './meldingen'
 
 export { COMITE_LABEL, comiteVoor, VOORBEHOUD_ONDERWERPEN, type Comite, type VoorbehoudOnderwerp } from './voorbehoud-onderwerpen'
 
+export { VOORBEHOUD_WERKDAGEN }
 export type BladBlok = 'voorbehoud' | 'uitsluiting'
 export type Kant = 'thuis' | 'uit'
 
-export const VOORBEHOUD_WERKDAGEN = 5
 export const RELAAS_MIN_TEKENS = 30
 
 const relId = (v: unknown): number | null => {
@@ -34,27 +34,8 @@ const relId = (v: unknown): number | null => {
 }
 const tekst = (v: unknown, max: number) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max)
 
-/** Puur: is die datum (`YYYY-MM-DD`) een werkdag — geen zaterdag, zondag of wettelijke feestdag? */
-export function isWerkdag(dag: string): boolean {
-  const [y, m, d] = dag.split('-').map(Number)
-  const wd = brusselsParts(brusselsWallUtc(y!, m!, d!, 12)).weekdayMon0
-  return wd < 5 && feestdag(dag) == null
-}
-
-/**
- * Puur: het einde (23:59 Belgische tijd) van de n-de werkdag na `vanaf`. Zaterdag, zondag en de
- * wettelijke feestdagen (lib/feestdagen.ts) tellen niet.
- */
-export function werkdagenNa(vanaf: Date, n: number = VOORBEHOUD_WERKDAGEN): Date {
-  let dag = dateStrBE(vanaf)
-  let geteld = 0
-  while (geteld < n) {
-    dag = shiftDateStr(dag, 1)
-    if (isWerkdag(dag)) geteld++
-  }
-  const [y, m, d] = dag.split('-').map(Number)
-  return brusselsWallUtc(y!, m!, d!, 23, 59)
-}
+/** Tegen wanneer: het einde van de vijfde werkdag (lib/werkdagen.ts). */
+export { isWerkdag, werkdagenNa } from './werkdagen'
 
 export type BlokInvoer = {
   side?: unknown

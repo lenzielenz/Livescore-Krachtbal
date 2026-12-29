@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import Ic from '@/components/Ic'
 import { ErrorCatch } from '@/components/ErrorCatch'
 import type { ShotPoint } from '@/lib/match-engine'
 import './match-stats.css'
@@ -75,7 +76,7 @@ export function Verloop3DKnop({ matchId, klein = false }: { matchId: number; /**
   return (
     <>
       <button type="button" className={`verloop3d-open${klein ? ' klein' : ''}`} onClick={openen}>
-        🏟️ Wedstrijdverloop in 3D
+        <Ic>🏟️</Ic> Wedstrijdverloop in 3D
       </button>
       {open &&
         createPortal(
@@ -90,7 +91,7 @@ export function Verloop3DKnop({ matchId, klein = false }: { matchId: number; /**
                   </button>
                 )}
                 <button type="button" onClick={() => setOpen(false)} aria-label="Sluiten">
-                  ✕ Sluiten
+                  <Ic>✕</Ic> Sluiten
                 </button>
               </span>
             </div>

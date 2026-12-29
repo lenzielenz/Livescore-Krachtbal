@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { AttestBezorgen } from '@/components/AttestBezorgen'
 import { SiteHeader } from '@/components/SiteHeader'
 import { korteNaam } from '@/lib/attest'
@@ -39,7 +40,7 @@ export default async function KaartPagina({ params }: { params: Promise<{ code: 
         </header>
         {!speler ? (
           <section className="at-lid">
-            <span aria-hidden>⚠️</span>
+            <span aria-hidden><Ic>⚠️</Ic></span>
             <div>
               <strong>Deze code hoort niet bij een lid</strong>
               <p>
@@ -50,7 +51,7 @@ export default async function KaartPagina({ params }: { params: Promise<{ code: 
         ) : (
           <>
             <section className="at-lid">
-              <span aria-hidden>🩺</span>
+              <span aria-hidden><Ic>🩺</Ic></span>
               <div>
                 <strong>Medisch attest van {rol ? String(speler.name ?? '') : korteNaam(speler.voornaam, speler.name)}</strong>
                 <p>
@@ -65,7 +66,7 @@ export default async function KaartPagina({ params }: { params: Promise<{ code: 
             {rol && (
               <div className="at-acties">
                 <a className="wb-btn" href={`/api/medische-kaart/pdf?ids=${playerId}`} target="_blank" rel="noopener">
-                  🖨️ Attest opnieuw afdrukken
+                  <Ic>🖨️</Ic> Attest opnieuw afdrukken
                 </a>
               </div>
             )}

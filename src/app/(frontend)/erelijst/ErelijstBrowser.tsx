@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { zoekErelijst } from '@/lib/erelijst'
 import type { KampioenenSeizoenInput, BekerwinnaarsSeizoenInput, ReferendumPrijsInput, ClubTrofee, Laureaat } from '@/lib/erelijst'
 import type { ClubLogoMeta } from '@/lib/club-logo-lookup'
+import Ic from '@/components/Ic'
 import { ClubNaam, SpelerNaam } from './EntityLinks'
 import './erelijst.css'
 
@@ -85,7 +86,7 @@ export function ErelijstBrowser({
                   )}
                   {r.type === 'beker' && (
                     <>
-                      <span className="erl-zoek-icon" aria-hidden>🏆</span>
+                      <span className="erl-zoek-icon" aria-hidden><Ic>🏆</Ic></span>
                       <div className="erl-zoek-info">
                         <span className="erl-zoek-naam"><ClubNaam naam={r.naam} logos={clubLogos} /></span>
                         <span className="erl-zoek-detail">bekerwinnaar {r.categorie} · {r.seizoen}</span>
@@ -94,7 +95,7 @@ export function ErelijstBrowser({
                   )}
                   {r.type === 'referendum' && (
                     <>
-                      <span className="erl-zoek-icon" aria-hidden>⭐</span>
+                      <span className="erl-zoek-icon" aria-hidden><Ic>⭐</Ic></span>
                       <div className="erl-zoek-info">
                         <span className="erl-zoek-naam"><SpelerNaam naam={r.naam} /></span>
                         <span className="erl-zoek-detail">
@@ -112,7 +113,7 @@ export function ErelijstBrowser({
         <>
           <section className="erl-boards">
             <div className="erl-board">
-              <h2 className="erl-section-title">🏛️ Clubs met de meeste prijzen</h2>
+              <h2 className="erl-section-title"><Ic>🏛️</Ic> Clubs met de meeste prijzen</h2>
               <p className="erl-board-sub">Kampioenschappen + bekers + referendumprijzen van haar spelers samengeteld, per club zoals genoteerd in het archief.</p>
               <ol className="erl-board-lijst">
                 {topClubs.map((c, i) => (
@@ -131,8 +132,8 @@ export function ErelijstBrowser({
                           soort prijs staat er gedempt naast. */}
                       <span className="erl-board-detail erl-stats">
                         <span className="erl-stat erl-stat-titel"><span aria-hidden>🥇</span><b>{c.titels}</b> kampioen</span>
-                        <span className="erl-stat erl-stat-beker"><span aria-hidden>🏆</span><b>{c.bekers}</b> beker</span>
-                        <span className="erl-stat erl-stat-ref"><span aria-hidden>⭐</span><b>{c.referendumprijzen}</b> referendum</span>
+                        <span className="erl-stat erl-stat-beker"><span aria-hidden><Ic>🏆</Ic></span><b>{c.bekers}</b> beker</span>
+                        <span className="erl-stat erl-stat-ref"><span aria-hidden><Ic>⭐</Ic></span><b>{c.referendumprijzen}</b> referendum</span>
                       </span>
                       <span className="erl-aandeel" aria-hidden />
                     </div>
@@ -146,7 +147,7 @@ export function ErelijstBrowser({
               )}
             </div>
             <div className="erl-board">
-              <h2 className="erl-section-title">⭐ Meest bekroonde spelers</h2>
+              <h2 className="erl-section-title"><Ic>⭐</Ic> Meest bekroonde spelers</h2>
               <p className="erl-board-sub">Referendumprijzen (speler/speelster/belofte van het jaar) door de jaren heen.</p>
               <ol className="erl-board-lijst">
                 {topLaureaten.map((l, i) => (
@@ -185,7 +186,7 @@ export function ErelijstBrowser({
                 className={`erl-tab${tab === t.key ? ' erl-tab-actief' : ''}`}
                 onClick={() => setTab(t.key)}
               >
-                {t.label}
+                <Ic>{t.label}</Ic>
               </button>
             ))}
           </div>

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 
+import Ic from '@/components/Ic'
 import { DateNav, MatchGroups, useDemoFilters } from '../shared'
 import type { DayMatch } from '../../../live/LiveBoard'
 import type { Speeldag } from '@/lib/speeldagen'
@@ -47,11 +48,11 @@ export function Proposal3Drawer({
             aria-label="Zoek een ploeg of reeks"
           />
           {filters.query && (
-            <button type="button" className="lb-search-clear" onClick={() => filters.setQuery('')} aria-label="Wis zoekopdracht">✕</button>
+            <button type="button" className="lb-search-clear" onClick={() => filters.setQuery('')} aria-label="Wis zoekopdracht"><Ic>✕</Ic></button>
           )}
         </div>
         <button type="button" className="fp3-filter-btn" onClick={() => filters.setDrawerOpen(true)}>
-          🔎 Filters
+          <Ic>🔎</Ic> Filters
           {filters.activeCount > 0 && <span className="fp3-filter-badge">{filters.activeCount}</span>}
         </button>
       </div>
@@ -61,7 +62,7 @@ export function Proposal3Drawer({
           <div className="fp3-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Filters">
             <div className="fp3-sheet-head">
               <h3>Filters</h3>
-              <button type="button" className="fp3-sheet-close" onClick={() => filters.setDrawerOpen(false)} aria-label="Sluit">✕</button>
+              <button type="button" className="fp3-sheet-close" onClick={() => filters.setDrawerOpen(false)} aria-label="Sluit"><Ic>✕</Ic></button>
             </div>
 
             <div className="fp3-sheet-body">
@@ -75,7 +76,7 @@ export function Proposal3Drawer({
                     </button>
                     {myClubId != null && (
                       <button type="button" className={`lb-reeks fav ${filters.onlyMyClub ? 'on' : ''}`} onClick={() => filters.setOnlyMyClub((v) => !v)}>
-                        <span>🏠 Mijn club</span>
+                        <span><Ic>🏠</Ic> Mijn club</span>
                         {filters.myClubCount > 0 && <span className="lb-reeks-n">{filters.myClubCount}</span>}
                       </button>
                     )}

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { ErrorCatch } from '@/components/ErrorCatch'
 import { FieldSchema, type FieldMarker } from '@/components/FieldSchema'
 import { FlowReplay } from '@/components/FlowReplay'
@@ -131,7 +132,7 @@ export function MatchStats({
           <div className="shotmap-controls">
             <button type="button" className={view === 'dots' ? 'on' : ''} onClick={() => setView('dots')}>Punten</button>
             <button type="button" className={view === 'flow' ? 'on' : ''} onClick={() => setView('flow')}>Flow</button>
-            <button type="button" className={view === 'video' ? 'on' : ''} onClick={() => setView('video')}>🎬 Video</button>
+            <button type="button" className={view === 'video' ? 'on' : ''} onClick={() => setView('video')}><Ic>🎬</Ic> Video</button>
             <button type="button" className={view === 'heat' ? 'on' : ''} onClick={() => setView('heat')}>Heatmap</button>
           </div>
           {view !== 'heat' && view !== 'video' && (
@@ -180,7 +181,7 @@ export function MatchStats({
               </div>
               <div className="shotmap-controls">
                 <button type="button" className="replay-dl" onClick={downloadField} disabled={imgBusy}>
-                  {imgBusy ? '⏳ Bezig…' : '⬇ Download afbeelding'}
+                  <Ic>{imgBusy ? '⏳ Bezig…' : '⬇ Download afbeelding'}</Ic>
                 </button>
               </div>
               {view !== 'heat' ? (

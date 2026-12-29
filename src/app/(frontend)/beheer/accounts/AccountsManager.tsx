@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Ic from '@/components/Ic'
 import { Herstellink } from '@/components/Herstellink'
 
 type Account = {
@@ -110,7 +111,7 @@ function AccountRow({ acc, clubs, officials, roleOptions }: { acc: Account; club
         <span className="acc-email">{acc.email}</span>
         {acc.analyseCount > 0 && (
           <span className="acc-badge" title="Aantal analyse-opnames van deze gebruiker">
-            📈 {acc.analyseCount} {acc.analyseCount === 1 ? 'opname' : 'opnames'}
+            <Ic>📈</Ic> {acc.analyseCount} {acc.analyseCount === 1 ? 'opname' : 'opnames'}
           </span>
         )}
       </div>
@@ -134,7 +135,7 @@ function AccountRow({ acc, clubs, officials, roleOptions }: { acc: Account; club
           onClick={() => { setMsg(null); setAnalyse((v) => !v) }}
           title="Toegang tot de analysemodule"
         >
-          📈 Analyse
+          <Ic>📈</Ic> Analyse
         </button>
         <button
           type="button"
@@ -142,7 +143,7 @@ function AccountRow({ acc, clubs, officials, roleOptions }: { acc: Account; club
           onClick={() => { setMsg(null); setTraining((v) => !v) }}
           title="Toegang tot het trainingsluik (progressie + aanwezigheid)"
         >
-          🏋️ Training
+          <Ic>🏋️</Ic> Training
         </button>
         {/* Tornooiwedstrijden mogen aantekenen zonder scheidsrechter of federatielid te zijn —
             voor de vrijwilliger die op een tornooidag achter de tafel zit. */}
@@ -152,7 +153,7 @@ function AccountRow({ acc, clubs, officials, roleOptions }: { acc: Account; club
           onClick={() => { setMsg(null); setAantekenen((v) => !v) }}
           title="Mag tornooiwedstrijden aantekenen (starten, scoren, beëindigen). Een tornooi aanmaken of loten blijft bij de federatie."
         >
-          ✏️ Aantekenen
+          <Ic>✏️</Ic> Aantekenen
         </button>
         <select className="acc-club" value={clubId} onChange={(e) => { setMsg(null); setClubId(e.target.value) }} aria-label="Club">
           <option value="">— Geen club —</option>
@@ -221,7 +222,7 @@ function AnalyseTransfer({ users }: { users: Account[] }) {
 
   return (
     <section className="acc-group acc-transfer">
-      <h2 className="acc-group-head">🔗 Analyse-data samenbrengen</h2>
+      <h2 className="acc-group-head"><Ic>🔗</Ic> Analyse-data samenbrengen</h2>
       <p className="acc-transfer-help">
         Elke analist heeft z'n eigen analyse-opnames. Wil je de data van meerdere mensen samenbrengen
         onder één persoon (bv. een centraal analyse-account)? Kies van wie je de opnames haalt en naar

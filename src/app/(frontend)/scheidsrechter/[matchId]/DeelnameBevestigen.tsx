@@ -2,22 +2,23 @@
 
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
+import type { DeelnameRij } from '@/lib/deelname'
 
-export type DeelnameSpeler = { id: number; naam: string; rugnummer: number | null; deelgenomen: boolean }
-export type DeelnameKant = { side: 'home' | 'away'; teamNaam: string; spelers: DeelnameSpeler[] }
+/** `voorstel`: wie speelde volgens het veld en de wissels, of zoals de scheidsrechter het verbeterde (lib/deelname.ts). */
+export type DeelnameKant = { side: 'home' | 'away'; teamNaam: string; spelers: DeelnameRij[]; voorstel: number[] }
 
-// Na de wedstrijd: de scheidsrechter bevestigt wie effectief speelde (O-markering op het blad).
-// Die bevestiging komt bij elke speler terecht ("Selecties / gespeeld" op de spelerspagina) en telt
-// mee voor bv. het minimum aantal wedstrijden voor het referendum. Voorgevuld met de selectie van de
-// coach; wie al bevestigd werd, blijft aangevinkt.
-export function DeelnameBevestigen({ matchId, kanten, vergrendeld }: { matchId: string; kanten: DeelnameKant[]; vergrendeld: boolean }) {
-  const alBevestigd = kanten.some((k) => k.spelers.some((s) => s.deelgenomen))
+// Wie effectief speelde (O-markering op het blad): het komt bij elke speler terecht ("Selecties / gespeeld" op de
+// spelerspagina) en telt mee voor bv. het minimum aantal wedstrijden voor het referendum. Het systeem weet het uit het veld
+// en de wissels, dus dit staat dicht; de scheidsrechter opent het enkel om iets te verbeteren. Na een wedstrijd op papier
+// (`bekend` is dan false) duidt hij het hier wel aan.
+export function DeelnameBevestigen({ matchId, kanten, bekend, vergrendeld }: { matchId: string; kanten: DeelnameKant[]; bekend: boolean; vergrendeld: boolean }) {
   const [gekozen, setGekozen] = useState<Record<'home' | 'away', Set<number>>>(() => ({
-    home: new Set((kanten.find((k) => k.side === 'home')?.spelers ?? []).filter((s) => !alBevestigd || s.deelgenomen).map((s) => s.id)),
-    away: new Set((kanten.find((k) => k.side === 'away')?.spelers ?? []).filter((s) => !alBevestigd || s.deelgenomen).map((s) => s.id)),
+    home: new Set(kanten.find((k) => k.side === 'home')?.voorstel),
+    away: new Set(kanten.find((k) => k.side === 'away')?.voorstel),
   }))
-  const [bewaard, setBewaard] = useState(alBevestigd)
+  const [bewaard, setBewaard] = useState(true)
   const [bezig, setBezig] = useState(false)
 
   const wissel = (side: 'home' | 'away', id: number) => {
@@ -42,19 +43,17 @@ export function DeelnameBevestigen({ matchId, kanten, vergrendeld }: { matchId: 
       const d = (await res.json().catch(() => ({}))) as { error?: string }
       if (!res.ok) return toast('error', d.error ?? 'Bewaren mislukt.')
       setBewaard(true)
-      toast('success', 'Deelname bevestigd — staat nu bij elke speler.')
+      toast('success', 'Bewaard.')
     } finally {
       setBezig(false)
     }
   }
 
   return (
-    <section className="wb-card" id="deelname">
-      <h2>Wie speelde?</h2>
-      <p className="wb-sub">
-        Vink aan wie effectief deelnam. Voorgevuld met de selectie van de coach.
-        {bewaard ? ' ✓ Bevestigd.' : ''}
-      </p>
+    <details className="sr-uitzondering" id="deelname" open={!bekend}>
+      <summary>
+        <Ic>👥</Ic> Wie speelde{bekend ? `: ${gekozen.home.size} + ${gekozen.away.size}` : '? Duid aan'}
+      </summary>
       <div className="wb-grid">
         {kanten.map((k) => (
           <div key={k.side}>
@@ -82,13 +81,11 @@ export function DeelnameBevestigen({ matchId, kanten, vergrendeld }: { matchId: 
           </div>
         ))}
       </div>
-      {vergrendeld ? (
-        <p className="wb-sub">Het blad is ingediend; de deelname ligt vast.</p>
-      ) : (
-        <button type="button" className="wb-btn wb-btn-primary" disabled={bezig} onClick={bewaar} style={{ marginTop: 10 }}>
-          {bezig ? 'Bezig…' : bewaard ? 'Opnieuw bevestigen' : '✓ Deelname bevestigen'}
+      {!vergrendeld && (
+        <button type="button" className="wb-btn wb-btn-primary" disabled={bezig || (bekend && bewaard)} onClick={bewaar} style={{ marginTop: 10 }}>
+          {bezig ? 'Bezig…' : 'Bewaar'}
         </button>
       )}
-    </section>
+    </details>
   )
 }

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import './news-photo-wall.css'
 
 export type NewsPhoto = { id: number; url: string; uploaderName: string; caption: string | null }
@@ -136,20 +137,20 @@ export function NewsPhotoWall({
     <div className="npw">
       <div className="npw-head">
         <p className="npw-count">
-          {items.length > 0
+          <Ic>{items.length > 0
             ? `📷 ${items.length} ${items.length === 1 ? 'foto' : "foto's"} van sportievelingen`
-            : 'Deel een foto van je sportieveling!'}
+            : 'Deel een foto van je sportieveling!'}</Ic>
         </p>
         {items.length > 1 && (
           <button type="button" className="npw-gallery-btn" onClick={() => setGallery(shuffled(items))}>
-            🖼️ Bekijk alle foto's
+            <Ic>🖼️</Ic> Bekijk alle foto's
           </button>
         )}
       </div>
       <div className="npw-strip">
         {showButton && (
           <button type="button" className="npw-add" onClick={tap} disabled={busy} aria-label="Foto toevoegen">
-            <span className="npw-add-ico" aria-hidden>📸</span>
+            <span className="npw-add-ico" aria-hidden><Ic>📸</Ic></span>
             <span className="npw-add-lbl">Foto</span>
           </button>
         )}

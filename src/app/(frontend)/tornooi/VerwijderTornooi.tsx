@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 // Prullenbakje op een tornooikaart (enkel zichtbaar voor wie mag beheren). Verwijderen ruimt ook
 // het hele wedstrijdschema op — dus altijd eerst een expliciete bevestiging met de naam erbij.
@@ -35,7 +36,7 @@ export function VerwijderTornooi({ id, naam }: { id: number; naam: string }) {
       title="Tornooi verwijderen"
       aria-label={`${naam} verwijderen`}
     >
-      🗑
+      <Ic>🗑</Ic>
     </button>
   )
 }

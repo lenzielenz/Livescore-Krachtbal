@@ -1,3 +1,4 @@
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { alleApps, grootteTekst, type AppBestand } from '@/lib/app-downloads'
 import { isFederatieOmgeving } from '@/lib/omgeving'
@@ -57,7 +58,7 @@ function Kaart({ app }: { app: AppBestand }) {
       )}
       <p style={{ margin: '0 0 12px' }}>
         <a className="wb-btn wb-btn-primary" href={`/api/app/${app.id}`} download={app.bestand}>
-          ⬇ Download voor Android
+          <Ic>⬇</Ic> Download voor Android
         </a>
       </p>
       <p className="wb-sub" style={{ margin: 0 }}>

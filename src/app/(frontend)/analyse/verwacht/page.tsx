@@ -27,7 +27,7 @@ export default async function VerwachtAnalysePage({ searchParams }: { searchPara
           <h1 className="page-title"><span className="brand">Verwachte punten</span></h1>
           <p className="empty">
             Je hebt geen toegang tot de analyse.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>

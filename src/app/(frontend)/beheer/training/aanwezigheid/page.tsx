@@ -34,7 +34,7 @@ export default async function AanwezigheidPage() {
           <h1 className="page-title">Training <span className="brand">·</span> aanwezigheid</h1>
           <p className="empty">
             Enkel voor admin/federatie of club-beheerders.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>

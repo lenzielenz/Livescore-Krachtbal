@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { canAnalyse } from '@/lib/access'
 import { analyseOwnWhere } from '@/lib/analyse-access'
@@ -38,7 +39,7 @@ export default async function CoachDashboardPage({ searchParams }: { searchParam
           <h1 className="page-title"><span className="brand">Coach-dashboard</span></h1>
           <p className="empty">
             Je hebt geen toegang tot de analyse.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>
@@ -72,7 +73,7 @@ export default async function CoachDashboardPage({ searchParams }: { searchParam
           {picker}
         </div>
         <p className="cd-quick">
-          <Link className="sk-demo-cta" href="/analyse/coach/voeding">🥗 Voedingsadvies op maat</Link>
+          <Link className="sk-demo-cta" href="/analyse/coach/voeding"><Ic>🥗</Ic> Voedingsadvies op maat</Link>
         </p>
         {body}
       </div>
@@ -125,7 +126,7 @@ export default async function CoachDashboardPage({ searchParams }: { searchParam
         <ul className="cd-digest">
           {digest.map((d, i) => (
             <li key={i} className={`cd-digest-item ${d.tone}`}>
-              <span className="cd-digest-ico" aria-hidden>{d.icon}</span>
+              <span className="cd-digest-ico" aria-hidden><Ic>{d.icon}</Ic></span>
               <span>{d.text}</span>
             </li>
           ))}
@@ -164,11 +165,11 @@ export default async function CoachDashboardPage({ searchParams }: { searchParam
       {/* Sleutelspelers */}
       {keyCards.length > 0 && (
         <section className="kp">
-          <h2 className="an-sub">🔑 Sleutelspelers <span className="an-chart-hint">de kern van je ploeg</span></h2>
+          <h2 className="an-sub"><Ic>🔑</Ic> Sleutelspelers <span className="an-chart-hint">de kern van je ploeg</span></h2>
           <div className="kp-grid">
             {keyCards.map((c, i) => (
               <div className="kp-card" key={i}>
-                <span className="kp-ico" aria-hidden>{c.ico}</span>
+                <span className="kp-ico" aria-hidden><Ic>{c.ico}</Ic></span>
                 <span className="kp-lbl">{c.lbl}</span>
                 <span className="kp-who">{c.who}</span>
                 <span className="kp-val">{c.val}</span>
@@ -182,10 +183,10 @@ export default async function CoachDashboardPage({ searchParams }: { searchParam
       {/* Spelers in beweging */}
       {(movers.risers.length > 0 || movers.fallers.length > 0) && (
         <section className="cd-movers">
-          <h2 className="an-sub">↕ Spelers in beweging <span className="an-chart-hint">vorm binnen het seizoen</span></h2>
+          <h2 className="an-sub"><Ic>↕</Ic> Spelers in beweging <span className="an-chart-hint">vorm binnen het seizoen</span></h2>
           <div className="cd-movers-grid">
             <div className="cd-movers-col">
-              <h3 className="cd-movers-head up">📈 In stijgende vorm</h3>
+              <h3 className="cd-movers-head up"><Ic>📈</Ic> In stijgende vorm</h3>
               {movers.risers.length === 0 ? <p className="cd-movers-empty">—</p> : movers.risers.map((m) => (
                 <div className="cd-mover" key={m.playerId}>
                   <span className="cd-mover-who">#{m.shirtNumber} {firstName(m.name)}</span>
@@ -195,7 +196,7 @@ export default async function CoachDashboardPage({ searchParams }: { searchParam
               ))}
             </div>
             <div className="cd-movers-col">
-              <h3 className="cd-movers-head down">📉 Vorm zakt</h3>
+              <h3 className="cd-movers-head down"><Ic>📉</Ic> Vorm zakt</h3>
               {movers.fallers.length === 0 ? <p className="cd-movers-empty">—</p> : movers.fallers.map((m) => (
                 <div className="cd-mover" key={m.playerId}>
                   <span className="cd-mover-who">#{m.shirtNumber} {firstName(m.name)}</span>
@@ -212,10 +213,10 @@ export default async function CoachDashboardPage({ searchParams }: { searchParam
       <TrainingFocus items={focus} />
 
       <div className="cd-links">
-        <Link className="sk-demo-cta" href={`/analyse/ploeg?reeks=${reeks}&team=${teamId}`}>🛡️ Volledig ploegrapport</Link>
-        <Link className="sk-demo-cta" href={`/analyse/spelers?reeks=${reeks}`}>🎯 Spelers vergelijken</Link>
-        <Link className="sk-demo-cta" href="/analyse/coach/voeding">🥗 Voedingsadvies</Link>
-        <Link className="sk-demo-cta" href="/beheer/training">🏋️ Training</Link>
+        <Link className="sk-demo-cta" href={`/analyse/ploeg?reeks=${reeks}&team=${teamId}`}><Ic>🛡️</Ic> Volledig ploegrapport</Link>
+        <Link className="sk-demo-cta" href={`/analyse/spelers?reeks=${reeks}`}><Ic>🎯</Ic> Spelers vergelijken</Link>
+        <Link className="sk-demo-cta" href="/analyse/coach/voeding"><Ic>🥗</Ic> Voedingsadvies</Link>
+        <Link className="sk-demo-cta" href="/beheer/training"><Ic>🏋️</Ic> Training</Link>
       </div>
     </>,
   )

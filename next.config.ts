@@ -14,6 +14,13 @@ const nextConfig: NextConfig = {
   // ffmpeg-static levert een binaire ffmpeg (webm→mp4 voor replay-clips); niet mee bundelen,
   // anders klopt het pad naar de binary niet meer.
   serverExternalPackages: ['ffmpeg-static'],
+  // Het virtueel stadion bestaat niet meer (2026-12-22): oude links en bladwijzers komen op de startpagina uit.
+  async redirects() {
+    return [
+      { source: '/virtueel', destination: '/', permanent: false },
+      { source: '/virtueel/:pad*', destination: '/', permanent: false },
+    ]
+  },
   images: {
     localPatterns: [
       {

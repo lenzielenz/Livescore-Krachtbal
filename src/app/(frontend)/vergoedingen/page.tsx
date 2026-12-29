@@ -28,7 +28,7 @@ export default async function VergoedingenPage() {
           <h1 className="page-title">Scheidsrechtersvergoedingen</h1>
           <p className="wb-intro">
             Enkel scheidsrechters en de federatie/admin kunnen de vergoedingen opmaken.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>

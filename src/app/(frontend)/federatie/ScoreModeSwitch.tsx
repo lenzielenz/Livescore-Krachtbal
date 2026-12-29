@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import type { ScoreMode } from '@/lib/score-mode'
 import './score-mode-switch.css'
@@ -67,7 +68,7 @@ export function ScoreModeSwitch({ initial }: { initial: ScoreMode }) {
       <div className="sms-head">
         <h2 className="sms-title">Wie tekent aan?</h2>
         <span className={`sms-now ${mode}`}>
-          {UITLEG[mode].emoji} {UITLEG[mode].titel}
+          <Ic>{UITLEG[mode].emoji}</Ic> {UITLEG[mode].titel}
         </span>
       </div>
       <p className="sms-lead">
@@ -82,7 +83,7 @@ export function ScoreModeSwitch({ initial }: { initial: ScoreMode }) {
           return (
             <div key={m} className={`sms-opt ${m} ${actief ? 'on' : ''}`}>
               <div className="sms-opt-head">
-                <span className="sms-opt-emoji" aria-hidden>{u.emoji}</span>
+                <span className="sms-opt-emoji" aria-hidden><Ic>{u.emoji}</Ic></span>
                 <div>
                   <b>{u.titel}</b>
                   <i>{u.kort}</i>
@@ -100,7 +101,7 @@ export function ScoreModeSwitch({ initial }: { initial: ScoreMode }) {
                 disabled={actief || busy !== null}
                 aria-pressed={actief}
               >
-                {actief ? '✓ Staat aan' : busy === m ? 'Omzetten…' : `Zet ${u.titel} aan`}
+                <Ic>{actief ? '✓ Staat aan' : busy === m ? 'Omzetten…' : `Zet ${u.titel} aan`}</Ic>
               </button>
             </div>
           )

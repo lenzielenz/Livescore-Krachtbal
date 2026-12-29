@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -30,9 +31,9 @@ export default async function WedstrijdbladenPage() {
       <>
         <SiteHeader />
         <div className="site">
-          <h1 className="page-title">📄 Wedstrijdbladen</h1>
+          <h1 className="page-title"><Ic>📄</Ic> Wedstrijdbladen</h1>
           <p className="empty">
-            Log in om de wedstrijdbladen van je club te zien. <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            Log in om de wedstrijdbladen van je club te zien. <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>
@@ -94,7 +95,7 @@ export default async function WedstrijdbladenPage() {
     <>
       <SiteHeader active={isFederationLevel(me) ? 'federatie' : 'clubs'} />
       <div className="site site-breed">
-        <h1 className="page-title">📄 Wedstrijdbladen</h1>
+        <h1 className="page-title"><Ic>📄</Ic> Wedstrijdbladen</h1>
         <p className="acc-page-intro">
           Elk wedstrijdblad, altijd terug te vinden: zodra beide kapiteins en de scheidsrechter aftekenen, staat het hier — bij de federatie
           en bij beide clubs — met de PDF om te printen.

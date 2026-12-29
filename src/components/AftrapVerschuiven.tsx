@@ -5,6 +5,7 @@ import { useState } from 'react'
 
 import { brusselsParts, brusselsWallUtc, formatTimeBE } from '@/lib/datetime'
 
+import Ic from '@/components/Ic'
 import './aftrap-verschuiven.css'
 
 // De aftrap verschuiven op de wedstrijddag (lib/aftrap.ts). Zo weinig tikken als kan: reden →
@@ -91,7 +92,7 @@ export function AftrapVerschuiven({
     <section className="av" aria-label="Aftrap verschuiven">
       <div className="av-kop">
         <div>
-          <h2 className="av-h">⏱️ Aftrap {formatTimeBE(aftrap)}</h2>
+          <h2 className="av-h"><Ic>⏱️</Ic> Aftrap {formatTimeBE(aftrap)}</h2>
           <p className="av-sub">Later beginnen (file, ziekte, uitloop) of vroeger als een wedstrijd ervoor wegvalt.</p>
         </div>
         {!open && (

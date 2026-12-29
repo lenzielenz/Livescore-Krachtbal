@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 
 const REDENEN = [
@@ -26,7 +27,7 @@ export function Afgelasten({ matchId }: { matchId: string }) {
   if (!open) {
     return (
       <button type="button" className="wb-btn" onClick={() => setOpen(true)}>
-        ⛈️ Wedstrijd afgelasten
+        <Ic>⛈️</Ic> Wedstrijd afgelasten
       </button>
     )
   }
@@ -89,7 +90,7 @@ export function Afgelasten({ matchId }: { matchId: string }) {
       </label>
       <div className="bl-breed" style={{ display: 'flex', gap: 8 }}>
         <button type="button" className="wb-btn wb-btn-primary" disabled={bezig || fotos.length === 0} onClick={stuur}>
-          {bezig ? 'Bezig…' : '⛈️ Afgelasten'}
+          <Ic>{bezig ? 'Bezig…' : '⛈️ Afgelasten'}</Ic>
         </button>
         <button type="button" className="wb-btn" disabled={bezig} onClick={() => setOpen(false)}>
           Annuleren

@@ -1,6 +1,7 @@
 import { brusselsDayBoundsUtc, brusselsNoonUtc, brusselsParts, dateStrBE, formatTimeBE, shiftDateStr } from '@/lib/datetime'
 import { purgeExpiredDemos } from '@/lib/demo'
 import { buildScoreboards, type ScoreboardData } from '@/lib/match-engine'
+import { createKortGeheugen } from '@/lib/kort-geheugen'
 import { getPayloadClient } from '@/lib/payload-client'
 import { bekerLabel, isBekerMatch } from '@/lib/beker'
 import { reeksNaam } from '@/lib/reeksen'
@@ -12,6 +13,23 @@ import type { DayMatch } from './LiveBoard'
 
 // Leesbare reeksnaam zonder code-prefix (bv. "1ste Nationale Dames" i.p.v. "1NAD — …").
 const reeksLabel = (v: unknown) => reeksNaam(v)
+
+// Wat iedereen op het bord te zien krijgt, wordt kort onthouden (zie lib/kort-geheugen.ts). De stand zelf loopt
+// daardoor niet achter: zodra het bord openstaat, komt ze binnen via /api/live/stream (day-channel.ts).
+// Op globalThis, want / en /live zijn aparte bundels en zouden anders elk hun eigen geheugen hebben.
+type BordGeheugen = {
+  dagen: ReturnType<typeof createKortGeheugen<DayMatch[]>>
+  speeldagen: ReturnType<typeof createKortGeheugen<Speeldag[]>>
+  zoeklijst: ReturnType<typeof createKortGeheugen<ZoekRij[]>>
+}
+type ZoekRij = { id: number; velden: string[] }
+const g = globalThis as typeof globalThis & { __bordGeheugen?: BordGeheugen }
+const geheugen = (g.__bordGeheugen ??= {
+  dagen: createKortGeheugen<DayMatch[]>({ ttlMs: 15_000, max: 12 }),
+  // Leeg = wellicht een databankfout (de lading vangt die op): niet bewaren.
+  speeldagen: createKortGeheugen<Speeldag[]>({ ttlMs: 60_000, max: 1, bewaar: (d) => d.length > 0 }),
+  zoeklijst: createKortGeheugen<ZoekRij[]>({ ttlMs: 60_000, max: 1, bewaar: (r) => r.length > 0 }),
+})
 
 // Dag-grenzen in Belgische tijd (de server draait in UTC) zodat avondwedstrijden op de juiste dag
 // vallen.
@@ -83,7 +101,11 @@ export async function resolveDefaultDay(today: string): Promise<string> {
  * i.p.v. per wedstrijd — schaalt naar een vol weekend (100+ wedstrijden). Gedeeld door
  * loadLiveDay (één dag) en loadLiveWeekend (za+zo) hieronder.
  */
-async function loadRange(start: string, end: string, includeLive: boolean): Promise<DayMatch[]> {
+function loadRange(start: string, end: string, includeLive: boolean): Promise<DayMatch[]> {
+  return geheugen.dagen.haal(`${start}|${end}|${includeLive}`, () => laadRange(start, end, includeLive))
+}
+
+async function laadRange(start: string, end: string, includeLive: boolean): Promise<DayMatch[]> {
   const payload = await getPayloadClient()
   // Ruim meteen vervallen demo's op (best-effort) — zo verdwijnen ze ~binnen het uur,
   // ook zonder dat iemand de demo opent.
@@ -147,6 +169,10 @@ export async function loadLiveWeekend(zaterdag: string, today: string): Promise<
   return loadRange(start, end, today >= zaterdag && today <= zondag)
 }
 
+/** De kop waaronder een wedstrijd op het bord staat; het zoeken kijkt naar dezelfde tekst. */
+const kopVan = (m: Parameters<typeof isBekerMatch>[0] & { reeks?: unknown }): string =>
+  isBekerMatch(m) ? `🏆 ${bekerLabel(m)}` : reeksLabel(m.reeks)
+
 /**
  * Zet ruwe match-docs + hun opgebouwde stand (buildScoreboards) om naar het DayMatch-formaat dat
  * het bord tekent. Gedeeld door loadLiveDay hierboven en searchSeizoen hieronder, zodat een
@@ -176,7 +202,7 @@ function cardsToDayMatches(
       id: m.id,
       // Bekerwedstrijden groeperen per beker + ronde ("🏆 Beker Hoger Heren · 1/16e finale") i.p.v.
       // allemaal samen onder "Beker"; de kaart krijgt bovendien een bekerbadge (LiveBoard).
-      reeks: isBekerMatch(m) ? `🏆 ${bekerLabel(m)}` : reeksLabel(m.reeks),
+      reeks: kopVan(m),
       beker: isBekerMatch(m) ? bekerLabel(m) : undefined,
       time: formatTimeBE(m.date as string),
       kickoff: String(m.date),
@@ -204,22 +230,39 @@ function cardsToDayMatches(
 export async function searchSeizoen(query: string, limit = 60): Promise<DayMatch[]> {
   const q = query.trim()
   if (q.length < 2) return []
+  // Eerst zoeken in een lichte lijst (enkel namen), dan pas de standen opbouwen van wat getoond wordt. Vroeger
+  // werden bij elke toetsaanslag alle wedstrijden mét stand opgebouwd om er hooguit zestig van te tonen.
+  const lijst = await geheugen.zoeklijst.haal('alle', laadZoeklijst)
+  const ids = lijst.filter((r) => pastBijZoekterm(q, ...r.velden)).slice(0, limit).map((r) => r.id)
+  if (ids.length === 0) return []
   const payload = await getPayloadClient()
-  const res = await payload
-    .find({
+  const res = await payload.find({ collection: 'matches', where: { id: { in: ids } }, sort: 'date', depth: 0, pagination: false })
+  return cardsToDayMatches(res.docs, await buildScoreboards(payload, res.docs))
+}
+
+/** Per wedstrijd de teksten waarop gezocht wordt: ploegen, clubs en reeks (of beker). Op datum. */
+async function laadZoeklijst(): Promise<ZoekRij[]> {
+  const payload = await getPayloadClient()
+  const [matches, ploegen, clubs] = await Promise.all([
+    payload.find({
       collection: 'matches',
       where: { and: [{ analyseOnly: { not_equals: true } }, { isDemo: { not_equals: true } }] },
       sort: 'date',
       depth: 0,
       limit: 3000,
-    })
-    .catch(() => ({ docs: [] as { id: number; date?: unknown; reeks?: unknown; homeTeam: unknown; awayTeam: unknown }[] }))
-  if (res.docs.length === 0) return []
+      select: { reeks: true, bekerCode: true, bekerRonde: true, homeTeam: true, awayTeam: true },
+    }),
+    payload.find({ collection: 'teams', depth: 0, pagination: false, select: { name: true, club: true } }),
+    payload.find({ collection: 'clubs', depth: 0, pagination: false, select: { name: true } }),
+  ]).catch(() => [{ docs: [] }, { docs: [] }, { docs: [] }] as const)
 
-  const cards = await buildScoreboards(payload, res.docs)
-  const all = cardsToDayMatches(res.docs, cards)
-  const matched = all.filter((m) => pastBijZoekterm(q, m.home.name, m.away.name, m.home.clubName, m.away.clubName, m.reeks))
-  return matched.slice(0, limit)
+  const clubNaam = new Map(clubs.docs.map((c) => [Number(c.id), c.name]))
+  const ploegVelden = new Map(ploegen.docs.map((p) => [Number(p.id), [p.name, clubNaam.get(Number(p.club)) ?? '']]))
+  return matches.docs.flatMap((m) => {
+    const thuis = ploegVelden.get(Number(m.homeTeam))
+    const uit = ploegVelden.get(Number(m.awayTeam))
+    return thuis && uit ? [{ id: m.id, velden: [...thuis, ...uit, kopVan(m)] }] : []
+  })
 }
 
 /**
@@ -230,7 +273,11 @@ export async function searchSeizoen(query: string, limit = 60): Promise<DayMatch
  * Eén query over de hele kalender, met enkel het datumveld — dat weegt niet, ook niet met een
  * volledig seizoen erin.
  */
-export async function loadSpeeldagen(): Promise<Speeldag[]> {
+export function loadSpeeldagen(): Promise<Speeldag[]> {
+  return geheugen.speeldagen.haal('alle', laadSpeeldagen)
+}
+
+async function laadSpeeldagen(): Promise<Speeldag[]> {
   const payload = await getPayloadClient()
   const res = await payload
     .find({

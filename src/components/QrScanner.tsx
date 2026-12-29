@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import Ic from '@/components/Ic'
 
 // Camera-scanner voor de QR-code op de gsm van de scheidsrechter. Gebruikt de native
 // BarcodeDetector-API (Chrome/Android). Niet ondersteund? Dan tonen we een nette melding en
@@ -73,7 +74,7 @@ export function QrScanner({
       <div className="wb-btn-row" style={{ marginTop: active ? 10 : 0 }}>
         {active ? (
           <button type="button" onClick={stop} className="wb-btn">
-            ✕ Stop scannen
+            <Ic>✕</Ic> Stop scannen
           </button>
         ) : (
           <button type="button" onClick={start} className="wb-btn wb-btn-primary">
@@ -81,7 +82,7 @@ export function QrScanner({
           </button>
         )}
       </div>
-      {error && <p className="wb-msg" style={{ color: '#e0533d' }}>{error}</p>}
+      {error && <p className="wb-msg" style={{ color: 'var(--fout)' }}>{error}</p>}
     </div>
   )
 }

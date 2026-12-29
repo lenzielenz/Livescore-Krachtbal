@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
+import Ic from '@/components/Ic'
 import { BewaarWedstrijd } from '@/components/BewaarWedstrijd'
 import { SiteHeader } from '@/components/SiteHeader'
 import { TeamLogo } from '@/components/TeamLogo'
@@ -167,7 +168,7 @@ export default async function PloegProfiel({ params }: Params) {
                 href={`/api/agenda/ics?teams=${teamId}&name=${encodeURIComponent(team.name ?? 'Ploeg')}`}
                 title="Hele seizoensagenda downloaden (Google/Apple/Outlook)"
               >
-                📅 In agenda
+                <Ic>📅</Ic> In agenda
               </a>
             </div>
             <ul className="ps-matches">

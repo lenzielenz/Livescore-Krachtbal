@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -40,7 +41,7 @@ export default async function VerzekerdenPage({ searchParams }: { searchParams: 
     <>
       <SiteHeader active="federatie" />
       <div className="site site-breed">
-        <h1 className="page-title">🛡️ Verzekerden</h1>
+        <h1 className="page-title"><Ic>🛡️</Ic> Verzekerden</h1>
         <p className="acc-page-intro">
           Wie in een seizoen aangesloten (en dus verzekerd) was: spelers met een geldige vergunning en goedgekeurde gewone leden, per club, met de
           datum van aansluiting. Wie stopt of van club verandert, blijft in de lijst van dat seizoen staan tot de dag dat het veranderde.
@@ -75,7 +76,7 @@ export default async function VerzekerdenPage({ searchParams }: { searchParams: 
             Tonen
           </button>
           <a className="wb-btn wb-btn-primary" href={`/api/federatie/verzekerden?${qs}`}>
-            ⬇ Lijst voor de verzekeraar (CSV)
+            <Ic>⬇</Ic> Lijst voor de verzekeraar (CSV)
           </a>
         </form>
         <p className="wb-sub" style={{ margin: '12px 0' }}>

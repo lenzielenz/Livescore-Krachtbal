@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import type { Plan } from '@/lib/clubs-koppelen'
+import Ic from '@/components/Ic'
 
 type Report = {
   commit?: boolean
@@ -47,8 +48,8 @@ export function ClubKoppelen() {
   return (
     <div className="imp">
       <div className="imp-actions">
-        <button type="button" className="sk-btn" disabled={busy} onClick={() => run(false)}>{busy ? 'Bezig…' : '👁 Voorbeeld'}</button>
-        <button type="button" className="sk-btn primary" disabled={busy || !plan || niets} onClick={() => run(true)}>{busy ? 'Bezig…' : '🏷️ Koppelen'}</button>
+        <button type="button" className="sk-btn" disabled={busy} onClick={() => run(false)}><Ic>{busy ? 'Bezig…' : '👁 Voorbeeld'}</Ic></button>
+        <button type="button" className="sk-btn primary" disabled={busy || !plan || niets} onClick={() => run(true)}><Ic>{busy ? 'Bezig…' : '🏷️ Koppelen'}</Ic></button>
       </div>
 
       {report && (report.error ? (
@@ -61,11 +62,11 @@ export function ClubKoppelen() {
             <div className="rep-card"><span className="rep-num">{plan.opTeRuimen.length}</span><span className="rep-lbl">Lege clubs weg</span></div>
           </div>
           <p className="imp-note">
-            {report.commit
+            <Ic>{report.commit
               ? `✓ ${report.verhuisd} ploeg(en) verhuisd, ${report.aangemaakt} club(s) aangemaakt, ${report.verwijderd} lege club(s) verwijderd.`
               : niets
                 ? '✓ Elke ploeg staat al bij haar club.'
-                : 'Voorbeeld — nog niets gewijzigd. Een ploeg hoort bij de club waarvan haar naam het ploegkenmerk (A, B, A-1, B-2 …) laat vallen.'}
+                : 'Voorbeeld — nog niets gewijzigd. Een ploeg hoort bij de club waarvan haar naam het ploegkenmerk (A, B, A-1, B-2 …) laat vallen.'}</Ic>
           </p>
           {plan.verhuizingen.length > 0 && (
             <details className="imp-det" open>
@@ -90,7 +91,7 @@ export function ClubKoppelen() {
           )}
           {plan.doelenZonderLogo.length > 0 && (
             <p className="imp-note">
-              🖼️ Nog geen logo bij: {plan.doelenZonderLogo.join(', ')}. Eén logo op de club volstaat — al haar ploegen tonen het.
+              <Ic>🖼️</Ic> Nog geen logo bij: {plan.doelenZonderLogo.join(', ')}. Eén logo op de club volstaat — al haar ploegen tonen het.
             </p>
           )}
           {report.errors && report.errors.length > 0 && <p className="wb-msg">{report.errors.join(' · ')}</p>}

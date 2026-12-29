@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { TeamLogo } from '@/components/TeamLogo'
 import type { ClubColors } from '@/lib/club-colors'
 import { DEFAULT_AWAY_COLOR, DEFAULT_HOME_COLOR, readableOnDark } from '@/lib/club-colors'
@@ -157,16 +158,16 @@ export function TournamentScoresheetPro({
         </Link>
         <span className="ssk-toplinks">
           <button type="button" className="ssk-toplink" onClick={toggleFullscreen}>
-            {isFullscreen ? '⛶ Verlaten' : '⛶ Volledig scherm'}
+            <Ic>{isFullscreen ? '⛶ Verlaten' : '⛶ Volledig scherm'}</Ic>
           </button>
-          <Link href={`/tornooi/${id}/veld/${matchId}`} className="ssk-toplink">Veldscherm →</Link>
+          <Link href={`/tornooi/${id}/veld/${matchId}`} className="ssk-toplink">Veldscherm</Link>
         </span>
       </header>
 
       <div className="ssk-meta">
-        <span className="ssk-mode">🏆 <span className="ssk-reeks">{m.label}</span></span>
+        <span className="ssk-mode"><Ic>🏆</Ic> <span className="ssk-reeks">{m.label}</span></span>
         <span className={`ssk-status ${status}`}>
-          {finished ? 'AFGELOPEN' : live ? `LIVE · H${half}` : 'NOG NIET GESTART'}
+          {finished ? 'Afgelopen' : live ? `LIVE · H${half}` : 'Nog niet gestart'}
         </span>
       </div>
 
@@ -210,13 +211,13 @@ export function TournamentScoresheetPro({
               </span>
               {!finished && (
                 <span className="ssk-clock-action">
-                  {rust
+                  <Ic>{rust
                     ? `▶ Tik om de ${half}e helft te starten`
                     : !live || (!m.clockRunning && clock < 1)
                       ? '▶ Tik om te starten'
                       : m.clockRunning
                         ? 'de klok loopt'
-                        : '▶ Tik om verder te gaan'}
+                        : '▶ Tik om verder te gaan'}</Ic>
                 </span>
               )}
             </button>
@@ -269,7 +270,7 @@ export function TournamentScoresheetPro({
                   )}
                   <div className="ssk-stats">
                     <div className="ssk-stat">
-                      <span className="ssk-stat-lbl">✖ Kruisjes</span>
+                      <span className="ssk-stat-lbl"><Ic>✖</Ic> Kruisjes</span>
                       <span className="ssk-stat-ctrl">
                         {!finished && <button type="button" className="ssk-stat-btn" disabled={m.crosses[side] <= 0} onClick={() => act({ action: 'cross', side, delta: -1 })} aria-label="Kruisje min">−</button>}
                         <span className="ssk-stat-n">{m.crosses[side]}</span>
@@ -277,7 +278,7 @@ export function TournamentScoresheetPro({
                       </span>
                     </div>
                     <div className="ssk-stat">
-                      <span className="ssk-stat-lbl">⏱ Time-outs</span>
+                      <span className="ssk-stat-lbl"><Ic>⏱</Ic> Time-outs</span>
                       <span className="ssk-stat-ctrl">
                         {!finished && <button type="button" className="ssk-stat-btn" disabled={m.timeouts[side] <= 0} onClick={() => act({ action: 'timeout', side, delta: -1 })} aria-label="Time-out min">−</button>}
                         <span className="ssk-stat-n">{m.timeouts[side]}</span>
@@ -292,7 +293,7 @@ export function TournamentScoresheetPro({
 
           {!finished && (
             <div className="ssk-refmin">
-              <span className="ssk-refmin-lbl">⏱ Scheidsrechter-minuut</span>
+              <span className="ssk-refmin-lbl"><Ic>⏱</Ic> Scheidsrechter-minuut</span>
               <span className="ssk-stat-ctrl">
                 <button type="button" className="ssk-stat-btn" disabled={m.refereeStops <= 0} onClick={() => act({ action: 'refstop', delta: -1 })} aria-label="SR-minuut min">−</button>
                 <span className="ssk-stat-n">{m.refereeStops}</span>
@@ -329,7 +330,7 @@ export function TournamentScoresheetPro({
                     })
                   }
                 >
-                  ⏹ Einde wedstrijd
+                  <Ic>⏹</Ic> Einde wedstrijd
                 </button>
               )}
               {/* Te vroeg gestart terwijl deze reeks nog moest beginnen? Terug naar niet-gestart. */}
@@ -368,7 +369,7 @@ export function TournamentScoresheetPro({
 
           {finished && (
             <div className="ssk-done">
-              ✅ Afgelopen — eindstand <strong>{m.score.home} – {m.score.away}</strong>
+              <Ic>✅</Ic> Afgelopen — eindstand <strong>{m.score.home} – {m.score.away}</strong>
               {m.winner && <> · winnaar <strong>{m.winner === 'home' ? m.home : m.away}</strong></>}
               <div className="ssk-after">
                 <Link href={`/tornooi/${id}`} className="ssk-btn">Terug naar schema</Link>
@@ -387,7 +388,7 @@ export function TournamentScoresheetPro({
                     })
                   }
                 >
-                  🔓 Score aanpassen
+                  <Ic>🔓</Ic> Score aanpassen
                 </button>
               </div>
             </div>
@@ -433,7 +434,7 @@ export function TournamentScoresheetPro({
             <div className="ssk-modal-btns">
               <button type="button" className="ssk-btn" onClick={() => setConfirmHalfEnd(false)}>Annuleren</button>
               <button type="button" className="ssk-btn primary" onClick={() => { setConfirmHalfEnd(false); void act({ action: 'half' }) }}>
-                ✓ Bevestigen & naar 2e helft
+                <Ic>✓</Ic> Bevestigen & naar 2e helft
               </button>
             </div>
           </div>
@@ -495,7 +496,7 @@ export function TournamentScoresheetPro({
           <div className="ssk-modal-overlay" onClick={() => { setSubSide(null); setSubOut(null) }}>
             <div className="ssk-modal" onClick={(e) => e.stopPropagation()}>
               <h3>Wissel <span className="ssk-modal-pts">{info.name}</span></h3>
-              <p className="ssk-sub-hint">{subOut == null ? 'Tik wie eruit gaat (of tik 👑 om de kapitein te zetten) …' : 'Tik wie erin komt …'}</p>
+              <p className="ssk-sub-hint"><Ic>{subOut == null ? 'Tik wie eruit gaat (of tik 👑 om de kapitein te zetten) …' : 'Tik wie erin komt …'}</Ic></p>
               <div className="ssk-sub-sec">
                 <span className="ssk-sub-lbl">Op het veld</span>
                 <div className="ssk-pick-grid">
@@ -507,7 +508,7 @@ export function TournamentScoresheetPro({
                       onClick={() => setSubOut(subOut === p.id ? null : p.id)}
                       onDoubleClick={() => setCaptain((c) => ({ ...c, [side]: p.id }))}
                     >
-                      {p.id === captainId && <span className="ssk-cap-badge" aria-hidden>👑</span>}
+                      {p.id === captainId && <span className="ssk-cap-badge" aria-hidden><Ic>👑</Ic></span>}
                       <span className="ssk-pick-num">{p.shirtNumber}</span>
                       <span className="ssk-pick-naam">{firstName(p.name)}</span>
                     </button>

@@ -18,6 +18,7 @@ import {
   type AppWorp,
 } from '@/lib/app-analyse-veld'
 
+import Ic from '@/components/Ic'
 import { AnalyseDelen } from '../../AnalyseDelen'
 import { AppDelen } from '../AppDelen'
 import { AppVideoNotities, type Moment } from '../AppVideoNotities'
@@ -261,7 +262,7 @@ export function AppViewer(props: AppViewerProps) {
         {gekozen.vangerIdentiteit && <span>vanger {naamVan(gekozen.vangerIdentiteit)}</span>}
       </div>
       <div className="appx-worpacties">
-        {videoUrl && gekozen.tijd_s != null && <button type="button" onClick={() => inVideo(gekozen.tijd_s)}>▶ In de video</button>}
+        {videoUrl && gekozen.tijd_s != null && <button type="button" onClick={() => inVideo(gekozen.tijd_s)}><Ic>▶</Ic> In de video</button>}
         {tab !== '3d' && <button type="button" onClick={() => setTab('3d')}>In 3D</button>}
         {tab !== 'veld' && <button type="button" onClick={() => setTab('veld')}>Op het veld</button>}
         <button type="button" onClick={() => setGekozen(null)}>Sluiten</button>
@@ -342,7 +343,7 @@ export function AppViewer(props: AppViewerProps) {
             onBewaar={(b) => notitieStaat.voegToe({ tekst: b.tekst, tijdS: b.tijdS, tekening: { pijlen: b.pijlen }, zichtbaarheid: b.gedeeld ? 'gedeeld' : 'prive' })}
           />
           {legende}
-          <p className="appa-uitleg">Sleep om te draaien, scroll of knijp om te zoomen, rechtermuisknop of twee vingers om te verschuiven. Stap met ◀ ▶ door de fases van elke actie; de spelers schuiven mee naar hun plaats op dat moment. Met ✏️ zet je pijlen op het veld en bewaar je ze als notitie.</p>
+          <p className="appa-uitleg">Sleep om te draaien, scroll of knijp om te zoomen, rechtermuisknop of twee vingers om te verschuiven. Stap met ◀ <Ic>▶</Ic> door de fases van elke actie; de spelers schuiven mee naar hun plaats op dat moment. Met <Ic>✏️</Ic> zet je pijlen op het veld en bewaar je ze als notitie.</p>
           {worpKaart}
         </div>
       )}
@@ -485,7 +486,7 @@ export function AppViewer(props: AppViewerProps) {
         <div className="appx-paneel">
           <div className="appa-kop">
             <p className="appa-uitleg">Het wedstrijdcentrum precies zoals de app het toont: veld, elke speler, elke actie in beeld, dekking, coach, tactiek en afspelen.</p>
-            <a className="appa-knop vol" href={centrumHref}>Schermvullend ↗</a>
+            <a className="appa-knop vol" href={centrumHref}>Schermvullend <Ic>↗</Ic></a>
           </div>
           <iframe className="appx-centrum" src={centrumUrl} title="Wedstrijdcentrum" sandbox="allow-scripts allow-popups allow-downloads allow-modals" />
         </div>
@@ -621,7 +622,7 @@ function SpelerDetail({
                   <span className="appx-wie">{w.type === 'rug' ? 'Rugworp' : 'Nekworp'}<small>{getal(w.afstand, 1, ' m')} · {getal(w.worpSnelheid != null ? w.worpSnelheid * 3.6 : null, 0, ' km/u')}</small></span>
                   <span className="appx-afloop" style={{ color: uitkomstKleur(w.uitkomst) }}>{uitkomstLabel(w.uitkomst)}</span>
                 </button>
-                {inVideo && w.tijd_s != null && <button type="button" className="appx-play" onClick={() => inVideo(w.tijd_s)} aria-label="In de video">▶</button>}
+                {inVideo && w.tijd_s != null && <button type="button" className="appx-play" onClick={() => inVideo(w.tijd_s)} aria-label="In de video"><Ic>▶</Ic></button>}
               </li>
             ))}
             {worpen.length === 0 && <li className="appa-uitleg">Geen worpen.</li>}

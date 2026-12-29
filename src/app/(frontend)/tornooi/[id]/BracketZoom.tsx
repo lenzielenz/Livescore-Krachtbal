@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Ic from '@/components/Ic'
 
 // Inzoombaar overzicht voor de beker-boom: standaard past de hele boom op de breedte (overzicht).
 // Tik op een wedstrijd → je zoomt naar 1× gecentreerd op die plek; tik nog eens (op een lege plek)
@@ -84,7 +85,7 @@ export function BracketZoom({ children }: { children: React.ReactNode }) {
     <div className="trn-zoom-root">
       {overflows && (
         <button type="button" className="trn-zoom-btn" onClick={() => setFit((f) => !f)}>
-          {fitActive ? '🔍 Inzoomen' : '⤢ Overzicht'}
+          <Ic>{fitActive ? '🔍 Inzoomen' : '⤢ Overzicht'}</Ic>
         </button>
       )}
       <div

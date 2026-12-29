@@ -2,9 +2,9 @@
    pagina, geen gedeelde stylesheet, om cast.css niet ongewild aan andere schermlogica te koppelen. */
 
 .vb-count {
-  background: var(--panel-grad);
+  background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--r-card);
   box-shadow: var(--card-shadow);
   padding: 16px 18px;
   margin-bottom: 18px;
@@ -12,7 +12,6 @@
 .vb-count-label {
   display: block;
   font-size: 12px;
-  text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--dim);
   margin-bottom: 8px;
@@ -26,7 +25,7 @@
   background: var(--bg-2);
   color: var(--txt);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--r-control);
   padding: 11px 12px;
   font-size: 15px;
   font-weight: 700;
@@ -36,7 +35,7 @@
   border-color: var(--accent);
 }
 .vb-error {
-  color: #ff9b9b;
+  color: light-dark(#a1484a, #ff9b9b);
   font-size: 13px;
   margin: 8px 0 0;
 }
@@ -54,9 +53,9 @@
 
 .vb-card {
   min-width: 0;
-  background: var(--panel-grad);
+  background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--r-card);
   box-shadow: var(--card-shadow);
   padding: 18px;
   display: flex;
@@ -113,29 +112,19 @@
 .vb-demo-badge {
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--bg);
   background: #f5c542;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   padding: 3px 9px;
   margin-left: auto;
 }
 
 .vb-btn {
   appearance: none;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--bg);
-  font-weight: 700;
   font-size: 15px;
   padding: 12px 16px;
-  border-radius: 12px;
   cursor: pointer;
-  transition: filter 0.15s ease, opacity 0.15s ease;
-}
-.vb-btn:hover:not(:disabled) {
-  filter: brightness(1.06);
 }
 .vb-btn:disabled {
   opacity: 0.5;
@@ -143,12 +132,10 @@
 }
 .vb-btn.ghost {
   background: transparent;
-  color: var(--txt);
-  border-color: var(--line);
 }
 .vb-btn.danger {
   background: transparent;
-  color: #ef476f;
+  color: light-dark(#c4104d, #ef476f);
   border-color: color-mix(in srgb, #ef476f 45%, var(--line));
 }
 .vb-btn.danger:hover:not(:disabled) {
@@ -174,7 +161,6 @@
 }
 .vb-theme-label {
   font-size: 12px;
-  text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--dim);
 }
@@ -192,7 +178,7 @@
   font-weight: 700;
   font-size: 13px;
   padding: 9px 10px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .vb-theme-btn:disabled {
@@ -205,9 +191,9 @@
   color: var(--accent);
 }
 .vb-theme-btn.light.on {
-  border-color: #f5c542;
+  border-color: light-dark(#c49916, #f5c542);
   background: color-mix(in srgb, #f5c542 20%, var(--bg-2));
-  color: #f5c542;
+  color: light-dark(#7c6009, #f5c542);
 }
 
 .vb-url-row {
@@ -226,7 +212,7 @@
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
-  border-radius: 8px;
+  border-radius: var(--r-control);
   padding: 8px 10px;
 }
 .vb-link-actions {

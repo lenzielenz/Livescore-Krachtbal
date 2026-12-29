@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { formatDateBE } from '@/lib/datetime'
 import type { DocRij, DocSoort } from '@/lib/lid-documenten'
@@ -35,7 +36,7 @@ export function LidDocumenten({ playerId, docs, staf }: { playerId: number; docs
           {docs.map((d) => (
             <li key={d.id}>
               <a href={d.url ?? '#'} target="_blank" rel="noopener">
-                📄 {d.titel}
+                <Ic>📄</Ic> {d.titel}
               </a>
               <span className="ld-dim">
                 {LABEL[d.soort]} · {formatDateBE(d.op)}
@@ -54,7 +55,7 @@ export function LidDocumenten({ playerId, docs, staf }: { playerId: number; docs
                     router.refresh()
                   }}
                 >
-                  ✕
+                  <Ic>✕</Ic>
                 </button>
               )}
             </li>

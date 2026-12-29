@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isFederationLevel } from './access'
-import { mayScoreMatch, refereeMayHandleMatch, type AuthedUser } from './api-auth'
+import { hasRole, isFederationLevel, userClubId } from './access'
+import { isAssignedReferee, mayScoreMatch, refereeMayHandleMatch, type AuthedUser } from './api-auth'
 import { magOpstellingVoor } from './club-functies'
 import { accountsVanSpeler, clubStaf, meld, relId } from './meldingen'
 import { liveClockSeconds } from './simple-match-engine'
@@ -70,9 +70,21 @@ export async function magBlessureMelden(payload: Payload, user: AuthedUser | nul
   return m.status !== 'scheduled' && (await mayScoreMatch(payload, user, matchId))
 }
 
-/** Mag deze gebruiker de blessures van deze wedstrijd zien (namen, omschrijving)? */
-export async function magBlessuresZien(payload: Payload, user: AuthedUser | null, matchId: number): Promise<boolean> {
-  return (await magBlessureMelden(payload, user, matchId, 'home')) || (await magBlessureMelden(payload, user, matchId, 'away'))
+/**
+ * Welke blessures van deze wedstrijd mag deze gebruiker zien (naam en omschrijving)? De federatie en de scheidsrechter
+ * van dienst alles, de staf van een ploeg die van haar eigen spelers, en iedereen wat hij zelf doorgaf. Doorgeven mag
+ * ruimer: in de supportersmodus tekent elke ingelogde gebruiker aan, maar die hoeft geen letsels van anderen te lezen.
+ */
+async function zichtbaarVoor(payload: Payload, user: AuthedUser | null, m: Wedstrijd): Promise<(a: { club?: unknown; gemeldDoor?: unknown }) => boolean> {
+  if (!user) return () => false
+  if (isFederationLevel(user) || (hasRole(user, 'scheidsrechter') && (await isAssignedReferee(payload, user, m.id)))) return () => true
+  const eigen = userClubId(user)
+  const clubs = (['home', 'away'] as const).flatMap((side) => {
+    const t = teamVan(m, side)
+    const club = relId(t?.club)
+    return t && club != null && String(club) === String(eigen) && magOpstellingVoor(user, { id: t.id, club: t.club, category: t.category }) ? [club] : []
+  })
+  return (a) => relId(a.gemeldDoor) === Number(user.id) || clubs.includes(relId(a.club) ?? -1)
 }
 
 /** "1e helft 12:30, stand 10–8" — het moment van de blessure, uit de wedstrijd zelf. */
@@ -168,13 +180,15 @@ export async function blessureMelden(
   return { ok: true, id: Number(doc.id) }
 }
 
-/** De blessures die bij deze wedstrijd doorgegeven werden. */
-export async function blessuresVanWedstrijd(payload: Payload, matchId: number): Promise<BlessureRij[]> {
+/** De blessures die bij deze wedstrijd doorgegeven werden, voor zover deze gebruiker ze mag zien. */
+export async function blessuresVanWedstrijd(payload: Payload, user: AuthedUser | null, matchId: number): Promise<BlessureRij[]> {
   const m = await laadWedstrijd(payload, matchId)
+  if (!m) return []
+  const zichtbaar = await zichtbaarVoor(payload, user, m)
   const res = await payload.find({ collection: 'accidents', where: { match: { equals: matchId } }, sort: 'createdAt', depth: 0, limit: 50, overrideAccess: true })
-  const clubThuis = m ? relId(teamVan(m, 'home')?.club) : null
-  const clubUit = m ? relId(teamVan(m, 'away')?.club) : null
-  return res.docs.map((a) => {
+  const clubThuis = relId(teamVan(m, 'home')?.club)
+  const clubUit = relId(teamVan(m, 'away')?.club)
+  return res.docs.filter(zichtbaar).map((a) => {
     const c = relId(a.club)
     return {
       id: Number(a.id),

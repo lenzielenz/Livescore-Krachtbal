@@ -16,12 +16,13 @@ import {
 } from './registratie'
 import { herstelLink } from './wachtwoord-reset'
 import { isDag } from './sr-beschikbaarheid'
+import { zoekLid } from './lid-zoeken'
 
 // De schrijfkant van de spelersregistratie (lib/registratie.ts): wat de club en de federatie mogen
 // veranderen. Gedeeld door de routes en de integratietest. Alles schrijft met overrideAccess: de
 // velden zelf zijn federatie-only (collections/Players.ts), precies zodat ze enkel langs hier wijzigen.
 
-export type Uitkomst = { ok: true; id: number } | { ok: false; status: number; error: string }
+export type Uitkomst = { ok: true; id: number } | { ok: false; status: number; error: string; code?: 'clubwissel' }
 
 type SpelerDoc = Record<string, unknown> & { id: number }
 
@@ -141,6 +142,13 @@ export async function lidOpslaan(payload: Payload, clubId: number | string, g: L
         }
       }
     }
+  }
+
+  // Al lid van een andere club: geen tweede dossier, wel een clubwissel. Zo gaan wedstrijden, knipjes en
+  // schorsingen mee, en telt niemand dubbel bij de verzekering.
+  if (!bestaand) {
+    const elders = await zoekLid(payload, voornaam, achternaam, g.birthDate)
+    if (elders?.clubId != null && elders.clubId !== Number(clubId)) return { ok: false, status: 409, error: `${voornaam} is al lid van ${elders.club || 'een andere club'}. Vraag een clubwissel.`, code: 'clubwissel' }
   }
 
   // Rugnummer: opgegeven, of het eerstvolgende vrije nummer in de ploeg.

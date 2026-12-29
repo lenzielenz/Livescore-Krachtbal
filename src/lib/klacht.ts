@@ -93,6 +93,7 @@ export async function klachtBehandelen(payload: Payload, user: unknown, klachtId
         kapiteinThuis: leeg,
         kapiteinUit: leeg,
         scheidsrechter: leeg,
+        wedstrijdeinde: { akkoord: false, naam: null, tijdstip: null },
         overrideLog: [
           ...((w.sheet.overrideLog as unknown[]) ?? []),
           { wie: Number((user as { id?: unknown }).id), wanneer: nu, wat: `Heropend na klacht #${klachtId}${t ? `: ${t}` : ''}` },

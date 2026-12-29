@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import type { InschrijvingRij } from '@/lib/inschrijving'
 
@@ -79,7 +80,7 @@ export function InschrijvingenBeheer({ ronde, rijen }: { ronde: { id: number; op
                     <div key={p.naam}>
                       {p.naam} · {p.reeks}
                       {p.thuis ? ` · ${p.thuis}` : ''}
-                      {p.koppelMet ? ` · 🔗 ${p.koppelMet}` : ''}
+                      <Ic>{p.koppelMet ? ` · 🔗 ${p.koppelMet}` : ''}</Ic>
                     </div>
                   ))}
                 </td>

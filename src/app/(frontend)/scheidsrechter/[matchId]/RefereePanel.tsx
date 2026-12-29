@@ -1,8 +1,10 @@
 'use client'
 
+import { PenLine } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { QrScanner } from '@/components/QrScanner'
 import { toast } from '@/components/Toaster'
 import { KEURING_ITEMS, KEURING_OPTIONS } from '@/lib/keuring'
@@ -52,13 +54,7 @@ export function RefereePanel({
   initialForfaitUitslag,
   initialStartAkkoord,
   initialStartNaam,
-  initialEindeAkkoord,
-  initialEindeNaam,
   matchFinished,
-  homeScore,
-  awayScore,
-  homeTeam,
-  awayTeam,
   lineupReady,
   spelersNietInOrde = 0,
   officialsHint,
@@ -82,13 +78,7 @@ export function RefereePanel({
   initialForfaitUitslag: string
   initialStartAkkoord: boolean
   initialStartNaam: string
-  initialEindeAkkoord: boolean
-  initialEindeNaam: string
   matchFinished: boolean
-  homeScore: number
-  awayScore: number
-  homeTeam: string
-  awayTeam: string
   lineupReady: { homeOk: boolean; awayOk: boolean }
   /** Spelers op de lijsten die nog niet gecontroleerd zijn, of volgens het reglement niet in orde. */
   spelersNietInOrde?: number
@@ -118,9 +108,6 @@ export function RefereePanel({
   const [ffSaved, setFfSaved] = useState<string>(initialForfaitUitslag || 'geen')
   const [startAkkoord, setStartAkkoord] = useState<boolean>(initialStartAkkoord)
   const [startNaam, setStartNaam] = useState<string>(initialStartNaam)
-  const [eindeAkkoord, setEindeAkkoord] = useState<boolean>(initialEindeAkkoord)
-  const [eindeNaam, setEindeNaam] = useState<string>(initialEindeNaam)
-  const [eindeCode, setEindeCode] = useState<string>('')
   const [code, setCode] = useState<string>('')
   const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -143,17 +130,6 @@ export function RefereePanel({
           ? `Akkoord gegeven${json.naam ? ` (${json.naam})` : ''} — de aantekenaar kan de wedstrijd openen.`
           : 'Akkoord ingetrokken.',
       )
-    } else {
-      notify(false, json.error || 'Mislukt.')
-    }
-  }
-
-  const saveEindeAkkoord = async (akkoord: boolean, extra?: { qr?: string }) => {
-    const { ok, json } = await post({ action: 'wedstrijdeinde', akkoord, naam: eindeNaam, code: eindeCode, qr: extra?.qr })
-    if (ok) {
-      setEindeAkkoord(akkoord)
-      if (json.naam) setEindeNaam(json.naam)
-      notify(true, akkoord ? `Eindstand bevestigd${json.naam ? ` (${json.naam})` : ''}.` : 'Bevestiging ingetrokken.')
     } else {
       notify(false, json.error || 'Mislukt.')
     }
@@ -281,68 +257,11 @@ export function RefereePanel({
     <div className="wb-grid">
       {msg && (fase === 'na' || fase === 'uitzondering') && <p className="wb-msg" style={{ gridColumn: '1 / -1' }}>{msg}</p>}
 
-      {toon('na') && (
-      <section className="wb-card" style={{ gridColumn: '1 / -1', borderColor: eindeAkkoord ? '#2a9d6a' : undefined }}>
-        <h2>Eindstand bevestigen</h2>
-        <p className="wb-sub">
-          De scheidsrechter bekrachtigt de officiële eindstand. Pas hiermee is de uitslag
-          scheidsrechterlijk goedgekeurd.
-        </p>
-        <p style={{ fontSize: '1.25rem', fontWeight: 800, margin: '2px 0 12px', color: 'var(--txt)' }}>
-          {homeTeam} <span style={{ color: 'var(--accent)' }}>{homeScore} – {awayScore}</span> {awayTeam}
-        </p>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: '0.8rem', color: 'var(--dim)', marginBottom: 10 }}>
-          Naam scheidsrechter
-          <input
-            className="wb-input"
-            placeholder="Voor- en achternaam"
-            value={eindeNaam}
-            onChange={(e) => setEindeNaam(e.target.value)}
-          />
-        </label>
-
-        {eindeAkkoord ? (
-          <div className="wb-btn-row" style={{ marginTop: 0 }}>
-            <span className="wb-status" style={{ color: '#2a9d6a' }}>✓ Eindstand bevestigd{eindeNaam ? ` — ${eindeNaam}` : ''}</span>
-            <button type="button" onClick={() => saveEindeAkkoord(false)} disabled={busy} className="wb-btn">
-              Bevestiging intrekken
-            </button>
-          </div>
-        ) : !matchFinished ? (
-          <p className="wb-sub" style={{ color: '#e0a23d' }}>
-            De eindstand kan pas bevestigd worden zodra de wedstrijd is afgelopen.
-          </p>
-        ) : isFederation ? (
-          <button type="button" onClick={() => saveEindeAkkoord(true)} disabled={busy} className="wb-btn wb-btn-primary">
-            ✓ Eindstand bevestigen
-          </button>
-        ) : (
-          <>
-            {/* De scheidsrechter toont zijn persoonlijke QR; scan ze hier om de eindstand te bekrachtigen. */}
-            <QrScanner onResult={(qr) => saveEindeAkkoord(true, { qr })} />
-            <p className="wb-sub" style={{ margin: '12px 0 4px' }}>
-              Geen QR? Voer een code in (persoonlijke code of vrijgavecode) als backup:
-            </p>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-              <input
-                className="wb-input"
-                placeholder="Code"
-                value={eindeCode}
-                onChange={(e) => setEindeCode(e.target.value)}
-                style={{ flex: 1 }}
-              />
-              <button
-                type="button"
-                onClick={() => saveEindeAkkoord(true)}
-                disabled={busy || !eindeCode.trim()}
-                className="wb-btn wb-btn-primary"
-              >
-                ✓ Bevestigen
-              </button>
-            </div>
-          </>
-        )}
-      </section>
+      {/* De eindstand bevestigen is geen aparte stap: de scheidsrechter doet dat met zijn handtekening (sign-route). */}
+      {toon('na') && matchFinished && status !== 'ingediend' && (
+        <Link className="sr-aftekenen" href={`/aftekenen/${matchId}`}>
+          <PenLine size={22} aria-hidden /> Aftekenen
+        </Link>
       )}
 
       {toon('uitzondering') && (
@@ -366,7 +285,7 @@ export function RefereePanel({
           ))}
         </div>
         {ffSaved !== 'geen' && (
-          <p className="wb-sub" style={{ color: '#e0533d', marginTop: 8 }}>
+          <p className="wb-sub" style={{ color: 'var(--fout)', marginTop: 8 }}>
             Forfait toegepast ({FORFAIT_OPTIES.find((o) => o.value === ffSaved)?.label}). De wedstrijd staat
             als afgelopen met de forfait-uitslag.
           </p>
@@ -387,7 +306,7 @@ export function RefereePanel({
         <h2>Officials</h2>
         {officialsHint && <p className="wb-sub">{officialsHint}</p>}
         {/* Eén oogopslag: alles geldig → groen. Wat schort, staat bij het veld zelf. */}
-        {validation.ok && <div className="ops-ready ok">✓ Officials volledig en geldig</div>}
+        {validation.ok && <div className="ops-ready ok"><Ic>✓</Ic> Officials volledig en geldig</div>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {OFFICIAL_FUNCTIE_KEYS.map((key) => {
             const st = officialFieldStatus(key, officials)
@@ -396,7 +315,7 @@ export function RefereePanel({
                 <span className="off-lbl">
                   {OFFICIAL_LABELS[key]}
                   {st === 'ok' ? (
-                    <span className="off-st ok">✓ OK</span>
+                    <span className="off-st ok"><Ic>✓</Ic> OK</span>
                   ) : st === 'onvolledig' ? (
                     <span className="off-st bad">naam én voornaam nodig</span>
                   ) : st === 'conflict' ? (
@@ -427,10 +346,10 @@ export function RefereePanel({
         {/* Bevestigd = vergrendeld slot, voor iedereen duidelijk dat de keuring in orde is. */}
         {keuringBevestigd ? (
           <div className="ops-ready locked">
-            🔒 Keuring bevestigd en vergrendeld{keuringAllesOk ? ' · alles OK' : ` · ${keuringNietOk} × NIET OK`}
+            <Ic>🔒</Ic> Keuring bevestigd en vergrendeld{keuringAllesOk ? ' · alles OK' : ` · ${keuringNietOk} × NIET OK`}
           </div>
         ) : keuringAllesOk ? (
-          <div className="ops-ready ok">✓ Alles OK — bevestig om te vergrendelen.</div>
+          <div className="ops-ready ok"><Ic>✓</Ic> Alles OK — bevestig om te vergrendelen.</div>
         ) : (
           <div className="ops-ready todo">{keuringNietOk} {keuringNietOk === 1 ? 'punt' : 'punten'} NIET OK.</div>
         )}
@@ -456,7 +375,7 @@ export function RefereePanel({
         </div>
         {keuringBevestigd ? (
           <button onClick={() => saveKeuring(false)} disabled={busy} className="wb-btn" style={{ marginTop: 14 }}>
-            🔓 Keuring ontgrendelen
+            <Ic>🔓</Ic> Keuring ontgrendelen
           </button>
         ) : (
           <div className="wb-btn-row" style={{ marginTop: 14 }}>
@@ -464,7 +383,7 @@ export function RefereePanel({
               Keuring bewaren
             </button>
             <button onClick={() => saveKeuring(true)} disabled={busy} className="wb-btn wb-btn-confirm">
-              🔒 Bevestigen &amp; vergrendelen
+              <Ic>🔒</Ic> Bevestigen &amp; vergrendelen
             </button>
           </div>
         )}
@@ -515,12 +434,12 @@ export function RefereePanel({
           <div className="wb-btn-row" style={{ marginTop: 10 }}>
             {ffSaved !== 'geen' && (
               <a className="wb-btn" href={`/api/match/${matchId}/forfait`} target="_blank" rel="noreferrer" style={{ padding: '6px 12px', fontSize: '0.82rem' }}>
-                ⬇ Forfait-onkostenblad (PDF)
+                <Ic>⬇</Ic> Forfait-onkostenblad (PDF)
               </a>
             )}
             {magKwitantie && assignedRefereeId != null && (
               <a className="wb-btn" href={`/api/scheidsrechter/${assignedRefereeId}/kwitantie`} target="_blank" rel="noreferrer" style={{ padding: '6px 12px', fontSize: '0.82rem' }}>
-                ⬇ Kwitantie scheidsrechter (PDF)
+                <Ic>⬇</Ic> Kwitantie scheidsrechter (PDF)
               </a>
             )}
           </div>
@@ -536,7 +455,7 @@ export function RefereePanel({
           aantekenaar de wedstrijd openen en starten.
         </p>
         {startBlokkers.length > 0 && (
-          <p className="wb-sub" style={{ color: '#e0533d' }}>
+          <p className="wb-sub" style={{ color: 'var(--fout)' }}>
             Nog in orde te brengen vóór je vrijgeeft: {startBlokkers.join(', ')}. Op het blad staan minstens 3 spelers per ploeg (reglement §4).
           </p>
         )}
@@ -563,14 +482,14 @@ export function RefereePanel({
 
         {startAkkoord ? (
           <div className="wb-btn-row" style={{ marginTop: 0 }}>
-            <span className="wb-status" style={{ color: '#2a9d6a' }}>✓ Akkoord gegeven{startNaam ? ` — ${startNaam}` : ''}</span>
+            <span className="wb-status" style={{ color: 'var(--goed)' }}><Ic>✓</Ic> Akkoord gegeven{startNaam ? ` — ${startNaam}` : ''}</span>
             <button type="button" onClick={() => saveStartAkkoord(false)} disabled={busy} className="wb-btn">
               Akkoord intrekken
             </button>
           </div>
         ) : isFederation ? (
           <button type="button" onClick={() => saveStartAkkoord(true)} disabled={busy} className="wb-btn wb-btn-primary">
-            ✓ Akkoord — wedstrijd mag starten
+            <Ic>✓</Ic> Akkoord — wedstrijd mag starten
           </button>
         ) : (
           <>
@@ -593,7 +512,7 @@ export function RefereePanel({
                 disabled={busy || !code.trim()}
                 className="wb-btn wb-btn-primary"
               >
-                ✓ Akkoord
+                <Ic>✓</Ic> Akkoord
               </button>
             </div>
           </>
@@ -610,7 +529,7 @@ export function RefereePanel({
         <ul className="sr-checks">
           {klaarChecks.map((c) => (
             <li key={c.label} className={c.ok ? 'ok' : ''}>
-              {c.ok ? '✓' : '·'} {c.label}
+              <Ic>{c.ok ? '✓' : '·'}</Ic> {c.label}
             </li>
           ))}
         </ul>
@@ -618,7 +537,7 @@ export function RefereePanel({
           <div className="wb-btn-row" style={{ marginTop: 6 }}>
             {andereTafel ? (
               <Link href={`/match/${matchId}`} className="wb-btn">
-                🔒 {andereTafel} tekent aan — bekijk de wedstrijd
+                <Ic>🔒</Ic> {andereTafel} tekent aan — bekijk de wedstrijd
               </Link>
             ) : (
               <Link href={`/scorekeeper/${matchId}`} className="wb-btn wb-btn-primary">

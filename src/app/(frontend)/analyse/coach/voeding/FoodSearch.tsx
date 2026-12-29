@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { searchLocalFoods, type LocalFood } from '@/lib/food-database'
 import { productByBarcode, scalePer100, searchFoods, type OffFood } from '@/lib/openfoodfacts'
+import Ic from '@/components/Ic'
 
 const localToOff = (l: LocalFood): OffFood => ({ id: `db-${l.name}`, name: l.name, brand: null, per100: { kcal: l.kcal, p: l.p, c: l.c, f: l.f }, servingGrams: l.serving })
 
@@ -144,10 +145,10 @@ export function FoodSearch({ onAdd, onClose }: { onAdd: (e: { name: string; kcal
       <div className="fsx-panel" onClick={(e) => e.stopPropagation()}>
         <div className="fsx-head">
           <div className="fsx-tabs">
-            <button type="button" className={tab === 'search' ? 'on' : ''} onClick={() => { setTab('search'); setSelected(null) }}>🔎 Zoeken</button>
-            <button type="button" className={tab === 'scan' ? 'on' : ''} onClick={() => { setTab('scan'); setSelected(null) }}>📷 Scannen</button>
+            <button type="button" className={tab === 'search' ? 'on' : ''} onClick={() => { setTab('search'); setSelected(null) }}><Ic>🔎</Ic> Zoeken</button>
+            <button type="button" className={tab === 'scan' ? 'on' : ''} onClick={() => { setTab('scan'); setSelected(null) }}><Ic>📷</Ic> Scannen</button>
           </div>
-          <button type="button" className="fsx-close" onClick={onClose} aria-label="Sluiten">✕</button>
+          <button type="button" className="fsx-close" onClick={onClose} aria-label="Sluiten"><Ic>✕</Ic></button>
         </div>
 
         {selected ? (

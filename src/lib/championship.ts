@@ -8,8 +8,8 @@
 //  2. Een zege van de leider tégen een rivaal telt dubbel: hij pakt 4 i.p.v. 2, en de rivaal
 //     krijgt 2 i.p.v. 4. De zeges die de leider nodig heeft, worden dus eerst in wedstrijden
 //     tegen derden gerekend (die tellen voor 2) en pas daarna in de onderlinge duels (voor 4).
-//  3. Bij gelijke punten beslist het onderling resultaat (punten in de duels tussen die twee).
-//     Dat telt enkel als het al vaststaat, ook als de rivaal de resterende duels nog wint.
+//  3. Bij gelijke punten bovenaan beslist een testwedstrijd (RVIO art. 28-29, RCVK item 35), niet het
+//     doelverschil of het onderling resultaat. Zeker is een ploeg dus pas als niemand nog gelijk kan komen.
 //
 // Wat NIET telt: de wedstrijden van rivalen onderling. Elke rivaal kan afzonderlijk nog alles
 // winnen, en één rivaal die de leider kan bijhalen is genoeg om de titel open te houden. Zodra
@@ -33,6 +33,8 @@ export interface ClinchResult {
   clinched: boolean
   /** Staat (mee) aan de leiding. */
   leading: boolean
+  /** Alles gespeeld en gelijk aan de top, deze ploeg erbij: een testwedstrijd beslist. De andere ploegen. */
+  testwedstrijd: number[]
   /** Aantal punten dat de ploeg nog uit haar resterende wedstrijden moet halen om de titel te
    * verzekeren, verliezen meegeteld (null = niet af te dwingen met eigen resultaten; 0 = al
    * kampioen). */
@@ -47,7 +49,7 @@ export interface ClinchContext {
   /** Nog te spelen wedstrijden — voor de onderlinge duels met een rivaal. De datum is enkel nodig
    *  om de duels met de rivalen chronologisch te noemen (openDuels). */
   fixtures: { homeId: number; awayId: number; date?: string | null }[]
-  /** Afgespeelde wedstrijden — voor het onderling resultaat bij gelijke punten. */
+  /** Afgespeelde wedstrijden. */
   results: StandingsMatch[]
 }
 
@@ -82,10 +84,13 @@ export function titelBoodschap(input: {
   achterstand?: number
   /** Titelkansen uit de simulatie (titelKansen); zonder valt de boodschap terug op de zeges. */
   kansen?: TitelKansInfo | null
+  /** Namen bij `status.testwedstrijd`. */
+  testTegen?: string[]
 }): { text: string; clinched: boolean } | null {
   const { status, ploegNaam, reeksLabel, teamsInTable, kansen } = input
   if (!status || !ploegNaam || teamsInTable < 2) return null
   if (status.clinched) return { text: `${ploegNaam} is wiskundig kampioen van ${reeksLabel}.`, clinched: true }
+  if (status.testwedstrijd.length && input.testTegen?.length) return { text: `${opsomming([ploegNaam, ...input.testTegen])} eindigen gelijk: een testwedstrijd beslist over de titel.`, clinched: false }
   if (status.remaining <= 0) return null
   const plaats = plaatsTekst(ploegNaam, status, input.achterstand ?? 0)
   const zeges = status.winsToClinch
@@ -147,8 +152,6 @@ type Rivaal = {
   remaining: number
   /** Nog te spelen duels tussen de leider en deze rivaal. */
   onderling: number
-  /** Punten in de al gespeelde duels tussen die twee; null = onderling resultaat onbekend. */
-  h2h: { lead: number; rival: number } | null
 }
 
 /** Staat de leider na `wins` zeges (en verder enkel verliezen) gegarandeerd boven deze rivaal? */
@@ -158,11 +161,7 @@ function houdtStand(lead: { points: number; remaining: number }, r: Rivaal, wins
   const winsOnderling = Math.max(0, wins - andere)
   const leadEind = lead.points + LOSS * lead.remaining + WIN_BONUS * wins
   const rivalEind = r.points + WIN * r.remaining - WIN_BONUS * winsOnderling
-  if (leadEind !== rivalEind) return leadEind > rivalEind
-  if (!r.h2h) return false
-  const leadH = r.h2h.lead + WIN * winsOnderling + LOSS * (r.onderling - winsOnderling)
-  const rivalH = r.h2h.rival + LOSS * winsOnderling + WIN * (r.onderling - winsOnderling)
-  return leadH > rivalH
+  return leadEind > rivalEind
 }
 
 /** Status van één ploeg in de titelstrijd van haar reeks. */
@@ -181,17 +180,11 @@ export function clinchStatus(
   const rivalen: Rivaal[] = others.map((o) => {
     const oRem = remaining.get(o.teamId) ?? 0
     let onderling = 0
-    let h2h: Rivaal['h2h'] = null
     if (ctx) {
       const tussen = (a: number, b: number) => (a === teamId && b === o.teamId) || (a === o.teamId && b === teamId)
       onderling = Math.min(ctx.fixtures.filter((f) => tussen(f.homeId, f.awayId)).length, myRem, oRem)
-      const duels = computeStandings(ctx.results.filter((m) => tussen(m.homeId, m.awayId)), [teamId, o.teamId])
-      h2h = {
-        lead: duels.find((d) => d.teamId === teamId)?.points ?? 0,
-        rival: duels.find((d) => d.teamId === o.teamId)?.points ?? 0,
-      }
     }
-    return { points: o.points, remaining: oRem, onderling, h2h }
+    return { points: o.points, remaining: oRem, onderling }
   })
 
   // Het kleinste aantal zeges waarmee deze ploeg tegen elke rivaal gedekt is.
@@ -202,9 +195,10 @@ export function clinchStatus(
       break
     }
   }
-  // Seizoen helemaal gespeeld en bovenaan: dan beslist de stand zelf (incl. doelsaldo-tiebreak).
   const anyRemaining = myRem > 0 || others.some((r) => (remaining.get(r.teamId) ?? 0) > 0)
-  const clinched = (others.length > 0 && wins === 0) || (!anyRemaining && idx === 0)
+  // Alles gespeeld: alleen bovenaan is kampioen, samen bovenaan speelt een testwedstrijd.
+  const gelijk = !anyRemaining && me.points === standings[0].points ? others.filter((o) => o.points === me.points).map((o) => o.teamId) : []
+  const clinched = (others.length > 0 && wins === 0) || (!anyRemaining && idx === 0 && !gelijk.length)
 
   return {
     rank: idx + 1,
@@ -212,6 +206,7 @@ export function clinchStatus(
     remaining: myRem,
     clinched,
     leading: idx === 0,
+    testwedstrijd: gelijk,
     pointsToClinch: clinched ? 0 : wins == null ? null : LOSS * myRem + WIN_BONUS * wins,
     winsToClinch: clinched ? 0 : wins,
   }
@@ -249,8 +244,7 @@ function mulberry32(seed: number) {
  *    winstpercentage tot nu, gelijk = halve zege) en een gelijkspelkans uit de reeks zelf; die
  *    vorm is onzeker na weinig wedstrijden, en dat zit mee in de simulatie;
  *  • alle resterende duels worden gespeeld, ook die van de rivalen onderling;
- *  • gelijke punten beslist het onderling resultaat (punten in de duels tussen de gelijke ploegen,
- *    inclusief de gesimuleerde), daarna het huidige doelsaldo.
+ *  • bij gelijke punten bovenaan wordt er een testwedstrijd gespeeld, op basis van diezelfde vorm.
  * De generator is vast gezaaid: wie de pagina herlaadt, ziet hetzelfde getal tot er een uitslag
  * bijkomt.
  */
@@ -271,17 +265,6 @@ export function titelKansen(standings: StandingRow[], ctx: ClinchContext, runs =
   const gelijk = standings.reduce((s, r) => s + r.drawn, 0) / 2
   const pGelijk = Math.min(0.35, Math.max(0.02, (gelijk + GELIJK_BASIS * GELIJK_DEMPING) / (gespeeld + GELIJK_DEMPING)))
 
-  // Onderlinge punten uit de gespeelde wedstrijden: h2h[i * n + j] = punten van i tegen j.
-  const h2hBasis = new Float64Array(n * n)
-  for (const m of ctx.results) {
-    const h = idx.get(m.homeId)
-    const a = idx.get(m.awayId)
-    if (h == null || a == null) continue
-    const duel = computeStandings([m], [m.homeId, m.awayId])
-    h2hBasis[h * n + a] += duel.find((d) => d.teamId === m.homeId)?.points ?? 0
-    h2hBasis[a * n + h] += duel.find((d) => d.teamId === m.awayId)?.points ?? 0
-  }
-
   const duels = ctx.fixtures.flatMap((f) => {
     const h = idx.get(f.homeId)
     const a = idx.get(f.awayId)
@@ -290,12 +273,10 @@ export function titelKansen(standings: StandingRow[], ctx: ClinchContext, runs =
 
   const basis = standings.map((r) => r.points)
   const punten = new Float64Array(n)
-  const h2h = new Float64Array(n * n)
   const tel = new Float64Array(n)
   const rnd = mulberry32(0x6b6b6266 ^ (duels.length * 2654435761))
   for (let run = 0; run < runs; run++) {
     for (let i = 0; i < n; i++) punten[i] = basis[i]
-    h2h.set(h2hBasis)
     for (let i = 0; i < n; i++) {
       // Box-Muller: één normaal verdeeld getal per ploeg.
       const z = Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd())
@@ -309,8 +290,6 @@ export function titelKansen(standings: StandingRow[], ctx: ClinchContext, runs =
       const [ph, pa] = x < pThuis ? [WIN, LOSS] : x < pThuis + pGelijk ? [STANDINGS_POINTS.draw, STANDINGS_POINTS.draw] : [LOSS, WIN]
       punten[d.h] += ph
       punten[d.a] += pa
-      h2h[d.h * n + d.a] += ph
-      h2h[d.a * n + d.h] += pa
     }
     let max = -Infinity
     for (let i = 0; i < n; i++) max = Math.max(max, punten[i])
@@ -318,16 +297,12 @@ export function titelKansen(standings: StandingRow[], ctx: ClinchContext, runs =
     for (let i = 0; i < n; i++) if (punten[i] === max) gelijken.push(i)
     let winnaar = gelijken[0]
     if (gelijken.length > 1) {
-      let beste = -Infinity
+      // De testwedstrijd: wie in vorm is, maakt meer kans.
+      let x = rnd() * gelijken.reduce((t, i) => t + getrokken[i], 0)
       for (const i of gelijken) {
-        let onder = 0
-        for (const j of gelijken) if (j !== i) onder += h2h[i * n + j]
-        // Onderling eerst, dan doelsaldo; de stand is al op doelsaldo gesorteerd.
-        const score = onder * 1e6 + standings[i].diff
-        if (score > beste) {
-          beste = score
-          winnaar = i
-        }
+        winnaar = i
+        x -= getrokken[i]
+        if (x <= 0) break
       }
     }
     tel[winnaar]++

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 import './report-result.css'
 
@@ -57,7 +58,7 @@ export function PapierenUitslag({
 
   return (
     <section className="rr" aria-label="Uitslag van het noodblad">
-      <h2 className="rr-h">📝 Uitslag van papier (noodblad)</h2>
+      <h2 className="rr-h"><Ic>📝</Ic> Uitslag van papier (noodblad)</h2>
       <p className="rr-note">
         Viel het aantekentoestel uit en ging de wedstrijd op papier verder? Geef hier de eindstand van het noodblad in. Op het
         toestel stond {huidig.home}–{huidig.away}; wat daar genoteerd was blijft staan.{' '}

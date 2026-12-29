@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { MatchStats } from '@/components/MatchStats'
 import type { ShotPoint } from '@/lib/match-engine'
 import { detectMatchPatterns } from '@/lib/match-patterns'
@@ -62,7 +63,7 @@ function PlayerFocus({ p, team, defense, fysiek }: { p: Player; team: string; de
       <div className="an-recap-cards">
         {cards.map((c) => (
           <div key={c.label} className={`an-recap-card side-${p.teamSide}`}>
-            <span className="an-recap-ico" aria-hidden>{c.icon}</span>
+            <span className="an-recap-ico" aria-hidden><Ic>{c.icon}</Ic></span>
             <span className="an-recap-body">
               <span className="an-recap-lbl">{c.label}</span>
               <span className="an-recap-val">{c.value}</span>
@@ -120,7 +121,7 @@ export function AnalyseDetailView({
       {players.length > 0 && (
         <div className="an-switch" role="tablist" aria-label="Wissel tussen wedstrijd en speler">
           <button type="button" className={`an-switch-btn${scope === 'match' ? ' on' : ''}`} onClick={() => setScope('match')}>
-            🏟️ Hele wedstrijd
+            <Ic>🏟️</Ic> Hele wedstrijd
           </button>
           {players.map((p) => (
             <button
@@ -139,7 +140,7 @@ export function AnalyseDetailView({
       {scope === 'match' && patterns.length > 0 && (
         <section className="an-patterns">
           <h2 className="an-sub">
-            🔁 Opvallende patronen <span className="an-chart-hint">klik een naam om die speler te bekijken</span>
+            <Ic>🔁</Ic> Opvallende patronen <span className="an-chart-hint">klik een naam om die speler te bekijken</span>
           </h2>
           <div className="an-pat-grid">
             {patterns.map((p) => (
@@ -150,13 +151,13 @@ export function AnalyseDetailView({
                 onClick={() => setScope(p.playerId)}
                 aria-label={`Bekijk #${p.shirtNumber} ${p.playerName} — ${p.label}`}
               >
-                <span className="an-pat-ico" aria-hidden>{p.icon}</span>
+                <span className="an-pat-ico" aria-hidden><Ic>{p.icon}</Ic></span>
                 <span className="an-pat-body">
                   <span className="an-pat-label">{p.label}</span>
                   <span className="an-pat-name">#{p.shirtNumber} {p.playerName}</span>
                   <span className="an-pat-detail">{p.detail}</span>
                 </span>
-                <span className="an-pat-cta" aria-hidden>bekijken →</span>
+                <span className="an-pat-cta" aria-hidden>bekijken</span>
               </button>
             ))}
           </div>
@@ -182,7 +183,7 @@ export function AnalyseDetailView({
           {fysiek.length > 0 && (
             <section className="an-patterns">
               <h2 className="an-sub">
-                🏃 Fysiek uit de video <span className="an-chart-hint">gelopen afstand · sprintjes · topsnelheid</span>
+                <Ic>🏃</Ic> Fysiek uit de video <span className="an-chart-hint">gelopen afstand · sprintjes · topsnelheid</span>
               </h2>
               <div className="an-pat-grid">
                 {fysiek
@@ -206,12 +207,12 @@ export function AnalyseDetailView({
                         disabled={!speler}
                         aria-label={`#${f.rugnummer} ${naam} — ${detail}`}
                       >
-                        <span className="an-pat-ico" aria-hidden>🏃</span>
+                        <span className="an-pat-ico" aria-hidden><Ic>🏃</Ic></span>
                         <span className="an-pat-body">
                           <span className="an-pat-name">#{f.rugnummer} {naam}</span>
                           <span className="an-pat-detail">{detail}</span>
                         </span>
-                        {speler && <span className="an-pat-cta" aria-hidden>bekijken →</span>}
+                        {speler && <span className="an-pat-cta" aria-hidden>bekijken</span>}
                       </button>
                     )
                   })}

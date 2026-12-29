@@ -14,10 +14,10 @@
   align-items: center;
   gap: 7px;
   padding: 9px 16px;
-  border-radius: 999px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--panel-2, #10141a) 60%, transparent);
-  color: var(--dim-strong, #9fb6aa);
+  background: color-mix(in srgb, var(--panel-2, light-dark(#fff, #10141a)) 60%, transparent);
+  color: var(--dim-strong, light-dark(#3c4942, #9fb6aa));
   font-weight: 700;
   font-size: 0.9rem;
   text-decoration: none;
@@ -27,20 +27,20 @@
 .oef-tab.on {
   background: var(--accent);
   border-color: var(--accent);
-  color: #06140d;
+  color: var(--knop-txt);
 }
 .oef-tab-n {
   font-size: 0.72rem;
   font-weight: 800;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--r-control);
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
 
 .oef-add {
   margin-left: auto;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--accent);
@@ -66,8 +66,8 @@
   gap: 6px;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--panel-grad, var(--panel));
+  border-radius: var(--r-card);
+  background: var(--panel);
   min-width: 0;
 }
 
@@ -76,8 +76,7 @@
   font-size: 0.72rem;
   font-weight: 800;
   padding: 2px 9px;
-  border-radius: 20px;
-  letter-spacing: 0.02em;
+  border-radius: var(--r-card);
 }
 
 .oef-card-name {
@@ -119,7 +118,7 @@
   font-size: 0.72rem;
   font-weight: 700;
   padding: 2px 8px;
-  border-radius: 20px;
+  border-radius: var(--r-card);
   background: color-mix(in srgb, var(--line) 60%, transparent);
   color: var(--dim);
   white-space: nowrap;
@@ -145,8 +144,8 @@
   gap: 8px;
   padding: 16px 18px;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--panel-grad, var(--panel));
+  border-radius: var(--r-card);
+  background: var(--panel);
 }
 
 .sja-card-head {
@@ -171,7 +170,7 @@
   font-size: 0.72rem;
   font-weight: 800;
   padding: 2px 9px;
-  border-radius: 20px;
+  border-radius: var(--r-card);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent);
 }
@@ -180,7 +179,7 @@
   font-size: 0.72rem;
   font-weight: 700;
   padding: 2px 8px;
-  border-radius: 20px;
+  border-radius: var(--r-control);
   background: color-mix(in srgb, var(--line) 60%, transparent);
   color: var(--dim);
 }

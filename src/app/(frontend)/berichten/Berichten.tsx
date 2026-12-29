@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowLeftRight, Ban, Bell, BellOff, BellRing, Building2, Cha
 import { useRouter, useSearchParams } from 'next/navigation'
 import { type CSSProperties, type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { toast } from '@/components/Toaster'
 import { EMOJI } from '@/lib/bericht-emoji'
@@ -347,7 +348,7 @@ function Venster({ mij, sleutel, onTerug, onAnders }: { mij: number; sleutel: st
             Oudere berichten
           </button>
         )}
-        {g && !g.berichten.length && <p className="bm-stil">{g.schrijven ? 'Zeg eens hallo 👋' : 'Nog geen berichten'}</p>}
+        {g && !g.berichten.length && <p className="bm-stil"><Ic>{g.schrijven ? 'Zeg eens hallo 👋' : 'Nog geen berichten'}</Ic></p>}
         {dagen.map(([dag, bs]) => (
           <div key={dag} className="bm-dag">
             <h3>{dag === dateStrBE() ? 'Vandaag' : formatDateBE(`${dag}T12:00:00Z`, { weekday: 'long', day: 'numeric', month: 'long' })}</h3>

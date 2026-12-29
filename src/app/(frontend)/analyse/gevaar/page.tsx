@@ -28,7 +28,7 @@ export default async function GevaarPage({ searchParams }: { searchParams: Promi
           <h1 className="page-title"><span className="brand">Gevaarzone</span></h1>
           <p className="empty">
             Je hebt geen toegang tot de analyse.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>

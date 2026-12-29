@@ -69,7 +69,7 @@ export function rondeNaam(ronde: unknown): string {
   return BEKER_RONDES.find((r) => r.value === ronde)?.label ?? ''
 }
 
-type BekerVelden = { reeks?: unknown; bekerCode?: unknown; bekerRonde?: unknown }
+type BekerVelden = { reeks?: unknown; bekerCode?: unknown; bekerRonde?: unknown; testVoor?: unknown }
 
 export function isBekerMatch(m: BekerVelden | null | undefined): boolean {
   return m?.reeks === BEKER_REEKS
@@ -89,5 +89,7 @@ export function bekerLabel(m: BekerVelden): string {
  */
 export function regelReeks(m: BekerVelden | null | undefined): Reeks {
   if (m && isBekerMatch(m)) return bekerDef(m.bekerCode)?.regelReeks ?? (BEKER_REEKS as Reeks)
+  // Testwedstrijd of stijgingsduel: de spelregels van de reeks waarvoor ze beslist.
+  if (typeof m?.testVoor === 'string' && m.testVoor) return m.testVoor as Reeks
   return (m?.reeks ?? '') as Reeks
 }

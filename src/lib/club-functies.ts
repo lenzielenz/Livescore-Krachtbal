@@ -10,7 +10,7 @@
 //
 // Meerdere functies tegelijk mogen; een scheidsrechter kan ook speler of coach zijn.
 
-import { hasRole, isClubStaff, isFederationLevel, userClubId } from './access'
+import { hasRole, isClubStaff, isFederationLevel, userClubId, userRoles } from './access'
 
 export type ClubFunctie = 'jeugdverantwoordelijke' | 'trainer' | 'coach' | 'speler' | 'lid'
 
@@ -60,6 +60,11 @@ export function magOpstellingVoor(user: unknown, team: FunctieTeam): boolean {
   const f = clubFunctiesVan(user)
   if (f.includes('coach') && functieTeamIds(user).has(String(team.id))) return true
   return f.includes('jeugdverantwoordelijke') && isJeugd(team)
+}
+
+/** Leidt deze gebruiker de opstelling van zijn eigen ploeg? Zonder wat hij als scheidsrechter mag: dat hangt van de wedstrijd af. */
+export function leidtOpstelling(user: unknown, team: FunctieTeam): boolean {
+  return user != null && magOpstellingVoor({ ...(user as object), roles: userRoles(user).filter((r) => r !== 'scheidsrechter') }, team)
 }
 
 /** Mag deze gebruiker training invoeren voor deze ploeg? Zelfde idee: trainer/coach van de ploeg, jeugdverantwoordelijke voor jeugd. */

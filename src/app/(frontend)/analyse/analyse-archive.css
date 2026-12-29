@@ -13,10 +13,10 @@
 .an-archive-search,
 .an-archive-reeks {
   padding: 9px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-control);
   border: 1px solid var(--line);
   background: var(--panel);
-  color: var(--txt, #fff);
+  color: var(--txt, var(--txt));
   font-size: 0.9rem;
 }
 .an-archive-search {
@@ -32,7 +32,7 @@
 
 .an-season {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-card);
   overflow: hidden;
   background: color-mix(in srgb, var(--panel) 55%, transparent);
 }
@@ -87,7 +87,7 @@
   display: inline-block;
   margin-top: 4px;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--r-tag);
   border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line));
   color: var(--dim);
   font-size: 0.7rem;

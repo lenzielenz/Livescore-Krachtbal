@@ -1,4 +1,5 @@
 import type { TeamProfile as Profile } from '@/lib/team-report'
+import Ic from '@/components/Ic'
 
 // Visueel ploegprofiel: een radar (6 dimensies), DNA-labels en twee kolommen met de belangrijkste
 // sterktes en zwaktes. Pure server-render (SVG), geen interactiviteit nodig. De viewBox is ruim
@@ -115,7 +116,7 @@ export function TeamProfile({ profile }: { profile: Profile }) {
 
         <div className="rep-sw">
           <div className="rep-sw-col strong">
-            <h3>💪 Sterktes</h3>
+            <h3><Ic>💪</Ic> Sterktes</h3>
             {strengths.length > 0 ? (
               <ul>{strengths.map((f, i) => <Finding key={i} f={f} kind="strong" />)}</ul>
             ) : (
@@ -123,7 +124,7 @@ export function TeamProfile({ profile }: { profile: Profile }) {
             )}
           </div>
           <div className="rep-sw-col weak">
-            <h3>⚠️ Zwaktes</h3>
+            <h3><Ic>⚠️</Ic> Zwaktes</h3>
             {weaknesses.length > 0 ? (
               <ul>{weaknesses.map((f, i) => <Finding key={i} f={f} kind="weak" />)}</ul>
             ) : (

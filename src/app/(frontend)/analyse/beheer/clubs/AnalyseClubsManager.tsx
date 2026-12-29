@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Ic from '@/components/Ic'
 
 export type AnalyseClub = { id: number; name: string; logoUrl: string; colorPrimary: string }
 
@@ -63,7 +64,7 @@ export function AnalyseClubsManager({ clubs }: { clubs: AnalyseClub[] }) {
     <div className="anb-panel" data-tone="home">
       <form className="anb-addrow" onSubmit={(e) => { e.preventDefault(); void add() }}>
         <input className="rang-picker" placeholder="Nieuwe clubnaam" value={name} onChange={(e) => setName(e.target.value)} aria-label="Clubnaam" />
-        <button type="submit" className="sk-demo-cta" disabled={busy || !name.trim()}>➕ Club toevoegen</button>
+        <button type="submit" className="sk-demo-cta" disabled={busy || !name.trim()}><Ic>➕</Ic> Club toevoegen</button>
       </form>
       {err && <p className="nam-error">{err}</p>}
 
@@ -76,15 +77,15 @@ export function AnalyseClubsManager({ clubs }: { clubs: AnalyseClub[] }) {
               {editId === c.id ? (
                 <form className="anb-editrow" onSubmit={(e) => { e.preventDefault(); void saveEdit(c.id) }}>
                   <input className="rang-picker" value={editName} onChange={(e) => setEditName(e.target.value)} aria-label="Nieuwe naam" autoFocus />
-                  <button type="submit" className="anb-mini ok" disabled={busy}>✓</button>
-                  <button type="button" className="anb-mini" onClick={() => setEditId(null)}>✕</button>
+                  <button type="submit" className="anb-mini ok" disabled={busy}><Ic>✓</Ic></button>
+                  <button type="button" className="anb-mini" onClick={() => setEditId(null)}><Ic>✕</Ic></button>
                 </form>
               ) : (
                 <>
                   <span className="anb-name">{c.name}</span>
                   <span className="anb-actions">
-                    <button type="button" className="anb-mini" onClick={() => { setEditId(c.id); setEditName(c.name) }} aria-label="Hernoemen">✏️</button>
-                    <button type="button" className="anb-mini danger" onClick={() => void remove(c)} aria-label="Verwijderen">🗑</button>
+                    <button type="button" className="anb-mini" onClick={() => { setEditId(c.id); setEditName(c.name) }} aria-label="Hernoemen"><Ic>✏️</Ic></button>
+                    <button type="button" className="anb-mini danger" onClick={() => void remove(c)} aria-label="Verwijderen"><Ic>🗑</Ic></button>
                   </span>
                 </>
               )}

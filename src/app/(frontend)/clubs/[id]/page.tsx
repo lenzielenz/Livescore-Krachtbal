@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { TeamLogo } from '@/components/TeamLogo'
 import { competitionWhere } from '@/lib/analyse-access'
@@ -84,14 +85,14 @@ export default async function ClubPage({ params }: { params: Promise<{ id: strin
           <div className="cl-hero-id">
             <h1 className="cl-name">{String(club.name)}</h1>
             {(club.accommodatie || club.plaats) && (
-              <p className="cl-loc">📍 {[String(club.accommodatie ?? '').trim(), String(club.plaats ?? '').trim()].filter(Boolean).join(' · ')}</p>
+              <p className="cl-loc"><Ic>📍</Ic> {[String(club.accommodatie ?? '').trim(), String(club.plaats ?? '').trim()].filter(Boolean).join(' · ')}</p>
             )}
             {Boolean(club.website) && (
-              <a className="cl-web" href={String(club.website)} target="_blank" rel="noopener noreferrer">🌐 Website</a>
+              <a className="cl-web" href={String(club.website)} target="_blank" rel="noopener noreferrer"><Ic>🌐</Ic> Website</a>
             )}
             {lidWorden && (
               <Link className="cl-web" href={`/inschrijven/${cid}`}>
-                🙋 Lid worden
+                <Ic>🙋</Ic> Lid worden
               </Link>
             )}
             {teamIds.length > 0 && (
@@ -100,7 +101,7 @@ export default async function ClubPage({ params }: { params: Promise<{ id: strin
                 href={`/api/agenda/ics?clubs=${cid}&name=${encodeURIComponent(String(club.name))}`}
                 title="Alle wedstrijden van alle ploegen van deze club downloaden (Google/Apple/Outlook)"
               >
-                📅 Hele clubagenda
+                <Ic>📅</Ic> Hele clubagenda
               </a>
             )}
           </div>

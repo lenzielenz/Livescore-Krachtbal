@@ -38,7 +38,11 @@ const genId = () =>
 /** Een antwoord dat later opnieuw kan lukken (server stuk, uitrol, overbelast, time-out). */
 const tijdelijk = (status: number) => status >= 500 || status === 408 || status === 429
 
-export function useActionQueue(matchId: number, onResponse: (data: unknown) => void) {
+/**
+ * `optimistisch`: het scherm rekent elke tik zelf al uit. Dan telt enkel het antwoord op de laatste tik:
+ * een antwoord op een vroegere tik kent de volgende nog niet en zou die even van het scherm halen.
+ */
+export function useActionQueue(matchId: number, onResponse: (data: unknown) => void, optimistisch = false) {
   const ACTION_URL = `/api/match/${matchId}/action`
   const QKEY = `kb-actionqueue-${matchId}`
   const queueRef = useRef<QueueOp[]>([])
@@ -86,6 +90,7 @@ export function useActionQueue(matchId: number, onResponse: (data: unknown) => v
       return
     }
     flushing.current = true
+    let bijgehouden: { data: unknown } | null = null
     try {
       while (queueRef.current.length) {
         const op = queueRef.current[0]
@@ -118,7 +123,8 @@ export function useActionQueue(matchId: number, onResponse: (data: unknown) => v
           data = (await res.json()) as { error?: string }
         } catch {}
         if (res.ok) {
-          onResponseRef.current(data)
+          if (optimistisch) bijgehouden = { data }
+          else onResponseRef.current(data)
           losLaten(op.opId, { status: 'ok', data })
         } else {
           const melding = data?.error ?? `Geweigerd (${res.status}).`
@@ -129,12 +135,16 @@ export function useActionQueue(matchId: number, onResponse: (data: unknown) => v
           }
         }
         setOffline(false)
+        if (bijgehouden && !queueRef.current.length) {
+          onResponseRef.current(bijgehouden.data)
+          bijgehouden = null
+        }
       }
       if (!queueRef.current.length) setOffline(false)
     } finally {
       flushing.current = false
     }
-  }, [ACTION_URL, persistQueue])
+  }, [ACTION_URL, persistQueue, optimistisch])
 
   // Wachtrij laden + automatisch nasturen bij (her)verbinding of periodiek.
   useEffect(() => {

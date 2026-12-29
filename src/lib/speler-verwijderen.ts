@@ -36,6 +36,8 @@ const BLOKKEERT: Blokkade[] = [
   },
   // Een ondertekende overeenkomst (RCVK item 45) is een document van de federatie: ook die verdwijnt niet stil.
   { collection: 'uitleningen', where: (id: number | string) => ({ speler: { equals: id } }), wat: 'uitleenovereenkomst', meervoud: 'uitleenovereenkomsten' },
+  { collection: 'clubwissels', where: (id: number | string) => ({ speler: { equals: id } }), wat: 'clubwissel', meervoud: 'clubwissels' },
+  { collection: 'tuchtzaken', where: (id: number | string) => ({ speler: { equals: id } }), wat: 'tuchtzaak', meervoud: 'tuchtzaken' },
 ]
 
 /** Wat enkel van deze speler is en met hem mee verdwijnt. */

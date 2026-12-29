@@ -123,7 +123,7 @@ export function VolgScherm({
         <nav className="vg-nav">
           <Link href={`/tornooi/groep/${encodeURIComponent(naam)}/programma`}>📋 Programma</Link>
           <Link href={`/tornooi/groep/${encodeURIComponent(naam)}/rangschikking`}>📊 Stand</Link>
-          <Link href={`/tornooi/groep/${encodeURIComponent(naam)}`}>Alle reeksen →</Link>
+          <Link href={`/tornooi/groep/${encodeURIComponent(naam)}`}>Alle reeksen</Link>
         </nav>
       </header>
 
@@ -248,7 +248,7 @@ function LiveKaart({
       </div>
       {magScoren && (
         <Link href={`/tornooi/${m.tournamentId}/aantekenen/${m.id}`} className="vg-cta">
-          ✏️ Aantekenen — verder scoren →
+          ✏️ Aantekenen — verder scoren
         </Link>
       )}
     </article>

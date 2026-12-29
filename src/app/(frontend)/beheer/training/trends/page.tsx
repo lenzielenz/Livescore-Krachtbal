@@ -65,7 +65,7 @@ export default async function TrendsPage({
           </h1>
           <p className="empty">
             Enkel voor admin/federatie of club-beheerders.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>
@@ -185,7 +185,7 @@ export default async function TrendsPage({
           </Link>
           <span className="kal-season">Seizoen {season}</span>
           <Link className="kal-nav" href={`/beheer/training/trends?seizoen=${shiftSeason(season, 1)}`}>
-            {shiftSeason(season, 1)} →
+            {shiftSeason(season, 1)}
           </Link>
         </div>
 
@@ -234,7 +234,7 @@ export default async function TrendsPage({
           <p className="empty">
             Nog geen aanwezigheidsdata in dit seizoen. Registreer trainingen via{' '}
             <Link href="/beheer/training/aanwezigheid" style={{ color: 'var(--accent)' }}>
-              Aanwezigheid →
+              Aanwezigheid
             </Link>
           </p>
         ) : (

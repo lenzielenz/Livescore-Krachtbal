@@ -61,8 +61,8 @@ export function KlachtenBeheer({ lijst }: { lijst: KlachtRij[] }) {
           </div>
           <blockquote className="kl-reden">{k.reden}</blockquote>
           <div className="kl-links">
-            <Link href={`/aftekenen/${k.matchId}`}>Blad bekijken →</Link>
-            <a href={`/api/matchsheet/${k.matchId}/pdf`} target="_blank" rel="noreferrer">PDF →</a>
+            <Link href={`/aftekenen/${k.matchId}`}>Blad bekijken</Link>
+            <a href={`/api/matchsheet/${k.matchId}/pdf`} target="_blank" rel="noreferrer">PDF</a>
           </div>
           {k.status === 'open' ? (
             <div className="kl-beslis">

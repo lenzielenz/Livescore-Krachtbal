@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 
 import { toLivestreamEmbed } from '@/lib/livestream'
+import Ic from '@/components/Ic'
 import './livestream.css'
 
 // Toont de live-uitzending van de wedstrijd (YouTube/Facebook/Twitch). Twitch heeft het
@@ -17,7 +18,7 @@ export function LiveStream({ url, live }: { url: string; live?: boolean }) {
   return (
     <section className="ls">
       <div className="ls-head">
-        <span className="ls-title">📺 Live bekijken</span>
+        <span className="ls-title"><Ic>📺</Ic> Live bekijken</span>
         {live && <span className="ls-badge">LIVE</span>}
       </div>
       {embed.kind === 'embed' ? (
@@ -33,7 +34,7 @@ export function LiveStream({ url, live }: { url: string; live?: boolean }) {
         </div>
       ) : (
         <a className="ls-link" href={embed.href} target="_blank" rel="noopener noreferrer">
-          ▶ Bekijk de livestream →
+          <Ic>▶</Ic> Bekijk de livestream
         </a>
       )}
     </section>

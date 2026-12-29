@@ -332,7 +332,7 @@ export function MijnKantineScherm({
               Klaar. Open het scherm rechtstreeks, cast het of kopieer de vaste link naar je tv.
             </p>
             <div className="kt-tv-acties">
-              <Link href={pad} className="kt-screen-btn">📺 Open dit scherm →</Link>
+              <Link href={pad} className="kt-screen-btn">📺 Open dit scherm</Link>
               <CastKnop pad={pad} sleutel={`kantine-${userId}-${actief.id}`} label="📡 Cast naar tv" />
               <button
                 type="button"

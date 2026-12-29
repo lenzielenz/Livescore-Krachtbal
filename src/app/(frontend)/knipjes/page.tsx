@@ -27,7 +27,7 @@ export default async function KnipjesDashboard() {
           <h1 className="page-title">Knipjes <span className="brand">·</span> overzicht</h1>
           <p className="wb-intro">
             Enkel de federatie/admin kan het knipjes-overzicht bekijken.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>
@@ -108,7 +108,7 @@ export default async function KnipjesDashboard() {
                   <td>{r.club}</td>
                   <td>
                     <strong>{r.knipjes}</strong>
-                    {r.knipjes >= drempel && <span style={{ color: '#ef476f' }}> · geblokkeerd</span>}
+                    {r.knipjes >= drempel && <span style={{ color: 'var(--fout)' }}> · geblokkeerd</span>}
                   </td>
                 </tr>
               ))}

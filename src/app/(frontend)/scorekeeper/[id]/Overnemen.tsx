@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import Ic from '@/components/Ic'
 
 /** Zelfde drempel als OVERNEEM_STIL_MS in lib/score-trust.ts (de server beslist). */
 const STIL_MS = 3 * 60 * 1000
@@ -67,7 +68,7 @@ export function Overnemen({
           : 'Nog geen teken van dat toestel.'}
       </p>
       <button type="button" className="match-score-cta sk-overnemen-knop" disabled={!kan || bezig} onClick={neemOver}>
-        {bezig ? 'Bezig…' : kan ? '✋ Overnemen' : `Overnemen kan over ${wacht} s`}
+        <Ic>{bezig ? 'Bezig…' : kan ? '✋ Overnemen' : `Overnemen kan over ${wacht} s`}</Ic>
       </button>
       {!direct && !kan && <p className="sk-overnemen-stil">De scheidsrechter kan meteen overnemen.</p>}
       {fout && (

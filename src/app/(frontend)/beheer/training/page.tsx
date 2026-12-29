@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { canTraining } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -68,7 +69,7 @@ export default async function TrainingHubPage() {
           </h1>
           <p className="empty">
             Enkel voor admin/federatie of club-beheerders.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>
@@ -86,12 +87,12 @@ export default async function TrainingHubPage() {
         <div className="tr-hub">
           {TOOLS.map((t) => (
             <Link key={t.href} href={t.href} className="tr-hub-card">
-              <span className="tr-hub-ico" aria-hidden>{t.icon}</span>
+              <span className="tr-hub-ico" aria-hidden><Ic>{t.icon}</Ic></span>
               <span className="tr-hub-body">
                 <span className="tr-hub-title">{t.title}</span>
                 <span className="tr-hub-desc">{t.desc}</span>
               </span>
-              <span className="tr-hub-arrow" aria-hidden>→</span>
+              <span aria-hidden className="tr-hub-arrow">›</span>
             </Link>
           ))}
         </div>

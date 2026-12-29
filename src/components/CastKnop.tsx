@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 
 import { castUitwijk, type Uitwijk } from '@/lib/cast-uitwijk'
+import Ic from '@/components/Ic'
 import { useCast } from './use-cast'
 
 import './cast-knop.css'
@@ -62,7 +63,7 @@ export function CastKnop({
     if (apparaat) {
       return (
         <button type="button" className={`${klasse} aan`} onClick={stop} title={`Casten naar ${apparaat} stoppen`}>
-          ⏹ Stop casten<span className="cast-knop-tv">{apparaat}</span>
+          <Ic>⏹</Ic> Stop casten<span className="cast-knop-tv">{apparaat}</span>
         </button>
       )
     }
@@ -107,7 +108,7 @@ export function CastKnop({
               </a>
             )}
             <button type="button" className="cast-knop" onClick={() => void kopieer()}>
-              {gekopieerd ? '✓ Gekopieerd' : '🔗 Kopieer link'}
+              <Ic>{gekopieerd ? '✓ Gekopieerd' : '🔗 Kopieer link'}</Ic>
             </button>
           </span>
         </div>

@@ -35,6 +35,9 @@ export async function wedstrijdSelectie(payload: Payload, matchId: number | stri
   return { home: rijen(sheet?.homeLineup), away: rijen(sheet?.awayLineup) }
 }
 
+/** Het rugnummer dat een speler in deze wedstrijd draagt (het blad), voor wie er een kreeg. */
+export const bladNummers = (s: Selectie): Map<number, number> => new Map([...s.home, ...s.away].flatMap((r) => (r.rugnummer == null ? [] : [[r.id, r.rugnummer] as const])))
+
 /**
  * Wie mag voor deze kant op het veld staan: de selectie als die er is, anders de spelers van de
  * ploeg. Gebruikt door de opstelling van de veldspelers, de kapitein en het startvoorstel.

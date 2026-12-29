@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { getPayloadClient } from '@/lib/payload-client'
+import Ic from '@/components/Ic'
 import './tournament-strip.css'
 
 type Goal = { side?: 'home' | 'away'; points?: number }
@@ -36,7 +37,7 @@ export async function TournamentLiveStrip() {
 
   return (
     <section className="tstrip">
-      <h2 className="tstrip-h">🏆 Bekerwedstrijden</h2>
+      <h2 className="tstrip-h"><Ic>🏆</Ic> Bekerwedstrijden</h2>
       {tours.map((t) => (
         <div className="tstrip-tour" key={t.id}>
           <Link href={`/tornooi/${t.id}`} className="tstrip-name">{t.name} <span className="tstrip-arrow" aria-hidden>›</span></Link>

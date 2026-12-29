@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { canAnalyse } from '@/lib/access'
 import { analyseOwnWhere } from '@/lib/analyse-access'
@@ -44,7 +45,7 @@ export default async function PloegRapportPage({ searchParams }: { searchParams:
           <h1 className="page-title"><span className="brand">Ploegrapport</span></h1>
           <p className="empty">
             Je hebt geen toegang tot de analyse.{' '}
-            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>
+            <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
       </>
@@ -109,8 +110,8 @@ export default async function PloegRapportPage({ searchParams }: { searchParams:
             <MatchPlan plan={buildGamePlan(report, patterns)} />
 
             <div className="rep-exports">
-              <a className="sk-demo-cta" href={`/api/analyse/team/${report.teamId}/pdf`}>📄 Download PDF</a>
-              <a className="sk-demo-cta" href={`/api/analyse/team/${report.teamId}/csv`}>📑 Download CSV</a>
+              <a className="sk-demo-cta" href={`/api/analyse/team/${report.teamId}/pdf`}><Ic>📄</Ic> Download PDF</a>
+              <a className="sk-demo-cta" href={`/api/analyse/team/${report.teamId}/csv`}><Ic>📑</Ic> Download CSV</a>
             </div>
 
             {/* Sleutelspelers — scout-TL;DR: wie in de gaten houden (aanvallend + verdedigend). */}
@@ -148,11 +149,11 @@ export default async function PloegRapportPage({ searchParams }: { searchParams:
               if (cards.length === 0) return null
               return (
                 <section className="kp">
-                  <h2 className="an-sub">🔑 Sleutelspelers <span className="an-chart-hint">wie in de gaten houden</span></h2>
+                  <h2 className="an-sub"><Ic>🔑</Ic> Sleutelspelers <span className="an-chart-hint">wie in de gaten houden</span></h2>
                   <div className="kp-grid">
                     {cards.map((c, i) => (
                       <div className="kp-card" key={i}>
-                        <span className="kp-ico" aria-hidden>{c.ico}</span>
+                        <span className="kp-ico" aria-hidden><Ic>{c.ico}</Ic></span>
                         <span className="kp-lbl">{c.lbl}</span>
                         <span className="kp-who">{c.who}</span>
                         <span className="kp-val">{c.val}</span>
@@ -168,7 +169,7 @@ export default async function PloegRapportPage({ searchParams }: { searchParams:
 
             {report.strategy.length > 0 && (
               <section className="rep-advies rep-strategie">
-                <h2 className="an-sub">🎯 Strategie <span className="an-chart-hint">jullie speelstijl naast de data</span></h2>
+                <h2 className="an-sub"><Ic>🎯</Ic> Strategie <span className="an-chart-hint">jullie speelstijl naast de data</span></h2>
                 <ul className="rep-advies-list">
                   {report.strategy.map((s, i) => (
                     <li key={i}>{s}</li>
@@ -179,7 +180,7 @@ export default async function PloegRapportPage({ searchParams }: { searchParams:
 
             {report.insights.length > 0 && (
               <section className="rep-advies">
-                <h2 className="an-sub">💡 Aanbevelingen <span className="an-chart-hint">automatisch uit de data</span></h2>
+                <h2 className="an-sub"><Ic>💡</Ic> Aanbevelingen <span className="an-chart-hint">automatisch uit de data</span></h2>
                 <ul className="rep-advies-list">
                   {report.insights.map((s, i) => (
                     <li key={i}>{s}</li>
@@ -289,7 +290,7 @@ export default async function PloegRapportPage({ searchParams }: { searchParams:
 
             {danger && danger.attempts > 0 && (
               <>
-                <h2 className="an-sub">🎯 Gevaarspelers <span className="an-chart-hint">wie stoppen — en van waar ze scoren</span></h2>
+                <h2 className="an-sub"><Ic>🎯</Ic> Gevaarspelers <span className="an-chart-hint">wie stoppen — en van waar ze scoren</span></h2>
                 <DangerPlayers flowShots={danger.flowShots} players={report.players} />
 
                 {defenders.length > 0 && (
@@ -312,7 +313,7 @@ export default async function PloegRapportPage({ searchParams }: { searchParams:
                   </>
                 )}
 
-                <h2 className="an-sub">🔥 Worp- &amp; scoreflow <span className="an-chart-hint">van waar ze smijten → waar ze scoren</span></h2>
+                <h2 className="an-sub"><Ic>🔥</Ic> Worp- &amp; scoreflow <span className="an-chart-hint">van waar ze smijten → waar ze scoren</span></h2>
                 <div className="gev-grid">
                   <TeamFlowMap shots={danger.shots} flowShots={danger.flowShots} />
                   <div className="gev-side">
@@ -331,7 +332,7 @@ export default async function PloegRapportPage({ searchParams }: { searchParams:
 
             {dangerConceded && dangerConceded.attempts > 0 && (
               <>
-                <h2 className="an-sub">🔓 Waar ze openingen geven <span className="an-chart-hint">van waar tegenstanders tégen hen scoren</span></h2>
+                <h2 className="an-sub"><Ic>🔓</Ic> Waar ze openingen geven <span className="an-chart-hint">van waar tegenstanders tégen hen scoren</span></h2>
                 <p className="an-intro">
                   De doelpogingen die tegenstanders <strong>tégen</strong> deze ploeg maakten. Hun zwakke zones zijn jouw
                   kansen — speel naar waar zij het meest tegengoals slikken.

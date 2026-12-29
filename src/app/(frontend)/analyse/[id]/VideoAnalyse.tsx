@@ -21,6 +21,7 @@ import {
   POGINGEN_PER_STUK,
 } from '@/lib/video-upload'
 
+import Ic from '@/components/Ic'
 import { CvReview, type CvVoorstel } from './CvReview'
 import './video-tijdlijn.css'
 
@@ -525,7 +526,7 @@ export function VideoAnalyse({
 
   return (
     <section className={`an-card va${leeg && canEdit ? ' va-empty' : ''}`} id="video">
-      <h2 className="an-h2">🎥 Video-analyse</h2>
+      <h2 className="an-h2"><Ic>🎥</Ic> Video-analyse</h2>
 
       {canEdit && (
         <>
@@ -537,7 +538,7 @@ export function VideoAnalyse({
           )}
           <div className="va-setup">
             <label className={`va-btn va-upload${leeg ? ' primary' : ''}`}>
-              {upPct === null ? '⬆ Video uploaden' : `Uploaden… ${upPct}%${upCam === 2 ? ' (camera 2)' : ''}`}
+              <Ic>{upPct === null ? '⬆ Video uploaden' : `Uploaden… ${upPct}%${upCam === 2 ? ' (camera 2)' : ''}`}</Ic>
               <input
                 type="file"
                 accept="video/mp4,video/webm,video/*"
@@ -569,7 +570,7 @@ export function VideoAnalyse({
           {isFile && (
             <div className="va-setup">
               <label className="va-btn va-upload">
-                {url2 ? '⬆ Tweede camera vervangen' : '⬆ Tweede camera (andere kant van het veld)'}
+                <Ic>{url2 ? '⬆ Tweede camera vervangen' : '⬆ Tweede camera (andere kant van het veld)'}</Ic>
                 <input
                   type="file"
                   accept="video/mp4,video/webm,video/*"
@@ -596,7 +597,7 @@ export function VideoAnalyse({
                     })
                   }}
                 >
-                  ✕ Loskoppelen
+                  <Ic>✕</Ic> Loskoppelen
                 </button>
               )}
             </div>
@@ -620,7 +621,7 @@ export function VideoAnalyse({
       ) : source.kind === 'link' ? (
         <p className="va-hint">
           Deze host laat insluiten niet toe.{' '}
-          <a href={source.href} target="_blank" rel="noopener noreferrer">Open de video in een nieuw tabblad →</a>{' '}
+          <a href={source.href} target="_blank" rel="noopener noreferrer">Open de video in een nieuw tabblad</a>{' '}
           Gebruik een YouTube-link of een direct .mp4-bestand om hem hier te kunnen koppelen.
         </p>
       ) : (
@@ -630,10 +631,10 @@ export function VideoAnalyse({
           {isFile && isFile2 && (
             <div className="va-cams" role="tablist" aria-label="Welke camera">
               <button type="button" className={`va-btn small${cam === 1 ? ' aan' : ''}`} onClick={() => wisselCamera(1)}>
-                🎥 Camera 1
+                <Ic>🎥</Ic> Camera 1
               </button>
               <button type="button" className={`va-btn small${cam === 2 ? ' aan' : ''}`} onClick={() => wisselCamera(2)}>
-                🎥 Camera 2
+                <Ic>🎥</Ic> Camera 2
               </button>
               {offset2 == null && (
                 <span className="va-hint va-hint-sm">tijdsverschil nog niet geijkt — springen tussen camera's is dan een gok</span>
@@ -749,7 +750,7 @@ export function VideoAnalyse({
 
           <div className="va-bar">
             <span className="va-pos">
-              {isFile ? `⏱ ${fmtVideoTime(pos)}` : `⏱ sprong naar ${fmtVideoTime(pos)}`}
+              <Ic>{isFile ? `⏱ ${fmtVideoTime(pos)}` : `⏱ sprong naar ${fmtVideoTime(pos)}`}</Ic>
             </span>
             {canEdit && (
               <span className="va-cal">
@@ -816,11 +817,11 @@ export function VideoAnalyse({
             <div className="va-take">
               {downloadHref && (
                 <a className="va-btn small" href={downloadHref}>
-                  ⬇ Download op je gsm
+                  <Ic>⬇</Ic> Download op je gsm
                 </a>
               )}
               <button type="button" className="va-btn small" onClick={() => void shareVideo()}>
-                📤 Delen (WhatsApp)
+                <Ic>📤</Ic> Delen (WhatsApp)
               </button>
             </div>
           )}
@@ -852,7 +853,7 @@ export function VideoAnalyse({
                 <span className="va-moment-team">{m.side === 'home' ? teams.home : teams.away}</span>
                 <span className="va-moment-lbl">{m.label}</span>
                 {m.points ? <span className="va-moment-pts">+{m.points}</span> : null}
-                <span className="va-moment-go" aria-hidden>▶</span>
+                <span className="va-moment-go" aria-hidden><Ic>▶</Ic></span>
               </button>
             </li>
           ))}

@@ -23,7 +23,7 @@ import {
   substitute,
   undoLastThrow,
 } from '@/lib/match-engine'
-import { volgBladStatus } from '@/lib/blad-status'
+import { bladIngediend, volgBladStatus, wisNaHeropenen } from '@/lib/blad-status'
 import { getMatchReadiness } from '@/lib/matchsheet-data'
 import { notifyGoalScored } from '@/lib/match-notify'
 import { missingSteps } from '@/lib/match-readiness'
@@ -41,8 +41,14 @@ import {
   recordSimpleGoal,
   reportFinalResult,
   startSimpleMatch,
+  tekenTest,
+  testDataVan,
   undoSimpleGoal,
+  wijzigTest,
+  wisTestTekens,
 } from '@/lib/simple-match-engine'
+import { vanTestId } from '@/lib/testspelers'
+import { testRecht } from '@/lib/testspelers-server'
 
 /** Acties die de wedstrijd live zetten, afsluiten, heropenen of terugzetten. */
 const STATUS_ACTIES = new Set(['start', 'finish', 'reopen', 'reset', 'simplestart', 'simplegoal', 'simplehalf', 'half', 'reportresult', 'papierenuitslag'])
@@ -75,6 +81,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         { status: user ? 403 : 401 },
       )
     }
+
+    // Testspelers (negatief id, lib/testspelers.ts) zijn er enkel voor wie dat recht kreeg. Zij krijgen bij elk antwoord
+    // ook wat er van de test bewaard is; anderen nooit, want daar staan zelf ingetikte namen in.
+    const magTesten = (await testRecht(payload, user)) != null
+    const metTest = action.startsWith('test') || Number(body.playerId) < 0 || (Array.isArray(body.playerIds) && body.playerIds.some((x) => Number(x) < 0))
+    if (metTest && !magTesten) return Response.json({ error: 'Je mag niet met testspelers aantekenen.' }, { status: 403 })
 
     // Hartslag en overnemen raken de wedstrijd zelf niet (enkel wie aantekent): buiten het
     // wedstrijdslot en de opId-administratie. Zie overneemWeigering in score-trust.ts.
@@ -139,6 +151,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         { error: `Nog niet klaar om te starten: ${missingSteps(readiness).join(', ')}.`, readiness },
         { status: 409 },
       )
+    }
+
+    // Een ingediend blad ligt vast, en de uitslag die erop staat dus ook.
+    if ((action === 'reopen' || action === 'reset') && (await bladIngediend(payload, matchId))) {
+      return Response.json({ error: 'Het wedstrijdblad is ingediend. Klopt er iets niet, dien dan een klacht in.' }, { status: 409 })
     }
 
     let result: unknown
@@ -208,6 +225,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         const blokkade = await correctionBlockedReason(payload, user, matchId, 'heropenen')
         if (blokkade) return Response.json({ error: blokkade }, { status: 403 })
         result = await reopenMatch(payload, matchId)
+        await wisTestTekens(payload, matchId)
+        await wisNaHeropenen(payload, matchId)
         break
       }
       case 'reset': {
@@ -227,6 +246,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           return Response.json({ error: user ? oordeel.reden : 'Meld je eerst aan.' }, { status: user ? 403 : 401 })
         }
         result = await resetMatch(payload, matchId)
+        await wisNaHeropenen(payload, matchId)
         break
       }
       case 'timeout':
@@ -239,18 +259,31 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         result = await startFreeThrow(payload, matchId, Number(body.teamId))
         break
       case 'substitute':
-        result = await substitute(payload, matchId, body.side === 'away' ? 'away' : 'home', Number(body.outPlayerId), Number(body.inPlayerId))
+        result = await substitute(payload, matchId, body.side === 'away' ? 'away' : 'home', Number(body.outPlayerId), Number(body.inPlayerId), typeof body.at === 'number' ? body.at : undefined)
         break
       case 'setlineup':
+        if (metTest) {
+          result = await wijzigTest(payload, matchId, body)
+          break
+        }
         result = await setLineup(
           payload,
           matchId,
           body.side === 'away' ? 'away' : 'home',
           Array.isArray(body.playerIds) ? body.playerIds.map(Number) : [],
+          typeof body.at === 'number' ? body.at : undefined,
         )
         break
       case 'setcaptain':
-        result = await setCaptain(payload, matchId, body.side === 'away' ? 'away' : 'home', Number(body.playerId))
+        result = metTest ? await wijzigTest(payload, matchId, body) : await setCaptain(payload, matchId, body.side === 'away' ? 'away' : 'home', Number(body.playerId))
+        break
+      // Een testspeler bijzetten of wijzigen, weghalen, en na de wedstrijd aftekenen (lib/testspelers.ts).
+      case 'testspeler':
+      case 'testweg':
+        result = await wijzigTest(payload, matchId, body)
+        break
+      case 'testteken':
+        result = await tekenTest(payload, matchId, body)
         break
       // ── Simpele aantekenmodus (snelscoremodus): +1/+2 zonder veldschema ──
       case 'simplestart': {
@@ -272,11 +305,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           if (nietKlaar) return nietKlaar
         }
         const goalSide = body.side === 'away' ? 'away' : 'home'
-        const res = await recordSimpleGoal(payload, matchId, goalSide, body.points === 2 ? 2 : 1, {
+        const test = metTest ? vanTestId(body.playerId) : null
+        if (metTest && test?.side !== goalSide) return Response.json({ error: 'Die testspeler hoort niet bij deze ploeg.' }, { status: 400 })
+        const res = await recordSimpleGoal(payload, matchId, goalSide, body.points === 2 ? 2 : 1, test ? undefined : {
           id: Number(body.playerId),
           number: body.shirtNumber !== undefined ? Number(body.shirtNumber) : undefined,
           name: typeof body.playerName === 'string' ? body.playerName : undefined,
-        }, typeof body.at === 'number' ? body.at : undefined)
+        }, typeof body.at === 'number' ? body.at : undefined, test?.k)
         notifyGoalScored({ matchId, side: goalSide })
         result = res
         break
@@ -333,7 +368,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     // Vertrouwenslaag: onthoud wie deze wedstrijd aantekent. De eerste die scoort wordt official
     // scorer; elke volgende actie houdt die claim levend (zie score-trust.ts). Fire-and-forget.
-    if (actorId != null && action !== 'reset') {
+    if (actorId != null && action !== 'reset' && !action.startsWith('test')) {
       noteContribution(matchId, { id: actorId, name: String((user as { name?: unknown })?.name ?? '').trim() || 'Supporter' })
     }
 
@@ -350,7 +385,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         /* unieke index-botsing = al verwerkt; negeren */
       }
     }
-    return Response.json(result)
+    return Response.json(magTesten ? { ...(result as object), test: await testDataVan(payload, matchId) } : result)
     }))
   } catch (err) {
     const msg = (err as Error).message

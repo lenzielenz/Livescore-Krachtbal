@@ -1,7 +1,7 @@
 import { authUser, hasRole, isFederationLevel, mayScoreMatch } from '@/lib/api-auth'
 import { getPayloadClient } from '@/lib/payload-client'
 import { renderMatchSheetPdf, renderNoodbladPdf } from '@/lib/submit'
-import { magWedstrijdbladZien } from '@/lib/wedstrijdblad-toegang'
+import { magOpmerkingenZien, magWedstrijdbladZien } from '@/lib/wedstrijdblad-toegang'
 
 // Her-export van het officiële wedstrijdblad als PDF (archief / geschillen). Regenereert uit de
 // (na indienen bevroren) gegevens, zodat een afgewerkt blad altijd opnieuw beschikbaar is.
@@ -21,7 +21,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ matchId:
       return Response.json({ error: 'Geen rechten.' }, { status: 403 })
     }
 
-    const pdf = nood ? await renderNoodbladPdf(payload, matchId) : await renderMatchSheetPdf(payload, matchId)
+    const pdf = nood ? await renderNoodbladPdf(payload, matchId) : await renderMatchSheetPdf(payload, matchId, await magOpmerkingenZien(payload, user, matchId))
     if (!pdf) return Response.json({ error: 'Wedstrijdblad niet gevonden.' }, { status: 404 })
 
     return new Response(Buffer.from(pdf), {

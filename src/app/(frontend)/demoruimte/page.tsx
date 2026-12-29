@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { DemoStapKnop } from '@/components/DemoRolWissel'
 import { getAuthUser } from '@/lib/auth-user'
@@ -26,13 +27,13 @@ export default async function DemoruimtePage() {
       <>
         <SiteHeader />
         <div className="site">
-          <h1 className="page-title">🎬 Demoruimte</h1>
+          <h1 className="page-title"><Ic>🎬</Ic> Demoruimte</h1>
           <p className="empty">
             De demoruimte draait in een aparte omgeving met een eigen demodatabank, zodat een presentatie nooit iets aan de echte gegevens raakt.
             {url ? (
               <>
                 {' '}
-                <a href={`${url.replace(/\/$/, '')}/demoruimte`}>Naar de demoruimte →</a>
+                <a href={`${url.replace(/\/$/, '')}/demoruimte`}>Naar de demoruimte</a>
               </>
             ) : (
               ' Ze is hier nog niet ingesteld (zie docs/DEMORUIMTE.md).'
@@ -48,7 +49,7 @@ export default async function DemoruimtePage() {
       <>
         <SiteHeader />
         <div className="site">
-          <h1 className="page-title">🎬 Demoruimte</h1>
+          <h1 className="page-title"><Ic>🎬</Ic> Demoruimte</h1>
           <CodeInvoer />
         </div>
       </>
@@ -89,7 +90,7 @@ export default async function DemoruimtePage() {
       <div className="site site-breed dr">
         <header className="dr-kop">
           <div>
-            <h1 className="page-title">🎬 Demoruimte</h1>
+            <h1 className="page-title"><Ic>🎬</Ic> Demoruimte</h1>
             <p className="acc-page-intro">
               Alles wat het platform kan, in één verhaal. Klik een stap: je wisselt meteen van rol en het juiste scherm opent. Bovenaan elke pagina wissel je ook van rol of keer je terug naar dit
               draaiboek.
@@ -129,7 +130,7 @@ export default async function DemoruimtePage() {
               <div className="dr-h-kop">
                 <span className="dr-nr">{i + 1}</span>
                 <h2>
-                  {h.icoon} {h.titel}
+                  <Ic>{h.icoon}</Ic> {h.titel}
                 </h2>
               </div>
               <p className="dr-verhaal">{h.verhaal}</p>

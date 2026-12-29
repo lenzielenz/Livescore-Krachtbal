@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Ic from '@/components/Ic'
 
 type Report = {
   commit?: boolean
@@ -43,8 +44,8 @@ export function EmptyCleanup() {
   return (
     <div className="imp">
       <div className="imp-actions">
-        <button type="button" className="sk-btn" disabled={busy} onClick={() => run(false)}>{busy ? 'Bezig…' : '👁 Voorbeeld'}</button>
-        <button type="button" className="sk-btn primary" disabled={busy} onClick={() => run(true)}>{busy ? 'Bezig…' : '🧹 Opkuisen'}</button>
+        <button type="button" className="sk-btn" disabled={busy} onClick={() => run(false)}><Ic>{busy ? 'Bezig…' : '👁 Voorbeeld'}</Ic></button>
+        <button type="button" className="sk-btn primary" disabled={busy} onClick={() => run(true)}><Ic>{busy ? 'Bezig…' : '🧹 Opkuisen'}</Ic></button>
       </div>
 
       {report && (report.error ? (
@@ -57,9 +58,9 @@ export function EmptyCleanup() {
             <div className="rep-card"><span className="rep-num">{report.commit ? (report.deletedTeams ?? 0) + (report.deletedClubs ?? 0) : '—'}</span><span className="rep-lbl">Verwijderd</span></div>
           </div>
           <p className="imp-note">
-            {report.commit
+            <Ic>{report.commit
               ? `✓ ${report.deletedTeams} ploeg(en) en ${report.deletedClubs} club(s) verwijderd.`
-              : 'Voorbeeld — nog niets verwijderd. Lege ploegen = geen spelers én geen wedstrijden; lege clubs = geen ploegen en geen account.'}
+              : 'Voorbeeld — nog niets verwijderd. Lege ploegen = geen spelers én geen wedstrijden; lege clubs = geen ploegen en geen account.'}</Ic>
           </p>
           {report.teamSamples && report.teamSamples.length > 0 && (
             <details className="imp-det" open><summary>Ploegen ({report.emptyTeams})</summary><p>{report.teamSamples.join(' · ')}{(report.emptyTeams ?? 0) > report.teamSamples.length ? ' · …' : ''}</p></details>
@@ -67,7 +68,7 @@ export function EmptyCleanup() {
           {report.clubSamples && report.clubSamples.length > 0 && (
             <details className="imp-det"><summary>Clubs ({report.emptyClubs})</summary><p>{report.clubSamples.join(' · ')}{(report.emptyClubs ?? 0) > report.clubSamples.length ? ' · …' : ''}</p></details>
           )}
-          {(report.emptyTeams ?? 0) === 0 && (report.emptyClubs ?? 0) === 0 && <p className="imp-note">✓ Niets te verwijderen.</p>}
+          {(report.emptyTeams ?? 0) === 0 && (report.emptyClubs ?? 0) === 0 && <p className="imp-note"><Ic>✓</Ic> Niets te verwijderen.</p>}
         </div>
       ))}
     </div>

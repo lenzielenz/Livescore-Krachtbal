@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Ic from '@/components/Ic'
 
 export type MergeClub = { id: number; name: string }
 
@@ -71,7 +72,7 @@ export function ClubMerge({ clubs }: { clubs: MergeClub[] }) {
       </div>
       <div className="cm-foot">
         <button type="button" className="sk-btn primary" disabled={busy || !from || !into || from === into} onClick={merge}>
-          {busy ? 'Bezig…' : '🔗 Samenvoegen'}
+          <Ic>{busy ? 'Bezig…' : '🔗 Samenvoegen'}</Ic>
         </button>
         {msg && <span className="imp-note">{msg}</span>}
       </div>

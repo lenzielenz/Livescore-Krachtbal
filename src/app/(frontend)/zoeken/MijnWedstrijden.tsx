@@ -12,6 +12,7 @@ import {
   wisselBewaard,
   type BewaardeWedstrijd,
 } from '@/lib/fav-matches'
+import Ic from '@/components/Ic'
 
 // De wedstrijden die je op een matchpagina bewaarde, samen op één plek — met één agenda-bestand
 // voor het hele lijstje. Het staat lokaal in je browser, dus dit blok wordt pas ná het laden
@@ -61,7 +62,7 @@ export function MijnWedstrijden() {
               onClick={() => verwijder(w)}
               aria-label={`${w.home} – ${w.away} uit mijn lijstje halen`}
             >
-              ✕
+              <Ic>✕</Ic>
             </button>
           </li>
         ))}
@@ -69,7 +70,7 @@ export function MijnWedstrijden() {
       {agenda && (
         <p className="zk-alles">
           <a className="zk-knop klein" href={agenda}>
-            📅 Alles in mijn agenda (.ics, met melding)
+            <Ic>📅</Ic> Alles in mijn agenda (.ics, met melding)
           </a>
         </p>
       )}

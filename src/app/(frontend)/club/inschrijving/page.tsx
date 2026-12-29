@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { hasRole, userClubId } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -23,7 +24,7 @@ export default async function InschrijvingPage() {
         <div className="site site-breed">
           <h1 className="page-title">Inschrijving ploegen</h1>
           <p className="empty">
-            Enkel de staf van een club schrijft ploegen in. {!me && <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen →</Link>}
+            Enkel de staf van een club schrijft ploegen in. {!me && <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>}
           </p>
         </div>
       </>
@@ -48,7 +49,7 @@ export default async function InschrijvingPage() {
     <>
       <SiteHeader active="clubs" />
       <div className="site site-breed">
-        <h1 className="page-title">📝 Inschrijving {ronde.seizoen}</h1>
+        <h1 className="page-title"><Ic>📝</Ic> Inschrijving {ronde.seizoen}</h1>
         <p className="acc-page-intro">
           {open ? (
             <>

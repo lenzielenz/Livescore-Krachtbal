@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { formatDateBE, formatDateTimeBE } from '@/lib/datetime'
 import { MAX_VELDEN } from '@/lib/velden'
@@ -117,7 +118,7 @@ export function InschrijvingFormulier({
               </div>
               {open && (
                 <button type="button" className="ins-weg" onClick={() => setV({ ...v, ploegen: v.ploegen.filter((_, j) => j !== i) })}>
-                  ✕ Deze ploeg niet inschrijven
+                  <Ic>✕</Ic> Deze ploeg niet inschrijven
                 </button>
               )}
             </div>
@@ -165,7 +166,7 @@ export function InschrijvingFormulier({
             </div>
             {open && (
               <button type="button" className="ins-weg" aria-label="Verwijderen" onClick={() => setV({ ...v, onbeschikbaar: v.onbeschikbaar.filter((_, j) => j !== i) })}>
-                ✕
+                <Ic>✕</Ic>
               </button>
             )}
           </div>

@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 
 /** Knop "Medische kaart aanvragen" — voor jezelf (playerId leeg), als ouder voor je kind of als club voor een lid. */
@@ -19,7 +20,7 @@ export function KaartAanvragen({
 }) {
   const router = useRouter()
   const [bezig, setBezig] = useState(false)
-  if (open) return klein ? <span className="cl-sub">🩺 kaart aangevraagd</span> : <p className="wb-sub">🩺 De aanvraag ligt bij de federatie.</p>
+  if (open) return klein ? <span className="cl-sub"><Ic>🩺</Ic> kaart aangevraagd</span> : <p className="wb-sub"><Ic>🩺</Ic> De aanvraag ligt bij de federatie.</p>
   return (
     <button
       type="button"
@@ -43,7 +44,7 @@ export function KaartAanvragen({
         }
       }}
     >
-      🩺 Medische kaart aanvragen
+      <Ic>🩺</Ic> Medische kaart aanvragen
     </button>
   )
 }

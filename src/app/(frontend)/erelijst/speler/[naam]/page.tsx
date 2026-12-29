@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { TeamLogo } from '@/components/TeamLogo'
 import { getPayloadClient } from '@/lib/payload-client'
@@ -57,12 +58,12 @@ export default async function ErelijstSpelerPage({ params }: { params: Promise<{
           />
           <div className="erl-club-hero-id">
             <h1 className="page-title">{naam}</h1>
-            <p className="page-sub">{prijzen.length}× ⭐ referendumprijs</p>
+            <p className="page-sub">{prijzen.length}× <Ic>⭐</Ic> referendumprijs</p>
           </div>
         </header>
 
         <section className="erl-club-sec">
-          <h2 className="erl-section-title">⭐ Referendumprijzen ({prijzen.length})</h2>
+          <h2 className="erl-section-title"><Ic>⭐</Ic> Referendumprijzen ({prijzen.length})</h2>
           <ul className="erl-tijdlijn">
             {prijzen.map((p, i) => (
               <li key={i} className="erl-tijdlijn-item">

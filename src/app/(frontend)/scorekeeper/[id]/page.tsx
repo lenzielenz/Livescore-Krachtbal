@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
+import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { POSITION_OPTIONS } from '@/collections/Players'
 import { hasRole } from '@/lib/access'
@@ -13,6 +14,9 @@ import { mayScoreMatch, refereeMayHandleMatch, type AuthedUser } from '@/lib/api
 import { getPayloadClient } from '@/lib/payload-client'
 import { reeksNaam } from '@/lib/reeksen'
 import { isSupportersMode } from '@/lib/score-mode'
+import { readSimpleScore } from '@/lib/simple-score'
+import { testData } from '@/lib/testspelers'
+import { testRecht } from '@/lib/testspelers-server'
 import { wedstrijdSelectie } from '@/lib/wedstrijd-selectie'
 import { Overnemen } from './Overnemen'
 import { Scorekeeper } from './Scorekeeper'
@@ -93,8 +97,10 @@ export default async function ScorekeeperPage({
   const isAnalyse = Boolean((matchDoc as { analyseOnly?: boolean } | null)?.analyseOnly)
   // Globale supporters-modus (één knop voor alle wedstrijden) — geldt niet voor privé-analyse.
   const supportersMode = !isAnalyse && (await isSupportersMode(payload))
-  // In supportersmodus staat de demo uit (zie demo/page.tsx) — ook via een oude link.
-  if (isDemo && supportersMode) redirect('/')
+  // Testspelers voor wie dat recht kreeg (lib/testspelers.ts).
+  const testspelers = supportersMode ? await testRecht(payload, user) : null
+  // In supportersmodus staat de demo verder uit (zie demo/page.tsx) — ook via een oude link.
+  if (isDemo && supportersMode && !testspelers) redirect('/')
 
   // Niet ingelogd: aantekenen vraagt altijd een account (api-auth.ts weigert een anonieme
   // mutatie). Toon een nette inlog-uitnodiging i.p.v. een scorebord waarvan elke tik mislukt.
@@ -111,11 +117,10 @@ export default async function ScorekeeperPage({
           </p>
           <p className="sk-login-actions">
             <Link href={`/inloggen?next=/scorekeeper/${matchId}`} className="match-score-cta">
-              <span aria-hidden>🔑</span>
+              <span aria-hidden><Ic>🔑</Ic></span>
               <span>Inloggen om aan te tekenen</span>
-              <span className="match-score-cta-arrow" aria-hidden>→</span>
             </Link>
-            {supportersMode && <Link href="/registreren" className="back-link">Nog geen account? Registreren →</Link>}
+            {supportersMode && <Link href="/registreren" className="back-link">Nog geen account? Registreren</Link>}
           </p>
         </div>
       </>
@@ -136,9 +141,8 @@ export default async function ScorekeeperPage({
           </p>
           <p className="sk-login-actions">
             <Link href={`/match/${matchId}`} className="match-score-cta">
-              <span aria-hidden>📺</span>
+              <span aria-hidden><Ic>📺</Ic></span>
               <span>Volg de wedstrijd</span>
-              <span className="match-score-cta-arrow" aria-hidden>→</span>
             </Link>
           </p>
         </div>
@@ -185,9 +189,8 @@ export default async function ScorekeeperPage({
           )}
           <p className="sk-login-actions">
             <Link href={`/match/${matchId}`} className="match-score-cta">
-              <span aria-hidden>📺</span>
+              <span aria-hidden><Ic>📺</Ic></span>
               <span>Naar de wedstrijd</span>
-              <span className="match-score-cta-arrow" aria-hidden>→</span>
             </Link>
           </p>
         </div>
@@ -228,6 +231,7 @@ export default async function ScorekeeperPage({
         reeks={reeks}
         exitHref={exitHref}
         supportersMode={supportersMode}
+        test={testspelers ? { aan: isDemo || testspelers === 'aan', data: testData(readSimpleScore(matchDoc)) } : null}
         startKlaar={startKlaar}
       />
     )

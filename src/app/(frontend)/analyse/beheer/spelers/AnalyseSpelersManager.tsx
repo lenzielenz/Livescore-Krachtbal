@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import Ic from '@/components/Ic'
 
 export type TeamOption = { id: number; name: string; reeksLabel: string; clubId: number | null; clubName: string }
 export type AnalyseSpeler = { id: number; name: string; shirtNumber: number; position: string; teamId: number | null }
@@ -123,7 +124,7 @@ export function AnalyseSpelersManager({ teams, spelers, positionOptions }: { tea
         <select className="rang-picker" value={position} onChange={(e) => setPosition(e.target.value)} aria-label="Positie">
           {positionOptions.map((o) => (<option key={o.value} value={o.value}>{o.label}</option>))}
         </select>
-        <button type="submit" className="sk-demo-cta" disabled={busy || !name.trim() || !num.trim() || !position}>➕ Speler toevoegen</button>
+        <button type="submit" className="sk-demo-cta" disabled={busy || !name.trim() || !num.trim() || !position}><Ic>➕</Ic> Speler toevoegen</button>
       </form>
       {err && <p className="nam-error">{err}</p>}
 
@@ -139,7 +140,7 @@ export function AnalyseSpelersManager({ teams, spelers, positionOptions }: { tea
                   {!posLabel.has(s.position) && <option value={s.position}>{s.position || '— positie —'}</option>}
                   {positionOptions.map((o) => (<option key={o.value} value={o.value}>{o.label}</option>))}
                 </select>
-                <button type="button" className="anb-mini danger" onClick={() => void remove(s)} aria-label="Verwijderen">🗑</button>
+                <button type="button" className="anb-mini danger" onClick={() => void remove(s)} aria-label="Verwijderen"><Ic>🗑</Ic></button>
               </span>
             </li>
           ))}

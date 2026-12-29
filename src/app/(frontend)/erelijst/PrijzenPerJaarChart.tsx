@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from 'react'
 
 import type { PrijsJaar } from '@/lib/erelijst'
+import Ic from '@/components/Ic'
 
 // Gestapelde staafgrafiek van prijzen per jaar (titels/bekers/referendumprijzen) — puur SVG, geen
 // libraries, zelfde aanpak als MomentumChart.tsx (gradient-vullingen via <defs>, een kaart-paneel
-// met var(--panel-grad)/var(--card-shadow) zoals overal elders op het platform). Vaste,
+// met var(--panel)/var(--card-shadow) zoals overal elders op het platform). Vaste,
 // niet-clubgebonden kleurenreeks zodat "wat is wat" op elke clubpagina hetzelfde blijft; het
 // topjaar (of de topjaren) krijgt de goud-behandeling die de site elders al gebruikt voor "#1"
 // (rangschikking-leider, podium) — dat is letterlijk het antwoord op "wanneer was hun beste jaar".
@@ -179,7 +180,7 @@ export function PrijzenPerJaarChart({ data }: { data: PrijsJaar[] }) {
           <div className="erl-chart-detail-kop">
             <strong>{jaarDetail.jaar}</strong>
             <button type="button" className="erl-chart-detail-sluit" onClick={() => setGeselecteerdJaar(null)} aria-label="Jaardetail sluiten">
-              ✕
+              <Ic>✕</Ic>
             </button>
           </div>
           {jaarDetail.titels + jaarDetail.bekers + jaarDetail.referendumprijzen === 0 ? (
@@ -193,12 +194,12 @@ export function PrijzenPerJaarChart({ data }: { data: PrijsJaar[] }) {
               ))}
               {jaarDetail.bekerDetails.map((naam, i) => (
                 <li key={`b${i}`}>
-                  <span aria-hidden>🏆</span> {naam}
+                  <span aria-hidden><Ic>🏆</Ic></span> {naam}
                 </li>
               ))}
               {jaarDetail.referendumDetails.map((r, i) => (
                 <li key={`r${i}`}>
-                  <span aria-hidden>⭐</span> {r.naam} — {r.prijs}
+                  <span aria-hidden><Ic>⭐</Ic></span> {r.naam} — {r.prijs}
                 </li>
               ))}
             </ul>

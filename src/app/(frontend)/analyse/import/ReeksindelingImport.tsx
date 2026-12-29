@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Ic from '@/components/Ic'
 
 type Report = {
   commit?: boolean
@@ -42,8 +43,8 @@ export function ReeksindelingImport() {
         <span>{file?.name || 'Kies de reeksindeling-PDF…'}</span>
       </label>
       <div className="imp-actions">
-        <button type="button" className="sk-btn" disabled={busy || !file} onClick={() => run(false)}>{busy ? 'Bezig…' : '👁 Voorbeeld'}</button>
-        <button type="button" className="sk-btn primary" disabled={busy || !file} onClick={() => run(true)}>{busy ? 'Bezig…' : '⬆ Thuisuren instellen'}</button>
+        <button type="button" className="sk-btn" disabled={busy || !file} onClick={() => run(false)}><Ic>{busy ? 'Bezig…' : '👁 Voorbeeld'}</Ic></button>
+        <button type="button" className="sk-btn primary" disabled={busy || !file} onClick={() => run(true)}><Ic>{busy ? 'Bezig…' : '⬆ Thuisuren instellen'}</Ic></button>
       </div>
 
       {report && (report.error ? (
@@ -55,10 +56,10 @@ export function ReeksindelingImport() {
             <div className="rep-card"><span className="rep-num">{report.toUpdate ?? 0}</span><span className="rep-lbl">Ploegen</span></div>
             <div className="rep-card"><span className="rep-num">{report.commit ? (report.committed ?? 0) : '—'}</span><span className="rep-lbl">Ingesteld</span></div>
           </div>
-          <p className="imp-note">{report.commit ? `✓ ${report.committed} thuisuren ingesteld.` : 'Voorbeeld — nog niets opgeslagen.'}</p>
+          <p className="imp-note"><Ic>{report.commit ? `✓ ${report.committed} thuisuren ingesteld.` : 'Voorbeeld — nog niets opgeslagen.'}</Ic></p>
           {report.unmatchedCount ? (
             <details className="imp-det">
-              <summary>⚠ {report.unmatchedCount} ploegen niet gevonden (overgeslagen)</summary>
+              <summary><Ic>⚠</Ic> {report.unmatchedCount} ploegen niet gevonden (overgeslagen)</summary>
               <p>{(report.unmatchedTeams ?? []).join(' · ')}</p>
             </details>
           ) : null}

@@ -1,0 +1,4 @@
+.thk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 4px; padding: 3px; border-radius: var(--r-control); background: var(--panel-2); }
+.thk button, .fs-gebruiker-menu .thk button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--dim-strong); font: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+.thk button[aria-pressed='true'], .fs-gebruiker-menu .thk button[aria-pressed='true'] { border-color: var(--knop-rand); background: var(--panel); color: var(--txt); }
+.thk svg { flex: none; }
