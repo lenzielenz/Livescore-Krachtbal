@@ -87,8 +87,13 @@ Code: `src/lib/wie-komt.ts`.
 
 ### Spelers verdelen, coach en opstelling
 
-1. **De club verdeelt** op `/club/ploegen` haar spelers over de ploegen: aantikken en een ploeg kiezen, of slepen op de
-   pc. Wie te oud, te jong of met een doktersverbod is, kan er niet naartoe; dames of heren is enkel een opmerking. Na
+1. **De club verdeelt** op `/club/ploegen`. Bovenaan kies je de groep: heren, dames, en dan de jeugd per leeftijd (waar ze
+   thuishoren; heeft de club geen ploeg van die leeftijd, dan die erboven). Daarin staat eerst wie nog **te verdelen** is
+   (de poule), dan de ploegen, dan de **vlinders**: spelers zonder vaste ploeg die overal aanvullen. Aantikken en een plek
+   kiezen, of slepen op de pc. *Opnieuw verdelen* zet een hele groep terug in de poule, voor een nieuw seizoen. Wie in de
+   poule zit of vlinder is, telt bij geen ploeg mee (*Kom je?*, trainingen, ploeggesprek), maar staat wel in de keuzelijst
+   van elke opstelling waar zijn leeftijd en geslacht passen. Een vlinder hangt aan de laagste ploeg van zijn leeftijd, zodat
+   het vastspelen juist telt. Een ledenbestand of *Later verdelen* bij een nieuw lid zet iemand in de poule. Wie te oud, te jong of met een doktersverbod is, kan er niet naartoe; dames of heren is enkel een opmerking. Na
    een nieuw seizoen zet *Zet juist* wie niet meer past in zijn nieuwe ploeg. Bewaren is alles of niets. Een bezet
    rugnummer wordt het laagste vrije. Coach, speler en ouders krijgen elk één bericht.
 2. **Bij elke ploeg een coach**: enkel de clubbeheerder kiest hem, daar of op *Rechten*. De
@@ -100,7 +105,8 @@ Code: `src/lib/wie-komt.ts`.
    nog ontbreekt (thuis, uit, scheidsrechter); is alles er, dan staat er *Start de wedstrijd* voor wie mag aantekenen.
 
 Een coach zonder opstelling voor vandaag of morgen krijgt één herinnering (dagelijkse taak). Code:
-`src/lib/ploegen-verdelen.ts` (regels), `ploegen-verdelen-server.ts` en `opstelling.ts`.
+`src/lib/ploegen-verdelen.ts` (regels), `ploegen-verdelen-server.ts`, `indeling.ts` en `invallers.ts` (poule en vlinders) en
+`opstelling.ts`.
 
 **Het Meer-menu** in de sitekop toont wie ingelogd is eerst zijn eigen snelkoppelingen, per status en met wat er
 nog te doen is: federatie, club, scheidsrechter, losse taken, en dan *Voor jou* (ploeg, berichten, fiche; badges
@@ -297,7 +303,8 @@ Elke stap bewaakt de volgende; het wedstrijdblad volgt de wedstrijd vanzelf
      staat in het rood en komt niet op de speellijst — ook de scheidsrechter kan dat niet overschrijven,
      enkel de federatie;
    - hij bevestigt de materiële keuring;
-   - dan geeft hij vrij met zijn QR of code. Dat kan pas met twee opstellingen (min. 3 spelers, reglement §4), alle
+   - dan geeft hij vrij: op zijn eigen toestel met één knop (hij is ingelogd als de scheidsrechter van deze wedstrijd), op
+     een ander toestel met zijn QR of code. Dat kan pas met twee opstellingen (min. 3 spelers, reglement §4), alle
      spelers gecontroleerd en in orde, en een bevestigde keuring.
    Enkel de toegewezen (of backup-)scheidsrechter kan iets aan déze wedstrijd doen.
 3. **Aantekenen — tafel** (`/scorekeeper/[id]`): kiest uit de selectie van de coach, met de rugnummers

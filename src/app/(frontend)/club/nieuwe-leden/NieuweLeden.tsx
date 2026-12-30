@@ -48,10 +48,10 @@ export function NieuweLeden({ clubId, open, startJaar, emailVanaf, spelers, ploe
       if ((err as Error).name !== 'AbortError') toast('error', 'Kopiëren lukte niet')
     }
   }
-  const beslis = async (a: Rij, teamId: number | null) => {
+  const beslis = async (a: Rij, teamId: number | null, later = false) => {
     setBezig(a.id)
     try {
-      const r = await post<{ playerId?: number; lidgeld?: boolean; zonderTarief?: boolean; document?: MeegegevenDocument | null }>('/api/club/aanvragen', { id: a.id, teamId })
+      const r = await post<{ playerId?: number; lidgeld?: boolean; zonderTarief?: boolean; document?: MeegegevenDocument | null }>('/api/club/aanvragen', { id: a.id, teamId, later })
       toast('success', teamId == null ? 'Geweigerd' : r.lidgeld ? `${a.voornaam} is lid, lidgeld staat klaar` : `${a.voornaam} is lid`)
       if (r.playerId && r.document) setNieuw({ id: r.playerId, naam: `${a.voornaam} ${a.achternaam}`, voornaam: a.voornaam, document: r.document })
       if (r.zonderTarief) toast('error', `Nog geen lidgeld: vul een tarief in voor ${a.categorie || 'deze leeftijd'}`)
@@ -82,7 +82,9 @@ export function NieuweLeden({ clubId, open, startJaar, emailVanaf, spelers, ploe
           {aanvragen.map((a) => {
             // Wie niet speelt, hoort bij om het even welke ploeg; een speler enkel bij die van zijn leeftijd en geslacht.
             const { eerst, hoger } = a.soortLid === 'lid' ? { eerst: ploegen, hoger: [] } : ploegKeuze(ploegen, (a.categorie || null) as AgeCategory | null, a.geslacht)
-            const gekozen = keuze[a.id] ?? (eerst.length === 1 || (a.soortLid === 'lid' && eerst.length) ? String(eerst[0]!.id) : '')
+            // Meer ploegen mogelijk: goedkeuren kan meteen, verdelen doe je later met iedereen samen (/club/ploegen).
+            const later = a.soortLid !== 'lid' && eerst.length + hoger.length > 1
+            const gekozen = keuze[a.id] ?? (eerst.length === 1 || (a.soortLid === 'lid' && eerst.length) ? String(eerst[0]!.id) : later ? 'later' : '')
             return (
               <li key={a.id} className="lg-kaart">
                 <div className="lg-aanvraag">
@@ -100,10 +102,10 @@ export function NieuweLeden({ clubId, open, startJaar, emailVanaf, spelers, ploe
                 ) : (
                   <div className="lg-acties">
                     <select aria-label={`Ploeg voor ${a.voornaam}`} value={gekozen} onChange={(e) => setKeuze((k) => ({ ...k, [a.id]: e.target.value }))}>
-                      <option value="">Ploeg…</option>
+                      {later ? <option value="later">Later verdelen</option> : <option value="">Ploeg…</option>}
                       {[...eerst, ...hoger].map((p) => <option key={p.id} value={p.id}>{p.naam}</option>)}
                     </select>
-                    <button type="button" className="lg-knop ja" aria-label={`${a.voornaam} goedkeuren`} disabled={!gekozen || bezig === a.id} onClick={() => beslis(a, Number(gekozen))}><Check size={20} strokeWidth={3} aria-hidden /></button>
+                    <button type="button" className="lg-knop ja" aria-label={`${a.voornaam} goedkeuren`} disabled={!gekozen || bezig === a.id} onClick={() => (gekozen === 'later' ? beslis(a, eerst[0]!.id, true) : beslis(a, Number(gekozen)))}><Check size={20} strokeWidth={3} aria-hidden /></button>
                     <button type="button" className="lg-knop nee" aria-label={`${a.voornaam} weigeren`} disabled={bezig === a.id} onClick={() => setWeiger(a.id)}><X size={20} strokeWidth={3} aria-hidden /></button>
                   </div>
                 )}

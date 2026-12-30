@@ -43,6 +43,8 @@ const clamp01 = (n: number) => Math.max(0, Math.min(1, n))
 
 /** Aantal veldspelers per ploeg (de enige die mogen werpen). */
 export const FIELD_PLAYERS = 4
+/** Met drie mag het ook (reglement §4). */
+const MIN_VELD = 3
 
 /**
  * Actieve opstelling: opgeslagen lijst, of (bij leeg) de eerste 4 uit de selectie van het
@@ -62,7 +64,9 @@ async function resolveLineup(
   // Maximaal FIELD_PLAYERS staan op het veld; eventuele extra namen in een (oudere)
   // opstelling zijn wissels en worden niet als veldspeler getoond.
   if (ids.length > 0) return ids.slice(0, FIELD_PLAYERS)
-  return (await toegelatenSpelers(payload, matchId, side, teamId)).slice(0, FIELD_PLAYERS)
+  // Een invaller (vlinder) stellen we pas voor als de ploeg zelf niet genoeg spelers heeft.
+  const { vast, extra } = await toegelatenSpelers(payload, matchId, side, teamId)
+  return (vast.length >= MIN_VELD ? vast : [...vast, ...extra]).slice(0, FIELD_PLAYERS)
 }
 
 /** Minimaal 3 veldspelers (§4) en unieke rugnummers binnen de ploeg, anders een duidelijke fout. */
@@ -1129,15 +1133,17 @@ export async function setLineup(
 
   // Toegelaten: de selectie op het wedstrijdblad (ook spelers uit een lagere ploeg), of zonder
   // selectie de spelers van de ploeg.
-  const toegelaten = await toegelatenSpelers(payload, matchId, side, teamId)
-  const res = await payload.find({ collection: 'players', where: { id: { in: toegelaten } }, depth: 0, limit: 200 })
+  const { vast, extra } = await toegelatenSpelers(payload, matchId, side, teamId)
+  const res = await payload.find({ collection: 'players', where: { id: { in: [...vast, ...extra] } }, depth: 0, limit: 0, pagination: false })
   const teamPlayerIds = new Set(res.docs.map((p) => p.id))
   // Ontdubbel en behoud enkel toegelaten spelers.
   const chosen = Array.from(new Set(playerIds)).filter((id) => teamPlayerIds.has(id))
   // 4 veldspelers; zijn er maar 3 aanwezig, dan speelt de ploeg met 3 (reglement §4).
-  const nodig = Math.min(FIELD_PLAYERS, teamPlayerIds.size)
-  if (nodig < 3 || chosen.length !== nodig) {
-    throw new Error(nodig < 3 ? 'Minstens 3 spelers nodig om te spelen (§4).' : `Kies precies ${nodig} veldspelers.`)
+  // Een invaller mag de vierde zijn, maar moet niet.
+  const kan = Math.min(FIELD_PLAYERS, teamPlayerIds.size)
+  const nodig = Math.min(kan, Math.max(MIN_VELD, vast.length))
+  if (kan < MIN_VELD || chosen.length < nodig || chosen.length > kan) {
+    throw new Error(kan < MIN_VELD ? 'Minstens 3 spelers nodig om te spelen (§4).' : `Kies ${nodig === kan ? 'precies ' + kan : `${nodig} of ${kan}`} veldspelers.`)
   }
 
   // De kapitein (door de coach aangeduid in de selectie) mag ook op de bank zitten; enkel als hij
@@ -1210,7 +1216,8 @@ export async function setCaptain(payload: Payload, matchId: number, side: TeamSi
   const { match, homeId, awayId } = await loadMatch(payload, matchId)
   assertNietAfgelopen(match, 'de kapitein nog te wijzigen')
   const teamId = side === 'home' ? homeId : awayId
-  if (!(await toegelatenSpelers(payload, matchId, side, teamId)).includes(playerId)) {
+  const { vast, extra } = await toegelatenSpelers(payload, matchId, side, teamId)
+  if (![...vast, ...extra].includes(playerId)) {
     throw new Error('De kapitein moet een speler van deze ploeg (of de selectie) zijn.')
   }
   await payload.update({

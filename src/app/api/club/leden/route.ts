@@ -2,6 +2,7 @@ import { hasRole } from '@/lib/access'
 import { authUser, userClubId } from '@/lib/api-auth'
 import { magInClub } from '@/lib/club-rechten'
 import { relId } from '@/lib/federatie-api'
+import { leesIndeling } from '@/lib/indeling'
 import { documentMeegeven } from '@/lib/medisch-document'
 import { lidgeldMaken } from '@/lib/lidgeld-server'
 import { basisUrl } from '@/lib/oauth'
@@ -59,6 +60,7 @@ export async function POST(req: Request) {
       const r = await lidOpslaan(payload, clubId, {
         playerId: body.playerId != null && body.playerId !== '' ? Number(body.playerId) : null,
         teamId: Number(body.teamId) || null,
+        ...(body.indeling != null ? { indeling: leesIndeling(body.indeling) } : {}),
         voornaam: String(body.voornaam ?? ''),
         achternaam: String(body.achternaam ?? ''),
         birthDate: String(body.birthDate ?? ''),

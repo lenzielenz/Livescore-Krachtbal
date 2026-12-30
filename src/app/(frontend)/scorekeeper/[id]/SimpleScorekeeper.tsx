@@ -26,7 +26,7 @@ import { WachtrijMeldingen } from './WachtrijMeldingen'
 import { useLiveStream } from '@/lib/use-live-stream'
 import './simple-scorekeeper.css'
 
-type RosterPlayer = Omit<BladSpeler, 'kort'> & { teamId: number }
+type RosterPlayer = Omit<BladSpeler, 'kort'> & { teamId: number; /** Hoort niet bij de ploeg, maar mag aanvullen (vlinder). */ invaller?: boolean }
 type Blad = { soort: 'doel'; side: SimpleSide; points: 1 | 2 } | { soort: 'wissel' | 'kapitein' | 'kapitein-moet' | 'spelers' | 'nummers'; side: SimpleSide }
 
 // Simpele aantekenmodus (snelscoremodus): snel scoren met +1 (nekworp) / +2
@@ -89,7 +89,7 @@ export function SimpleScorekeeper({
   // Veldspelers (max. 4 per ploeg) — zij staan vooraan in de scorerkeuze. Begint bij de voorbereide
   // opstelling (of de eerste 4) en kan tijdens de match gewisseld worden.
   const teamRosterOf = (side: SimpleSide) =>
-    roster.filter((p) => p.teamId === state.teams[side].id).sort((a, b) => a.shirtNumber - b.shirtNumber)
+    roster.filter((p) => p.teamId === state.teams[side].id).sort((a, b) => Number(Boolean(a.invaller)) - Number(Boolean(b.invaller)) || a.shirtNumber - b.shirtNumber)
   const initField = (side: SimpleSide): number[] => {
     const tr = teamRosterOf(side)
     const fromState = (state.lineup[side] ?? []).filter((id) => tr.some((p) => p.id === id))
@@ -295,8 +295,11 @@ export function SimpleScorekeeper({
     if (test) pasTest((t) => ({ ...t, stand: zetVeld(t.stand, side, ids.map((id) => vanTestId(id)!.k), { live, half, clock: Math.floor(clock), ts: Date.now() }) }))
     else setField((f) => ({ ...f, [side]: ids }))
     // De wissel hoort op het wedstrijdblad (reglement §9: wie eruit, wie erin) en moet een refresh of een ander toestel
-    // overleven: naar de server, via de wachtrij. Enkel met een volledig veld — zo verwacht setLineup het.
-    if (ids.length === Math.min(4, teamRosterOf(side).length)) void act({ action: 'setlineup', side, playerIds: ids })
+    // overleven: naar de server, via de wachtrij. Enkel met een volledig veld — zo verwacht setLineup het. Een invaller
+    // (vlinder) mag de vierde zijn, maar moet niet.
+    const spelers = teamRosterOf(side)
+    const nodig = Math.min(4, spelers.length, Math.max(3, spelers.filter((p) => !p.invaller).length))
+    if (ids.length >= nodig && ids.length <= 4) void act({ action: 'setlineup', side, playerIds: ids })
   }
   const zetKap = (side: SimpleSide, id: number) => {
     if (test) pasTest((t) => ({ ...t, stand: zetKapitein(t.stand, side, vanTestId(id)!.k) }))

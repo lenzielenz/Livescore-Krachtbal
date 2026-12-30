@@ -1,12 +1,13 @@
 'use client'
 
 import { Check, Lock, Pencil, Star } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 
 import { bewaarNummer, Rugnummer } from '@/components/Rugnummer'
 import { toast } from '@/components/Toaster'
 import { SELECTIE_MAX, SELECTIE_MIN } from '@/lib/match-readiness'
 import type { Stand } from '@/lib/opstelling'
+import { kortNaam, vrijeNummers } from '@/lib/ploegen-verdelen'
 
 type Speler = {
   id: number
@@ -15,6 +16,7 @@ type Speler = {
   selectability: { level: 'ok' | 'warn' | 'block'; reasons: string[] }
   suggested: boolean
   geleendVan?: string
+  vult?: 'vlinder' | 'poule'
   uitgeleendVan?: string
   knipjes?: { keer: number; max: number; vastIn: string | null }
   komt: 'ja' | 'nee' | null
@@ -44,6 +46,8 @@ export function OpstellingEditor({ matchId, kant, onStand }: { matchId: number; 
   const [ploeg, setPloeg] = useState<Ploeg>(LEEG)
   const [vast, setVast] = useState<number[]>([])
   const [klaar, setKlaar] = useState(false)
+  /** Wie er al in stond toen het scherm openging: zijn groep staat dan open. */
+  const [erbij, setErbij] = useState<number[]>([])
   // Terwijl er gespeeld wordt: wie er al in stond, blijft staan; er komt enkel iemand bij.
   const [blijft, setBlijft] = useState<number[]>([])
   const [staat, setStaat] = useState<'voorstel' | 'bewaard' | 'bezig' | 'fout' | ''>('')
@@ -64,8 +68,9 @@ export function OpstellingEditor({ matchId, kant, onStand }: { matchId: number; 
       const bewaard = d.current.map((c) => c.player).filter((x): x is number => d.players.some((p) => p.id === x))
       // Nog niets op het blad: stel de favoriete ploeg voor, of die van de vorige keer. Wie niet komt of niet mag, valt weg.
       const voorstel = (d.favorites?.length ? d.favorites : d.players.filter((p) => p.suggested).map((p) => p.id)).filter((id) => kan.has(id) && d.players.find((p) => p.id === id)?.komt !== 'nee').slice(0, SELECTIE_MAX)
-      setPloeg({ rij: bewaard.length ? bewaard : voorstel, nummers: Object.fromEntries(d.current.filter((c) => c.player != null && c.rugnummer != null).map((c) => [c.player!, c.rugnummer!])), kapitein: d.kapitein ?? null })
+      setPloeg({ rij: bewaard.length ? bewaard : voorstel, nummers: !bewaard.length ? vrijeNummers(voorstel.map((id) => ({ id, nr: d.players.find((p) => p.id === id)!.shirtNumber }))) : Object.fromEntries(d.current.filter((c) => c.player != null && c.rugnummer != null).map((c) => [c.player!, c.rugnummer!])), kapitein: d.kapitein ?? null })
       setStaat(bewaard.length ? 'bewaard' : voorstel.length ? 'voorstel' : '')
+      setErbij(bewaard.length ? bewaard : voorstel)
       setBlijft(d.stand.status === 'live' ? bewaard : [])
       setVast(d.favorites ?? [])
       setKlaar(Boolean(d.confirmed))
@@ -157,11 +162,17 @@ export function OpstellingEditor({ matchId, kant, onStand }: { matchId: number; 
     if (dicht || blijft.includes(id)) return
     if (ploeg.rij.includes(id)) return wijzig({ ...ploeg, rij: ploeg.rij.filter((x) => x !== id), kapitein: ploeg.kapitein === id ? null : ploeg.kapitein })
     if (ploeg.rij.length >= SELECTIE_MAX) return toast('error', `Er kunnen er hoogstens ${SELECTIE_MAX} op het blad`)
-    wijzig({ ...ploeg, rij: [...ploeg.rij, id] })
+    wijzig({ ...ploeg, rij: [...ploeg.rij, id], nummers: { ...ploeg.nummers, ...metVrij([id], ploeg.rij) } })
+  }
+  /** Heeft iemand het nummer van een ander die al meespeelt (een vlinder, iemand uit een andere ploeg), dan het laagste vrije. */
+  const metVrij = (nieuw: number[], al: number[]) => {
+    const uit = vrijeNummers(nieuw.map((id) => ({ id, nr: nummer(id) })), al.map(nummer))
+    if (Object.keys(uit).length) toast('info', Object.entries(uit).map(([id, n]) => `${kortNaam(per.get(Number(id))!.name)} krijgt nummer ${n}`).join(', '))
+    return uit
   }
   const vul = (ids: number[]) => {
     const kan = ids.filter((id) => per.has(id) && per.get(id)!.selectability.level !== 'block').slice(0, SELECTIE_MAX)
-    wijzig({ ...ploeg, rij: kan, kapitein: ploeg.kapitein != null && kan.includes(ploeg.kapitein) ? ploeg.kapitein : null })
+    wijzig({ ...ploeg, rij: kan, nummers: { ...ploeg.nummers, ...metVrij(kan, []) }, kapitein: ploeg.kapitein != null && kan.includes(ploeg.kapitein) ? ploeg.kapitein : null })
   }
   /** Tenue vergeten? Het nummer wijzigt enkel voor deze wedstrijd. Ligt de opstelling vast, dan gaat het apart naar het blad. */
   const zetNummer = async (id: number, n: number) => {
@@ -213,6 +224,43 @@ export function OpstellingEditor({ matchId, kant, onStand }: { matchId: number; 
   // Ligt de opstelling vast, dan staat er enkel nog wie meespeelt.
   const lijst = dicht ? ploeg.rij.map((id) => per.get(id)).filter((p): p is Speler => p != null) : kan
 
+  // Eigen ploeg eerst. De rest per groep: vlinders staan open, de andere open je zelf (of als er al iemand uit meespeelt).
+  const uit = (p: Speler) => (p.vult === 'vlinder' ? 'Vlinders' : p.vult === 'poule' ? 'Nog te verdelen' : p.geleendVan ? 'Uit een lagere ploeg' : '')
+  const eigenGenoeg = lijst.filter((p) => !uit(p)).length >= SELECTIE_MIN
+  const groepen = dicht ? [{ naam: '', open: true, l: lijst }] : ['', 'Vlinders', 'Uit een lagere ploeg', 'Nog te verdelen'].map((naam) => ({ naam, open: naam === 'Vlinders' || !eigenGenoeg, l: lijst.filter((p) => uit(p) === naam) })).filter((g) => g.l.length)
+  const rijtje = (p: Speler) => {
+    const erin = ploeg.rij.includes(p.id)
+    const isKap = ploeg.kapitein === p.id
+    const extra = [dicht && p.vult === 'vlinder' ? 'Vlinder' : p.uitgeleendVan || p.geleendVan, p.knipjes && `${p.knipjes.keer}/${p.knipjes.max}`].filter(Boolean).join(' ')
+    return (
+      <li key={p.id} className={erin ? (dubbele.has(nummer(p.id)) ? 'erin dubbel' : 'erin') : p.komt === 'nee' ? 'nee' : ''}>
+        {erin && data.nummersOpen !== false ? <Rugnummer nr={nummer(p.id)} naam={p.name} onZet={(n) => zetNummer(p.id, n)} /> : <b>{nummer(p.id) || '–'}</b>}
+        <button type="button" className="op-naam" aria-pressed={erin} disabled={dicht || blijft.includes(p.id)} onClick={() => tik(p.id)}>
+          {p.name}
+          {extra && <small>{extra}</small>}
+          {p.selectability.level === 'warn' && !slot && <small className="let">{redenen(p)}</small>}
+        </button>
+        {p.komt && !dicht && <em className={p.komt}>{p.komt === 'ja' ? 'Komt' : 'Kan niet'}</em>}
+        {erin && !dicht ? (
+          <button type="button" className="op-c" aria-pressed={isKap} aria-label={`${p.name} is kapitein`} onClick={() => wijzig({ ...ploeg, kapitein: isKap ? null : p.id })}>
+            C
+          </button>
+        ) : (
+          isKap && (
+            <span className="op-c" aria-label="Kapitein">
+              C
+            </span>
+          )
+        )}
+        {!dicht && (
+          <i className="op-vink" aria-hidden>
+            {erin && <Check size={17} strokeWidth={3} />}
+          </i>
+        )}
+      </li>
+    )
+  }
+
   return (
     <section className={`op${dicht ? ' dicht' : ''}`} aria-label={data.teamName}>
       <header className="op-boven">
@@ -240,40 +288,18 @@ export function OpstellingEditor({ matchId, kant, onStand }: { matchId: number; 
           )}
         </div>
       )}
-      <ul className="op-lijst">
-        {lijst.map((p) => {
-          const erin = ploeg.rij.includes(p.id)
-          const isKap = ploeg.kapitein === p.id
-          const extra = [p.uitgeleendVan || p.geleendVan, p.knipjes && `${p.knipjes.keer}/${p.knipjes.max}`].filter(Boolean).join(' ')
-          return (
-            <li key={p.id} className={erin ? (dubbele.has(nummer(p.id)) ? 'erin dubbel' : 'erin') : p.komt === 'nee' ? 'nee' : ''}>
-              {erin && data.nummersOpen !== false ? <Rugnummer nr={nummer(p.id)} naam={p.name} onZet={(n) => zetNummer(p.id, n)} /> : <b>{nummer(p.id) || '–'}</b>}
-              <button type="button" className="op-naam" aria-pressed={erin} disabled={dicht || blijft.includes(p.id)} onClick={() => tik(p.id)}>
-                {p.name}
-                {extra && <small>{extra}</small>}
-                {p.selectability.level === 'warn' && !slot && <small className="let">{redenen(p)}</small>}
-              </button>
-              {p.komt && !dicht && <em className={p.komt}>{p.komt === 'ja' ? 'Komt' : 'Kan niet'}</em>}
-              {erin && !dicht ? (
-                <button type="button" className="op-c" aria-pressed={isKap} aria-label={`${p.name} is kapitein`} onClick={() => wijzig({ ...ploeg, kapitein: isKap ? null : p.id })}>
-                  C
-                </button>
-              ) : (
-                isKap && (
-                  <span className="op-c" aria-label="Kapitein">
-                    C
-                  </span>
-                )
-              )}
-              {!dicht && (
-                <i className="op-vink" aria-hidden>
-                  {erin && <Check size={17} strokeWidth={3} />}
-                </i>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+      {groepen.map((g) => {
+        const l = <ul className="op-lijst">{g.l.map(rijtje)}</ul>
+        if (!g.naam) return <Fragment key="eigen">{l}</Fragment>
+        return (
+          <details key={g.naam} className="op-groep" open={g.open || g.l.some((p) => erbij.includes(p.id))}>
+            <summary>
+              {g.naam} <span>{g.l.length}</span>
+            </summary>
+            {l}
+          </details>
+        )
+      })}
       {!lijst.length && <p className="empty">Nog geen spelers die mogen spelen.</p>}
       {ploeg.rij.length > 0 && data.nummersOpen !== false && <p className="op-hint">Tenue vergeten? Tik op het nummer. Dat geldt enkel voor deze wedstrijd.</p>}
       {!dicht && kanNiet.length > 0 && (

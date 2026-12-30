@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import { brusselsWallUtc, dateStrBE, formatDateTimeBE, shiftDateStr } from './datetime'
+import { IN_PLOEG } from './indeling'
 import { accountsVanSpeler, meld, relId } from './meldingen'
 import { eigenSpelers, ploegenVan, spelersVan, type Komt, type SpelerKomt, type Uitkomst } from './wie-komt'
 import { reeksNaam } from './reeksen'
@@ -67,7 +68,7 @@ async function antwoorden(payload: Payload, urenIds: number[], vanaf: string): P
 export async function mijnTrainingen(payload: Payload, user: unknown, nu: Date = new Date()): Promise<MijnTraining[]> {
   const ids = eigenSpelers(user)
   if (!ids.length) return []
-  const spelers = await payload.find({ collection: 'players', where: { and: [{ id: { in: ids } }, { actief: { not_equals: false } }, { soortLid: { not_equals: 'lid' } }] }, select: { name: true, voornaam: true, team: true }, depth: 0, limit: 20, overrideAccess: true })
+  const spelers = await payload.find({ collection: 'players', where: { and: [{ id: { in: ids } }, ...IN_PLOEG, { actief: { not_equals: false } }, { soortLid: { not_equals: 'lid' } }] }, select: { name: true, voornaam: true, team: true }, depth: 0, limit: 20, overrideAccess: true })
   const uren = await urenVan(payload, [...new Set(spelers.docs.map((p) => relId(p.team)).filter((x): x is number => x != null))])
   if (!uren.length) return []
   const al = await antwoorden(payload, uren.map((u) => u.id), dateStrBE(nu))

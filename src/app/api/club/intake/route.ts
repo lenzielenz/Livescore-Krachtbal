@@ -9,7 +9,7 @@ import { leesbareFout } from '@/lib/route-uitkomst'
 
 // Een nieuw lid aan de balie (lib/intake-server.ts). Eerst lid, daarna speler.
 //   POST { stap: 'lid', voornaam, achternaam, birthDate, account? }                          → { ok, id }
-//   POST { stap: 'speler', id, geslacht, teamId, email?, ouderEmail?, telefoon? }            → { ok, id, lidgeld, document }
+//   POST { stap: 'speler', id, geslacht, teamId, later?, email?, ouderEmail?, telefoon? }            → { ok, id, lidgeld, document }
 //   POST { stap: 'speelt-niet', id }                                                         → { ok, id }
 export async function POST(req: Request) {
   const payload = await getPayloadClient()

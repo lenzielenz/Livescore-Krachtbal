@@ -1,39 +1,54 @@
-/* Spelers verdelen over de ploegen (/club/ploegen). */
-.pv-rooster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; gap: 14px; margin-top: 14px; }
-.pv-ploeg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; padding: 14px; border: 2px solid var(--line); border-radius: var(--r-card); background: var(--panel); scroll-margin-top: 90px; transition: border-color 0.12s, opacity 0.12s; }
+/* Spelers verdelen over de ploegen (/club/ploegen): groep kiezen, dan "Te verdelen", dan de ploegen en de vlinders. */
+.pv-groepen { display: flex; gap: 6px; margin-top: 14px; padding-bottom: 2px; overflow-x: auto; scrollbar-width: none; }
+.pv-groepen button { flex: 0 0 auto; display: grid; align-content: center; justify-items: start; min-width: 74px; min-height: 54px; padding: 6px 15px; border: 1px solid var(--line); border-radius: var(--r-control); background: transparent; color: var(--txt); font: inherit; text-align: left; cursor: pointer; }
+.pv-groepen b { font-size: 1.02rem; line-height: 1.25; }
+.pv-groepen small { color: var(--dim-strong); font-size: 0.8rem; white-space: nowrap; }
+.pv-groepen .open { color: light-dark(#7d600c, #f6c544); font-weight: 700; }
+.pv-groepen [aria-pressed='true'] { border-color: transparent; background: var(--accent); color: var(--knop-txt); }
+.pv-groepen [aria-pressed='true'] small { color: inherit; }
+.pv-werk { display: grid; gap: 14px; margin-top: 14px; }
+.pv-rooster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); align-items: start; gap: 14px; }
+.pv-ploeg, .pv-poule { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); scroll-margin-top: 90px; transition: border-color 0.12s, background-color 0.12s; }
+.pv-poule { border-color: color-mix(in srgb, #f6c544 45%, var(--line)); }
 .pv-ploeg.doel { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
-.pv-ploeg.boven { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
-.pv-ploeg.niet { opacity: 0.5; }
-.pv-ploeg > header { display: flex; align-items: center; gap: 10px; }
-.pv-ploeg > header > div { flex: 1; min-width: 0; }
-.pv-ploeg h2 { margin: 0; font-size: 1.15rem; line-height: 1.2; overflow-wrap: anywhere; }
-.pv-ploeg header small { color: var(--dim-strong); font-size: 0.85rem; }
-.pv-tel { display: grid; place-items: center; min-width: 42px; height: 42px; padding: 0 10px; border-radius: var(--r-card); background: var(--panel-2); font-size: 1.2rem; }
-.pv-coaches { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-.pv-coach { display: inline-flex; align-items: center; gap: 8px; padding: 4px 13px 4px 4px; border-radius: var(--r-tag); background: var(--panel-2); font-size: 0.92rem; font-weight: 700; }
-.pv-coach i, .pv-accounts i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #f6c544; color: #1d1503; font-size: 0.78rem; font-style: normal; font-weight: 800; }
-.pv-plus { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 42px; height: 42px; padding: 0 12px; border: 1px dashed var(--line); border-radius: var(--r-tag); background: transparent; color: var(--dim-strong); font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
-.pv-plus.geen { border: 0; background: #f6c544; color: #1d1503; padding: 0 16px; }
-.pv-geen { color: light-dark(#7d600c, #f6c544); font-size: 0.92rem; font-weight: 700; }
-.pv-ploeg > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.pv-speler { position: relative; display: grid; justify-items: center; align-content: start; gap: 5px; min-height: 92px; padding: 9px 3px 7px; border: 2px solid transparent; border-radius: var(--r-card); background: var(--panel-2); text-align: center; user-select: none; }
-.pv-speler[role='button'] { cursor: grab; }
-.pv-speler > b { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: var(--knop-txt); font-size: 1.1rem; font-weight: 800; }
-.pv-speler > span { max-width: 100%; overflow: hidden; font-size: 0.82rem; font-weight: 700; line-height: 1.2; text-overflow: ellipsis; }
-.pv-speler em { padding: 1px 7px; border-radius: var(--r-tag); font-size: 0.68rem; font-style: normal; font-weight: 800; }
-.pv-speler em.wacht { background: #f6c544; color: #1d1503; }
-.pv-speler em.fout { background: #ff6b6b; color: #240404; }
-.pv-speler.nieuw { border-color: light-dark(#1db576, #2fd18b); }
-.pv-speler.nieuw > b { background: #2fd18b; }
-.pv-speler.aan { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 24%, var(--panel-2)); }
-.pv-vink { position: absolute; top: 5px; right: 5px; padding: 2px; border-radius: 50%; background: var(--accent); color: var(--knop-txt); }
-.pv-leeg { grid-column: 1 / -1; padding: 18px; border: 1px dashed var(--line); border-radius: var(--r-card); color: var(--dim-strong); text-align: center; }
-.pv-ploeg > footer { display: flex; align-items: center; gap: 10px; padding-top: 11px; border-top: 1px solid var(--line); }
+.pv-ploeg.boven, .pv-poule.boven { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
+.pv-ploeg > header, .pv-poule > header { display: flex; align-items: baseline; gap: 9px; }
+.pv-ploeg h2, .pv-poule h2 { min-width: 0; margin: 0; font-size: 1.12rem; line-height: 1.25; overflow-wrap: anywhere; }
+.pv-ploeg > header > b, .pv-poule > header > b { color: var(--dim-strong); font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+.pv-ploeg > header > b { margin-left: auto; }
+.pv-vlinders > header svg { flex: 0 0 auto; align-self: center; color: var(--accent); }
+.pv-poule header button, .pv-poule h3 button { margin-left: auto; min-height: 40px; padding: 0 12px; border: 0; border-radius: var(--r-control); background: var(--panel-2); color: var(--txt); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+.pv-poule > header { align-items: center; }
+.pv-poule h3 { display: flex; align-items: center; gap: 7px; margin: 4px 0 2px; font-size: 0.96rem; }
+.pv-poule h3 small { color: var(--dim-strong); font-size: inherit; }
+.pv-poule input { width: 100%; min-height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--panel-2); color: var(--txt); font: inherit; }
+/* Coach en wat er ontbreekt: één rustige regel onder de naam. */
+.pv-onder { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-height: 32px; margin-top: -6px; color: var(--dim-strong); font-size: 0.9rem; }
+.pv-onder button, .pv-onder a { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0; border: 0; background: none; color: var(--txt); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.pv-onder a { margin-left: auto; color: var(--dim-strong); font-weight: 600; }
+.pv-onder button { min-width: 36px; }
+.pv-onder button:hover, .pv-onder a:hover { text-decoration: underline; }
+.pv-ploeg > ul, .pv-poule ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 2px 6px; margin: 0; padding: 0; list-style: none; }
+.pv-s { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 4px 8px; border-radius: var(--r-control); line-height: 1.2; user-select: none; }
+.pv-s[role='button'] { cursor: grab; }
+.pv-s[role='button']:hover { background: var(--panel-2); }
+.pv-s > b { flex: 0 0 24px; color: var(--dim-strong); font-size: 0.92rem; font-variant-numeric: tabular-nums; text-align: right; }
+.pv-s > span { flex: 1; min-width: 0; font-size: 0.95rem; font-weight: 600; overflow-wrap: anywhere; }
+.pv-s small { display: block; color: var(--dim-strong); font-size: 0.78rem; font-weight: 500; }
+.pv-s small.fout { color: light-dark(#a94246, #ff8f8f); font-weight: 700; }
+.pv-stip { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: light-dark(#c99a1c, #f6c544); }
+.pv-s.nieuw { background: light-dark(#e3f6ec, #143524); }
+.pv-s.aan, .pv-s.aan:hover { background: var(--accent); color: var(--knop-txt); }
+.pv-s.aan > b, .pv-s.aan small { color: inherit; }
+.pv-s.aan .pv-stip { display: none; }
+.pv-vink { flex: 0 0 auto; }
+.pv-leeg { margin: 0; padding: 12px; border: 1px dashed var(--line); border-radius: var(--r-control); color: var(--dim-strong); font-size: 0.92rem; text-align: center; }
+.pv-ploeg > footer { display: flex; align-items: center; gap: 10px; margin-top: 2px; padding-top: 11px; border-top: 1px solid var(--line); }
 .pv-ploeg > footer > div { flex: 1; display: grid; gap: 2px; min-width: 0; }
-.pv-ploeg footer b { font-size: 0.96rem; }
+.pv-ploeg footer b { font-size: 0.94rem; }
 .pv-ploeg footer small { color: var(--dim-strong); font-size: 0.86rem; }
 .pv-ploeg footer a { flex: 0 0 auto; text-decoration: none; }
-.pv-ploeg footer .klaar { border-color: transparent; background: #2fd18b; color: #04150d; }
+.pv-ploeg footer .klaar svg { color: light-dark(#0e7249, #2fd18b); }
 .pv-komt { display: flex; gap: 12px; font-size: 0.88rem; font-weight: 700; }
 .pv-komt i { color: var(--dim-strong); font-style: normal; }
 .pv-komt svg { vertical-align: -2px; }
@@ -51,15 +66,29 @@ body:has(.pv-doelen) .toaster { bottom: calc(154px + env(safe-area-inset-bottom)
 .pv-balk-kop b { flex: 1; padding-left: 5px; font-size: 1.04rem; }
 .pv-balk-kop > button:not(.db-knop) { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--r-card); background: var(--panel-2); color: var(--txt); cursor: pointer; }
 .pv-doelen { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.pv-doelen button { flex: 0 0 auto; display: grid; align-content: center; min-height: 52px; padding: 6px 17px; border: 0; border-radius: var(--r-control); background: var(--accent); color: var(--knop-txt); font: inherit; font-weight: 800; cursor: pointer; }
-.pv-doelen button:disabled { background: var(--panel-2); color: var(--dim-strong); cursor: default; }
+.pv-doelen button { flex: 0 0 auto; display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 6px 17px; border: 0; border-radius: var(--r-control); background: color-mix(in srgb, var(--accent) 26%, var(--panel)); color: var(--txt); font: inherit; font-weight: 700; cursor: pointer; }
+.pv-doelen button:hover { background: color-mix(in srgb, var(--accent) 40%, var(--panel)); }
+.pv-doelen .stil { background: var(--panel-2); }
+.pv-doelen span { display: grid; justify-items: start; text-align: left; }
 .pv-doelen small { font-size: 0.75rem; font-weight: 600; }
 .pv-accounts { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .pv-accounts button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 7px 14px 7px 9px; border: 2px solid transparent; border-radius: var(--r-control); background: var(--panel); color: var(--txt); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
 .pv-accounts button span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .pv-accounts [aria-pressed='true'] { border-color: light-dark(#1db576, #2fd18b); }
 .pv-accounts [aria-pressed='true'] > svg { color: light-dark(#0e7249, #2fd18b); }
+.pv-accounts i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--panel-2); color: var(--txt); font-size: 0.78rem; font-style: normal; font-weight: 800; }
 @media (max-width: 480px) {
-  .pv-ploeg > ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
-  .pv-ploeg { padding: 12px; }
+  .pv-ploeg > ul, .pv-poule ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pv-ploeg, .pv-poule { padding: 12px 10px; }
+  .pv-s { gap: 7px; padding: 4px 5px; }
+  .pv-s > b { flex-basis: 20px; }
+}
+/* Computer: links wie er nog te verdelen is, rechts de ploegen. Zo kan je slepen zonder te scrollen. */
+@media (min-width: 1000px) {
+  .pv-werk.met { grid-template-columns: minmax(270px, 340px) minmax(0, 1fr); align-items: start; }
+  .pv-werk.met .pv-poule { position: sticky; top: 84px; max-height: calc(100vh - 190px); overflow-y: auto; }
+  .pv-werk.met .pv-poule ul { grid-template-columns: minmax(0, 1fr); }
+  .pv-poule .pv-s { min-height: 36px; }
+  .pv-doelen { flex-wrap: wrap; }
+  .pv-doelen button { min-height: 44px; }
 }

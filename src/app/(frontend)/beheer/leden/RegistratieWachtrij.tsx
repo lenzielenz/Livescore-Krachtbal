@@ -138,7 +138,7 @@ export function RegistratieWachtrij({ aanvragen }: { aanvragen: Aanvraag[] }) {
             />
             <div className="fw-gegevens">
               <span className="cl-naam">
-                {a.naam} <span className="acc-count">· {a.clubNaam} · {a.teamNaam}</span>
+                {a.naam} <span className="acc-count">· {[a.clubNaam, a.teamNaam].filter(Boolean).join(' · ')}</span>
               </span>
               <span className="cl-sub">
                 {a.soortLid === 'lid' ? 'Gewoon lid' : 'Speler'} · {a.geslacht === 'v' ? 'vrouw' : a.geslacht === 'm' ? 'man' : '—'} · geboren{' '}
@@ -170,7 +170,7 @@ export function RegistratieWachtrij({ aanvragen }: { aanvragen: Aanvraag[] }) {
                 />
               )}
               <button type="button" className="cl-btn cl-btn-primary" disabled={bezig} onClick={() => beslis([a.id], 'goedkeuren')}>
-                <Ic>✅</Ic>
+                Goedkeuren
               </button>
               <button type="button" className="cl-btn cl-btn-danger" disabled={bezig} onClick={() => setAfkeurVoor(afkeurVoor === a.id ? null : a.id)}>
                 Afkeuren

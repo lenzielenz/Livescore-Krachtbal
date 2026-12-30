@@ -227,6 +227,7 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
           magKwitantie={isFederation || (userOfficialId(user) != null && Number(userOfficialId(user)) === officialVanBlad)}
           fase={f}
           kmTariefTekst={kmTekst}
+          zelf={hasRole(user, 'scheidsrechter') && userOfficialId(user) != null && [sheet?.assignedReferee, sheet?.backupReferee].some((x) => x != null && Number(typeof x === 'object' ? x.id : x) === Number(userOfficialId(user)))}
           vrijgaveCode={isFederation ? ((sheet?.vrijgaveCode as string | undefined) ?? null) : null}
           backupRefereeName={backupRefereeName}
           andereTafel={

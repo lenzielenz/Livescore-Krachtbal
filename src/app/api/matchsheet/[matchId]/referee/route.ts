@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isFederationLevel } from '@/lib/access'
+import { hasRole, isFederationLevel, userOfficialId } from '@/lib/access'
 import { refereeMayHandleMatch, type AuthedUser } from '@/lib/api-auth'
 import { bevestigIdentiteit } from '@/lib/blad-speler'
 import { volgBladStatus } from '@/lib/blad-status'
@@ -77,6 +77,14 @@ async function resolveRelease(
   }
 
   return { ok: false, error: 'Geen geldige QR of code.' }
+}
+
+/** De ingelogde gebruiker is zelf de (backup-)scheidsrechter van deze wedstrijd. */
+async function eigenVrijgave(payload: Awaited<ReturnType<typeof getPayloadClient>>, sheet: Parameters<typeof resolveRelease>[1], user: unknown): Promise<ReleaseResult | null> {
+  const official = userOfficialId(user)
+  if (official == null || !hasRole(user, 'scheidsrechter') || ![relId(sheet.assignedReferee), relId(sheet.backupReferee)].some((x) => x != null && String(x) === String(official))) return null
+  const off = await payload.findByID({ collection: 'officials', id: official, depth: 0, disableErrors: true })
+  return off ? { ok: true, naam: String(off.name ?? ''), via: 'login' } : null
 }
 
 // Scheidsrechter-/federatie-acties op het blad: statusovergang en materiële keuring.
@@ -244,8 +252,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
       if (akkoord && !isFederationLevel(user)) {
         // De scheidsrechter bewijst zijn aanwezigheid: scan zijn persoonlijke QR (of die van
         // een tijdelijke 'ziek'-delegatie), of voer een code in als backup. Federatie/admin kan
-        // altijd zonder. De QR/code bepaalt zelf wie tekent (en moet de toegewezen SR zijn).
-        const result = await resolveRelease(payload, sheet, { qr: body.qr, code: body.code, naam })
+        // altijd zonder. De QR/code bepaalt zelf wie tekent (en moet de toegewezen SR zijn). Op zijn eigen toestel is hij al
+        // ingelogd als de scheidsrechter van deze wedstrijd: dan is zijn login het bewijs.
+        const zelf = !body.qr && !body.code ? await eigenVrijgave(payload, sheet, user) : null
+        const result = zelf ?? (await resolveRelease(payload, sheet, { qr: body.qr, code: body.code, naam }))
         if (!result.ok) return Response.json({ error: result.error }, { status: 403 })
         naam = result.naam ?? naam
       } else if (!akkoord && !referee) {

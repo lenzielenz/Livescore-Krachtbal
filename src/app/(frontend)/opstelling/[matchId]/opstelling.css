@@ -36,6 +36,9 @@ button.op-c { cursor: pointer; }
 .op-vink { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border: 2px solid var(--knop-rand); border-radius: 50%; color: var(--knop-txt); }
 .erin .op-vink { border-color: var(--accent); background: var(--accent); }
 .op-hint { margin: 0; color: var(--dim-strong); font-size: 0.84rem; }
+.op-groep { margin-top: 10px; }
+.op-groep summary { min-height: 44px; font-weight: 700; line-height: 44px; cursor: pointer; }
+.op-groep summary span { color: var(--dim-strong); }
 .op-niet summary { min-height: 44px; color: var(--dim-strong); font-weight: 700; line-height: 44px; cursor: pointer; }
 .op-niet ul { display: grid; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
 .op-niet li { padding: 9px 12px; border-radius: var(--r-control); background: color-mix(in srgb, var(--fout) 12%, var(--panel)); color: var(--dim-strong); font-size: 0.88rem; line-height: 1.4; }

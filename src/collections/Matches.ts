@@ -35,6 +35,13 @@ export const MATCH_STATUS_OPTIONS = [
   { label: 'Afgelopen', value: 'finished' },
 ] as const
 
+/**
+ * De keuzelijst in de admin toont enkel de spelers van de ploeg, maar een kapitein mag ook een vlinder zijn, iemand uit een
+ * lagere ploeg of een uitgeleende speler (setCaptain en de opstelling kijken dat na). Zonder dit weigert Payload hem, en ook
+ * élke latere wijziging van de wedstrijd (klok, stand, einde) zodra de kapitein intussen van ploeg veranderde.
+ */
+const kapiteinMag = () => true as const
+
 export const Matches: CollectionConfig = {
   slug: 'matches',
   labels: {
@@ -646,6 +653,7 @@ export const Matches: CollectionConfig = {
             const t = (siblingData as { homeTeam?: string })?.homeTeam
             return t ? { team: { equals: t } } : false
           },
+          validate: kapiteinMag,
         },
         {
           name: 'awayCaptain',
@@ -656,6 +664,7 @@ export const Matches: CollectionConfig = {
             const t = (siblingData as { awayTeam?: string })?.awayTeam
             return t ? { team: { equals: t } } : false
           },
+          validate: kapiteinMag,
         },
       ],
     },

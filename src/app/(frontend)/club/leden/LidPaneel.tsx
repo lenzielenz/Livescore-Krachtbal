@@ -64,6 +64,7 @@ export function LidPaneel({
   const [begin] = useState(() => ({
     // Wie niet speelt, heeft geen ploeg nodig; 0 = nog te kiezen.
     teamId: lid.soortLid !== 'lid' ? lid.teamId : 0,
+    indeling: lid.soortLid !== 'lid' ? lid.indeling : ('ploeg' as const),
     voornaam,
     achternaam,
     birthDate: lid.birthDate,
@@ -101,9 +102,9 @@ export function LidPaneel({
   // Zijn ploegen: eerst die van zijn leeftijd, dan één hoger. Is er maar één, dan staat die al aan.
   const keuze = ploegKeuze(teams, categorieVoorGeboortedatum(v.birthDate, startJaar), v.geslacht === 'm' || v.geslacht === 'v' ? v.geslacht : null)
   const passend = [...keuze.eerst, ...keuze.hoger]
-  const nu = teams.find((t) => t.id === v.teamId)
+  const nu = v.indeling === 'ploeg' ? teams.find((t) => t.id === v.teamId) : undefined
   const opties = nu && !passend.includes(nu) ? [nu, ...passend] : passend
-  const ploeg = opties.some((t) => t.id === v.teamId) ? v.teamId : v.birthDate && keuze.eerst.length === 1 ? keuze.eerst[0]!.id : 0
+  const ploeg = v.indeling !== 'ploeg' || opties.some((t) => t.id === v.teamId) ? v.teamId : v.birthDate && keuze.eerst.length === 1 ? keuze.eerst[0]!.id : 0
   const volwassen = jaren != null && jaren >= 18
 
   const functieAnders = !gelijk(functies, lid.functies) || !gelijk(ploegen, lid.functieTeams)
@@ -300,10 +301,15 @@ export function LidPaneel({
               </h3>
               <div className="fk-tegels" role="group" aria-label="Ploeg">
                 {opties.map((t) => (
-                  <button key={t.id} type="button" aria-pressed={ploeg === t.id} onClick={() => setV((o) => ({ ...o, teamId: t.id }))}>
+                  <button key={t.id} type="button" aria-pressed={v.indeling === 'ploeg' && ploeg === t.id} onClick={() => setV((o) => ({ ...o, teamId: t.id, indeling: 'ploeg' }))}>
                     {t.naam}
                   </button>
                 ))}
+                {begin.indeling !== 'ploeg' && (
+                  <button type="button" aria-pressed={v.indeling !== 'ploeg'} onClick={() => setV((o) => ({ ...o, teamId: begin.teamId, indeling: begin.indeling }))}>
+                    {begin.indeling === 'vlinder' ? 'Vlinder' : 'Te verdelen'}
+                  </button>
+                )}
               </div>
               <div className="lp-velden lp-nr">{veld('shirtNumber', 'Rugnummer', [], { inputMode: 'numeric', placeholder: 'Vanzelf' })}</div>
             </>

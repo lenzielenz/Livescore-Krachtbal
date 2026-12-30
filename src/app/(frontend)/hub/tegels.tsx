@@ -20,11 +20,13 @@ import { appVoorId, grootteTekst } from '@/lib/app-downloads'
 import { belangrijkVoorMij, overzicht } from '@/lib/berichten'
 import { laadBord } from '@/lib/borden'
 import { clubKeuzes } from '@/lib/club-keuzes'
+import { functieTeamIds } from '@/lib/club-functies'
 import { clubTaken } from '@/lib/club-taken'
 import { formatDateBE } from '@/lib/datetime'
 import { aanvragenLijst } from '@/lib/federatie-aanvragen'
 import { federatieTaken } from '@/lib/federatie-dashboard'
 import { mijnFeedback } from '@/lib/feedback'
+import { IN_PLOEG } from '@/lib/indeling'
 import { mijnLidgeld } from '@/lib/lidgeld-server'
 import { buildMatchState, clubLogoFit, clubLogoUrl } from '@/lib/match-engine'
 import type { getPayloadClient } from '@/lib/payload-client'
@@ -66,6 +68,15 @@ const relId = (v: unknown): number | null => {
   return raw != null && Number.isFinite(n) ? n : null
 }
 
+/** Koos iemand geen ploeg, dan volgt ze uit wat hij doet: hij leidt ze, of hij (of zijn kind) speelt er. */
+async function ploegenVanMij(payload: Awaited<ReturnType<typeof getPayloadClient>>, me: unknown): Promise<number[]> {
+  const leidt = [...functieTeamIds(me)].map(Number)
+  const spelers = eigenSpelers(me)
+  if (!spelers.length) return leidt
+  const res = await payload.find({ collection: 'players', where: { and: [{ id: { in: spelers } }, { soortLid: { not_equals: 'lid' } }, { actief: { not_equals: false } }, ...IN_PLOEG] }, select: { team: true }, depth: 0, limit: 20, overrideAccess: true }).catch(() => ({ docs: [] as { team?: unknown }[] }))
+  return [...new Set([...leidt, ...res.docs.map((p) => relId(p.team)).filter((x): x is number => x != null)])]
+}
+
 // Volgende + laatste wedstrijd voor een set ploegen (club-breed = alle ploegen van de club, of
 // net één specifieke ploeg voor een gepersonaliseerde kaart — zie "Mijn ploeg(en)" hieronder).
 // Eerst de wedstrijden zonder relaties (licht), daarna enkel de ploegen van de twee gekozen
@@ -91,7 +102,9 @@ async function nextLastForTeamIds(
     .catch(() => ({ docs: [] as Record<string, unknown>[] }))
   const docs = ms.docs as Record<string, unknown>[]
   // Een wedstrijd die nu live is, gaat voor op de eerstvolgende geplande.
-  const up = docs.find((m) => m.status === 'live') ?? docs.find((m) => m.status !== 'finished')
+  // Een oude wedstrijd zonder uitslag is niet de volgende.
+  const vanaf = Date.now() - 12 * 3_600_000
+  const up = docs.find((m) => m.status === 'live') ?? docs.find((m) => m.status !== 'finished' && new Date(String(m.date ?? 0)).getTime() > vanaf)
   const fin = docs
     .filter((m) => m.status === 'finished')
     .sort(
@@ -357,7 +370,7 @@ async function wedstrijden({ payload, me: wie, blokken }: Ctx) {
         ? multiTeamIds
         : soloTeamId != null && Number.isFinite(Number(soloTeamId))
           ? [Number(soloTeamId)]
-          : []
+          : await ploegenVanMij(payload, me)
 
     if (selectedTeamIds.length > 0) {
       const teamsRes = await payload

@@ -25,6 +25,8 @@ interface RosterPlayer {
   id: number
   name: string
   shirtNumber: number
+  /** Hoort niet bij de ploeg, maar mag aanvullen (vlinder). */
+  invaller?: boolean
   teamId: number
   position?: string | null
 }

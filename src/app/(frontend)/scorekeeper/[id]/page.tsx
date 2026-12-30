@@ -18,7 +18,8 @@ import { isSupportersMode } from '@/lib/score-mode'
 import { readSimpleScore } from '@/lib/simple-score'
 import { testData } from '@/lib/testspelers'
 import { testRecht } from '@/lib/testspelers-server'
-import { wedstrijdSelectie } from '@/lib/wedstrijd-selectie'
+import { leesIndeling } from '@/lib/indeling'
+import { invallers, wedstrijdSelectie } from '@/lib/wedstrijd-selectie'
 import { Overnemen } from './Overnemen'
 import { Scorekeeper } from './Scorekeeper'
 import { SimpleScorekeeper } from './SimpleScorekeeper'
@@ -76,19 +77,22 @@ export default async function ScorekeeperPage({
     limit: 300,
   })
 
+  // Zonder selectie: ook wie mag aanvullen (de vlinders van de club), achter de spelers van de ploeg.
+  const extra = new Map(await Promise.all((['home', 'away'] as const).map(async (side) => [side, selectie[side].length ? [] : await invallers(payload, state.teams[side].id)] as const)))
   const kantVan = (side: 'home' | 'away') => {
     const teamId = state.teams[side].id
     const sel = selectie[side]
     const byId = new Map(players.docs.map((p) => [Number(p.id), p]))
     const bron = sel.length
       ? sel.map((r) => ({ p: byId.get(r.id), nr: r.rugnummer })).filter((x) => x.p)
-      : players.docs.filter((p) => (typeof p.team === 'object' ? p.team.id : p.team) === teamId).map((p) => ({ p, nr: null }))
+      : [...players.docs.filter((p) => (typeof p.team === 'object' ? p.team.id : p.team) === teamId && leesIndeling(p.indeling) === 'ploeg'), ...extra.get(side)!].map((p) => ({ p, nr: null }))
     return bron.map(({ p, nr }) => ({
       id: p!.id,
       name: p!.name,
       shirtNumber: nr ?? p!.shirtNumber,
       teamId,
       position: (p!.position as string | null) ?? null,
+      invaller: extra.get(side)!.includes(p!),
     }))
   }
   const roster = [...kantVan('home'), ...kantVan('away')]

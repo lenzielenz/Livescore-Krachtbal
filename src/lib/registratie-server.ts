@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto'
 
 import { stuurMail, uitnodigingHtml } from './mail'
 import { attestMetRegistratieGoedkeuren } from './attest-server'
+import { type Indeling, leesIndeling } from './indeling'
 import { accountsVanSpeler, clubStaf, meld } from './meldingen'
 import { zorgVoorOuderLogin } from './ouders'
 import {
@@ -86,6 +87,8 @@ export type LidGegevens = {
   wordtSpeler?: boolean
   shirtNumber?: number | null
   medischeKeuringOp?: string | null
+  /** Zonder keuze: de ploeg, of wat het al was als de ploeg dezelfde blijft (lib/indeling.ts). */
+  indeling?: Indeling
 }
 
 const GESLACHTEN = new Set(['m', 'v'])
@@ -183,6 +186,7 @@ export async function lidOpslaan(payload: Payload, clubId: number | string, g: L
 
   const data = {
     team: teamId,
+    indeling: g.indeling ?? (bestaand && bestaand.soortLid !== 'lid' && relId(bestaand.team) === teamId ? leesIndeling(bestaand.indeling) : ('ploeg' as const)),
     voornaam,
     achternaam,
     birthDate: g.birthDate,

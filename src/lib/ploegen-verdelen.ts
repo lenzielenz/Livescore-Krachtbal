@@ -1,11 +1,16 @@
 import { AGE_CATEGORIES, type AgeCategory, magSpelen } from './age-categories'
+import type { Indeling } from './indeling'
 import type { Toon } from './leden-register'
 import { REEKS_OPTIONS, reeksNaam } from './reeksen'
 
 // Een club verdeelt haar spelers over de ploegen en hun coach (/club/ploegen). Hier de regels, puur en getest: wie past
-// in welke ploeg, en welk rugnummer krijgt iemand die verhuist. De databank staat in lib/ploegen-verdelen-server.ts.
+// in welke ploeg, in welke groep staat hij (heren, dames, jeugd per leeftijd), en welk rugnummer krijgt iemand die
+// verhuist. De databank staat in lib/ploegen-verdelen-server.ts.
 
-export type VSpeler = { id: number; naam: string; nr: number; ploeg: number; cat: AgeCategory | null; geslacht: 'm' | 'v' | null; hogerVerbod: boolean; toon: Toon }
+/** Waar iemand staat: bij een ploeg (haar id), in de poule (nog te verdelen) of bij de vlinders (vullen overal aan). */
+export type Plek = number | Exclude<Indeling, 'ploeg'>
+/** `ploeg`: aan welke ploeg hij hangt. Bij de poule en de vlinders telt dat niet mee; `plek` zegt waar hij staat. */
+export type VSpeler = { id: number; naam: string; nr: number; ploeg: number; plek: Plek; cat: AgeCategory | null; geslacht: 'm' | 'v' | null; hogerVerbod: boolean; toon: Toon }
 /** `mag`: deze gebruiker maakt de opstelling (een trainer kijkt enkel). */
 export type Volgende = { match: number; mag: boolean; datum: string; tegen: string; thuis: boolean; ja: number; nee: number; open: number; stand: 'klaar' | 'bezig' | null }
 export type VPloeg = { id: number; naam: string; reeks: string; cat: AgeCategory; voor: 'm' | 'v' | null; coaches: { id: number; naam: string }[]; volgende: Volgende | null; verdeelt: boolean }
@@ -20,6 +25,48 @@ export function past(s: Pick<VSpeler, 'cat' | 'geslacht' | 'hogerVerbod'>, p: Pi
   }
   if (s.geslacht && p.voor && s.geslacht !== p.voor) return { mag: true, let: p.voor === 'v' ? 'Damesploeg' : 'Herenploeg' }
   return { mag: true, let: s.cat ? null : 'Geboortedatum ontbreekt' }
+}
+
+/** Vult hij hier aan? Bij volwassenen speelt een vrouw niet bij de heren, en omgekeerd. */
+export const kanInvallen = (s: Pick<VSpeler, 'cat' | 'geslacht' | 'hogerVerbod'>, p: Pick<VPloeg, 'cat' | 'voor'>): boolean => past(s, p).mag && !(p.cat === 'senioren' && s.geslacht && p.voor && s.geslacht !== p.voor)
+
+/**
+ * Aan welke ploeg hangt een vlinder? De laagste van zijn leeftijd. Zo telt het vastspelen juist: elke keer dat hij in een
+ * hogere ploeg aanvult, telt mee, en na het maximum zit hij daar vast zoals iedereen.
+ */
+export function vlinderPloeg(s: Pick<VSpeler, 'cat' | 'geslacht' | 'hogerVerbod'>, ploegen: (Pick<VPloeg, 'id' | 'cat' | 'voor'> & { rang: number | null })[]): number | null {
+  const kan = ploegen.filter((p) => kanInvallen(s, p))
+  const eigen = kan.filter((p) => p.cat === s.cat)
+  return (eigen.length ? eigen : kan).sort((a, b) => (b.rang ?? -1) - (a.rang ?? -1) || a.id - b.id)[0]?.id ?? null
+}
+
+export type GroepId = 'heren' | 'dames' | 'gemengd' | AgeCategory
+export const groepNaam = (g: GroepId): string => ({ heren: 'Heren', dames: 'Dames', gemengd: 'Gemengd' })[g as 'heren'] ?? g
+const VOLGORDE: GroepId[] = ['heren', 'dames', 'gemengd', ...[...AGE_CATEGORIES].reverse().filter((c) => c !== 'senioren')]
+
+export const groepVanPloeg = (p: Pick<VPloeg, 'cat' | 'voor'>): GroepId => (p.cat !== 'senioren' ? p.cat : p.voor === 'm' ? 'heren' : p.voor === 'v' ? 'dames' : 'gemengd')
+
+/** In welke groep staat hij? Bij zijn ploeg; en zonder ploeg waar hij hoort: heren, dames, of de jeugd van zijn leeftijd. */
+export function groepVan(s: VSpeler, ploegen: VPloeg[]): GroepId {
+  const bij = ploegen.find((p) => p.id === (typeof s.plek === 'number' ? s.plek : s.ploeg))
+  if (bij && typeof s.plek === 'number') return groepVanPloeg(bij)
+  const zijn = new Set(ploegen.map(groepVanPloeg))
+  if (s.cat && s.cat !== 'senioren') {
+    if (zijn.has(s.cat)) return s.cat
+    // Geen ploeg van zijn leeftijd: dan de ploeg erboven waar hij mag spelen.
+    const hoger = ploegen.filter((p) => kanInvallen(s, p)).sort((a, b) => Number(s.geslacht === b.voor) - Number(s.geslacht === a.voor))[0]
+    return hoger ? groepVanPloeg(hoger) : s.cat
+  }
+  const wil: GroepId | null = s.geslacht === 'm' ? 'heren' : s.geslacht === 'v' ? 'dames' : null
+  if (wil) return !zijn.has(wil) && zijn.has('gemengd') ? 'gemengd' : wil
+  return bij ? groepVanPloeg(bij) : 'heren'
+}
+
+export type Groep = { id: GroepId; naam: string; ploegen: VPloeg[]; spelers: VSpeler[] }
+/** De groepen van een club: heren, dames, en dan de jeugd van oud naar jong. Enkel waar er een ploeg of een speler is. */
+export function groepen(ploegen: VPloeg[], spelers: VSpeler[]): Groep[] {
+  const van = new Map(spelers.map((s) => [s.id, groepVan(s, ploegen)]))
+  return VOLGORDE.map((id) => ({ id, naam: groepNaam(id), ploegen: ploegen.filter((p) => groepVanPloeg(p) === id), spelers: spelers.filter((s) => van.get(s.id) === id) })).filter((g) => g.ploegen.length || g.spelers.length)
 }
 
 /** Zit iemand in een ploeg waar hij te oud of te jong voor is (na een nieuw seizoen)? Dan de ploeg waar hij wel hoort, als dat er precies één is. */
@@ -76,6 +123,20 @@ export function vrijNummer(wens: number, bezet: ReadonlySet<number>): number {
   let n = 1
   while (bezet.has(n)) n++
   return n
+}
+
+/** Wie een nummer heeft dat al bezet is (door iemand die al meespeelt of vóór hem in de rij), krijgt het laagste vrije. Enkel die staan in het antwoord. */
+export function vrijeNummers(nieuw: { id: number; nr: number }[], al: number[] = []): Record<number, number> {
+  const bezet = new Set(al)
+  // Wie zijn eigen nummer kan houden, gaat voor: anders pikt een ander het in.
+  const uit: Record<number, number> = {}
+  const botst: number[] = []
+  for (const { id, nr } of nieuw) {
+    if (nr > 0 && !bezet.has(nr)) bezet.add(nr)
+    else botst.push(id)
+  }
+  for (const id of botst) bezet.add((uit[id] = vrijNummer(0, bezet)))
+  return uit
 }
 
 /** "Jelle Jacobs" wordt "Jelle J." voor op een kaartje. */

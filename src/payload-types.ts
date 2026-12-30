@@ -772,6 +772,7 @@ export interface Player {
    */
   hogerSpelenVerbod?: boolean | null;
   actief?: boolean | null;
+  indeling?: ('ploeg' | 'poule' | 'vlinder') | null;
   voornaam?: string | null;
   achternaam?: string | null;
   geslacht?: ('m' | 'v') | null;
@@ -4210,6 +4211,7 @@ export interface PlayersSelect<T extends boolean = true> {
   medischAttest?: T;
   hogerSpelenVerbod?: T;
   actief?: T;
+  indeling?: T;
   voornaam?: T;
   achternaam?: T;
   geslacht?: T;

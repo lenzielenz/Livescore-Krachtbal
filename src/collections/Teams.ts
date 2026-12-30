@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { CATEGORY_OPTIONS } from '../lib/categories'
 import { REEKS_OPTIONS, reeksNaam } from '../lib/reeksen'
 import { isFederationLevel } from '../lib/access'
+import { ZONDER_PLOEG } from '../lib/indeling'
 import { analyseEntityFields } from '../lib/analyse-fields'
 
 export const Teams: CollectionConfig = {
@@ -47,6 +48,10 @@ export const Teams: CollectionConfig = {
           throw new Error(`Deze ploeg staat in ${uitl.totalDocs} uitleenovereenkomst(en) van jeugdspelers. Die blijven bewaard; de ploeg kan daarom niet verwijderd worden.`)
         }
         await req.payload.delete({ collection: 'chats', where: { or: [{ sleutel: { equals: `ploeg:${id}` } }, { ploegA: { equals: id } }, { ploegB: { equals: id } }] }, overrideAccess: true, req })
+        // Wie in de poule zit of vlinder is, hoort bij de club en niet bij deze ploeg: die hangt aan een andere.
+        const club = (await req.payload.findByID({ collection: 'teams', id, depth: 0, disableErrors: true, overrideAccess: true }))?.club
+        const ander = club ? (await req.payload.find({ collection: 'teams', where: { and: [{ club: { equals: typeof club === 'object' ? club.id : club } }, { id: { not_equals: id } }] }, sort: 'id', depth: 0, limit: 1, overrideAccess: true })).docs[0] : null
+        if (ander) await req.payload.update({ collection: 'players', where: { and: [{ team: { equals: id } }, ZONDER_PLOEG] }, data: { team: ander.id }, overrideAccess: true })
         await req.payload.delete({ collection: 'players', where: { team: { equals: id } }, overrideAccess: true })
         const uren = await req.payload.find({ collection: 'training-uren', where: { team: { equals: id } }, depth: 0, limit: 500, pagination: false, overrideAccess: true })
         if (uren.docs.length) {

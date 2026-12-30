@@ -3,10 +3,14 @@
 
 import type { Payload } from 'payload'
 
+import type { Team } from '@/payload-types'
+import { geslachtVanReeks } from './balgewicht'
 import type { Category } from './categories'
 import { vastspelenOordeel, vastspelenVoorClub, type VastStatus } from './competitieregels'
+import { IN_PLOEG } from './indeling'
+import { invallersVoor } from './invallers'
 import { playerSelectability, type Selectability } from './lineup'
-import { reeksRang } from './reeksen'
+import { reeksNaam, reeksRang } from './reeksen'
 import { computeReadiness, type Readiness } from './match-readiness'
 import { isKnipjesBlocked, openKnipjes } from './sanctions'
 import { isSupportersMode } from './score-mode'
@@ -152,13 +156,18 @@ export type RosterEntry = {
   vergunningsstatus: string
   selectability: Selectability
   suggested: boolean
-  /** Speler uit een lagere ploeg van de club (speelt hier hoger): naam van zijn eigen ploeg. */
+  /** Speler uit een lagere ploeg van de club (speelt hier hoger): welke. */
   geleendVan?: string
+  /** Zonder vaste ploeg: een vlinder, of nog te verdelen (lib/indeling.ts). */
+  vult?: 'vlinder' | 'poule'
   /** Jeugdspeler van een andere club, uitgeleend aan deze ploeg (RCVK item 45): naam van zijn club. */
   uitgeleendVan?: string
   /** Vastspelen: hoe vaak hij al hoger speelde in deze ploeg, en het maximum (lib/competitieregels.ts). */
   knipjes?: { keer: number; max: number; vastIn: string | null }
 }
+
+/** Eigen spelers eerst, dan de vlinders, dan wie uit een andere ploeg komt, en wie nog te verdelen is laatst. */
+const groepVanRij = (p: RosterEntry) => (p.vult === 'vlinder' ? 1 : p.vult === 'poule' ? 3 : p.geleendVan != null || p.uitgeleendVan != null ? 2 : 0)
 
 /** Bouwt de selecteerbare roster voor één kant van de wedstrijd. */
 export async function buildRoster(
@@ -186,6 +195,9 @@ export async function buildRoster(
   // niet meer in een lagere ploeg.
   const clubId = team.club && typeof team.club === 'object' ? (team.club as { id?: number }).id : (team.club as number | null | undefined)
   const hierRang = reeksRang(team.reeks)
+  // Een damesploeg is geen lagere ploeg van de heren.
+  const geslacht = geslachtVanReeks(team.reeks)
+  const zelfdeGeslacht = (reeks: unknown) => !geslacht || !geslachtVanReeks(reeks) || geslachtVanReeks(reeks) === geslacht
   const lagerePloegen =
     clubId != null && hierRang != null
       ? (
@@ -195,7 +207,7 @@ export async function buildRoster(
             depth: 0,
             limit: 50,
           })
-        ).docs.filter((t) => (reeksRang(t.reeks as string) ?? 0) > hierRang)
+        ).docs.filter((t) => (reeksRang(t.reeks as string) ?? 0) > hierRang && zelfdeGeslacht(t.reeks))
       : []
   const ploegNaam = new Map<number, { naam: string; reeks: string | null }>([
     [team.id, { naam: team.name, reeks: team.reeks ?? null }],
@@ -203,12 +215,12 @@ export async function buildRoster(
   ])
   // Jeugdspelers van andere clubs die dit seizoen bevestigd aan deze ploeg uitgeleend zijn (lib/uitlening.ts).
   const uitgeleend = await uitgeleendAanPloeg(payload, team.id).catch(() => new Map<number, string>())
-  const [roster, suggestedIds, settings, vast] = await Promise.all([
+  // Vlinders vullen overal aan; wie nog niet verdeeld is, kan ook al spelen (lib/invallers.ts).
+  const invallers = new Map((await invallersVoor(payload, { club: clubId as number, category: team.category, reeks: (team.reeks ?? null) as Team['reeks'] }, seasonStartYear)).map((p) => [Number(p.id), p]))
+  const [ploegen, suggestedIds, settings, vast] = await Promise.all([
     payload.find({
       collection: 'players',
-      where: uitgeleend.size
-        ? { or: [{ team: { in: [...ploegNaam.keys()] } }, { id: { in: [...uitgeleend.keys()] } }] }
-        : { team: { in: [...ploegNaam.keys()] } },
+      where: { or: [{ and: [{ team: { in: [...ploegNaam.keys()] } }, ...IN_PLOEG] }, ...(uitgeleend.size ? [{ id: { in: [...uitgeleend.keys()] } }] : [])] },
       limit: 500,
       depth: 0,
     }),
@@ -220,6 +232,12 @@ export async function buildRoster(
   ])
   const [usage, zonderFederatie] = await Promise.all([teamLineupUsage(payload, team.id), isSupportersMode(payload)])
   const suggested = new Set(suggestedIds)
+  // Elke ploeg heet zoals de club: de reeks zegt welke het is.
+  const heet = (id: number) => {
+    const p = ploegNaam.get(id)
+    return p?.reeks ? reeksNaam(p.reeks) : (p?.naam ?? '')
+  }
+  const roster = { docs: [...ploegen.docs.filter((p) => !invallers.has(Number(p.id))), ...invallers.values()] }
   const drempel = (settings as { knipjesDrempel?: number } | null)?.knipjesDrempel ?? 3
 
   // Openstaande knipjes per speler in deze ploeg.
@@ -286,11 +304,13 @@ export async function buildRoster(
       vergunningsstatus: (p.vergunningsstatus as string) ?? 'geen',
       selectability,
       suggested: suggested.has(p.id as number),
-      ...(uitgeleend.has(p.id as number) && !ploegNaam.has(eigenTeam)
-        ? { uitgeleendVan: uitgeleend.get(p.id as number) ?? '' }
-        : eigenTeam !== team.id
-          ? { geleendVan: ploegNaam.get(eigenTeam)?.naam ?? '' }
-          : {}),
+      ...(invallers.has(Number(p.id))
+        ? { vult: p.indeling === 'vlinder' ? ('vlinder' as const) : ('poule' as const) }
+        : uitgeleend.has(p.id as number) && !ploegNaam.has(eigenTeam)
+          ? { uitgeleendVan: uitgeleend.get(p.id as number) ?? '' }
+          : eigenTeam !== team.id
+            ? { geleendVan: heet(eigenTeam) }
+            : {}),
       ...(status ? { knipjes: { keer: hogerHier?.keer ?? 0, max: status.max, vastIn: status.vastIn?.reeks ?? null } } : {}),
     }
   })
@@ -307,8 +327,8 @@ export async function buildRoster(
     const fb = favSet.has(b.id) ? 0 : 1
     if (fa !== fb) return fa - fb
     // Eigen spelers vóór spelers uit lagere ploegen.
-    const ga = a.geleendVan != null || a.uitgeleendVan != null ? 1 : 0
-    const gb = b.geleendVan != null || b.uitgeleendVan != null ? 1 : 0
+    const ga = groepVanRij(a)
+    const gb = groepVanRij(b)
     if (ga !== gb) return ga - gb
     const ua = usage.get(a.id) ?? 0
     const ub = usage.get(b.id) ?? 0

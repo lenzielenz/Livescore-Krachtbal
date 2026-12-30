@@ -8,9 +8,11 @@ import { GET as officialsGet } from '@/app/api/matchsheet/[matchId]/officials/ro
 import { POST as refereePost } from '@/app/api/matchsheet/[matchId]/referee/route'
 import { POST as nummerPost } from '@/app/api/matchsheet/[matchId]/rugnummer/route'
 import { boeteVoorstellen } from '@/lib/boetes'
-import { buildMatchSheet, buildMatchState, startMatch } from '@/lib/match-engine'
+import { buildMatchSheet, buildMatchState, setCaptain, startMatch } from '@/lib/match-engine'
 import { opstellingHerinneringen } from '@/lib/opstelling'
 import { laadVerdeling, verdeel, zetCoach } from '@/lib/ploegen-verdelen-server'
+import { hoortBijKant, toegelatenSpelers } from '@/lib/wedstrijd-selectie'
+import { spelersVan } from '@/lib/wie-komt'
 import config from '@/payload.config'
 
 // De club verdeelt haar spelers over de ploegen en coaches, de coach maakt zijn opstelling en de wedstrijd start ermee.
@@ -193,9 +195,59 @@ describe('verdelen, opstellen, starten', () => {
     expect(l.j.confirmed).toBe(false)
     expect((await titels('coachA')).filter((t) => t.includes('je ploeg wijzigde'))).toHaveLength(1)
     expect((await titels('coachB')).filter((t) => t.includes('je ploeg wijzigde'))).toHaveLength(1)
-    expect((await titels('ouder')).at(-1)).toBe(`👕 a1 ${S} speelt bij B ${S}`)
+    expect((await titels('ouder')).at(-1)).toBe(`👕 a1 ${S} speelt bij Regionale Heren B`)
     // Uit een lagere ploeg mag de coach hem er wel terug bij zetten.
     expect(await zet('coachA', id.m!, [id.a3!, id.a2!, id.a5!, id.a1!])).toMatchObject({ s: 200 })
+  })
+
+  it('de poule: nog te verdelen, telt nergens bij een ploeg mee, en gaat vandaar naar een ploeg', async () => {
+    const voor = (await titels('ouder2')).length
+    expect(await verdeel(payload, u.beheer!, [{ speler: id.a2, van: id.A, naar: 'poule' }])).toEqual({ ok: true, nieuwNummer: [] })
+    expect(await speler('a2')).toMatchObject({ indeling: 'poule', team: id.A })
+    // Een tussenstap van de club: niemand krijgt er een bericht van. De coach ziet hem niet meer bij zijn ploeg.
+    expect((await titels('ouder2')).length).toBe(voor)
+    expect((await laadVerdeling(payload, u.beheer!))?.spelers.find((s) => s.id === id.a2)?.plek).toBe('poule')
+    expect((await laadVerdeling(payload, u.coachA!))?.spelers.map((s) => s.id)).not.toContain(id.a2)
+    expect((await spelersVan(payload, [id.A!])).map((s) => s.id)).not.toContain(id.a2)
+    expect((await lees('coachA', id.m!)).j.current.map((x: { player: number }) => x.player)).not.toContain(id.a2)
+    // Een wedstrijd moet altijd kunnen: hij staat nog wel in de keuzelijst van de coach.
+    expect((await lees('coachA', id.m!)).j.players.find((x: { id: number }) => x.id === id.a2)).toMatchObject({ vult: 'poule' })
+    // Intussen al verplaatst door iemand anders, of door wie het niet mag.
+    expect(await verdeel(payload, u.beheer!, [stap('a2', 'A', 'B')])).toMatchObject({ ok: false, status: 409 })
+    for (const wie of ['coachA', 'ander', 'jeugd']) expect(await verdeel(payload, u[wie]!, [{ speler: id.a2, van: 'poule', naar: id.A }]), wie).toMatchObject({ ok: false })
+    expect(await verdeel(payload, u.beheer!, [{ speler: id.a2, van: 'poule', naar: id.J14 }])).toMatchObject({ ok: false, status: 400 })
+    expect(await verdeel(payload, u.beheer!, [{ speler: id.a2, van: 'poule', naar: id.A }])).toMatchObject({ ok: true })
+    expect(await speler('a2')).toMatchObject({ indeling: 'ploeg', team: id.A, shirtNumber: 2 })
+  })
+
+  it('een vlinder vult overal aan: bij elke ploeg te kiezen, met vastspelen vanaf de laagste', async () => {
+    expect(await verdeel(payload, u.beheer!, [{ speler: id.a4, van: id.A, naar: 'vlinder' }, { speler: id.jong, van: id.J16, naar: 'vlinder' }])).toMatchObject({ ok: true })
+    expect(await speler('a4')).toMatchObject({ indeling: 'vlinder', team: id.B })
+    expect(await speler('jong')).toMatchObject({ indeling: 'vlinder', team: id.J16 })
+    // De coach van A ziet hem als vlinder, en de jeugdvlinder niet.
+    expect((await laadVerdeling(payload, u.coachA!))?.spelers.filter((s) => s.plek === 'vlinder').map((s) => s.id)).toEqual([id.a4])
+    const l = (await lees('coachA', id.m!)).j.players
+    expect(l.find((x: { id: number }) => x.id === id.a4)).toMatchObject({ vult: 'vlinder' })
+    expect(l.map((x: { id: number }) => x.id)).not.toContain(id.jong)
+    expect(await zet('coachA', id.m!, [id.a3!, id.a5!, id.a4!], { kapitein: id.a4 })).toMatchObject({ s: 200 })
+    expect((await lees('coachA', id.m!)).j.kapitein).toBe(id.a4)
+    // Zijn eigen ploeg is een andere: de wedstrijd blijft gewoon te wijzigen.
+    await setCaptain(payload, id.m!, 'home', id.a4!)
+    await payload.update({ collection: 'matches', id: id.m!, data: { goalAreaDepth: 10 } as never, overrideAccess: true })
+    // Op het veld zonder wedstrijdblad: hij hoort bij beide ploegen van zijn club, en niet bij de tegenstander.
+    const wie = await speler('a4')
+    expect(await Promise.all([hoortBijKant(payload, id.m3!, 'home', id.A!, wie), hoortBijKant(payload, id.m3!, 'home', id.B!, wie), hoortBijKant(payload, id.m3!, 'away', id.X!, wie), hoortBijKant(payload, id.m3!, 'home', id.A!, await speler('b1'))])).toEqual([true, true, false, false])
+    expect(await toegelatenSpelers(payload, id.m3!, 'home', id.A!)).toMatchObject({ extra: [id.a4] })
+    expect((await verdeel(payload, u.beheer!, [{ speler: id.a4, van: 'vlinder', naar: id.A }, { speler: id.jong, van: 'vlinder', naar: id.J16 }]))?.ok).toBe(true)
+  })
+
+  it('verdwijnt een ploeg, dan blijven wie in de poule zit en de vlinders lid van de club', async () => {
+    const weg = await payload.create({ collection: 'teams', data: { name: `Weg ${S}`, club: id.club, category: 'senioren', reeks: 'RHC' } as never, overrideAccess: true })
+    const v = await payload.create({ collection: 'players', data: { name: `vrij ${S}`, team: weg.id, indeling: 'vlinder', shirtNumber: 1 } as never, overrideAccess: true })
+    await payload.delete({ collection: 'teams', id: weg.id, overrideAccess: true })
+    const na = await payload.findByID({ collection: 'players', id: v.id, depth: 1, overrideAccess: true })
+    expect((na.team as { club?: unknown }).club).toBe(id.club)
+    await payload.delete({ collection: 'players', id: v.id, overrideAccess: true })
   })
 
   it('een coach kiezen: enkel de beheerder, enkel eigen accounts', async () => {
@@ -205,7 +257,7 @@ describe('verdelen, opstellen, starten', () => {
     expect(await zetCoach(payload, u.beheer!, id.J14!, id.u_fan!, true)).toEqual({ ok: true })
     const fan = () => payload.findByID({ collection: 'users', id: id.u_fan!, depth: 0, overrideAccess: true })
     expect(await fan()).toMatchObject({ clubFuncties: ['coach'], functieTeams: [id.J14], roles: ['club-lid'] })
-    expect(await titels('fan')).toEqual([`👕 Je bent coach van J14 ${S}`])
+    expect(await titels('fan')).toEqual(['👕 Je bent coach van U14 Jongens'])
     expect(await zetCoach(payload, u.beheer!, id.J14!, id.u_fan!, false)).toEqual({ ok: true })
     expect((await fan()).clubFuncties).toEqual([])
   })

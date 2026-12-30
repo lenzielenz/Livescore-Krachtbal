@@ -3,6 +3,7 @@ import { APIError, type Access, type CollectionConfig, type FieldAccess } from '
 import { fieldIsFederation, hasRole, isFederationLevel, userClubId } from '../lib/access'
 import { magInClub } from '../lib/club-rechten'
 import { analyseEntityFields } from '../lib/analyse-fields'
+import { INDELING_OPTIONS } from '../lib/indeling'
 import { POSITION_OPTIONS } from '../lib/positions'
 import { GESLACHT_OPTIONS, REGISTRATIE_OPTIONS, SOORT_LID_OPTIONS, volledigeNaam } from '../lib/registratie'
 import { bewaakSpelerVerwijderen } from '../lib/speler-verwijderen'
@@ -90,6 +91,8 @@ export const Players: CollectionConfig = {
         const voornaam = String(data.voornaam ?? orig?.voornaam ?? '').trim()
         const achternaam = String(data.achternaam ?? orig?.achternaam ?? '').trim()
         if (voornaam && achternaam) data.name = volledigeNaam(voornaam, achternaam)
+        // Een dag zonder uur ("1999-05-06") zou de databank in haar eigen tijdzone lezen: dan staat er een dag vroeger.
+        for (const k of ['birthDate', 'medischeKeuringOp', 'lidSinds']) if (/^\d{4}-\d{2}-\d{2}$/.test(String(data[k] ?? ''))) data[k] = `${data[k]}T00:00:00.000Z`
         const rawTeam = data.team ?? (originalDoc as { team?: unknown } | undefined)?.team
         const teamId = rawTeam && typeof rawTeam === 'object' ? (rawTeam as { id?: unknown }).id : rawTeam
         if (teamId == null || !Number.isFinite(Number(teamId))) return data
@@ -259,6 +262,14 @@ export const Players: CollectionConfig = {
           defaultValue: true,
         },
       ],
+    },
+    {
+      // Zie lib/indeling.ts. In de poule en als vlinder zegt "Ploeg / reeks" enkel bij welke club hij hoort.
+      name: 'indeling',
+      label: 'Indeling',
+      type: 'select',
+      defaultValue: 'ploeg',
+      options: INDELING_OPTIONS,
     },
     {
       // Spelersregistratie (lib/registratie.ts): de club vult dit in en dient in, de federatie keurt.

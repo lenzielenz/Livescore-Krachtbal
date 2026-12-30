@@ -57,6 +57,7 @@ export function RefereePanel({
   isFederation,
   magPapieren,
   magKwitantie,
+  zelf = false,
   vrijgaveCode,
   backupRefereeName,
   andereTafel = null,
@@ -85,6 +86,8 @@ export function RefereePanel({
   magPapieren: boolean
   /** De kwitantie is persoonlijk: enkel van jezelf, of door de federatie. */
   magKwitantie: boolean
+  /** Op zijn eigen toestel: de scheidsrechter van deze wedstrijd is ingelogd, dus zonder QR of code. */
+  zelf?: boolean
   vrijgaveCode: string | null
   backupRefereeName: string | null
   /** Naam van wie deze lopende wedstrijd al aantekent (een andere tafel), of null. */
@@ -428,21 +431,23 @@ export function RefereePanel({
         <p className="wb-sub">Na je akkoord kan de wedstrijd starten.</p>
         {startBlokkers.length > 0 && (
           <p className="wb-sub" style={{ color: 'var(--fout)' }}>
-            Nog in orde te brengen vóór je vrijgeeft: {startBlokkers.join(', ')}. Op het blad staan minstens 3 spelers per ploeg (reglement §4).
+            Nog in orde te brengen vóór je vrijgeeft: {startBlokkers.join(', ')}.{!(lineupReady.homeOk && lineupReady.awayOk) && ' Op het blad staan minstens 3 spelers per ploeg (reglement §4).'}
           </p>
         )}
         {backupRefereeName && (
           <p className="wb-sub">Backup-scheidsrechter: <strong style={{ color: 'var(--txt)' }}>{backupRefereeName}</strong> (mag óók vrijgeven met dezelfde code).</p>
         )}
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: '0.8rem', color: 'var(--dim)', marginBottom: 10 }}>
-          Naam scheidsrechter
-          <input
-            className="wb-input"
-            placeholder="Voor- en achternaam"
-            value={startNaam}
-            onChange={(e) => setStartNaam(e.target.value)}
-          />
-        </label>
+        {!zelf && (
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: '0.8rem', color: 'var(--dim)', marginBottom: 10 }}>
+            Naam scheidsrechter
+            <input
+              className="wb-input"
+              placeholder="Voor- en achternaam"
+              value={startNaam}
+              onChange={(e) => setStartNaam(e.target.value)}
+            />
+          </label>
+        )}
 
         {/* Federatie ziet de per-wedstrijdcode (om door te geven als backup). */}
         {isFederation && (
@@ -459,8 +464,8 @@ export function RefereePanel({
               Akkoord intrekken
             </button>
           </div>
-        ) : isFederation ? (
-          <button type="button" onClick={() => saveStartAkkoord(true)} disabled={busy} className="wb-btn wb-btn-primary">
+        ) : isFederation || zelf ? (
+          <button type="button" onClick={() => saveStartAkkoord(true)} disabled={busy || (zelf && startBlokkers.length > 0)} className="wb-btn wb-btn-primary">
             <Ic>✓</Ic> Akkoord — wedstrijd mag starten
           </button>
         ) : (

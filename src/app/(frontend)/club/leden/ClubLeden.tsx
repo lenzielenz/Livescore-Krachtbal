@@ -27,6 +27,9 @@ const OPEN_TOT = 40
 const SPEELT_NIET = -1
 const OUDERS = -2
 const WORDT_SPELER = -3
+const POULE = -4
+const VLINDERS = -5
+const waarSpeelt = (l: ClubLid, ploeg: Map<number, string>) => (l.indeling === 'vlinder' ? 'Vlinder' : l.indeling === 'poule' ? 'Te verdelen' : (ploeg.get(l.teamId) ?? ''))
 const LEIDT = FUNCTIES.filter((f) => f.value !== 'speler' && f.value !== 'lid')
 
 function rechts(l: ClubLid, stand: Rij['stand'], mist: number, keuring: boolean): Rij['rechts'] {
@@ -48,7 +51,7 @@ export function ClubLeden({ teams, leden, ouders, emailVanaf, startJaar, beheert
   const [zoek, setZoek] = useState('')
   const [filter, setFilter] = useState<LedenFilter>(begin.filter)
   const [functie, setFunctie] = useState<string | null>(null)
-  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set(leden.length <= OPEN_TOT ? [...teams.map((t) => t.id), SPEELT_NIET, WORDT_SPELER] : [WORDT_SPELER]))
+  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set(leden.length <= OPEN_TOT ? [...teams.map((t) => t.id), SPEELT_NIET, WORDT_SPELER, POULE, VLINDERS] : [WORDT_SPELER]))
   // De lijst waaruit een lid geopend werd, blijft staan terwijl je bewaart en doorgaat naar het volgende.
   const [paneel, setPaneel] = useState<{ ids: number[]; i: number } | { ouder: Ouder | null } | 'nieuw' | null>(begin.lid != null && leden.some((l) => l.id === begin.lid) ? { ids: [begin.lid], i: 0 } : null)
   const [bezig, setBezig] = useState(false)
@@ -72,7 +75,7 @@ export function ClubLeden({ teams, leden, ouders, emailVanaf, startJaar, beheert
           stand,
           keuring,
           functies: leidt,
-          zoek: kaal(`${l.naam} ${l.wordtSpeler ? 'wordt speler' : l.soortLid === 'lid' ? 'speelt niet' : (ploeg.get(l.teamId) ?? '')} ${leidt.join(' ')} ${l.email}`),
+          zoek: kaal(`${l.naam} ${l.wordtSpeler ? 'wordt speler' : l.soortLid === 'lid' ? 'speelt niet' : waarSpeelt(l, ploeg)} ${leidt.join(' ')} ${l.email}`),
           lid: { ...l, kanIndienen: clubMagBewerken(l.registratieStatus) && mist === 0 && toon !== 'ok' },
           doet,
           mist,
@@ -88,7 +91,9 @@ export function ClubLeden({ teams, leden, ouders, emailVanaf, startJaar, beheert
   const gefilterd = Boolean(zoek.trim()) || filter !== 'alle' || functie != null
   const groepen = [
     { team: { id: WORDT_SPELER, naam: 'Wordt speler' }, rijen: toon.filter((r) => r.lid.wordtSpeler) },
-    ...teams.map((t) => ({ team: { id: t.id, naam: t.naam }, rijen: toon.filter((r) => r.lid.soortLid !== 'lid' && r.lid.teamId === t.id) })),
+    { team: { id: POULE, naam: 'Te verdelen' }, rijen: toon.filter((r) => r.lid.soortLid !== 'lid' && r.lid.indeling === 'poule') },
+    ...teams.map((t) => ({ team: { id: t.id, naam: t.naam }, rijen: toon.filter((r) => r.lid.soortLid !== 'lid' && r.lid.indeling === 'ploeg' && r.lid.teamId === t.id) })),
+    { team: { id: VLINDERS, naam: 'Vlinders' }, rijen: toon.filter((r) => r.lid.soortLid !== 'lid' && r.lid.indeling === 'vlinder') },
     { team: { id: SPEELT_NIET, naam: 'Speelt niet' }, rijen: toon.filter((r) => r.lid.soortLid === 'lid' && !r.lid.wordtSpeler) },
   ].filter((g) => g.rijen.length)
   const naamVan = new Map(leden.map((l) => [l.id, l.naam]))
@@ -135,7 +140,7 @@ export function ClubLeden({ teams, leden, ouders, emailVanaf, startJaar, beheert
         naam: l.naam,
         voornaam: l.voornaam,
         achternaam: l.achternaam,
-        ploeg: l.soortLid === 'lid' ? '' : (ploeg.get(l.teamId) ?? ''),
+        ploeg: l.soortLid === 'lid' ? '' : waarSpeelt(l, ploeg),
         functie: doet,
         rugnummer: l.shirtNumber || null,
         geboortedatum: l.birthDate,

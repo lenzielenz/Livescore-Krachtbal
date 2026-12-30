@@ -3,34 +3,56 @@
 import { Check, ClipboardList, HelpCircle, Undo2, UserPlus, Wand2, X } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useState, useTransition } from 'react'
+import { type DragEvent, type ReactNode, useCallback, useEffect, useState, useTransition } from 'react'
 
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { toast } from '@/components/Toaster'
 import { useActie } from '@/components/use-actie'
+import { Vlinder } from '@/components/Vlinder'
 import { formatDateBE, formatTimeBE } from '@/lib/datetime'
-import { hoortBij, kortNaam, past, type VPloeg, type VSpeler } from '@/lib/ploegen-verdelen'
+import { groepen, type GroepId, hoortBij, kanInvallen, kortNaam, past, type Plek, type VPloeg, type VSpeler } from '@/lib/ploegen-verdelen'
 import type { Verdeling } from '@/lib/ploegen-verdelen-server'
 import { post } from '@/lib/post'
 
 const letters = (naam: string) => naam.split(/\s+/).map((d) => d[0]).slice(0, 2).join('').toUpperCase()
 const STAND: Record<string, string> = { ok: '', wacht: 'Wacht op de federatie', todo: 'Nog aan te vullen', fout: 'Niet goedgekeurd' }
+const aanvullen = (s: VSpeler) => s.toon === 'todo' || s.toon === 'fout'
+/** Vanaf zoveel te verdelen spelers staat er een zoekveld bij. */
+const ZOEK_VANAF = 24
 
-export function Ploegen({ ploegen, spelers, accounts, verdeelt, ik }: Verdeling) {
+/**
+ * Eerst de groep (heren, dames, de jeugd per leeftijd), dan wie er nog te verdelen is, dan de ploegen en de vlinders. Tik
+ * spelers aan en kies onderaan waar ze heen gaan; op een computer kan je ze ook slepen. Niets is echt tot "Bewaar".
+ */
+export function Ploegen({ ploegen, spelers: bewaard, accounts, verdeelt, leden, ik }: Verdeling) {
   const router = useRouter()
-  const [naar, setNaar] = useState<Record<number, number>>({})
+  const [naar, setNaar] = useState<Record<number, Plek>>({})
   const [gekozen, setGekozen] = useState<number[]>([])
-  const [boven, setBoven] = useState<number | null>(null)
+  const [boven, setBoven] = useState<Plek | null>(null)
   const [coach, setCoach] = useState<number | null>(null)
+  const [tab, setTab] = useState<GroepId | null>(null)
+  const [zoek, setZoek] = useState('')
   const [bezig, setBezig] = useState(false)
   const [ververst, start] = useTransition()
   const sluit = useCallback(() => setCoach(null), [])
 
-  const plek = (s: VSpeler) => naar[s.id] ?? s.ploeg
-  const wissels = spelers.filter((s) => plek(s) !== s.ploeg)
+  const was = new Map(bewaard.map((s) => [s.id, s.plek]))
+  const spelers = bewaard.map((s) => (s.id in naar ? { ...s, plek: naar[s.id]! } : s))
+  const verplaatst = (s: VSpeler) => s.plek !== was.get(s.id)
+  const wissels = spelers.filter(verplaatst)
   const keuze = spelers.filter((s) => gekozen.includes(s.id))
+  const bij = (s: VSpeler) => ploegen.find((p) => p.id === s.plek)
   // Te oud of te jong voor hun ploeg, meestal bij een nieuw seizoen.
-  const fout = verdeelt ? spelers.filter((s) => naar[s.id] == null && !gekozen.includes(s.id) && ploegen.some((p) => p.id === s.ploeg && p.verdeelt && !past(s, p).mag)) : []
+  const fout = verdeelt ? spelers.filter((s) => !verplaatst(s) && bij(s)?.verdeelt && !past(s, bij(s)!).mag) : []
+
+  // Een coach ziet zijn ploegen onder elkaar; wie verdeelt, werkt per groep.
+  const alle = groepen(ploegen, spelers)
+  const tabs = verdeelt && alle.length > 1
+  const groep = alle.find((g) => g.id === tab) ?? alle.find((g) => g.spelers.some((s) => s.plek === 'poule')) ?? alle[0]
+  const hier = tabs && groep ? groep : { ploegen, spelers }
+  const poule = hier.spelers.filter((s) => s.plek === 'poule').sort((a, b) => a.naam.localeCompare(b.naam))
+  const vlinders = hier.spelers.filter((s) => s.plek === 'vlinder')
+  const inPloeg = hier.spelers.filter((s) => bij(s)?.verdeelt)
 
   // Weggaan zonder bewaren: eerst vragen.
   const teBewaren = wissels.length > 0
@@ -41,25 +63,36 @@ export function Ploegen({ ploegen, spelers, accounts, verdeelt, ik }: Verdeling)
     return () => window.removeEventListener('beforeunload', vraag)
   }, [teBewaren])
 
-  const verhuis = (l: VSpeler[], p: VPloeg) => {
-    const kan = l.filter((s) => past(s, p).mag)
-    const niet = l.filter((s) => !past(s, p).mag)
-    if (niet.length) toast('error', niet.map((s) => `${kortNaam(s.naam)}: ${past(s, p).let!.toLowerCase()}`).join(', '))
-    setNaar((o) => ({ ...o, ...Object.fromEntries(kan.map((s) => [s.id, p.id])) }))
-    // Wie niet mee kon, blijft aangetikt: die krijgt meteen een andere ploeg.
-    setGekozen(kan.length ? niet.map((s) => s.id) : [])
+  const naarGroep = (id: GroepId) => {
+    setTab(id)
+    setGekozen([])
+    setZoek('')
   }
-  // Wie maar in één andere ploeg past, gaat er meteen heen; voor de rest kies je zelf.
+  // De groep blijft staan waar je bezig bent, ook als er iemand uit verdwijnt.
+  const zet = (l: [number, Plek][]) => {
+    if (groep) setTab(groep.id)
+    setNaar((o) => ({ ...o, ...Object.fromEntries(l) }))
+  }
+  const verhuis = (l: VSpeler[], doel: Plek) => {
+    const p = ploegen.find((x) => x.id === doel)
+    const niet = p ? l.filter((s) => !past(s, p).mag) : []
+    if (p && niet.length) toast('error', niet.map((s) => `${kortNaam(s.naam)}: ${past(s, p).let!.toLowerCase()}`).join(', '))
+    zet(l.filter((s) => !niet.includes(s)).map((s) => [s.id, doel]))
+    // Wie niet mee kon, blijft aangetikt: die krijgt meteen een andere ploeg.
+    setGekozen(niet.length < l.length ? niet.map((s) => s.id) : [])
+    setZoek('')
+  }
+  // Wie maar in één andere ploeg past, gaat er meteen heen; de rest is weer te verdelen.
   const zetJuist = () => {
-    const l = fout.map((s) => ({ id: s.id, p: hoortBij(s, ploegen) }))
-    setNaar((o) => ({ ...o, ...Object.fromEntries(l.filter((x) => x.p != null).map((x) => [x.id, x.p])) }))
-    setGekozen(l.filter((x) => x.p == null).map((x) => x.id))
+    zet(fout.map((s) => [s.id, hoortBij(s, ploegen) ?? 'poule']))
+    setGekozen([])
+    setTab(null)
   }
   const bewaar = async () => {
     setBezig(true)
     let gelukt = false
     try {
-      const r = await post<{ nieuwNummer: { naam: string; nr: number }[] }>('/api/club/ploegen', { actie: 'verdeel', wissels: wissels.map((s) => ({ speler: s.id, van: s.ploeg, naar: plek(s) })) })
+      const r = await post<{ nieuwNummer: { naam: string; nr: number }[] }>('/api/club/ploegen', { actie: 'verdeel', wissels: wissels.map((s) => ({ speler: s.id, van: was.get(s.id), naar: s.plek })) })
       toast('success', r.nieuwNummer.length ? `Bewaard. Nieuw rugnummer: ${r.nieuwNummer.map((x) => `${kortNaam(x.naam)} ${x.nr}`).join(', ')}` : 'Bewaard')
       gelukt = true
     } catch (err) {
@@ -73,101 +106,106 @@ export function Ploegen({ ploegen, spelers, accounts, verdeelt, ik }: Verdeling)
     })
   }
 
-  const kaart = (p: VPloeg) => {
-    const hier = spelers.filter((s) => plek(s) === p.id)
-    const doel = keuze.length > 0 && p.verdeelt && !keuze.every((s) => plek(s) === p.id)
-    const mag = doel && keuze.some((s) => past(s, p).mag)
+  const kies = (ids: number[]) => setGekozen((o) => (ids.every((id) => o.includes(id)) ? o.filter((x) => !ids.includes(x)) : [...new Set([...o, ...ids])]))
+  /** Een vak waar je spelers in kan laten vallen. */
+  const vak = (doel: Plek, kan: boolean) => ({
+    onDragOver: (e: DragEvent) => {
+      if (!kan) return
+      e.preventDefault()
+      setBoven(doel)
+    },
+    onDragLeave: (e: DragEvent) => !e.currentTarget.contains(e.relatedTarget as Node) && setBoven(null),
+    onDrop: (e: DragEvent) => {
+      e.preventDefault()
+      setBoven(null)
+      const ids = e.dataTransfer.getData('text/plain').split(',').map(Number)
+      if (kan) verhuis(spelers.filter((s) => ids.includes(s.id) && s.plek !== doel), doel)
+    },
+  })
+
+  const rij = (s: VSpeler, kan: boolean) => {
+    const p = bij(s)
+    const l = p ? past(s, p) : { mag: true, let: null }
+    const uitleg = [l.let ?? '', STAND[s.toon] ?? ''].filter(Boolean).join(' · ')
+    // In de poule en bij de vlinders: van welke ploeg hij komt, of dat hij uit een jongere reeks is.
+    const extra = p ? (l.mag ? '' : l.let) : verplaatst(s) && typeof was.get(s.id) === 'number' ? ploegen.find((x) => x.id === was.get(s.id))?.naam : groep && s.cat && s.cat !== 'senioren' && s.cat !== groep.id ? s.cat : ''
+    const inhoud = (
+      <>
+        {/* Een rugnummer hoort bij een ploeg; in de poule zegt het niets. */}
+        {s.plek !== 'poule' && <b>{s.nr || ''}</b>}
+        <span>
+          {s.naam}
+          {extra && <small className={l.mag ? '' : 'fout'}>{extra}</small>}
+        </span>
+        {aanvullen(s) && <i className="pv-stip" aria-hidden />}
+      </>
+    )
+    const titel = [s.naam, uitleg].filter(Boolean).join(' · ')
+    if (!kan)
+      return (
+        <li key={s.id} className="pv-s" title={titel}>
+          {inhoud}
+        </li>
+      )
+    const aan = gekozen.includes(s.id)
     return (
-      <section
-        key={p.id}
-        id={`p${p.id}`}
-        className={`pv-ploeg${boven === p.id ? ' boven' : ''}${doel ? (mag ? ' doel' : ' niet') : ''}`}
-        onDragOver={(e) => {
-          if (!p.verdeelt) return
-          e.preventDefault()
-          setBoven(p.id)
-        }}
-        onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setBoven(null)}
-        onDrop={(e) => {
-          e.preventDefault()
-          setBoven(null)
-          const ids = e.dataTransfer.getData('text/plain').split(',').map(Number)
-          if (p.verdeelt) verhuis(spelers.filter((s) => ids.includes(s.id) && plek(s) !== p.id), p)
-        }}
-      >
+      <li key={s.id}>
+        {/* Geen <button>: Firefox laat een knop niet slepen. */}
+        <div
+          role="button"
+          tabIndex={0}
+          draggable
+          aria-pressed={aan}
+          aria-label={[s.naam, s.nr ? `nummer ${s.nr}` : '', uitleg].filter(Boolean).join(', ')}
+          title={titel}
+          className={`pv-s${aan ? ' aan' : ''}${verplaatst(s) ? ' nieuw' : ''}`}
+          onClick={() => kies([s.id])}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return
+            e.preventDefault()
+            kies([s.id])
+          }}
+          onDragStart={(e) => {
+            e.dataTransfer.setData('text/plain', (aan ? gekozen : [s.id]).join(','))
+            e.dataTransfer.effectAllowed = 'move'
+          }}
+        >
+          {inhoud}
+          {aan && <Check className="pv-vink" size={16} aria-hidden />}
+        </div>
+      </li>
+    )
+  }
+  const lijst = (l: VSpeler[], kan: boolean): ReactNode => (l.length ? <ul>{l.map((s) => rij(s, kan))}</ul> : <p className="pv-leeg">Nog niemand</p>)
+
+  const kaart = (p: VPloeg) => {
+    const l = hier.spelers.filter((s) => s.plek === p.id)
+    const mist = leden ? l.filter(aanvullen).length : 0
+    const doel = p.verdeelt && keuze.some((s) => s.plek !== p.id && past(s, p).mag)
+    return (
+      <section key={p.id} id={`p${p.id}`} className={`pv-ploeg${boven === p.id ? ' boven' : ''}${doel ? ' doel' : ''}`} {...vak(p.id, p.verdeelt)}>
         <header>
-          <div>
-            <h2>{p.naam}</h2>
-            {p.reeks && !p.naam.startsWith(p.reeks) && <small>{p.reeks}</small>}
-          </div>
-          <b className="pv-tel">{hier.length}</b>
+          <h2>{p.naam}</h2>
+          <b>{l.length}</b>
         </header>
-        <div className="pv-coaches">
-          {p.coaches.map((c) => (
-            <span key={c.id} className="pv-coach">
-              <i aria-hidden>{letters(c.naam)}</i>
-              {c.id === ik ? 'Jij' : c.naam}
-            </span>
-          ))}
+        <div className="pv-onder">
+          {p.coaches.length > 0 && <span>Coach {p.coaches.map((c) => (c.id === ik ? 'jij' : c.naam)).join(', ')}</span>}
           {accounts.length > 0 ? (
-            <button type="button" className={p.coaches.length ? 'pv-plus' : 'pv-plus geen'} aria-label={`Coach van ${p.naam} kiezen`} onClick={() => setCoach(p.id)}>
-              <UserPlus size={17} aria-hidden />
-              {!p.coaches.length && 'Kies een coach'}
+            <button type="button" aria-label={`Coach van ${p.naam} kiezen`} onClick={() => setCoach(p.id)}>
+              <UserPlus size={16} aria-hidden />
+              {!p.coaches.length && 'Coach kiezen'}
             </button>
           ) : (
-            !p.coaches.length && <span className="pv-geen">Nog geen coach</span>
+            !p.coaches.length && <span>Nog geen coach</span>
+          )}
+          {mist > 0 && (
+            <Link href="/club/leden?toon=todo">
+              <i className="pv-stip" aria-hidden />
+              {mist} aan te vullen
+            </Link>
           )}
         </div>
-        <ul>
-          {hier.map((s) => {
-            const nieuw = plek(s) !== s.ploeg
-            const l = past(s, p)
-            const uitleg = [!l.mag || l.let ? l.let : '', STAND[s.toon] ?? ''].filter(Boolean).join(' · ')
-            const kaartje = (
-              <>
-                <b>{s.nr || '–'}</b>
-                <span>{kortNaam(s.naam)}</span>
-                {!l.mag ? <em className="fout">{l.let}</em> : s.toon !== 'ok' && <em className={s.toon === 'wacht' ? 'wacht' : 'fout'}>{s.toon === 'wacht' ? 'Wacht' : 'Aanvullen'}</em>}
-              </>
-            )
-            if (!p.verdeelt || !verdeelt)
-              return (
-                <li key={s.id} className="pv-speler" title={[s.naam, uitleg].filter(Boolean).join(' · ')}>
-                  {kaartje}
-                </li>
-              )
-            const aan = gekozen.includes(s.id)
-            const tik = () => setGekozen((o) => (o.includes(s.id) ? o.filter((x) => x !== s.id) : [...o, s.id]))
-            return (
-              <li key={s.id}>
-                {/* Geen <button>: Firefox laat een knop niet slepen. */}
-                <div
-                  role="button"
-                  tabIndex={0}
-                  draggable
-                  aria-pressed={aan}
-                  aria-label={[`${s.naam}, nummer ${s.nr}`, uitleg].filter(Boolean).join(', ')}
-                  title={[s.naam, uitleg].filter(Boolean).join(' · ')}
-                  className={`pv-speler${aan ? ' aan' : ''}${nieuw ? ' nieuw' : ''}`}
-                  onClick={tik}
-                  onKeyDown={(e) => {
-                    if (e.key !== 'Enter' && e.key !== ' ') return
-                    e.preventDefault()
-                    tik()
-                  }}
-                  onDragStart={(e) => {
-                    e.dataTransfer.setData('text/plain', (aan ? gekozen : [s.id]).join(','))
-                    e.dataTransfer.effectAllowed = 'move'
-                  }}
-                >
-                  {kaartje}
-                  {aan && <Check className="pv-vink" size={16} aria-hidden />}
-                </div>
-              </li>
-            )
-          })}
-          {!hier.length && <li className="pv-leeg">Nog niemand</li>}
-        </ul>
+        {lijst(l, p.verdeelt)}
         {p.volgende && (
           <footer>
             <div>
@@ -191,7 +229,7 @@ export function Ploegen({ ploegen, spelers, accounts, verdeelt, ik }: Verdeling)
               </span>
             </div>
             {p.volgende.mag && (
-              <Link href={`/opstelling/${p.volgende.match}`} className={`db-knop ${p.volgende.stand === 'klaar' ? 'klaar' : 'aan'}`}>
+              <Link href={`/opstelling/${p.volgende.match}`} className={`db-knop ${p.volgende.stand === 'klaar' ? 'klaar' : ''}`}>
                 {p.volgende.stand === 'klaar' ? <Check size={18} aria-hidden /> : <ClipboardList size={18} aria-hidden />}
                 Opstelling
               </Link>
@@ -202,12 +240,55 @@ export function Ploegen({ ploegen, spelers, accounts, verdeelt, ik }: Verdeling)
     )
   }
 
+  const gezocht = poule.filter((s) => s.naam.toLowerCase().includes(zoek.trim().toLowerCase()))
+  // Jeugd: jongens en meisjes apart, want hun ploegen zijn dat meestal ook.
+  const delen = groep && !['heren', 'dames', 'gemengd'].includes(groep.id) && gezocht.some((s) => s.geslacht === 'm') && gezocht.some((s) => s.geslacht === 'v')
+    ? [
+        { naam: 'Jongens', l: gezocht.filter((s) => s.geslacht !== 'v') },
+        { naam: 'Meisjes', l: gezocht.filter((s) => s.geslacht === 'v') },
+      ]
+    : [{ naam: '', l: gezocht }]
+  const alGekozen = (l: VSpeler[]) => l.length > 0 && l.every((s) => gekozen.includes(s.id))
+
+  const doelen: { plek: Plek; naam: string; bij: string; stil?: boolean }[] = [
+    ...ploegen
+      .filter((p) => p.verdeelt)
+      .map((p) => ({ p, weg: keuze.filter((s) => s.plek !== p.id) }))
+      .map(({ p, weg }) => ({ p, mee: weg.filter((s) => (p.cat === 'senioren' ? kanInvallen(s, p) : past(s, p).mag)), weg }))
+      .filter(({ mee }) => mee.length > 0)
+      .map(({ p, mee, weg }) => ({ p, bij: mee.length < weg.length ? `${mee.length} van ${weg.length}` : [...new Set(mee.map((s) => past(s, p).let).filter(Boolean))].join(', '), eigen: mee.filter((s) => s.cat === p.cat).length }))
+      // Wat zonder opmerking past eerst, en de eigen leeftijd voor een hogere.
+      .sort((a, b) => Number(Boolean(a.bij)) - Number(Boolean(b.bij)) || b.eigen - a.eigen)
+      .map(({ p, bij: tekst }) => ({ plek: p.id, naam: p.naam, bij: tekst })),
+    ...(keuze.some((s) => s.plek !== 'vlinder') ? [{ plek: 'vlinder' as const, naam: 'Vlinders', bij: '', stil: true }] : []),
+    ...(keuze.some((s) => s.plek !== 'poule') ? [{ plek: 'poule' as const, naam: 'Te verdelen', bij: '', stil: true }] : []),
+  ]
+
   const gekozenPloeg = ploegen.find((p) => p.id === coach)
   return (
     <>
       <div className="db-kop">
         <h1 className="page-title">{!verdeelt && ploegen.length === 1 ? 'Mijn ploeg' : 'Ploegen'}</h1>
+        {verdeelt && !poule.length && inPloeg.length > 0 && !inPloeg.some(verplaatst) && (
+          <button type="button" className="db-knop" onClick={() => zet(inPloeg.map((s) => [s.id, 'poule']))}>
+            <Undo2 size={18} aria-hidden />
+            Opnieuw verdelen
+          </button>
+        )}
       </div>
+      {tabs && (
+        <div className="pv-groepen" role="group" aria-label="Groep">
+          {alle.map((g) => {
+            const open = g.spelers.filter((s) => s.plek === 'poule').length
+            return (
+              <button key={g.id} type="button" aria-pressed={g.id === groep?.id} onClick={() => naarGroep(g.id)}>
+                <b>{g.naam}</b>
+                <small className={open ? 'open' : ''}>{open ? `${open} te verdelen` : g.spelers.length}</small>
+              </button>
+            )
+          })}
+        </div>
+      )}
       {fout.length > 0 && (
         <button type="button" className="pv-juist" onClick={zetJuist}>
           <Wand2 size={20} aria-hidden />
@@ -217,7 +298,51 @@ export function Ploegen({ ploegen, spelers, accounts, verdeelt, ik }: Verdeling)
           <span>Zet juist</span>
         </button>
       )}
-      <div className="pv-rooster">{ploegen.map(kaart)}</div>
+      <div className={poule.length ? 'pv-werk met' : 'pv-werk'}>
+        {poule.length > 0 && (
+          <section className={`pv-poule${boven === 'poule' ? ' boven' : ''}`} {...vak('poule', verdeelt)}>
+            <header>
+              <h2>Te verdelen</h2>
+              <b>{poule.length}</b>
+              {delen.length === 1 && (
+                <button type="button" onClick={() => kies(gezocht.map((s) => s.id))}>
+                  {alGekozen(gezocht) ? 'Kies niemand' : 'Kies iedereen'}
+                </button>
+              )}
+            </header>
+            {(poule.length > ZOEK_VANAF || zoek !== '') && <input type="search" placeholder="Zoeken" aria-label="Zoeken" value={zoek} onChange={(e) => setZoek(e.target.value)} />}
+            {delen.map((d) => (
+              <div key={d.naam}>
+                {d.naam && (
+                  <h3>
+                    {d.naam} <small>{d.l.length}</small>
+                    <button type="button" onClick={() => kies(d.l.map((s) => s.id))}>
+                      {alGekozen(d.l) ? 'Kies niemand' : 'Kies iedereen'}
+                    </button>
+                  </h3>
+                )}
+                {lijst(d.l, true)}
+              </div>
+            ))}
+          </section>
+        )}
+        <div className="pv-rooster">
+          {hier.ploegen.map(kaart)}
+          {(verdeelt || vlinders.length > 0) && (
+            <section className={`pv-ploeg pv-vlinders${boven === 'vlinder' ? ' boven' : ''}${verdeelt && keuze.some((s) => s.plek !== 'vlinder') ? ' doel' : ''}`} {...vak('vlinder', verdeelt)}>
+              <header>
+                <Vlinder size={22} />
+                <h2>Vlinders</h2>
+                <b>{vlinders.length}</b>
+              </header>
+              <div className="pv-onder">
+                <span>Vullen overal aan</span>
+              </div>
+              {lijst(vlinders, verdeelt)}
+            </section>
+          )}
+        </div>
+      </div>
       {(keuze.length > 0 || wissels.length > 0) && (
         <div className="pv-balk" role="region" aria-label="Verdelen">
           {keuze.length > 0 ? (
@@ -229,22 +354,15 @@ export function Ploegen({ ploegen, spelers, accounts, verdeelt, ik }: Verdeling)
                 </button>
               </div>
               <div className="pv-doelen">
-                {ploegen
-                  .filter((p) => p.verdeelt && !keuze.every((s) => plek(s) === p.id))
-                  .map((p) => {
-                    const mee = keuze.filter((s) => past(s, p).mag).length
-                    return { p, kan: mee > 0, redenen: mee && mee < keuze.length ? `${mee} van ${keuze.length}` : [...new Set(keuze.map((s) => past(s, p).let).filter(Boolean))].join(', ') }
-                  })
-                  // Wat zonder opmerking past eerst, wat niet kan laatst.
-                  .sort((a, b) => Number(b.kan) - Number(a.kan) || Number(Boolean(a.redenen)) - Number(Boolean(b.redenen)))
-                  .map(({ p, redenen, kan }) => {
-                    return (
-                      <button key={p.id} type="button" disabled={!kan} onClick={() => verhuis(keuze.filter((s) => plek(s) !== p.id), p)}>
-                        {p.naam}
-                        {redenen && <small>{redenen}</small>}
-                      </button>
-                    )
-                  })}
+                {doelen.map((d) => (
+                  <button key={d.plek} type="button" className={d.stil ? 'stil' : ''} onClick={() => verhuis(keuze.filter((s) => s.plek !== d.plek), d.plek)}>
+                    {d.plek === 'vlinder' && <Vlinder size={18} />}
+                    <span>
+                      {d.naam}
+                      {d.bij && <small>{d.bij}</small>}
+                    </span>
+                  </button>
+                ))}
               </div>
             </>
           ) : (
