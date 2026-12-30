@@ -153,7 +153,7 @@ describe('agenda en ballen bestellen', () => {
     expect(een.betaal!.qr).toContain('EUR150.00')
     const twee = await plaats('a', { voorClub: true, aantallen: { 'bal-4000': 1, 'bal-0800': 3 } })
     expect(twee.betaal).toBeNull()
-    expect(await meldingen('fed')).toEqual(['🏐 Bestelling: An', `🏐 Bestelling: A`])
+    expect(await meldingen('fed')).toEqual(['Bestelling: An', `Bestelling: A`])
     expect((await mijnBestellingen(payload, wie.users.a2!)).map((x) => [x.id, x.totaal])).toEqual([[twee.nummer, 280]])
     expect(await mijnBestellingen(payload, wie.users.b!)).toEqual([])
 
@@ -164,7 +164,7 @@ describe('agenda en ballen bestellen', () => {
     expect((await beheer('fed', { actie: 'prijzen', prijzen: { 'bal-4000': { prijs: 130, voorraad: false } } })).status).toBe(200)
     expect((await plaats(null, { aantallen: { 'bal-4000': 1 } })).status).toBe(400)
     await beheer('fed', { id: twee.nummer, actie: 'status', status: 'klaar' })
-    expect((await meldingen('a')).at(-1)).toBe(`🏐 Bestelling ${twee.nummer}: klaar om af te halen`)
+    expect((await meldingen('a')).at(-1)).toBe(`Bestelling ${twee.nummer}: klaar om af te halen`)
     expect((await beheer('fed', { id: een.nummer, actie: 'factuur' })).status).toBe(409)
     expect((await beheer('fed', { id: twee.nummer, actie: 'factuur' })).status).toBe(200)
     expect((await beheer('fed', { id: twee.nummer, actie: 'factuur' })).status).toBe(409)
