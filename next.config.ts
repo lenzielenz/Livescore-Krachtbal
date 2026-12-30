@@ -15,8 +15,24 @@ const nextConfig: NextConfig = {
   // anders klopt het pad naar de binary niet meer.
   serverExternalPackages: ['ffmpeg-static'],
   // Het virtueel stadion bestaat niet meer (2026-12-22): oude links en bladwijzers komen op de startpagina uit.
+  // De QR-codes op het medisch attest staan in hoofdletters (lib/medische-kaart-code.ts): /K/<code> is /k/<code>, en de
+  // onderste code op het blad eindigt op /2. Vóór de pagina's: de opvangpagina "bestaat niet" zou ze anders nemen. Next
+  // kijkt hier niet naar hoofdletters, dus /k/<code> gaat gewoon naar zichzelf.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: '/K/:code', destination: '/k/:code' },
+        { source: '/K/:code/2', destination: '/k/:code' },
+      ],
+      afterFiles: [],
+      fallback: [],
+    }
+  },
   async redirects() {
     return [
+      // De QR op een blanco attest: van een club (/B/12) of van niemand (/B/0).
+      { source: '/B/:club(\\d{1,9})', destination: '/attest?club=:club', permanent: false },
+      { source: '/B/:club(\\d{1,9})/2', destination: '/attest?club=:club', permanent: false },
       { source: '/virtueel', destination: '/', permanent: false },
       { source: '/virtueel/:pad*', destination: '/', permanent: false },
       // Analyse en training worden niet meer gebruikt (2026-12-30). De schermen staan dicht, de gegevens blijven bewaard.

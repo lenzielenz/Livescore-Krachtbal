@@ -7,9 +7,10 @@ import { useRef, useState } from 'react'
 
 import { toast } from '@/components/Toaster'
 import { STAPPEN } from '@/lib/intake'
+import { ATTEST_ACCEPT, fotoKlaar } from '@/lib/foto-klaar'
 import type { NieuweSpeler } from '@/lib/intake-server'
+import { documentTitel, documentUrl, drukAf, stuurDoor } from '@/lib/pdf-delen'
 import { post } from '@/lib/post'
-import { print, stuurDoor } from './document'
 import type { Ploeg } from './NieuweLeden'
 
 /** Waar zit elke nieuwe speler, en wat is de volgende stap? Wie aan de club is, staat bovenaan. */
@@ -45,7 +46,7 @@ function Speler({ s, ploeg }: { s: NieuweSpeler; ploeg: string }) {
     try {
       const fd = new FormData()
       fd.set('playerId', String(s.id))
-      fd.set('bestand', f)
+      fd.set('bestand', await fotoKlaar(f))
       const res = await fetch('/api/club/leden/attest', { method: 'POST', body: fd, credentials: 'include' })
       const d = (await res.json().catch(() => ({}))) as { error?: string; status?: string }
       if (!res.ok) throw new Error(d.error ?? 'Opladen lukte niet')
@@ -91,9 +92,9 @@ function Speler({ s, ploeg }: { s: NieuweSpeler; ploeg: string }) {
         {(actie === 'dokter' || actie === 'afgekeurd') && (
           <>
             <button type="button" className="lg-knop hoofd" disabled={bezig} onClick={() => kies.current?.click()}><Camera size={18} aria-hidden /> {bezig ? 'Lezen…' : 'Attest'}</button>
-            <button type="button" className="lg-knop" aria-label={`Doktersdocument van ${s.voornaam} doorsturen`} onClick={() => void stuurDoor(s.id, s.voornaam)}><Send size={18} aria-hidden /></button>
-            <button type="button" className="lg-knop" aria-label={`Doktersdocument van ${s.voornaam} afdrukken`} onClick={() => print(s.id)}><Printer size={18} aria-hidden /></button>
-            <input ref={kies} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" hidden aria-label={`Attest van ${s.voornaam}`} onChange={(e) => void attest(e.target.files?.[0])} />
+            <button type="button" className="lg-knop" aria-label={`Doktersdocument van ${s.voornaam} doorsturen`} onClick={() => void stuurDoor(documentUrl(s.id), documentTitel(s.voornaam))}><Send size={18} aria-hidden /></button>
+            <button type="button" className="lg-knop" aria-label={`Doktersdocument van ${s.voornaam} afdrukken`} onClick={() => drukAf(documentUrl(s.id))}><Printer size={18} aria-hidden /></button>
+            <input ref={kies} type="file" accept={ATTEST_ACCEPT} hidden aria-label={`Attest van ${s.voornaam}`} onChange={(e) => void attest(e.target.files?.[0])} />
           </>
         )}
         {actie === 'indienen' && <button type="button" className="lg-knop hoofd" disabled={bezig} onClick={() => void dienIn()}><Send size={18} aria-hidden /> Dien in</button>}

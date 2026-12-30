@@ -94,15 +94,15 @@ export async function MijnDossier({ payload, playerId, ouder }: { payload: Paylo
       </ul>
       {p.soortLid !== 'lid' && (
         <div className="pf-dossier-acties">
-          <KaartAanvragen open={open} playerId={ouder ? playerId : undefined} voor={ouder ? 'kind' : 'zelf'} />
-          <a className="wb-btn" href={`/lid/${playerId}`}>
-            <Ic>📇</Ic> Gegevens &amp; documenten
-          </a>
           {/* Elk lid heeft zijn eigen attest met QR-code: afdrukken, laten invullen, bezorgen. */}
           <a className="wb-btn" href={`/api/medische-kaart/pdf?ids=${playerId}`} target="_blank" rel="noopener">
             <Ic>🖨️</Ic> Attest afdrukken
           </a>
           <AttestOpladenKnop code={kaartCode(playerId)} naam={String(p.voornaam || p.name || '')} />
+          <a className="wb-btn" href={`/lid/${playerId}`}>
+            <Ic>📇</Ic> Gegevens &amp; documenten
+          </a>
+          <KaartAanvragen open={open} playerId={ouder ? playerId : undefined} voor={ouder ? 'kind' : 'zelf'} />
         </div>
       )}
     </section>

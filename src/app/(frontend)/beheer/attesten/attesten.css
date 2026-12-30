@@ -1,4 +1,10 @@
 /* Medische attesten ter nakijken (/beheer/attesten). */
+.an-boven { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 18px; }
+.an-boven .ko { flex: 1 1 320px; max-width: 560px; }
+.an-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.an-tabs a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--r-control); background: var(--knop-2); color: var(--txt); font-weight: 700; text-decoration: none; }
+.an-tabs a[aria-current] { background: color-mix(in srgb, var(--accent) 26%, var(--panel)); }
+.an-tabs b { color: var(--dim-strong); }
 .an-lijst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .an-kaart { display: grid; grid-template-columns: 150px 1fr; gap: 14px; padding: 12px; border-radius: var(--r-card, 14px); border: 1px solid var(--line); background: var(--panel); }
 @media (max-width: 620px) { .an-kaart { grid-template-columns: 1fr; } }

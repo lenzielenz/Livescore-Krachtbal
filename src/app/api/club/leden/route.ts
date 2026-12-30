@@ -1,10 +1,12 @@
 import { authUser, hasRole, userClubId } from '@/lib/api-auth'
+import { documentMeegeven } from '@/lib/medisch-document'
+import { basisUrl } from '@/lib/oauth'
 import { getPayloadClient } from '@/lib/payload-client'
 import { ledenIndienen, lidOpslaan, ouderOpslaan } from '@/lib/registratie-server'
 
 // Ledenregistratie door de club (zie lib/registratie-server.ts):
 //   POST { actie: 'opslaan', playerId?, teamId, voornaam, achternaam, birthDate, geslacht, email?, ouderEmail?, ouder2Email?, soortLid,
-//          shirtNumber?, medischeKeuringOp? } → { ok, id }
+//          shirtNumber?, medischeKeuringOp? } → { ok, id, document } (document: enkel bij een nieuwe speler)
 //   POST { actie: 'ouder', naam, email, kinderen: number[] } → { ok, id } (kinderen = de volledige lijst)
 //   POST { actie: 'indienen', playerIds: number[] } → { ok, ingediend, overgeslagen }
 // Enkel clubstaf (club-beheerder/-medewerker), enkel voor de eigen club.
@@ -54,7 +56,8 @@ export async function POST(req: Request) {
         medischeKeuringOp: body.medischeKeuringOp ? String(body.medischeKeuringOp) : null,
       })
       if (!r.ok) return Response.json({ error: r.error }, { status: r.status })
-      return Response.json({ ok: true, id: r.id })
+      const nieuw = body.playerId == null || body.playerId === ''
+      return Response.json({ ok: true, id: r.id, document: nieuw ? await documentMeegeven(payload, r.id, basisUrl(req)) : null })
     }
     return Response.json({ error: 'Onbekende actie.' }, { status: 400 })
   } catch (err) {

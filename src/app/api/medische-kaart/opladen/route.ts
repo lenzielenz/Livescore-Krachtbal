@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   const payload = await getPayloadClient()
   const user = await authUser(payload, req)
   if (!user) return Response.json({ error: 'Log in om kaarten op te laden.' }, { status: 401 })
-  if (!rateLimit(`kaart-opladen:${clientIp(req)}`, 30, 60_000)) return Response.json({ error: 'Even geduld: te veel uploads na elkaar.' }, { status: 429 })
+  if (!rateLimit(`kaart-opladen:${clientIp(req)}`, 120, 60_000)) return Response.json({ error: 'Even geduld: te veel uploads na elkaar.' }, { status: 429 })
   const form = await req.formData().catch(() => null)
   if (!form) return Response.json({ error: 'Ongeldige upload.' }, { status: 400 })
   const bestanden = form.getAll('bestanden').filter((f): f is File => f instanceof File && f.size > 0)

@@ -1,23 +1,26 @@
 'use client'
 
-import { Check, Printer, Send, UserPlus } from 'lucide-react'
+import { Check, UserPlus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useState } from 'react'
 
 import Ic from '@/components/Ic'
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
+import { MedischDocument } from '@/components/MedischDocument'
 import { categorieVoorGeboortedatum } from '@/lib/age-categories'
 import { post } from '@/lib/post'
 import { ploegKeuze } from '@/lib/ploegen-verdelen'
+import type { MeegegevenDocument } from '@/lib/medisch-document'
 import { leeftijd } from '@/lib/registratie'
-import { print, stuurDoor } from './document'
 import type { Ploeg } from './NieuweLeden'
+
+type Klaar = { id: number; naam: string; voornaam: string; lidgeld: boolean; document: MeegegevenDocument | null }
 
 /** "Ik wil spelen": het korte formulier aan de balie, en meteen daarna het document voor de dokter. */
 export function Balie({ ploegen, startJaar, emailVanaf }: { ploegen: Ploeg[]; startJaar: number; emailVanaf: number }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
-  const [klaar, setKlaar] = useState<{ id: number; voornaam: string; lidgeld: boolean } | null>(null)
+  const [klaar, setKlaar] = useState<Klaar | null>(null)
   const sluit = () => {
     setOpen(false)
     setKlaar(null)
@@ -32,10 +35,7 @@ export function Balie({ ploegen, startJaar, emailVanaf }: { ploegen: Ploeg[]; st
             <div className="nl-klaar">
               <p className="nl-vink"><Check size={40} strokeWidth={3} aria-hidden /></p>
               <h3>Nu naar de dokter</h3>
-              <div className="nl-twee">
-                <button type="button" className="hoofd" onClick={() => void stuurDoor(klaar.id, klaar.voornaam)}><Send size={20} aria-hidden /> Stuur door</button>
-                <button type="button" className="hoofd" onClick={() => print(klaar.id)}><Printer size={20} aria-hidden /> Print</button>
-              </div>
+              {klaar.document && <MedischDocument lid={klaar.id} naam={klaar.naam} voornaam={klaar.voornaam} code={klaar.document.code} gemaild={klaar.document.gemaild} />}
               {klaar.lidgeld && <p>Lidgeld staat klaar.</p>}
               <div className="nl-twee">
                 <button type="button" onClick={() => setKlaar(null)}>Nog iemand</button>
@@ -51,7 +51,7 @@ export function Balie({ ploegen, startJaar, emailVanaf }: { ploegen: Ploeg[]; st
   )
 }
 
-function Formulier({ ploegen, startJaar, emailVanaf, onKlaar }: { ploegen: Ploeg[]; startJaar: number; emailVanaf: number; onKlaar: (k: { id: number; voornaam: string; lidgeld: boolean }) => void }) {
+function Formulier({ ploegen, startJaar, emailVanaf, onKlaar }: { ploegen: Ploeg[]; startJaar: number; emailVanaf: number; onKlaar: (k: Klaar) => void }) {
   const [geboren, setGeboren] = useState('')
   const [geslacht, setGeslacht] = useState<'m' | 'v' | null>(null)
   const [ploeg, setPloeg] = useState('')
@@ -71,8 +71,8 @@ function Formulier({ ploegen, startJaar, emailVanaf, onKlaar }: { ploegen: Ploeg
     setBezig(true)
     setFout('')
     try {
-      const r = await post<{ id: number; lidgeld: boolean }>('/api/club/intake', { ...f, teamId: Number(gekozen) })
-      onKlaar({ id: r.id, voornaam: String(f.voornaam), lidgeld: r.lidgeld })
+      const r = await post<{ id: number; lidgeld: boolean; document: MeegegevenDocument | null }>('/api/club/intake', { ...f, teamId: Number(gekozen) })
+      onKlaar({ id: r.id, naam: `${f.voornaam} ${f.achternaam}`, voornaam: String(f.voornaam), lidgeld: r.lidgeld, document: r.document })
     } catch (err) {
       setFout((err as Error).message)
       setBezig(false)

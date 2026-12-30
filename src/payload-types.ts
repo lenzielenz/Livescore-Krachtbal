@@ -847,7 +847,7 @@ export interface Player {
  */
 export interface MedischeAttesten {
   id: number;
-  status?: ('goedgekeurd' | 'nakijken' | 'afgekeurd') | null;
+  status?: ('goedgekeurd' | 'club' | 'nakijken' | 'afgekeurd') | null;
   reden?: string | null;
   via?: ('federatie' | 'club' | 'lid' | 'publiek') | null;
   blanco?: boolean | null;

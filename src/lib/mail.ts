@@ -4,7 +4,7 @@
 
 export type MailUitkomst = { verstuurd: boolean; reden?: string }
 
-export async function stuurMail(opts: { aan: string; onderwerp: string; html: string }): Promise<MailUitkomst> {
+export async function stuurMail(opts: { aan: string; onderwerp: string; html: string; bijlagen?: { naam: string; data: Buffer }[] }): Promise<MailUitkomst> {
   const apiKey = process.env.RESEND_API_KEY
   const van = process.env.PLATFORM_MAIL_FROM || process.env.MATCHSHEET_MAIL_FROM || 'noreply@krachtbal.be'
   if (!apiKey) return { verstuurd: false, reden: 'geen-mailconfiguratie' }
@@ -13,7 +13,13 @@ export async function stuurMail(opts: { aan: string; onderwerp: string; html: st
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: van, to: [opts.aan], subject: opts.onderwerp, html: opts.html }),
+      body: JSON.stringify({
+        from: van,
+        to: [opts.aan],
+        subject: opts.onderwerp,
+        html: opts.html,
+        ...(opts.bijlagen?.length ? { attachments: opts.bijlagen.map((b) => ({ filename: b.naam, content: b.data.toString('base64') })) } : {}),
+      }),
     })
     return res.ok ? { verstuurd: true } : { verstuurd: false, reden: `http-${res.status}` }
   } catch {
@@ -80,6 +86,19 @@ export function ouderUitnodigingHtml(kind: string, club: string, link: string): 
 je ziet er het spelersdossier van ${esc(kind)}, je voert de medische keuring in en je vraagt de medische kaart aan.</p>
 <p><a href="${esc(link)}">Kies hier je wachtwoord</a> (de link is 7 dagen geldig).</p>
 <p>Sportieve groeten,<br>KVKBF</p>`
+}
+
+/** Het medisch document bij een nieuwe inschrijving; de PDF zit erbij. */
+export function medischDocumentHtml(naam: string, club: string): string {
+  return `<p>Dag,</p>
+<p>${esc(naam)} is ingeschreven bij ${esc(club)}. In de bijlage zit het medisch attest, met de QR-code van ${esc(naam)}.</p>
+<ol>
+<li>Druk het af.</li>
+<li>Laat het invullen door de dokter.</li>
+<li>Scan de QR-code met je gsm en neem een foto van het blad.</li>
+</ol>
+<p>Zodra het in orde is, mag ${esc(naam)} spelen.</p>
+<p>Sportieve groeten,<br>${esc(club)}</p>`
 }
 
 /** Bevestigen dat iemand de nieuwsbrief zelf vroeg. */

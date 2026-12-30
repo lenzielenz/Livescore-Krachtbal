@@ -1,7 +1,7 @@
 import { authUser, hasRole, userClubId } from '@/lib/api-auth'
 import { getPayloadClient } from '@/lib/payload-client'
 import { clubMagBewerken } from '@/lib/registratie'
-import { attestFout, attestOpslaan, clubPloegen } from '@/lib/registratie-server'
+import { attestOpslaan, clubPloegen } from '@/lib/registratie-server'
 
 const relId = (v: unknown): number | null => {
   const id = v && typeof v === 'object' ? (v as { id?: unknown }).id : v
@@ -25,8 +25,7 @@ export async function POST(req: Request) {
   const playerId = Number(form.get('playerId'))
   const bestand = form.get('bestand')
   if (!Number.isFinite(playerId)) return Response.json({ error: 'Ongeldig lid.' }, { status: 400 })
-  const fout = attestFout(bestand)
-  if (fout) return Response.json({ error: fout }, { status: 400 })
+  if (!(bestand instanceof File)) return Response.json({ error: 'Kies een foto of een scan.' }, { status: 400 })
 
   try {
     const speler = await payload.findByID({ collection: 'players', id: playerId, depth: 0, overrideAccess: true }).catch(() => null)
@@ -39,7 +38,7 @@ export async function POST(req: Request) {
     }
 
     // Alles juist (QR van het lid, vakjes duidelijk) → goedgekeurd; anders kijkt de federatie het na (lib/attest.ts).
-    const uit = await attestOpslaan(payload, { playerId, bestand: bestand as File, userId: Number(user.id), via: 'club' })
+    const uit = await attestOpslaan(payload, { playerId, bestand, userId: Number(user.id), via: 'club' })
     return Response.json({ ok: true, attestId: uit.attestId, status: uit.status, reden: uit.reden, meldingen: uit.meldingen })
   } catch (err) {
     return Response.json({ error: (err as Error).message }, { status: 400 })

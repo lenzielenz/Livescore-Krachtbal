@@ -1,14 +1,23 @@
-/* Medische kaarten opladen (KaartenOpladen.tsx). */
-.ko { display: flex; flex-direction: column; gap: 12px; }
-.ko-veld { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
-.ko-veld span { font-weight: 700; }
-.ko-veld small { color: var(--dim); }
-.ko-veld input[type='date'] { min-height: 42px; max-width: 220px; border-radius: var(--r-control); border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 0 8px; }
-.ko-lijst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.ko-lijst li { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 8px 10px; border-radius: var(--r-control); border: 1px solid var(--line); font-size: 0.86rem; }
-.ko-ok { border-color: color-mix(in srgb, #2e9d57 50%, var(--line)) !important; }
-.ko-fout { border-color: color-mix(in srgb, #e0533d 50%, var(--line)) !important; }
-.ko-bestand { color: var(--dim); overflow-wrap: anywhere; }
+/* Ingevulde attesten opladen (KaartenOpladen.tsx): één grote knop, en elk blad dat binnenkomt. */
+.ko { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ko-datum { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 700; }
+.ko-datum input { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--panel-2); color: var(--txt); font: inherit; }
+.ko-datum small { color: var(--dim-strong); font-weight: 400; }
+.ko-knop { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 72px; padding: 0 24px; border: 2px dashed transparent; border-radius: var(--r-card); background: var(--accent); color: var(--knop-txt); font-size: 1.15rem; font-weight: 800; cursor: pointer; }
+.ko-knop:hover { background: color-mix(in srgb, var(--accent) 88%, #fff); }
+.ko-knop.boven { border-color: var(--knop-txt); }
+.ko-knop[aria-busy='true'] { background: var(--panel-2); color: var(--txt); cursor: progress; }
+.ko-knop:focus-within { outline: 2px solid var(--txt); outline-offset: 2px; }
+.ko-knop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.ko-balk { width: 100%; height: 8px; accent-color: var(--accent); }
+.ko-lijst { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
+.ko-lijst li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+.ko-lijst li + li { border-top: 1px solid var(--line); }
+.ko-lijst li > svg { flex: none; color: var(--accent); }
+.ko-lijst .goed > svg { color: var(--goed); }
+.ko-lijst .let > svg { color: var(--let-op); }
+.ko-lijst .fout > svg { color: var(--fout); }
+.ko-lijst div { display: grid; flex: 1 1 auto; min-width: 0; }
+.ko-lijst strong { overflow-wrap: anywhere; }
+.ko-lijst span { color: var(--dim-strong); font-size: 0.88rem; }
 .kq { max-width: 640px; }
-.kq-acties { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
-.ko-let { flex-basis: 100%; color: light-dark(#885a05, #c98a1f); }

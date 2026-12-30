@@ -74,12 +74,12 @@ function Attest({ a, vandaag, alleenLezen }: { a: AttestRij; vandaag: string; al
       <div className="an-info">
         <div className="an-kop">
           <strong>{a.lid ? a.lid.naam : a.opgegeven?.naam ? `Blanco: ${a.opgegeven.naam}` : 'Blanco attest'}</strong>
-          {a.lid?.club && <span className="an-dim"> · {a.lid.club}</span>}
+          {a.club && <span className="an-dim"> · {a.club}</span>}
         </div>
         <p className="an-dim">
           {formatDateBE(a.op)} · {VIA[a.via ?? ''] ?? 'opgeladen'}
           {a.opgegeven?.geboortedatum ? ` · geboren ${formatDateBE(a.opgegeven.geboortedatum)}` : ''}
-          {a.opgegeven?.club ? ` · club volgens de uploader: ${a.opgegeven.club}` : ''}
+          {a.opgegeven?.club && a.opgegeven.club !== a.club ? ` · club volgens de uploader: ${a.opgegeven.club}` : ''}
           {a.opgegeven?.email ? ` · ${a.opgegeven.email}` : ''}
         </p>
         {a.reden && <p className="an-reden">{a.reden}</p>}

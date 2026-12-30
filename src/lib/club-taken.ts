@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import { competitionWhere } from './analyse-access'
+import { blancoBijClub } from './attest-club'
 import type { LidToon } from './club-overzicht'
 import { facturenLijst } from './facturatie-server'
 import { registratieIcoon } from './registratie'
@@ -53,7 +54,7 @@ export const aanTeVullen = (toon: LidToon) => toon === 'todo' || toon === 'fout'
 /** De open taken van de club, enkel wat de club zelf moet doen. Taken zonder werk vallen weg. */
 export async function clubTaken(payload: Payload, clubId: number | string): Promise<ClubTaak[]> {
   const teams = await payload.find({ collection: 'teams', where: { and: [{ club: { equals: clubId } }, competitionWhere()] }, depth: 0, limit: 200, pagination: false, overrideAccess: true })
-  const [toon, blessures, boetes, facturen, voorstellen, aanvragen] = await Promise.all([
+  const [toon, blessures, boetes, facturen, voorstellen, aanvragen, attesten] = await Promise.all([
     ledenToonPerPloeg(
       payload,
       teams.docs.map((t) => t.id),
@@ -63,6 +64,7 @@ export async function clubTaken(payload: Payload, clubId: number | string): Prom
     facturenLijst(payload, { and: [{ club: { equals: clubId } }, { status: { equals: 'verstuurd' } }] }).catch(() => []),
     payload.count({ collection: 'verplaatsingsaanvragen', where: { and: [{ tegenpartij: { equals: clubId } }, { status: { equals: 'wacht_tegenpartij' } }] }, overrideAccess: true }).catch(() => ({ totalDocs: 0 })),
     payload.count({ collection: 'lid-aanvragen', where: { club: { equals: clubId } }, overrideAccess: true }).catch(() => ({ totalDocs: 0 })),
+    blancoBijClub(payload, clubId).catch(() => 0),
   ])
   const open = facturen.filter((f) => f.beeld.open > 0)
   const vervallen = open.filter((f) => f.beeld.stand === 'vervallen').length
@@ -72,6 +74,7 @@ export async function clubTaken(payload: Payload, clubId: number | string): Prom
     { sleutel: 'leden', href: '/club/leden', aantal: leden, dringend: 'oranje' },
     { sleutel: 'verplaatsen', href: '/club/verplaatsen', aantal: voorstellen.totalDocs, dringend: 'rood' },
     { sleutel: 'nieuwe-leden', href: '/club/nieuwe-leden', aantal: aanvragen.totalDocs, dringend: 'oranje' },
+    { sleutel: 'attesten', href: '/club/attesten', aantal: attesten, dringend: 'oranje' },
     { sleutel: 'blessures', href: '/ongevallen', aantal: blessures.totalDocs, dringend: 'oranje' },
     { sleutel: 'boetes', href: '/club/boetes', aantal: boetes.totalDocs, dringend: 'rood' },
     { sleutel: 'facturen', href: '/club/facturen', aantal: open.length, dringend: vervallen ? 'rood' : 'oranje' },

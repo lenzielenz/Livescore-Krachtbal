@@ -24,7 +24,7 @@ export function KaartAanvragen({
   return (
     <button
       type="button"
-      className={klein ? 'cl-btn' : 'wb-btn wb-btn-primary'}
+      className={klein ? 'cl-btn' : 'wb-btn'}
       disabled={bezig}
       onClick={async () => {
         setBezig(true)

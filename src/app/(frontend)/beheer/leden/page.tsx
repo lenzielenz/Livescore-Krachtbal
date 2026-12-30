@@ -84,7 +84,7 @@ export default async function LedenPage({ searchParams }: { searchParams: Promis
         <h1 className="page-title">
           <span className="brand">Leden &amp; keuring</span>
         </h1>
-        <p className="acc-page-intro">Verlopen keuring: <strong>{beleid === 'blokkeren' ? 'mag niet spelen' : 'waarschuwing'}</strong>{beleid === 'waarschuwen' && t.verlopen > 0 ? ` (${t.verlopen})` : ''} · <Link href="/admin/globals/settings">Wijzig</Link> · <Link href="/medische-kaart/opladen">Kaarten opladen</Link></p>
+        <p className="acc-page-intro">Verlopen keuring: <strong>{beleid === 'blokkeren' ? 'mag niet spelen' : 'waarschuwing'}</strong>{beleid === 'waarschuwen' && t.verlopen > 0 ? ` (${t.verlopen})` : ''} · <Link href="/admin/globals/settings">Wijzig</Link> · <Link href="/beheer/attesten">Attesten opladen</Link></p>
 
         <nav className="led-tegels" aria-label="Tellingen">
           {tegels.map((x) => (
