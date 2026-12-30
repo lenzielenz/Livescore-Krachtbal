@@ -54,20 +54,8 @@
   .pb[open], .pb-rij.wacht .pb-tegel { animation: none; }
 }
 
-/* Op de ploegkaart: wie er staat, en één tik om te wisselen. */
-.ssk-veld { display: grid; gap: 7px; width: 100%; margin-top: 8px; padding: 9px 6px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel-2); color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
-.ssk-veld:disabled { cursor: default; opacity: 1; }
-/* Altijd vier plaatsen, ook zonder spelers: zo is het blok bij beide ploegen even groot. */
-.ssk-veld > span { display: grid; grid-template-columns: repeat(4, minmax(0, 30px)); justify-content: center; gap: 5px; }
-.ssk-veld i { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 1; border-radius: 50%; background: #fff; color: #10151c; font-size: 0.92rem; font-style: normal; font-weight: 900; }
-.ssk-veld i.c { box-shadow: 0 0 0 3px #f6c544; }
-.ssk-veld i.leeg { border: 2px dashed var(--knop-rand); background: none; }
-.ssk-veld:disabled strong { color: var(--dim-strong); font-weight: 600; }
-.ssk-veld strong { font-size: 0.98rem; }
-.ssk-spelers { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 44px; margin-top: 7px; border: 1px dashed var(--line); border-radius: var(--r-card); background: transparent; color: inherit; font: inherit; font-size: 0.94rem; font-weight: 700; cursor: pointer; }
-
 /* Net gewisseld: even ongedaan maken. */
-.ssk-terug { position: fixed; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); left: 12px; z-index: 45; display: flex; align-items: center; gap: 12px; max-width: 516px; margin: 0 auto; padding: 8px 8px 8px 18px; border: 1px solid var(--line); border-radius: var(--r-card); background: #1b2230; box-shadow: 0 12px 34px #000a; font-weight: 700; }
+.ssk-terug { position: fixed; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); left: 12px; z-index: 45; display: flex; align-items: center; gap: 12px; max-width: 516px; margin: 0 auto; padding: 8px 8px 8px 18px; border: 1px solid var(--line); border-radius: var(--r-card); background: #1b2230; box-shadow: 0 12px 34px #000a; color: #fff; font-weight: 700; }
 .ssk-terug span { flex: 1; min-width: 0; }
 .ssk-terug button { min-height: 46px; padding: 0 18px; border: 0; border-radius: var(--r-control); background: #f6c544; color: #1d1503; font: inherit; font-weight: 800; cursor: pointer; }
 .ssk-aftekenen { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; margin: 14px 0 10px; border-radius: var(--r-card); background: #2fd18b; color: #04150d; font-size: 1.14rem; font-weight: 800; text-decoration: none; }

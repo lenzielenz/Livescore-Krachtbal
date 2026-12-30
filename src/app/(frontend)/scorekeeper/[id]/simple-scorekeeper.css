@@ -182,8 +182,8 @@
      grote tikdoelen aan het veld. */
   flex: 1 1 auto;
   align-content: stretch;
-  /* Naam, score, doelpunt, wissel, spelers, tellers: beide ploegen delen deze rijen, dus een lange naam of een ploeg
-     zonder spelers verschuift niets. De doelpuntknoppen krijgen de rest van de hoogte. */
+  /* Naam, score, doelpunt, tellers: beide ploegen delen deze rijen, dus een lange naam verschuift niets. De
+     doelpuntknoppen krijgen de rest van de hoogte. Het aantekenscherm zelf: aantekenscherm.css. */
   grid-template-rows: auto auto 1fr auto auto auto;
   row-gap: 0;
 }
@@ -213,8 +213,6 @@
 .ssk-team > .ssk-team-name { grid-row: 1; }
 .ssk-team > .ssk-score { grid-row: 2; margin-top: 12px; }
 .ssk-team > .ssk-goalbtns { grid-row: 3; margin-top: 12px; }
-.ssk-team > .ssk-veld { grid-row: 4; margin-top: 12px; }
-.ssk-team > .ssk-spelers { grid-row: 5; }
 .ssk-team > .ssk-stats { grid-row: 6; margin-top: 12px; }
 .ssk-undo {
   position: absolute;
@@ -582,64 +580,6 @@
   filter: drop-shadow(0 1px 2px light-dark(#10182829, rgba(0, 0, 0, 0.5)));
 }
 
-/* Offline-melding: aantekenen blijft werken, wijzigingen worden later gesynct. */
-.ssk-offline {
-  margin: 8px 12px 0;
-  padding: 9px 13px;
-  border-radius: var(--r-control);
-  background: color-mix(in srgb, #f6c544 20%, var(--panel, light-dark(#fff, #14161a)));
-  border: 1px solid color-mix(in srgb, #f6c544 50%, var(--line, #1d3b2c));
-  color: var(--txt, var(--txt));
-  font-size: 0.86rem;
-  font-weight: 600;
-  text-align: center;
-}
-
-/* Inline vakje om de koppelcode van het veldscherm in te voeren — verschijnt onder de header
-   zodra je op "Veldscherm koppelen" tikt. */
-.ssk-veldkoppel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 8px 12px 0;
-  padding: 9px 13px;
-  border-radius: var(--r-control);
-  background: var(--panel, light-dark(#f3f5f8, #14161a));
-  border: 1px solid var(--line, #1d3b2c);
-}
-.ssk-veldkoppel-input {
-  width: 110px;
-  background: var(--bg, light-dark(#f3f5f8, #0c0f10));
-  color: var(--txt, var(--txt));
-  border: 1px solid var(--line, #1d3b2c);
-  border-radius: var(--r-control);
-  padding: 7px 10px;
-  font-size: 1rem;
-  font-weight: 700;
-  text-align: center;
-}
-.ssk-veldkoppel-btn {
-  appearance: none;
-  border: 1px solid var(--accent, light-dark(#c09b30, #ffd873));
-  background: var(--accent, #ffd873);
-  color: var(--bg, var(--knop-txt));
-  font-weight: 700;
-  font-size: 0.9rem;
-  padding: 7px 14px;
-  border-radius: var(--r-control);
-  cursor: pointer;
-}
-.ssk-veldkoppel-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.ssk-veldkoppel-btn.ontkoppel {
-  background: transparent;
-  color: light-dark(#c4104d, #ef476f);
-  border-color: color-mix(in srgb, #ef476f 45%, var(--line, #1d3b2c));
-}
-.ssk-veldkoppel-msg { font-size: 0.84rem; font-weight: 600; }
-.ssk-veldkoppel-msg.ok { color: light-dark(#057253, #0fe0a6); }
-.ssk-veldkoppel-msg.err { color: light-dark(#c4104d, #ef476f); }
-
 /* Federatieflow: nog niet startklaar — wat ontbreekt er, en waar regel je het. */
 .ssk-startklaar {
   display: grid;
@@ -658,15 +598,9 @@
 /* Testspelers in de supportersmodus (lib/testspelers.ts). */
 .ssk-testknop { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-control); background: transparent; color: var(--dim-strong); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
 .ssk-testknop.aan { border-color: light-dark(#c5991a, #f6c544); background: #f6c54422; color: light-dark(#7d600c, #f6c544); }
-/* Op een gsm zit alles wat je zelden nodig hebt achter één knop: de tafel krijgt de plaats. */
-.ssk-meerknop { display: none; place-items: center; width: 46px; height: 44px; border: 1px solid var(--line); border-radius: var(--r-control); background: transparent; color: var(--txt); cursor: pointer; }
+/* Alles wat je zelden nodig hebt zit achter één knop (Tafelmenu.tsx): de tafel krijgt de plaats. */
+.ssk-meerknop { place-items: center; width: 46px; height: 44px; border: 1px solid var(--line); border-radius: var(--r-control); background: transparent; color: var(--txt); cursor: pointer; }
 @media (max-width: 640px) {
   .ssk-top { flex-wrap: wrap; }
-  .ssk-top { gap: 10px; }
-  .ssk-top .ssk-home { flex: 1; }
   .ssk-home-rest { display: none; }
-  .ssk-meerknop { display: grid; }
-  .ssk-top .ssk-toplinks { display: none; }
-  .ssk-top .ssk-toplinks.open { display: grid; flex: 1 1 100%; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .ssk-toplinks.open .ssk-toplink { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); font-size: 0.92rem; text-align: center; text-decoration: none; opacity: 1; }
 }

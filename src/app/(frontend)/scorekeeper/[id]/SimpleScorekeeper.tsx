@@ -1,10 +1,11 @@
 'use client'
 
-import { Ellipsis, PenLine, Users, X } from 'lucide-react'
+import { Ambulance, ArrowLeftRight, Cast, Ellipsis, FileText, ListOrdered, Maximize, Minimize, PenLine, RotateCcw, SlidersHorizontal, Timer, Tv, Users, X } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
+import { Blad as Onderblad } from '@/components/Blad'
 import Ic from '@/components/Ic'
 import { TeamLogo } from '@/components/TeamLogo'
 import { categoryConfig } from '@/lib/categories'
@@ -21,13 +22,31 @@ import { useActionQueue } from '@/lib/use-action-queue'
 import { fmtClock, useLiveClock } from '@/lib/use-live-clock'
 import { bewaarNummer } from '@/components/Rugnummer'
 import { type BladSpeler, DoelBlad, KapiteinBlad, NummerBlad, SpelersBlad, WisselBlad } from './Ploegbladen'
+import { MenuBlad, type MenuKeuze, type Teller, TellersBlad, VeldschermBlad, type VeldStand } from './Tafelmenu'
 import { TestVerloop } from './TestVerloop'
 import { WachtrijMeldingen } from './WachtrijMeldingen'
 import { useLiveStream } from '@/lib/use-live-stream'
 import './simple-scorekeeper.css'
+import './aantekenscherm.css'
 
 type RosterPlayer = Omit<BladSpeler, 'kort'> & { teamId: number; /** Hoort niet bij de ploeg, maar mag aanvullen (vlinder). */ invaller?: boolean }
-type Blad = { soort: 'doel'; side: SimpleSide; points: 1 | 2 } | { soort: 'wissel' | 'kapitein' | 'kapitein-moet' | 'spelers' | 'nummers'; side: SimpleSide }
+type Blad = { soort: 'doel'; side: SimpleSide; points: 1 | 2 } | { soort: 'wissel' | 'kapitein' | 'kapitein-moet' | 'spelers' | 'nummers'; side: SimpleSide } | { soort: 'menu' | 'tellers' | 'veldscherm' | 'verloop' }
+
+/**
+ * Een teller onder de doelpuntknoppen: één tik is één erbij. Fout getikt? Dan staat er even "Ongedaan"; later verbeteren kan
+ * via het menu. Zo heeft een kruisje of een time-out maar één knop nodig en blijft alles op één scherm.
+ */
+function Tel({ icoon, n, woord, wie, vol, onTik }: { icoon: ReactNode; n: number; woord: string; wie?: string; vol?: boolean; onTik: () => void }) {
+  return (
+    <button type="button" className="ssk-tel" disabled={vol} aria-label={`${woord}${wie ? ` ${wie}` : ''} erbij, nu ${n}`} onClick={onTik}>
+      <span>
+        {icoon}
+        <b>{n}</b>
+      </span>
+      {woord}
+    </button>
+  )
+}
 
 // Simpele aantekenmodus (snelscoremodus): snel scoren met +1 (nekworp) / +2
 // (rugworp), zoals aan de tornooitafel. Geen veldschema, geen worp-per-worp data.
@@ -61,7 +80,6 @@ export function SimpleScorekeeper({
 }) {
   const [state, setState] = useState<MatchState>(initialState)
   const [error, setError] = useState<string | null>(null)
-  const [meer, setMeer] = useState(false)
   const [test, setTest] = useState<TestData | null>(testStart?.data ?? null)
   // Met testspelers werkt dit scherm zoals in de federatieflow: een scorer kiezen en wisselen.
   const [testAan, setTestAan] = useState(Boolean(testStart?.aan))
@@ -77,15 +95,7 @@ export function SimpleScorekeeper({
     const t = setTimeout(() => setTerug(null), 7000)
     return () => clearTimeout(t)
   }, [terug])
-  // Veldscherm koppelen: de code die op de veld-tv staat invoeren, zodat dat scherm naar het
-  // scorebord van DEZE wedstrijd springt (zie /club/veldscherm + api/veldscherm/koppel). Puur
-  // cosmetisch voor de tv — nooit kritiek pad, dus geen offline-wachtrij, gewoon een losse fetch.
-  const [veldOpen, setVeldOpen] = useState(false)
-  const [veldPaired, setVeldPaired] = useState(false)
-  const [veldQueued, setVeldQueued] = useState(false)
-  const [veldCode, setVeldCode] = useState('')
-  const [veldBusy, setVeldBusy] = useState(false)
-  const [veldMsg, setVeldMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [veld, setVeld] = useState<VeldStand>('los')
   // Veldspelers (max. 4 per ploeg) — zij staan vooraan in de scorerkeuze. Begint bij de voorbereide
   // opstelling (of de eerste 4) en kan tijdens de match gewisseld worden.
   const teamRosterOf = (side: SimpleSide) =>
@@ -138,6 +148,8 @@ export function SimpleScorekeeper({
       setTraag(false)
     }
   }, [onderweg])
+
+  const zonderNet = offline || (traag && onderweg)
 
   const half = state.match.currentHalf
   const status = state.match.status
@@ -246,6 +258,8 @@ export function SimpleScorekeeper({
           },
         }),
       )
+      // Te vroeg getikt? Dat zie je meteen, dus staat de weg terug er ook meteen. Later zit hij in het menu.
+      setTerug({ tekst: 'Wedstrijd gestart', doe: () => void act({ action: 'reset' }) })
       return
     }
     const loopt = Boolean(state.match.clockRunning)
@@ -276,18 +290,35 @@ export function SimpleScorekeeper({
     }))
   }
 
+  // Kruisjes en minuten: het scherm rekent meteen verder, ook zonder internet.
+  const tel = (t: Teller, delta: 1 | -1) => {
+    const bij = (n: number) => Math.max(0, n + delta)
+    if (t.soort === 'scheids') return void act({ action: 'simplerefstop', delta }, (s) => ({ ...s, refereeStops: bij(s.refereeStops) }))
+    const { side } = t
+    if (t.soort === 'kruisje') void act({ action: 'simplecross', side, delta }, (s) => ({ ...s, crosses: { ...s.crosses, [side]: bij(s.crosses[side]) } }))
+    else void act({ action: 'simpletimeout', side, delta }, (s) => ({ ...s, timeouts: { ...s.timeouts, [side]: bij(s.timeouts[side]) } }))
+  }
+  const telErbij = (t: Teller) => {
+    tel(t, 1)
+    const wat = t.soort === 'scheids' ? 'Minuut scheidsrechter' : `${t.soort === 'kruisje' ? 'Kruisje' : 'Time-out'} ${state.teams[t.side].name}`
+    setTerug({ tekst: wat, doe: () => tel(t, -1) })
+  }
+
   // Supporters-modus: doel is doel — noteer het doelpunt meteen, zonder een scorer te kiezen.
-  const scoreAnon = (side: SimpleSide, points: 1 | 2) =>
+  const scoreAnon = (side: SimpleSide, points: 1 | 2) => {
+    setTerug(null)
     void act(
       { action: 'simplegoal', side, points },
       (s) => ({ ...s, score: { ...s.score, [side]: s.score[side] + points } }),
     )
+  }
 
   // ── Spelers: scoren, wisselen, kapitein, erbij. Elk scherm rekent meteen verder, ook zonder internet. ──
   const pasTest = (f: (t: TestData) => TestData) => setTest((t) => t && f(t))
   const scoor = (side: SimpleSide, points: 1 | 2, p: BladSpeler | null) => {
     setBlad(null)
     if (!p) return scoreAnon(side, points)
+    setTerug(null)
     if (test) pasTest((t) => ({ ...t, doelen: [...t.doelen, { side, k: vanTestId(p.id)!.k, punten: points, half, clock: Math.floor(clock), ts: Date.now() }] }))
     void act({ action: 'simplegoal', side, points, playerId: p.id, ...(test ? {} : { shirtNumber: p.shirtNumber, playerName: p.name }) }, (s) => ({ ...s, score: { ...s.score, [side]: s.score[side] + points } }))
   }
@@ -311,7 +342,7 @@ export function SimpleScorekeeper({
     const wasKapitein = p.kapitein === uit.id
     zetOpVeld(side, oud.map((id) => (id === uit.id ? erin.id : id)))
     setTerug({
-      tekst: `${erin.kort} erin, ${uit.kort} eruit`,
+      tekst: `⇄ ${erin.kort} erin, ${uit.kort} eruit`,
       doe: () => {
         zetOpVeld(side, oud)
         if (wasKapitein) zetKap(side, uit.id)
@@ -355,69 +386,55 @@ export function SimpleScorekeeper({
     else rootRef.current?.requestFullscreen().catch(() => {})
   }
 
-  const koppelVeldscherm = async () => {
-    if (!/^\d{6}$/.test(veldCode.trim())) {
-      setVeldMsg({ ok: false, text: 'Voer de 6-cijferige code van het veldscherm in.' })
-      return
-    }
-    setVeldBusy(true)
-    setVeldMsg(null)
-    try {
-      const r = await fetch('/api/veldscherm/koppel', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: veldCode.trim(), matchId }),
-      })
-      const data = (await r.json().catch(() => ({}))) as { error?: string; outcome?: 'paired' | 'queued' }
-      if (!r.ok) {
-        setVeldMsg({ ok: false, text: data.error ?? 'Koppelen mislukt.' })
-        return
-      }
-      setVeldQueued(data.outcome === 'queued')
-      setVeldPaired(true)
-      setVeldCode('')
-      setVeldMsg(null)
-    } catch {
-      setVeldMsg({ ok: false, text: 'Koppelen mislukt — probeer opnieuw.' })
-    } finally {
-      setVeldBusy(false)
-    }
-  }
-
-  // Verkeerde code getikt (of het verkeerde veld geraakt)? Meteen kunnen rechtzetten zonder eerst
-  // naar "Mijn club" → Veldscherm te moeten — zie /api/veldscherm/ontkoppel.
-  const ontkoppelVeldscherm = async () => {
-    setVeldBusy(true)
-    setVeldMsg(null)
-    try {
-      const r = await fetch('/api/veldscherm/ontkoppel', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ matchId }),
-      })
-      if (!r.ok) {
-        const data = (await r.json().catch(() => ({}))) as { error?: string }
-        setVeldMsg({ ok: false, text: data.error ?? 'Ontkoppelen mislukt.' })
-        return
-      }
-      setVeldPaired(false)
-      setVeldQueued(false)
-    } catch {
-      setVeldMsg({ ok: false, text: 'Ontkoppelen mislukt — probeer opnieuw.' })
-    } finally {
-      setVeldBusy(false)
-    }
-  }
-
   const homeC = state.teams.home.colors?.primary ?? DEFAULT_HOME_COLOR
   const awayC = state.teams.away.colors?.primary ?? DEFAULT_AWAY_COLOR
 
+  const verderVan = (b: Blad) => () => setBlad(b)
+  const keuzes: MenuKeuze[] = [
+    ...(live ? [{ icoon: <SlidersHorizontal size={20} aria-hidden />, tekst: 'Kruisjes en minuten', doe: verderVan({ soort: 'tellers' }) }] : []),
+    ...(test && !finished && (testAan || test.doelen.length > 0) ? [{ icoon: <ListOrdered size={20} aria-hidden />, tekst: 'Verloop', doe: verderVan({ soort: 'verloop' }) }] : []),
+    // Federatieflow: een blessure tijdens de wedstrijd meteen doorgeven (op het blad, aangifte, meldingen).
+    ...(!supportersMode
+      ? [
+          { icoon: <Ambulance size={20} aria-hidden />, tekst: 'Blessure', href: `/aftekenen/${matchId}#blessure`, apart: true },
+          { icoon: <FileText size={20} aria-hidden />, tekst: 'Noodblad', href: `/api/matchsheet/${matchId}/pdf?nood=1`, apart: true },
+        ]
+      : []),
+    { icoon: isFullscreen ? <Minimize size={20} aria-hidden /> : <Maximize size={20} aria-hidden />, tekst: isFullscreen ? 'Klein scherm' : 'Volledig scherm', doe: () => (setBlad(null), toggleFullscreen()) },
+    ...(live ? [{ icoon: <Cast size={20} aria-hidden />, tekst: veld === 'los' ? 'Veldscherm koppelen' : veld === 'wachtrij' ? 'Veldscherm wacht' : 'Veldscherm gekoppeld', doe: verderVan({ soort: 'veldscherm' }) }] : []),
+    { icoon: <Tv size={20} aria-hidden />, tekst: 'Veldscherm openen', href: `/veld/${matchId}` },
+    // Te vroeg gestart? Terug naar niet-gestart — alles wat ingevoerd is, verdwijnt.
+    ...(live
+      ? [
+          {
+            icoon: <RotateCcw size={20} aria-hidden />,
+            tekst: 'Wedstrijd was nog niet bezig',
+            gevaar: true,
+            doe: () => {
+              setBlad(null)
+              setBevestig({
+                titel: 'Terugzetten naar niet-gestart?',
+                tekst:
+                  'Gebruik dit als de wedstrijd per ongeluk gestart is. Alles wat al ingevoerd werd — doelpunten, kruisjes en de klok — verdwijnt, en de wedstrijd staat weer klaar om later gewoon te beginnen. Dit kan niet ongedaan gemaakt worden.',
+                knop: '↺ Ja, terugzetten',
+                gevaar: true,
+                doe: () => act({ action: 'reset' }),
+              })
+            },
+          },
+        ]
+      : []),
+  ]
+  // Staat er bij één ploeg iemand op het blad, dan staat de wisselknop bij allebei: zo blijft alles recht.
+  const metWissel = metSpelers && (teamRosterOf('home').length > 0 || teamRosterOf('away').length > 0)
+
   return (
     <div
-      className="ssk"
+      className={`ssk ssk-een${finished ? ' klaar' : ''}`}
       ref={rootRef}
       style={{ ['--home-c' as string]: homeC, ['--away-c' as string]: awayC }}
     >
+      <div className="ssk-kop">
       <header className="ssk-top">
         <Link
           href={exitHref}
@@ -426,67 +443,17 @@ export function SimpleScorekeeper({
         >
           <span className="brand">Krachtbal</span>
           <span className="ssk-home-rest"> · Aantekentafel</span>
+          {reeks && <span className="ssk-home-reeks">{reeks}</span>}
         </Link>
         {test && !finished && (
           <button type="button" className={`ssk-testknop${testAan ? ' aan' : ''}`} aria-pressed={testAan} onClick={() => setTestAan((v) => !v)}>
-            <Ic>🧪</Ic> Testspelers {testAan ? 'aan' : 'uit'}
+            <Ic>🧪</Ic> <span>Testspelers</span> {testAan ? 'aan' : 'uit'}
           </button>
         )}
-        <button type="button" className="ssk-meerknop" aria-expanded={meer} aria-label="Meer" onClick={() => setMeer((v) => !v)}>
-          {meer ? <X size={22} aria-hidden /> : <Ellipsis size={24} aria-hidden />}
+        <button type="button" className="ssk-meerknop" aria-haspopup="dialog" aria-label="Menu" onClick={() => setBlad({ soort: 'menu' })}>
+          <Ellipsis size={24} aria-hidden />
         </button>
-        <span className={`ssk-toplinks${meer ? ' open' : ''}`}>
-          <button type="button" className="ssk-toplink" onClick={toggleFullscreen}>
-            <Ic>{isFullscreen ? '⛶ Verlaten' : '⛶ Volledig scherm'}</Ic>
-          </button>
-          {live && (
-            <button type="button" className="ssk-toplink" onClick={() => setVeldOpen((v) => !v)}>
-              <Ic>📡</Ic> {veldPaired ? (veldQueued ? 'In wachtrij voor veldscherm' : 'Veldscherm gekoppeld') : 'Veldscherm koppelen'}
-            </button>
-          )}
-          {/* Federatieflow: een blessure tijdens de wedstrijd meteen doorgeven (op het blad, aangifte,
-              meldingen). Opent apart, zodat het aantekenen hier gewoon doorloopt. */}
-          {!supportersMode && (
-            <a href={`/aftekenen/${matchId}#blessure`} target="_blank" rel="noreferrer" className="ssk-toplink">
-              <Ic>🚑</Ic> Blessure
-            </a>
-          )}
-          {!supportersMode && (
-            <a href={`/api/matchsheet/${matchId}/pdf?nood=1`} target="_blank" rel="noreferrer" className="ssk-toplink">
-              <Ic>📝</Ic> Noodblad
-            </a>
-          )}
-          <Link href={`/veld/${matchId}`} className="ssk-toplink">Veldscherm</Link>
-        </span>
       </header>
-
-      {veldOpen && live && veldPaired && (
-        <div className="ssk-veldkoppel" role="group" aria-label="Veldscherm ontkoppelen">
-          <span className="ssk-veldkoppel-msg ok">
-            <Ic>{veldQueued ? '📋 In de wachtrij! Springt automatisch over zodra het veld vrijkomt.' : '✓ Veldscherm gekoppeld!'}</Ic>
-          </span>
-          <button type="button" className="ssk-veldkoppel-btn ontkoppel" disabled={veldBusy} onClick={() => void ontkoppelVeldscherm()}>
-            <Ic>{veldBusy ? 'Bezig…' : veldQueued ? '✕ Wachtrij annuleren' : '✕ Ontkoppelen'}</Ic>
-          </button>
-          {veldMsg && !veldMsg.ok && <span className="ssk-veldkoppel-msg err">{veldMsg.text}</span>}
-        </div>
-      )}
-      {veldOpen && live && !veldPaired && (
-        <div className="ssk-veldkoppel" role="group" aria-label="Veldscherm koppelen">
-          <input
-            className="ssk-veldkoppel-input"
-            inputMode="numeric"
-            maxLength={6}
-            placeholder="123456"
-            value={veldCode}
-            onChange={(e) => setVeldCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-          />
-          <button type="button" className="ssk-veldkoppel-btn" disabled={veldBusy} onClick={() => void koppelVeldscherm()}>
-            {veldBusy ? 'Bezig…' : 'Koppel'}
-          </button>
-          {veldMsg && <span className={`ssk-veldkoppel-msg ${veldMsg.ok ? 'ok' : 'err'}`}>{veldMsg.text}</span>}
-        </div>
-      )}
 
       <WachtrijMeldingen
         geweigerd={geweigerd}
@@ -496,14 +463,15 @@ export function SimpleScorekeeper({
         oudeVersturen={oudeVersturen}
         oudeWeggooien={oudeWeggooien}
       />
-      {(offline || (traag && onderweg)) && (
-        <div className="ssk-offline" role="status">
-          <Ic>📴</Ic> Offline — je blijft aantekenen; {pendingCount > 0 ? `${pendingCount} wijziging${pendingCount === 1 ? '' : 'en'} word${pendingCount === 1 ? 't' : 'en'} bewaard` : 'wijzigingen worden bewaard'} en automatisch gesynct zodra je weer verbinding hebt.
-        </div>
-      )}
-
-      <div className="ssk-meta">
-        <span className="ssk-mode"><Ic>{reeks ? <><Ic>⚡</Ic> <span className="ssk-reeks">{reeks}</span></> : '⚡ Aantekenen'}</Ic></span>
+      {/* Zonder internet zegt deze regel dat, op dezelfde plek: een balk erbij zou alle knoppen doen verspringen. */}
+      <div className={`ssk-meta${zonderNet ? ' offline' : ''}`}>
+        {zonderNet ? (
+          <span className="ssk-offline" role="status">
+            <Ic>📴</Ic> Geen internet · {pendingCount > 0 ? `${pendingCount} ${pendingCount === 1 ? 'tik' : 'tikken'} bewaard` : 'teken gewoon verder'}
+          </span>
+        ) : (
+          <span className="ssk-mode"><Ic>{reeks ? <><Ic>⚡</Ic> <span className="ssk-reeks">{reeks}</span></> : '⚡ Aantekenen'}</Ic></span>
+        )}
         <span className={`ssk-status ${status}`}>
           {finished ? 'Afgelopen' : live ? `LIVE · H${half}` : 'Nog niet gestart'}
         </span>
@@ -533,7 +501,7 @@ export function SimpleScorekeeper({
               <Ic>{geblokkeerd
                 ? '🔒 Nog niet startklaar'
                 : rust
-                ? `▶ Tik om de ${half}e helft te starten`
+                ? `▶ Start de ${half}e helft`
                 : !live || (!state.match.clockRunning && clock < 1)
                   ? '▶ Tik om te starten'
                   : state.match.clockRunning
@@ -569,6 +537,7 @@ export function SimpleScorekeeper({
           </button>
         </div>
       )}
+      </div>
 
       <div className="ssk-board">
         {(['home', 'away'] as SimpleSide[]).map((side) => {
@@ -628,68 +597,41 @@ export function SimpleScorekeeper({
                   </button>
                 </div>
               )}
-              {/* Wisselen enkel als er met spelers aangetekend wordt — in supporters-modus is een doel gewoon een doel. */}
-              {!finished && metSpelers && (teamRosterOf('home').length > 0 || teamRosterOf('away').length > 0) && (
-                <button type="button" className="ssk-veld" disabled={!teamRosterOf(side).length} aria-label={teamRosterOf(side).length ? `Wisselen bij ${team.name}` : `${team.name} heeft nog geen opstelling`} onClick={() => setBlad({ soort: 'wissel', side })}>
-                  <span>
-                    {Array.from({ length: 4 }, (_, i) => ploeg(side).veld[i]).map((p, i) => (
-                      <i key={p?.id ?? `leeg${i}`} className={!p ? 'leeg' : p.id === ploeg(side).kapitein ? 'c' : ''}>
-                        {p?.shirtNumber}
-                      </i>
-                    ))}
-                  </span>
-                  <strong>{teamRosterOf(side).length ? '⇄ Wissel' : 'Geen spelers'}</strong>
+              {/* Wisselen enkel als er met spelers aangetekend wordt — in supporters-modus is een doel gewoon een doel. De knop is
+                  altijd dezelfde, met één wissel of met vier: het scherm verspringt nooit. */}
+              {!finished && metWissel && (
+                <button type="button" className="ssk-wisselknop" disabled={!teamRosterOf(side).length} aria-label={teamRosterOf(side).length ? `Wisselen bij ${team.name}` : `${team.name} heeft nog geen opstelling`} onClick={() => setBlad({ soort: 'wissel', side })}>
+                  <ArrowLeftRight size={20} aria-hidden /> Wissel
                 </button>
               )}
-              {!live && !finished && test && metSpelers && (
-                <button type="button" className="ssk-spelers" onClick={() => setBlad({ soort: 'spelers', side })}>
-                  <Users size={18} aria-hidden /> Spelers
-                </button>
+              {finished ? (
+                <div className="ssk-eind">
+                  <span aria-label={`${state.crosses[side]} kruisjes`}>
+                    <X size={17} aria-hidden /> {state.crosses[side]}
+                  </span>
+                  <span aria-label={`${state.timeouts[side]} time-outs`}>
+                    <Timer size={17} aria-hidden /> {state.timeouts[side]}
+                  </span>
+                </div>
+              ) : (
+                <div className="ssk-tellers">
+                  <Tel icoon={<X size={17} aria-hidden />} n={state.crosses[side]} woord="Kruisje" wie={team.name} onTik={() => telErbij({ soort: 'kruisje', side })} />
+                  <Tel icoon={<Timer size={17} aria-hidden />} n={state.timeouts[side]} woord="Time-out" wie={team.name} vol={state.timeouts[side] >= 2} onTik={() => telErbij({ soort: 'timeout', side })} />
+                </div>
               )}
-              <div className="ssk-stats">
-                <div className="ssk-stat">
-                  <span className="ssk-stat-lbl"><Ic>✖</Ic> Kruisjes</span>
-                  <span className="ssk-stat-ctrl">
-                    {!finished && <button type="button" className="ssk-stat-btn" disabled={state.crosses[side] <= 0} onClick={() => act({ action: 'simplecross', side, delta: -1 })} aria-label="Kruisje min">−</button>}
-                    <span className="ssk-stat-n">{state.crosses[side]}</span>
-                    {!finished && <button type="button" className="ssk-stat-btn" onClick={() => act({ action: 'simplecross', side, delta: 1 })} aria-label="Kruisje plus">+</button>}
-                  </span>
-                </div>
-                <div className="ssk-stat">
-                  <span className="ssk-stat-lbl"><Ic>⏱</Ic> Time-outs</span>
-                  <span className="ssk-stat-ctrl">
-                    {!finished && <button type="button" className="ssk-stat-btn" disabled={state.timeouts[side] <= 0} onClick={() => act({ action: 'simpletimeout', side, delta: -1 })} aria-label="Time-out min">−</button>}
-                    <span className="ssk-stat-n">{state.timeouts[side]}</span>
-                    {!finished && <button type="button" className="ssk-stat-btn" disabled={state.timeouts[side] >= 2} onClick={() => act({ action: 'simpletimeout', side, delta: 1 })} aria-label="Time-out plus">+</button>}
-                  </span>
-                </div>
-              </div>
             </div>
           )
         })}
       </div>
 
-      {!finished && (
-        <div className="ssk-refmin">
-          <span className="ssk-refmin-lbl"><Ic>⏱</Ic> Scheidsrechter-minuut</span>
-          <span className="ssk-stat-ctrl">
-            <button type="button" className="ssk-stat-btn" disabled={state.refereeStops <= 0} onClick={() => act({ action: 'simplerefstop', delta: -1 })} aria-label="SR-minuut min">−</button>
-            <span className="ssk-stat-n">{state.refereeStops}</span>
-            <button type="button" className="ssk-stat-btn" onClick={() => act({ action: 'simplerefstop', delta: 1 })} aria-label="SR-minuut plus">+</button>
-          </span>
-        </div>
-      )}
-
       {live && (
-        <div className="ssk-controls">
-          {/* Ondoen staat nu per ploeg, als pijl linksboven in de ploegkaart — daar hoort het,
-              want je wil één ploeg rechtzetten en niet gokken welke de laatste was. */}
-          {magHelftAfsluiten(helftStand) && (
-            <button type="button" className="ssk-btn primary" onClick={() => setConfirmHalfEnd(true)}>
-              {EINDE_HELFT_KNOP}
+        <div className="ssk-onder">
+          <Tel icoon={<Timer size={17} aria-hidden />} n={state.refereeStops} woord="Scheids" onTik={() => telErbij({ soort: 'scheids' })} />
+          {magHelftAfsluiten(helftStand) ? (
+            <button type="button" className="ssk-btn" onClick={() => setConfirmHalfEnd(true)}>
+              <Ic>{EINDE_HELFT_KNOP}</Ic>
             </button>
-          )}
-          {half >= 2 && (
+          ) : (
             <button
               type="button"
               className="ssk-btn danger"
@@ -707,25 +649,16 @@ export function SimpleScorekeeper({
               <Ic>⏹</Ic> Einde wedstrijd
             </button>
           )}
-          {/* Te vroeg gestart? Terug naar niet-gestart — alles wat ingevoerd is, verdwijnt. */}
-          {live && (
-          <button
-            type="button"
-            className="ssk-btn zacht"
-            onClick={() =>
-              setBevestig({
-                titel: 'Terugzetten naar niet-gestart?',
-                tekst:
-                  'Gebruik dit als de wedstrijd per ongeluk gestart is. Alles wat al ingevoerd werd — doelpunten, kruisjes en de klok — verdwijnt, en de wedstrijd staat weer klaar om later gewoon te beginnen. Dit kan niet ongedaan gemaakt worden.',
-                knop: '↺ Ja, terugzetten',
-                gevaar: true,
-                doe: () => act({ action: 'reset' }),
-              })
-            }
-          >
-            ↺ Wedstrijd was nog niet bezig
-          </button>
-          )}
+        </div>
+      )}
+      {/* Vóór de aftrap staan daar de testspelers: per ploeg de namen en nummers invullen. */}
+      {!live && !finished && test && metSpelers && (
+        <div className="ssk-onder">
+          {(['home', 'away'] as SimpleSide[]).map((side) => (
+            <button key={side} type="button" className="ssk-btn" aria-label={`Spelers van ${state.teams[side].name}`} onClick={() => setBlad({ soort: 'spelers', side })}>
+              <Users size={18} aria-hidden /> Spelers
+            </button>
+          ))}
         </div>
       )}
 
@@ -761,7 +694,7 @@ export function SimpleScorekeeper({
         </div>
       )}
 
-      {test && (testAan || test.doelen.length > 0) && <TestVerloop data={test} thuis={state.teams.home.name} uit={state.teams.away.name} />}
+      {finished && test && (testAan || test.doelen.length > 0) && <TestVerloop data={test} thuis={state.teams.home.name} uit={state.teams.away.name} />}
 
       {error && <p className="ssk-error">{error}</p>}
 
@@ -821,6 +754,14 @@ export function SimpleScorekeeper({
         </div>
       )}
 
+      {blad?.soort === 'menu' && <MenuBlad keuzes={keuzes} onDicht={() => setBlad(null)} />}
+      {blad?.soort === 'tellers' && <TellersBlad namen={{ home: state.teams.home.name, away: state.teams.away.name }} kruisjes={state.crosses} timeouts={state.timeouts} scheids={state.refereeStops} onTel={tel} onDicht={() => setBlad(null)} />}
+      {blad?.soort === 'veldscherm' && <VeldschermBlad matchId={matchId} stand={veld} onStand={setVeld} onDicht={() => setBlad(null)} />}
+      {blad?.soort === 'verloop' && test && (
+        <Onderblad titel="Verloop" onDicht={() => setBlad(null)}>
+          <TestVerloop data={test} thuis={state.teams.home.name} uit={state.teams.away.name} />
+        </Onderblad>
+      )}
       {blad?.soort === 'doel' && (
         <DoelBlad
           {...ploeg(blad.side)}
@@ -880,7 +821,10 @@ export function SimpleScorekeeper({
       )}
       {terug && !blad && (
         <div className="ssk-terug" role="status">
-          <span>⇄ {terug.tekst}</span>
+          {/* Tik op de tekst: weg ermee, dan zijn de knoppen eronder meteen weer vrij. */}
+          <button type="button" className="tekst" onClick={() => setTerug(null)}>
+            {terug.tekst}
+          </button>
           <button
             type="button"
             onClick={() => {

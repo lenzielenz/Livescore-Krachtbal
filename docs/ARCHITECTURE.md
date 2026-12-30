@@ -244,6 +244,11 @@ Concreet:
   `MatchState`, enkel in het antwoord op een actie van wie mag testen, en `simpleScore` is via REST dicht. Heropenen wist
   de handtekeningen; terugzetten wist wat er gebeurde, niet de namen.
   Dezelfde mensen krijgen op `/scorekeeper` een *Testwedstrijd* (`/demo`, die na een uur verdwijnt).
+- **Het aantekenscherm past op één scherm** (`SimpleScorekeeper.tsx`, `aantekenscherm.css`). Niets scrolt: +1 en +2 krijgen de
+  hoogte die overblijft. Eronder staat per ploeg één wisselknop, altijd even groot, hoeveel wissels er ook zijn. Een
+  kruisje, een time-out en de minuut van de scheidsrechter zijn één tik; het balkje onderaan draait de laatste tik terug,
+  *Kruisjes en minuten* in het menu verbetert ze later. Wat je zelden nodig hebt, zit in dat menu (`Tafelmenu.tsx`). Zet
+  er niets bij dat het scherm langer maakt.
 - **Bladen op het aantekenscherm** (`scorekeeper/[id]/Ploegbladen.tsx`): scoren, wisselen, kapitein en spelers schuiven
   onderaan open, binnen duimbereik. Het scherm rekent elke tik zelf uit; `useActionQueue(…, true)` past dan enkel het
   antwoord op de laatste tik toe, anders springt de stand even terug bij snel tikken.
