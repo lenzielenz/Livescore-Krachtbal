@@ -8,6 +8,7 @@ import { brusselsWallUtc } from './datetime'
 import { withDbLock } from './db-lock'
 import { dedupeKey } from './dedupe'
 import { buildFixedSimpleScore, readSimpleScore } from './simple-score'
+import { namenVan } from './ploeg-reeksen'
 
 // De gelezen loting (beker-import.ts) op onze kalender zetten.
 //
@@ -65,7 +66,7 @@ const letterVan = (naam: string): 'A' | 'B' | null => (/\s([AB])$/i.exec(naam.tr
 
 /** Club zonder ploegletter: "KBC St. Michiels A" en "KBC Sint-Michiels" → dezelfde sleutel. */
 export function clubSleutel(naam: string): string {
-  return dedupeKey(naam.trim().replace(/\s+[AB]$/i, ''))
+  return dedupeKey(naam.trim().replace(/\s+([AB]|\d)$/i, ''))
 }
 
 /**
@@ -73,7 +74,7 @@ export function clubSleutel(naam: string): string {
  * komen alle drie uit op "torhout". Enkel als laatste redmiddel, en alleen als dat één club geeft.
  */
 export function kernSleutel(naam: string): string {
-  const zonderLetter = naam.trim().replace(/\s+[AB]$/i, '')
+  const zonderLetter = naam.trim().replace(/\s+([AB]|\d)$/i, '')
   return dedupeKey(zonderLetter.replace(/^(krachtbalclub|krachtbal|kbc|kbk|krb|kb|kc|ho|ksvv|wwr|pj|vkb)\s+/i, ''))
 }
 
@@ -132,14 +133,15 @@ export async function laadPloegIndex(payload: Payload): Promise<Map<string, Ploe
     .catch(() => ({ docs: [] as Record<string, unknown>[] }))
   const perNaam = new Map<string, Ploeg[]>()
   for (const t of teamsRes.docs) {
-    const key = dedupeKey(String((t as { name?: unknown }).name ?? ''))
-    if (!key) continue
-    const arr = perNaam.get(key) ?? []
-    const reeks = String((t as { reeks?: unknown }).reeks ?? '')
-    // Een bekerploeg (reeks 'beker', zie maakBekerPloeg) telt enkel binnen haar categorie.
-    const r = reeks === BEKER_REEKS ? bekerPloegReeks(String((t as { category?: unknown }).category ?? '')) : reeks
-    arr.push({ id: (t as { id: number }).id, reeks: r, naam: String((t as { name?: unknown }).name ?? '') })
-    perNaam.set(key, arr)
+    for (const { naam, reeks } of namenVan(t)) {
+      const key = dedupeKey(naam)
+      if (!key) continue
+      const arr = perNaam.get(key) ?? []
+      // Een bekerploeg (reeks 'beker', zie maakBekerPloeg) telt enkel binnen haar categorie.
+      const r = reeks === BEKER_REEKS ? bekerPloegReeks(String((t as { category?: unknown }).category ?? '')) : reeks
+      arr.push({ id: (t as { id: number }).id, reeks: r, naam })
+      perNaam.set(key, arr)
+    }
   }
   return perNaam
 }
@@ -162,7 +164,7 @@ const bekerPloegReeks = (categorie: string) => `${BEKER_REEKS}:${categorie}`
  */
 async function maakBekerPloeg(payload: Payload, perNaam: Map<string, Ploeg[]>, naam: string, bekerCode: string): Promise<number> {
   const def = bekerDef(bekerCode)!
-  const clubNaam = naam.trim().replace(/\s+[AB]$/i, '')
+  const clubNaam = naam.trim().replace(/\s+([AB]|\d)$/i, '')
   const clubs = await payload.find({ collection: 'clubs', depth: 0, limit: 2000, overrideAccess: true, select: { name: true } })
   let clubId = (clubs.docs as { id: number; name?: string }[]).find((c) => clubSleutel(c.name ?? '') === clubSleutel(clubNaam))?.id
   if (clubId == null) {

@@ -1,0 +1,68 @@
+/* Nieuwjaarseditie (components/Nieuwjaar.tsx, components/NieuwjaarBalk.tsx). Het canvas ligt over de
+   pagina zonder klikken te hinderen; de slinger verschijnt enkel met html.nieuwjaar-aan. */
+.nj-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  /* Onder de sitekop (40), dus ook onder het Meer-menu en de weerkaart. */
+  z-index: 39;
+  /* Nieuwjaar.tsx leest hieruit of het scherm licht of donker is. */
+  color: light-dark(#000000, #ffffff);
+}
+
+/* Mijn Krachtbal blijft rustig, ook in het ogenblik vóór lib/platform-open.ts het weet. */
+body:has(.fs) .nj-canvas {
+  display: none;
+}
+
+/* Slinger met lampjes onder de sitekop. */
+.nieuwjaar-aan .sh::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 17px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='17' viewBox='0 0 132 17'%3E%3Cpath d='M0 0Q66 14 132 0' fill='none' stroke='%237d8796' stroke-width='1'/%3E%3Cg%3E%3Cellipse cx='14' cy='7' rx='2.6' ry='3.6' fill='%23f2b632'/%3E%3Cellipse cx='40' cy='10.6' rx='2.6' ry='3.6' fill='%23ef5b69'/%3E%3Cellipse cx='66' cy='12' rx='2.6' ry='3.6' fill='%234b93ea'/%3E%3Cellipse cx='92' cy='10.6' rx='2.6' ry='3.6' fill='%2327bd90'/%3E%3Cellipse cx='118' cy='7' rx='2.6' ry='3.6' fill='%23f2b632'/%3E%3C/g%3E%3C/svg%3E") 50% 0 / 132px 17px repeat-x;
+}
+
+/* Aftellen of wens, bovenaan de wedstrijden. Smal: de wedstrijden blijven hoog beginnen. */
+.nj-balk {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 640px;
+  min-height: 54px;
+  margin: 8px auto 12px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--r-card);
+  background: #101a3a;
+  font: inherit;
+  cursor: pointer;
+}
+.nj-jaar {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1;
+  color: light-dark(#8a5a00, #ffd166);
+}
+.nj-jaar img {
+  width: 28px;
+  height: 28px;
+  margin: 0 1px;
+}
+.nj-tekst {
+  font-size: 1.02rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

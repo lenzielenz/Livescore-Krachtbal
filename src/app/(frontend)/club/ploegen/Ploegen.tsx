@@ -98,7 +98,7 @@ export function Ploegen({ ploegen, spelers, accounts, verdeelt, ik }: Verdeling)
         <header>
           <div>
             <h2>{p.naam}</h2>
-            {p.reeks && <small>{p.reeks}</small>}
+            {p.reeks && !p.naam.startsWith(p.reeks) && <small>{p.reeks}</small>}
           </div>
           <b className="pv-tel">{hier.length}</b>
         </header>

@@ -2,16 +2,19 @@ import type { Payload } from 'payload'
 
 import { isFederationLevel, userOfficialId } from './access'
 import { withLock } from './async-mutex'
-import { dateStrBE, formatDateTimeBE, formatTimeBE, shiftDateStr } from './datetime'
+import { dateStrBE, formatTimeBE, shiftDateStr } from './datetime'
 import { withDbLock } from './db-lock'
 import { getOrCreateMatchSheet } from './matchsheet-data'
+import { wedstrijdRegels } from './melding-tekst'
 import { meld, meldEenmalig, relId } from './meldingen'
 import { reeksNaam } from './reeksen'
 import { beoordeel, LEEG_PROFIEL, type Beschikbaarheid, type PlanScheidsrechter, type PlanWedstrijd, type SrProfiel } from './scheidsrechter-planning'
 import { blokVan } from './sr-beschikbaarheid'
 import { bewaarBeschikbaarheid, laadBeschikbaarheid, laadProfielen } from './sr-beschikbaarheid-server'
 import { srStand } from './sr-loopbaan-server'
+import { verdiensten, type TeBetalen, type Verdienste } from './sr-verdienste'
 import { srVerantwoordelijken } from './sr-toegang'
+import { kmTarief } from './vergoeding-data'
 
 // Van aanduiding tot fluitsignaal: wie fluit welke wedstrijd, en weet iedereen het?
 //   aanduiden    de verantwoordelijke verdeelt; elke scheidsrechter krijgt één bericht met al zijn wedstrijden
@@ -37,7 +40,8 @@ export function isAkkoord(s: Pick<Blad, 'assignedReferee' | 'srAkkoordDoor' | 's
 
 const ploeg = (v: unknown) => (v && typeof v === 'object' ? (v as { name?: unknown; club?: unknown }) : null)
 export const wedstrijdNaam = (m: Pick<Wedstrijd, 'homeTeam' | 'awayTeam'>): string => `${String(ploeg(m.homeTeam)?.name ?? '?')} – ${String(ploeg(m.awayTeam)?.name ?? '?')}`
-const regel = (m: Wedstrijd) => `${wedstrijdNaam(m)}, ${formatDateTimeBE(String(m.date))}`
+/** Eén of meer wedstrijden in een melding: per dag, het uur vooraan. */
+const regels = (...l: Wedstrijd[]) => wedstrijdRegels(l.map((m) => ({ wat: wedstrijdNaam(m), datum: String(m.date) })))
 
 const naarPlan = (m: Wedstrijd, scheidsrechter: number | null): PlanWedstrijd => {
   const at = new Date(String(m.date))
@@ -152,7 +156,7 @@ export async function srDoen(payload: Payload, user: { id?: unknown }, matchId: 
       await zet(payload, blad, m, mij, true)
       const at = new Date(String(m.date))
       await bewaarBeschikbaarheid(payload, mij!, [{ dag: dateStrBE(at), antwoord: { [blokVan(at.getTime())]: 'ja' } }])
-      await meld(payload, await verantwoordelijken(), { titel: `✅ ${await naamVan(payload, mij)} neemt een wedstrijd`, tekst: regel(m), url: '/beheer/scheidsrechters' }).catch(() => 0)
+      await meld(payload, await verantwoordelijken(), { titel: `✅ ${await naamVan(payload, mij)} neemt een wedstrijd`, tekst: regels(m), url: '/beheer/scheidsrechters' }).catch(() => 0)
       return { ok: true }
     }
 
@@ -167,8 +171,8 @@ export async function srDoen(payload: Payload, user: { id?: unknown }, matchId: 
       await zet(payload, blad, m, null, false)
       const at = new Date(String(m.date))
       if (vanMij) await bewaarBeschikbaarheid(payload, ref, [{ dag: dateStrBE(at), antwoord: { [blokVan(at.getTime())]: 'nee' } }])
-      await meld(payload, await verantwoordelijken(), { titel: `✕ ${await naamVan(payload, ref)} kan niet fluiten`, tekst: `${regel(m)}. Zoek iemand anders.`, url: '/beheer/scheidsrechters' }).catch(() => 0)
-      if (!vanMij) await meld(payload, [await userVan(payload, ref)], { titel: '🧑‍⚖️ Je fluit een wedstrijd niet meer', tekst: regel(m), url: '/scheidsrechter/portaal' }).catch(() => 0)
+      await meld(payload, await verantwoordelijken(), { titel: `✕ ${await naamVan(payload, ref)} kan niet fluiten`, tekst: regels(m), url: '/beheer/scheidsrechters' }).catch(() => 0)
+      if (!vanMij) await meld(payload, [await userVan(payload, ref)], { titel: '🧑‍⚖️ Je fluit een wedstrijd niet meer', tekst: regels(m), url: '/scheidsrechter/portaal' }).catch(() => 0)
       return { ok: true }
     }
     if (a.naar === ref) return { ok: true }
@@ -179,8 +183,8 @@ export async function srDoen(payload: Payload, user: { id?: unknown }, matchId: 
     if (!fed && redenenTegen(m, a.naar, p).length) return fout(409, `${nieuw.naam} kan deze wedstrijd niet fluiten.`)
     await zet(payload, blad, m, a.naar, false)
     const door = await naamVan(payload, ref)
-    await meld(payload, [nieuw.user], { titel: '🧑‍⚖️ Fluit jij deze wedstrijd?', tekst: `${regel(m)}. ${door} geeft ze aan jou door.`, url: '/scheidsrechter/portaal' }).catch(() => 0)
-    await meld(payload, await verantwoordelijken(), { titel: `🔁 ${door} geeft door aan ${nieuw.naam}`, tekst: regel(m), url: '/beheer/scheidsrechters' }).catch(() => 0)
+    await meld(payload, [nieuw.user], { titel: `🧑‍⚖️ ${door} vraagt of jij fluit`, tekst: regels(m), url: '/scheidsrechter/portaal' }).catch(() => 0)
+    await meld(payload, await verantwoordelijken(), { titel: `🔁 ${door} geeft door aan ${nieuw.naam}`, tekst: regels(m), url: '/beheer/scheidsrechters' }).catch(() => 0)
     return { ok: true }
   })
 }
@@ -212,13 +216,11 @@ export async function aanduiden(payload: Payload, lijst: { matchId: number; offi
       if (vorige != null) bij(weg, vorige, m)
     })
   }
-  const opDatum = (l: Wedstrijd[]) => [...l].sort((a, b) => String(a.date).localeCompare(String(b.date)))
-  const tekst = (l: Wedstrijd[]) => opDatum(l).slice(0, 6).map(regel).join('\n') + (l.length > 6 ? `\n+ ${l.length - 6}` : '')
   for (const [id, l] of erbij) {
-    await meld(payload, [await userVan(payload, id)], { titel: l.length === 1 ? '🧑‍⚖️ Je fluit een wedstrijd' : `🧑‍⚖️ Je fluit ${l.length} wedstrijden`, tekst: `${tekst(l)}\nBevestig even.`, url: '/scheidsrechter/portaal' }).catch(() => 0)
+    await meld(payload, [await userVan(payload, id)], { titel: l.length === 1 ? '🧑‍⚖️ Bevestig je wedstrijd' : `🧑‍⚖️ Bevestig ${l.length} wedstrijden`, tekst: regels(...l), url: '/scheidsrechter/portaal' }).catch(() => 0)
   }
   for (const [id, l] of weg) {
-    await meld(payload, [await userVan(payload, id)], { titel: l.length === 1 ? '🧑‍⚖️ Je fluit een wedstrijd niet meer' : `🧑‍⚖️ Je fluit ${l.length} wedstrijden niet meer`, tekst: tekst(l), url: '/scheidsrechter/portaal' }).catch(() => 0)
+    await meld(payload, [await userVan(payload, id)], { titel: l.length === 1 ? '🧑‍⚖️ Je fluit een wedstrijd niet meer' : `🧑‍⚖️ Je fluit ${l.length} wedstrijden niet meer`, tekst: regels(...l), url: '/scheidsrechter/portaal' }).catch(() => 0)
   }
   return { ok: true, gewijzigd }
 }
@@ -233,7 +235,7 @@ export async function rondvraag(payload: Payload, matchId: number): Promise<{ ok
   let gevraagd = 0
   for (const k of wieKan(m, await personeelVoor(payload, m))) {
     if (k.user == null) continue
-    gevraagd += await meldEenmalig(payload, [k.user], { titel: '🙋 Kan jij fluiten?', tekst: `${regel(m)}. Wie eerst is, heeft ze.`, url: '/scheidsrechter/portaal?tab=vrij', sleutel: `sr-rondvraag|${matchId}|${k.id}|${dateStrBE()}` })
+    gevraagd += await meldEenmalig(payload, [k.user], { titel: '🙋 Kan jij fluiten?', tekst: regels(m), url: '/scheidsrechter/portaal?tab=vrij', sleutel: `sr-rondvraag|${matchId}|${k.id}|${dateStrBE()}` })
   }
   return { ok: true, gevraagd }
 }
@@ -254,7 +256,7 @@ export async function akkoordHerinneringen(payload: Payload, nu: Date = new Date
     if (!m || m.analyseOnly || m.isDemo || isAkkoord(s, m.date)) continue
     const ref = relId(s.assignedReferee)
     const user = await userVan(payload, ref)
-    if (user != null) n += await meldEenmalig(payload, [user], { titel: '🧑‍⚖️ Fluit je deze wedstrijd?', tekst: `${regel(m)}. Bevestig even.`, url: '/scheidsrechter/portaal', sleutel: `sr-akkoord|${m.id}|${ref}|${dateStrBE(new Date(String(m.date)))}` })
+    if (user != null) n += await meldEenmalig(payload, [user], { titel: '🧑‍⚖️ Bevestig je wedstrijd', tekst: regels(m), url: '/scheidsrechter/portaal', sleutel: `sr-akkoord|${m.id}|${ref}|${dateStrBE(new Date(String(m.date)))}` })
   }
   return n
 }
@@ -296,12 +298,14 @@ export type FluitWedstrijd = {
   naar: { id: number; naam: string }[]
   /** Waarom past deze vrije wedstrijd niet bij mij? */
   redenen: string[]
+  /** Wat ik ervoor krijg: vergoeding en kilometers. */
+  verdienste: Verdienste
 }
 
 /** Mijn wedstrijden (van twee dagen terug, om het blad af te werken) en de vrije waar ik uit kan kiezen. */
 export async function portaal(payload: Payload, officialId: number, nu: Date = new Date()): Promise<{ mijn: FluitWedstrijd[]; vrij: FluitWedstrijd[] }> {
   const vandaag = dateStrBE(nu)
-  const [res, p] = await Promise.all([
+  const [res, p, perKm] = await Promise.all([
     payload.find({
       collection: 'matches',
       where: { and: [{ date: { greater_than: new Date(nu.getTime() - 14 * 86_400_000).toISOString() } }, { date: { less_than: new Date(nu.getTime() + 120 * 86_400_000).toISOString() } }, { analyseOnly: { not_equals: true } }, { isDemo: { not_equals: true } }] },
@@ -313,22 +317,25 @@ export async function portaal(payload: Payload, officialId: number, nu: Date = n
       overrideAccess: true,
     }),
     laadPersoneel(payload, shiftDateStr(vandaag, -1), shiftDateStr(vandaag, 121)),
+    kmTarief(payload),
   ])
   const bladen = res.docs.length
-    ? await payload.find({ collection: 'matchsheets', where: { match: { in: res.docs.map((m) => m.id) } }, select: { match: true, assignedReferee: true, status: true, srAkkoordDoor: true, srAkkoordDag: true }, depth: 0, limit: 3000, pagination: false, overrideAccess: true })
+    ? await payload.find({ collection: 'matchsheets', where: { match: { in: res.docs.map((m) => m.id) } }, select: { match: true, assignedReferee: true, status: true, srAkkoordDoor: true, srAkkoordDag: true, refereeKm: true }, depth: 0, limit: 3000, pagination: false, overrideAccess: true })
     : { docs: [] }
-  const bladVan = new Map(bladen.docs.map((s) => [relId(s.match), s as unknown as Blad & { status?: string | null }]))
-  const mijn: FluitWedstrijd[] = []
-  const vrij: FluitWedstrijd[] = []
+  const bladVan = new Map(bladen.docs.map((s) => [relId(s.match), s as unknown as Blad & { status?: string | null; refereeKm?: number | null }]))
+  const mijn: Omit<FluitWedstrijd, 'verdienste'>[] = []
+  const vrij: Omit<FluitWedstrijd, 'verdienste'>[] = []
+  const betaal = new Map<number, TeBetalen>()
   for (const m of res.docs as unknown as Wedstrijd[]) {
     const s = bladVan.get(Number(m.id))
     const ref = relId(s?.assignedReferee)
     const komt = m.status === 'scheduled' && new Date(String(m.date)) > nu
     const eigen = ref === officialId
     if (eigen ? m.status === 'finished' && s?.status === 'ingediend' : ref != null || !komt) continue
-    const club = ploeg(m.homeTeam)?.club as { name?: unknown; plaats?: unknown; accommodatie?: unknown } | null | undefined
+    const club = ploeg(m.homeTeam)?.club as { id?: unknown; name?: unknown; plaats?: unknown; accommodatie?: unknown; lat?: number | null; lng?: number | null } | null | undefined
     const adres = club && typeof club === 'object' ? String(club.accommodatie || club.plaats || '').trim() : ''
-    const w: FluitWedstrijd = {
+    betaal.set(Number(m.id), { id: Number(m.id), dag: dateStrBE(new Date(String(m.date))), club: relId(club), terrein: typeof club === 'object' ? club : null, km: m.status === 'finished' ? s?.refereeKm : null })
+    const w: Omit<FluitWedstrijd, 'verdienste'> = {
       id: Number(m.id),
       wat: wedstrijdNaam(m),
       reeks: reeksNaam(m.reeks),
@@ -346,5 +353,11 @@ export async function portaal(payload: Payload, officialId: number, nu: Date = n
     if (eigen) mijn.push(w)
     else vrij.push(w)
   }
-  return { mijn, vrij }
+  const profiel = p.personen.find((x) => x.id === officialId)?.profiel ?? LEEG_PROFIEL
+  const van = (l: { id: number }[]) => l.map((w) => betaal.get(w.id)!)
+  const metGeld = (l: Omit<FluitWedstrijd, 'verdienste'>[], al: TeBetalen[]) => {
+    const geld = verdiensten(van(l), profiel, perKm, al)
+    return l.map((w) => ({ ...w, verdienste: geld.get(w.id)! }))
+  }
+  return { mijn: metGeld(mijn, []), vrij: metGeld(vrij, van(mijn)) }
 }

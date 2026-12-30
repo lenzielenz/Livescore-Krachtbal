@@ -96,11 +96,6 @@ export default async function WedstrijdbladenPage() {
       <SiteHeader active={isFederationLevel(me) ? 'federatie' : 'clubs'} />
       <div className="site site-breed">
         <h1 className="page-title"><Ic>📄</Ic> Wedstrijdbladen</h1>
-        <p className="acc-page-intro">
-          Elk wedstrijdblad, altijd terug te vinden: zodra beide kapiteins en de scheidsrechter aftekenen, staat het hier — bij de federatie
-          en bij beide clubs — met de PDF om te printen.
-          {isFederationLevel(me) ? ' Je ziet de bladen van alle clubs.' : ' Je ziet de bladen van de wedstrijden waar jij of je club bij betrokken was.'}
-        </p>
         <BladenLijst rijen={rijen} federatie={isFederationLevel(me)} />
       </div>
     </>

@@ -15,10 +15,7 @@ export default function IdeeenbusPage() {
       <div className="site ideas-page">
         <span className="ideas-kicker">SAMEN BETER</span>
         <h1 className="page-title"><Ic>💡</Ic> <span className="brand">Ideeënbus</span></h1>
-        <p className="ideas-intro">
-          Zie je iets dat slimmer, duidelijker of leuker kan? Laat het weten. Elk voorstel komt
-          rechtstreeks bij de beheerder terecht en blijft bewaard tot het bekeken is.
-        </p>
+        <p className="ideas-intro">Wat kan beter? Elk voorstel wordt gelezen.</p>
         <IdeasForm />
       </div>
     </>

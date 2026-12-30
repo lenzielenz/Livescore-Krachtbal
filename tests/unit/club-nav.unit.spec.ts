@@ -80,18 +80,25 @@ describe('club-nav: wie wat ziet', () => {
     expect(k).toContain('facturen')
   })
 
-  it('een coach ziet zijn ploeg, wedstrijden, training en de clubpagina’s voor iedereen — geen ledenbeheer en geen geld', () => {
-    const groepen = clubNavVoor(clubShellRechten(coach)!)
-    const k = groepen.flatMap((g) => g.items.map((i) => i.key))
-    expect(k).toEqual(expect.arrayContaining(['dashboard', 'wedstrijden', 'bladen', 'training', 'aanwezigheid', 'seizoen', 'referendum']))
-    for (const verboden of ['leden', 'lid-toevoegen', 'staf', 'facturen', 'boetes', 'geld', 'inschrijving', 'veldscherm']) expect(k).not.toContain(verboden)
-    // Van "Leden & ploegen" enkel zijn ploeg; lege groepen verdwijnen: een coach heeft geen groep "Geld".
-    expect(groepen.find((g) => g.key === 'leden')?.items.map((i) => i.key)).toEqual(['ploegen'])
-    expect(groepen.map((g) => g.key)).toEqual(['overzicht', 'wedstrijden', 'leden', 'training', 'club'])
+  it('een coach, trainer of jeugdverantwoordelijke ziet enkel wat bij zijn functie hoort, in één lijstje', () => {
+    const van = (u: unknown) => clubNavVoor(clubShellRechten(u)!).map((g) => [g.titel, g.items.map((i) => i.key)])
+    expect(van(coach)).toEqual([['Mijn ploeg', ['wedstrijden', 'wie-komt', 'bladen', 'ploegen', 'feedback']]])
+    expect(van(trainer)).toEqual([['Mijn ploeg', ['wie-komt', 'ploegen', 'feedback', 'materiaal']]])
+    expect(van(jeugd)).toEqual([['Jeugdploegen', ['wedstrijden', 'wie-komt', 'bladen', 'ploegen', 'feedback']]])
+    expect(clubNavVoor(clubShellRechten(coach)!)[0]!.items.find((i) => i.key === 'ploegen')?.label).toBe('Spelers')
   })
 
-  it('zonder trainingsrecht geen trainingsluik', () => {
-    expect(sleutels({ beheerder: false, staf: true, training: false })).not.toContain('training')
+  it('ook een supporter met een functie krijgt zijn lijstje', () => {
+    const k = sleutels(clubShellRechten({ roles: ['scorekeeper'], club: 1, clubFuncties: ['trainer'] })!)
+    expect(k).toContain('wie-komt')
+  })
+
+  it('een clubmedewerker die ook coacht, houdt het volledige clubmenu', () => {
+    expect(sleutels(clubShellRechten({ ...medewerker, clubFuncties: ['coach'] })!)).toEqual(sleutels(clubShellRechten(medewerker)!))
+  })
+
+  it('analyse en training zijn weg uit het menu', () => {
+    expect(alleItems.filter((i) => /^\/(analyse|beheer\/training)/.test(i.href))).toEqual([])
   })
 
   it('de vlaggen lekken niet naar de zijbalk (die krijgt gewone menu-items)', () => {
@@ -120,8 +127,6 @@ describe('club-nav: welk item oplicht', () => {
     expect(sleutel('/club/facturen')).toBe('facturen')
     expect(sleutel('/lid/42')).toBe('leden')
     expect(sleutel('/opstelling/7')).toBe('wedstrijden')
-    expect(sleutel('/beheer/training/aanwezigheid')).toBe('aanwezigheid')
-    expect(sleutel('/beheer/training/plan')).toBe('training')
   })
 
   it('een pagina buiten het menu licht niets op', () => {
@@ -159,10 +164,9 @@ describe('club-nav: tellers en zoeken', () => {
 describe('club-nav: de demo', () => {
   afterEach(() => vi.unstubAllEnvs())
 
-  it('in de demo (ook proefomgeving) blijft alles staan, ook het trainingsluik voor trainers', () => {
+  it('in de demo (ook proefomgeving) blijft alles staan', () => {
     vi.stubEnv('PLATFORM_OMGEVING', 'demo')
     const groepen = clubNavVoor(clubShellRechten(beheerder)!)
-    expect(groepen.map((g) => g.key)).toContain('training')
     expect(groepen.flatMap((g) => g.items.map((i) => i.key))).toEqual(alleItems.map((i) => i.key))
   })
 })

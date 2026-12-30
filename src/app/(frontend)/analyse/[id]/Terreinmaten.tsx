@@ -73,11 +73,7 @@ export function Terreinmaten({ matchId, initieel }: { matchId: number; initieel:
         </span>
       </summary>
       <div className="tm-body">
-        <p className="tm-lead">
-          Is dit terrein opgemeten en wijkt het af van het reglement? Vul de échte afstanden in —
-          dan kloppen de worpafstanden, de landingszones en het getekende veld met de werkelijkheid.
-          Laat leeg voor een reglementair veld.
-        </p>
+        <p className="tm-lead">Wijkt dit veld af? Vul de echte maten in. Leeg = volgens het reglement.</p>
         <div className="tm-velden">
           <label className="tm-veld">
             <span>Breedte (m)</span>

@@ -46,10 +46,12 @@ const REEKS_MAP: Record<string, string> = {
   'U12': 'U12', 'U12-16': 'U12', 'U12-44': 'U12',
   'U12A': 'U12A', 'U12 A': 'U12A',
   'U12B': 'U12B', 'U12 B': 'U12B',
+  'U12-1': 'U12-1', 'U12-2': 'U12-2', 'U12-3': 'U12-3',
 }
 
 export function mapReeks(code: string): string | null {
-  const c = code.trim().replace(/\s+/g, ' ').toUpperCase()
+  // "U12 - 1" (het speelplan) en "U12-1" (de site) zijn dezelfde reeks.
+  const c = code.trim().replace(/\s+/g, ' ').replace(/^(U\d+)\s*-\s*(?=\d)/i, '$1-').toUpperCase()
   if (REEKS_MAP[c]) return REEKS_MAP[c]
   // Play-off-poule of jeugd-poule: strip alles vanaf de eerste cijfergroep
   // (bv. "2NHA 123" → "2NHA", "LH 456" → "LH", "U18J 9-12" → "U18J").

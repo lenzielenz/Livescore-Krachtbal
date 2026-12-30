@@ -172,7 +172,7 @@ export default async function AftekenenPage({ params }: { params: Promise<{ matc
   const verplicht = match.reeks ? requiredOfficials(regelReeks(match)) : []
   const vooraf: Vooraf = {
     speelde: speelde && !speelde.bekend ? { kanten, gekozen: { home: deelnameVoorstel(speelde.home, kanten[0].spelers), away: deelnameVoorstel(speelde.away, kanten[1].spelers) } } : null,
-    officials: magPdf && verplicht.length ? { velden: OFFICIAL_FUNCTIE_KEYS.filter((k) => verplicht.includes(k) || officials[k]?.trim()), namen: officials } : null,
+    officials: magPdf && verplicht.length && match.reeks ? { velden: OFFICIAL_FUNCTIE_KEYS.filter((k) => verplicht.includes(k) || officials[k]?.trim()), namen: officials, reeks: regelReeks(match), ploegen: { home: thuis, away: uit } } : null,
   }
   const ploegBlok = (side: 'home' | 'away') => {
     const lineup = side === 'home' ? (blad?.homeLineup ?? []) : (blad?.awayLineup ?? [])

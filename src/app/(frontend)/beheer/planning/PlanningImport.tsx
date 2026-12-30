@@ -115,14 +115,7 @@ export function PlanningImport({ teams }: { teams: PlanningTeam[] }) {
 
   return (
     <div className="plan">
-      <p className="wb-intro">
-        Laad het volledige speelplan in één keer op — alle reeksen samen. Een <strong>Excel</strong>
-        (.xlsx) of CSV volstaat; de kolommen worden herkend aan de koprij, in welke volgorde ze ook
-        staan. Herkende namen: <code>Datum</code>, <code>Uur</code>, <code>Reeks</code>,{' '}
-        <code>Thuisploeg</code>, <code>Bezoekers</code>. Clubs en ploegen die nog niet bestaan,
-        worden automatisch aangemaakt. Wedstrijden die er al in staan, worden overgeslagen — hetzelfde
-        bestand nog eens inladen kan dus geen kwaad.
-      </p>
+      <p className="wb-intro">Excel of CSV met Datum, Uur, Reeks, Thuisploeg en Bezoekers. Wat er al in staat, wordt overgeslagen.</p>
 
       <div className="pi-bron">
         <label className="pi-file">
@@ -163,12 +156,7 @@ export function PlanningImport({ teams }: { teams: PlanningTeam[] }) {
           <input type="checkbox" checked={wipe} readOnly /> <Ic>⚠️</Ic> Vervang het volledige speelplan (nieuwe competitie)
         </summary>
         <div className="pi-wipe-body">
-          <p className="pi-wipe-warn">
-            Verwijdert <strong>ALLE</strong> bestaande wedstrijden — élk seizoen, élke reeks, ook
-            afgesloten historische wedstrijden met hun worpen, statistieken en wedstrijdbladen —
-            vóór dit bestand ingeladen wordt. <strong>Onomkeerbaar.</strong> Clubs en ploegen
-            blijven wél staan. Gebruik dit enkel om een volledig nieuw seizoen op te starten.
-          </p>
+          <p className="pi-wipe-warn"><b>Verwijdert ALLE wedstrijden</b> van élk seizoen, met worpen, statistieken en bladen. Onomkeerbaar.</p>
           {wipe && (
             <label className="pi-wipe-confirm">
               Typ <code>{WIPE_CONFIRM_PHRASE}</code> om te bevestigen:
@@ -205,12 +193,7 @@ export function PlanningImport({ teams }: { teams: PlanningTeam[] }) {
       </div>
 
       {klaar?.wipeMislukt != null && (
-        <p className="pi-fout">
-          <Ic>⚠</Ic> Het oude speelplan is niet volledig verwijderd — er stonden nog {klaar.wipeMislukt}{' '}
-          wedstrijden. Er is daarom <strong>niets</strong> geïmporteerd: bovenop een half gelukte
-          vervanging inladen zet de kalender dubbel. Kijk hieronder wat er misging en probeer
-          opnieuw.
-        </p>
+        <p className="pi-fout"><Ic>⚠</Ic> Er stonden nog {klaar.wipeMislukt} oude wedstrijden, dus er is <strong>niets</strong> geïmporteerd. Probeer opnieuw.</p>
       )}
 
       {res && (
@@ -293,12 +276,7 @@ export function PlanningImport({ teams }: { teams: PlanningTeam[] }) {
           {!klaar && res.nieuwePloegen.length > 0 && (
             <div className="pi-blok pi-toewijzing">
               <h3>{res.nieuwePloegen.length} ploeg(en) niet herkend — wat moet ermee gebeuren?</h3>
-              <p className="pi-hint">
-                Een naam die niet exact overeenkomt met een bestaande ploeg in dezelfde reeks wordt
-                hieronder standaard als <strong>nieuwe ploeg</strong> voorgesteld. Is het eigenlijk
-                een ploeg die al bestaat (net iets anders geschreven)? Koppel ze dan hier — anders
-                ontstaat er een dubbele ploeg met een lege rangschikking.
-              </p>
+              <p className="pi-hint">Bestaat deze ploeg al onder een andere naam? Koppel ze hier, anders komt ze er dubbel in.</p>
               <ul className="pi-toewijzing-lijst">
                 {res.nieuwePloegen.map((p) => (
                   <PloegToewijzingRij

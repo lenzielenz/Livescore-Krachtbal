@@ -62,6 +62,7 @@ export function Bestellen({ artikelen, verzending, mijn, ik, afhalen }: { artike
           return (
             <article key={a.code} className={`${n ? 'gekozen' : ''} ${a.voorraad ? '' : 'op'}`}>
               <Bal a={a} />
+              <h2>{a.naam}</h2>
               <b>{euroNl(a.prijs)}</b>
               <small>{a.voor}</small>
               {!a.voorraad ? (

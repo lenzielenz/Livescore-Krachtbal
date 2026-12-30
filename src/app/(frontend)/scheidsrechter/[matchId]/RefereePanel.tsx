@@ -2,9 +2,10 @@
 
 import { PenLine } from 'lucide-react'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import Ic from '@/components/Ic'
+import { OfficialsVelden } from '@/components/OfficialsVelden'
 import { QrScanner } from '@/components/QrScanner'
 import { toast } from '@/components/Toaster'
 import { KEURING_ITEMS, KEURING_OPTIONS } from '@/lib/keuring'
@@ -13,13 +14,8 @@ import {
   sheetOpenForScoring,
   type MatchSheetStatus,
 } from '@/lib/matchsheet-workflow'
-import {
-  OFFICIAL_FUNCTIE_KEYS,
-  OFFICIAL_LABELS,
-  officialFieldStatus,
-  requiredOfficials,
-  validateOfficials,
-} from '@/lib/officials-rules'
+import { OFFICIAL_FUNCTIE_KEYS, requiredOfficials, validateOfficials } from '@/lib/officials-rules'
+import { post as stuurOfficials } from '@/lib/post'
 import type { Reeks } from '@/lib/reeksen'
 
 const statusLabel = (s: string) =>
@@ -57,7 +53,7 @@ export function RefereePanel({
   matchFinished,
   lineupReady,
   spelersNietInOrde = 0,
-  officialsHint,
+  ploegen,
   isFederation,
   magPapieren,
   magKwitantie,
@@ -80,9 +76,10 @@ export function RefereePanel({
   initialStartNaam: string
   matchFinished: boolean
   lineupReady: { homeOk: boolean; awayOk: boolean }
-  /** Spelers op de lijsten die nog niet gecontroleerd zijn, of volgens het reglement niet in orde. */
+  /** Spelers die hun identiteitsbewijs nog niet toonden, of sinds de opstelling niet meer mogen spelen. */
   spelersNietInOrde?: number
-  officialsHint: string | null
+  /** De namen van beide ploegen: elke official hoort bij een van de twee. */
+  ploegen: { home: string; away: string }
   isFederation: boolean
   /** De onkostenbladen: enkel de scheidsrechter van deze wedstrijd en de federatie. */
   magPapieren: boolean
@@ -177,23 +174,30 @@ export function RefereePanel({
     { ok: lineupReady.homeOk && lineupReady.awayOk, label: 'Opstellingen (min. 3 per ploeg)' },
     { ok: validation.ok, label: 'Officials volledig en geldig' },
     { ok: keuringBevestigd, label: 'Keuring bevestigd' },
-    { ok: spelersNietInOrde === 0, label: 'Spelers gecontroleerd' },
+    { ok: spelersNietInOrde === 0, label: 'Identiteit van elke speler' },
     { ok: startAkkoord, label: 'Akkoord scheidsrechter' },
   ]
   const allesKlaar = klaarChecks.every((c) => c.ok)
 
-  const saveOfficials = async () => {
-    const { ok, json } = await post({ action: 'officials', officials })
-    if (!ok) {
-      notify(false, json.error || 'Mislukt.')
-      return
-    }
-    notify(
-      true,
-      validation.ok
-        ? 'Officials bewaard — volledig en geldig.'
-        : 'Officials bewaard. Let op: nog niet volledig (zie aandachtspunten).',
-    )
+  // Elke keuze bewaart zichzelf, in volgorde. Wat al bewaard is, gaat niet nog eens.
+  const [offStaat, setOffStaat] = useState<'' | 'bezig' | 'bewaard' | 'fout'>('')
+  const offRij = useRef<Promise<unknown>>(Promise.resolve())
+  const offLaatst = useRef(JSON.stringify(initialOfficials))
+  const saveOfficials = (o: Record<string, string>) => {
+    const tekst = JSON.stringify(o)
+    if (tekst === offLaatst.current) return
+    offLaatst.current = tekst
+    setOffStaat('bezig')
+    offRij.current = offRij.current.then(async () => {
+      try {
+        await stuurOfficials(`/api/matchsheet/${matchId}/referee`, { action: 'officials', officials: o })
+        setOffStaat((s) => (offLaatst.current === tekst ? 'bewaard' : s))
+      } catch (e) {
+        offLaatst.current = ''
+        setOffStaat('fout')
+        toast('error', (e as Error).message)
+      }
+    })
   }
 
   const post = async (body: Record<string, unknown>) => {
@@ -251,7 +255,7 @@ export function RefereePanel({
   if (!lineupReady.homeOk) startBlokkers.push('opstelling thuis')
   if (!lineupReady.awayOk) startBlokkers.push('opstelling uit')
   if (!keuringBevestigd) startBlokkers.push('de materiële keuring (bevestigen)')
-  if (spelersNietInOrde > 0) startBlokkers.push(`${spelersNietInOrde} speler${spelersNietInOrde === 1 ? '' : 's'} te controleren of niet in orde`)
+  if (spelersNietInOrde > 0) startBlokkers.push(`de identiteit van ${spelersNietInOrde} speler${spelersNietInOrde === 1 ? '' : 's'}`)
 
   return (
     <div className="wb-grid">
@@ -304,39 +308,10 @@ export function RefereePanel({
       {toon('voor') && (
       <section className="wb-card" id="officials">
         <h2>Officials</h2>
-        {officialsHint && <p className="wb-sub">{officialsHint}</p>}
-        {/* Eén oogopslag: alles geldig → groen. Wat schort, staat bij het veld zelf. */}
-        {validation.ok && <div className="ops-ready ok"><Ic>✓</Ic> Officials volledig en geldig</div>}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {OFFICIAL_FUNCTIE_KEYS.map((key) => {
-            const st = officialFieldStatus(key, officials)
-            return (
-              <label key={key} style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: '0.8rem', color: 'var(--dim)' }}>
-                <span className="off-lbl">
-                  {OFFICIAL_LABELS[key]}
-                  {st === 'ok' ? (
-                    <span className="off-st ok"><Ic>✓</Ic> OK</span>
-                  ) : st === 'onvolledig' ? (
-                    <span className="off-st bad">naam én voornaam nodig</span>
-                  ) : st === 'conflict' ? (
-                    <span className="off-st bad">mag geen grensrechter zijn (Art. 25)</span>
-                  ) : required.has(key) ? (
-                    <span className="off-st bad">*verplicht</span>
-                  ) : null}
-                </span>
-                <input
-                  className={`wb-input${st === 'ok' ? ' field-ok' : st === 'onvolledig' || st === 'conflict' ? ' field-bad' : ''}`}
-                  placeholder="Voornaam + naam"
-                  value={officials[key] ?? ''}
-                  onChange={(e) => setOfficials((o) => ({ ...o, [key]: e.target.value }))}
-                />
-              </label>
-            )
-          })}
-        </div>
-        <button onClick={saveOfficials} disabled={busy} className="wb-btn wb-btn-primary" style={{ marginTop: 14 }}>
-          Officials bewaren
-        </button>
+        <OfficialsVelden matchId={matchId} reeks={reeks} ploegen={ploegen} velden={OFFICIAL_FUNCTIE_KEYS} verplicht={required} namen={officials} onWijzig={setOfficials} onBewaar={saveOfficials} />
+        <p className={`off-staat${validation.ok ? ' ok' : ''}`} role="status">
+          {offStaat === 'fout' ? 'Niet bewaard' : offStaat === 'bezig' ? 'Bewaren…' : validation.ok ? 'Alles ingevuld' : 'Wordt vanzelf bewaard'}
+        </p>
       </section>
       )}
 
@@ -450,10 +425,7 @@ export function RefereePanel({
       {toon('voor') && (
       <section className="wb-card" style={{ gridColumn: '1 / -1', borderColor: startAkkoord ? '#2a9d6a' : undefined }}>
         <h2>Wedstrijdstart vrijgeven</h2>
-        <p className="wb-sub">
-          Controleer beide opstellingen en het terrein. Geef daarna akkoord — pas dan kan de
-          aantekenaar de wedstrijd openen en starten.
-        </p>
+        <p className="wb-sub">Na je akkoord kan de wedstrijd starten.</p>
         {startBlokkers.length > 0 && (
           <p className="wb-sub" style={{ color: 'var(--fout)' }}>
             Nog in orde te brengen vóór je vrijgeeft: {startBlokkers.join(', ')}. Op het blad staan minstens 3 spelers per ploeg (reglement §4).

@@ -9,7 +9,8 @@ import type { KrachtbalKleur } from '@/lib/reeksen'
 //
 // De balkleur hangt af van de categorie (KVKBF): dames = rood, heren = wit, U12/U14 = geel,
 // U16/U18 = blauw. Geef `kleur` mee (afgeleid uit de reeks via `krachtbalKleur`).
-const PALETTE: Record<KrachtbalKleur, { hi: string; mid: string; edge: string; seam: string; ring: string }> = {
+type Tint = { hi: string; mid: string; edge: string; seam: string; ring: string }
+const PALETTE: Record<KrachtbalKleur, Tint> = {
   wit: { hi: '#ffffff', mid: '#f1f3f1', edge: '#bcc1bf', seam: '#8d928e', ring: '#9a9f9c' },
   rood: { hi: '#ffd7cf', mid: '#e23b3b', edge: '#9e1f1f', seam: '#7e1818', ring: '#8e1a1a' },
   geel: { hi: '#fff4c2', mid: '#f3c220', edge: '#bd8e0c', seam: '#8f6c08', ring: '#a87d0a' },
@@ -75,35 +76,38 @@ export function KrachtbalIcon({
   kleur = 'wit',
   className,
   style,
+  tint,
 }: {
   size?: string | number
   kleur?: KrachtbalKleur
   className?: string
   style?: CSSProperties
+  /** Een andere kleur dan die van een reeks (de ballen per gewicht), met een eigen naam voor het verloop. */
+  tint?: Tint & { id: string; naam: string }
 }) {
-  const c = PALETTE[kleur]
+  const c = tint ?? PALETTE[kleur]
   // Per kleur een eigen gradient-id zodat meerdere ballen (verschillende kleuren) op één pagina
   // elkaars vulling niet overschrijven (gedeelde SVG-id's verwijzen anders naar de eerste def).
-  const lid = `kbLeather-${kleur}`
+  const lid = `kbLeather-${tint?.id ?? kleur}`
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} className={className} style={style} role="img" aria-label={`krachtbal (${kleur})`}>
+    <svg viewBox="0 0 24 24" width={size} height={size} className={className} style={style} role="img" aria-label={tint?.naam ?? `krachtbal (${kleur})`}>
       <defs>
         {/* Glanzend leer: lichte tint in het centrum, donkerder naar de rand. */}
         <radialGradient id={lid} cx="38%" cy="30%" r="80%">
-          <stop offset="0%" stopColor={c.hi} />
-          <stop offset="55%" stopColor={c.mid} />
-          <stop offset="100%" stopColor={c.edge} />
+          <stop offset="0%" style={{ stopColor: c.hi }} />
+          <stop offset="55%" style={{ stopColor: c.mid }} />
+          <stop offset="100%" style={{ stopColor: c.edge }} />
         </radialGradient>
         <radialGradient id="kbGloss" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <circle cx="12" cy="12" r="10.4" fill={`url(#${lid})`} stroke={c.ring} strokeWidth="1" />
+      <circle cx="12" cy="12" r="10.4" fill={`url(#${lid})`} style={{ stroke: c.ring }} strokeWidth="1" />
       {/* 8 leren naden vanuit de zijwaartse rozet (4 stroken van elk 2 naden). Elke naad krijgt een
           donkere basis + een lichte ribbel erbovenop, zodat de bal als een bal met "schelpen" leest. */}
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <g stroke={c.seam} strokeWidth="1.7" opacity="0.95">
+        <g style={{ stroke: c.seam }} strokeWidth="1.7" opacity="0.95">
           {KB.seamPaths.map((d, i) => (
             <path key={i} d={d} />
           ))}
@@ -115,7 +119,7 @@ export function KrachtbalIcon({
         </g>
       </g>
       {/* De rozet ("bolletje") aan de zijkant waar alle schelpen samenkomen — open ringetje, geen punt. */}
-      <circle cx={KB.node[0]} cy={KB.node[1]} r="1.5" fill="none" stroke={c.seam} strokeWidth="1.5" opacity="0.95" />
+      <circle cx={KB.node[0]} cy={KB.node[1]} r="1.5" fill="none" style={{ stroke: c.seam }} strokeWidth="1.5" opacity="0.95" />
       <circle cx={KB.node[0]} cy={KB.node[1]} r="1.5" fill="none" stroke="#ffffff" strokeWidth="0.5" opacity="0.45" />
       {/* Blinkende glans: een felle specular hotspot + een zachtere veeg. */}
       <ellipse cx="9" cy="7.4" rx="4" ry="2.7" fill="url(#kbGloss)" />

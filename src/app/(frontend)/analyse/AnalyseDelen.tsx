@@ -151,11 +151,7 @@ export function AnalyseDelen() {
         </span>
       </summary>
       <div className="an-record-body">
-        <p className="an-delen-hint">
-          Per account kies je: <strong><Ic>👁</Ic> lezen</strong> (bekijkt jouw analysewedstrijden en -rapporten mee)
-          of <strong><Ic>✏️</Ic> meedoen</strong> (mag ze ook aantekenen en aanpassen — nieuwe opnames met jouw ploegen
-          komen in jouw set terecht). Nogmaals tikken zet het delen weer uit.
-        </p>
+        <p className="an-delen-hint"><Ic>👁</Ic> lezen of <Ic>✏️</Ic> ook aantekenen en aanpassen. Nog eens tikken zet het uit.</p>
         {error && <p className="an-delen-error">{error}</p>}
         {users.length === 0 && !error ? (
           <p className="an-delen-hint">{loaded ? 'Geen andere accounts gevonden.' : 'Laden…'}</p>

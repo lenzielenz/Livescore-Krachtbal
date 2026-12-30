@@ -37,6 +37,8 @@
 .pb-lijst li, .pb-erbij { display: flex; align-items: center; gap: 8px; }
 .pb input { flex: 1; min-width: 0; height: 50px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--bg); color: var(--txt); font: inherit; font-size: 1.06rem; font-weight: 700; }
 .pb input.nr { flex: 0 0 62px; padding: 0 4px; font-size: 1.2rem; font-weight: 900; text-align: center; }
+/* Enkel het nummer is hier een veld; de naam staat vast. */
+.pb-wie { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
 .pb-erbij { margin-top: 2px; padding-top: 12px; border-top: 1px solid var(--line); }
 .pb-erbij input { border-color: var(--accent); }
 .pb-waar { flex: 0 0 46px; color: var(--dim-strong); font-size: 0.82rem; font-weight: 700; text-align: center; }
@@ -54,9 +56,13 @@
 
 /* Op de ploegkaart: wie er staat, en één tik om te wisselen. */
 .ssk-veld { display: grid; gap: 7px; width: 100%; margin-top: 8px; padding: 9px 6px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel-2); color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
-.ssk-veld > span { display: flex; justify-content: center; gap: 5px; }
-.ssk-veld i { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #10151c; font-size: 0.95rem; font-style: normal; font-weight: 900; }
+.ssk-veld:disabled { cursor: default; opacity: 1; }
+/* Altijd vier plaatsen, ook zonder spelers: zo is het blok bij beide ploegen even groot. */
+.ssk-veld > span { display: grid; grid-template-columns: repeat(4, minmax(0, 30px)); justify-content: center; gap: 5px; }
+.ssk-veld i { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 1; border-radius: 50%; background: #fff; color: #10151c; font-size: 0.92rem; font-style: normal; font-weight: 900; }
 .ssk-veld i.c { box-shadow: 0 0 0 3px #f6c544; }
+.ssk-veld i.leeg { border: 2px dashed var(--knop-rand); background: none; }
+.ssk-veld:disabled strong { color: var(--dim-strong); font-weight: 600; }
 .ssk-veld strong { font-size: 0.98rem; }
 .ssk-spelers { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 44px; margin-top: 7px; border: 1px dashed var(--line); border-radius: var(--r-card); background: transparent; color: inherit; font: inherit; font-size: 0.94rem; font-weight: 700; cursor: pointer; }
 

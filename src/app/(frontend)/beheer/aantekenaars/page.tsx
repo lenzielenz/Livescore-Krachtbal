@@ -121,10 +121,6 @@ export default async function AantekenaarsPage() {
         <h1 className="page-title">
           <span className="brand">Aantekenaars</span> — tornooiwedstrijden
         </h1>
-        <p className="page-sub">
-          Wie voerde welke tornooiwedstrijd in. Het spoor wordt automatisch bijgehouden bij elke
-          aantekenactie; wedstrijden van vóór die invoering staan er niet bij.
-        </p>
         <AantekenaarsOverzicht
           regels={regels}
           personen={personen}

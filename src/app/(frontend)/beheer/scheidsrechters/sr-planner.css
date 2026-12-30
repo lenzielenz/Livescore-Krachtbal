@@ -126,14 +126,6 @@
 .srp-form legend { margin-bottom: 9px; }
 .srp-veld { display: grid; gap: 8px; }
 .srp-veld :is(input, textarea) { width: 100%; min-height: 46px; padding: 10px 13px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--bg-2); color: var(--txt); font: inherit; font-size: 1rem; font-weight: 400; resize: vertical; }
-.srp-keuze { display: grid; gap: 7px; }
-.srp-keuze.vier { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.srp-keuze.twee { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.srp-keuze button { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 50px; padding: 7px 4px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--bg-2); font-size: 0.8rem; font-weight: 600; line-height: 1.2; }
-.srp-keuze button.aan { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 24%, var(--bg-2)); }
-.srp-straal { display: flex; align-items: end; gap: 12px; }
-.srp-straal label { flex: 1; display: grid; gap: 6px; font-size: 0.86rem; }
-.srp-straal input { width: 100%; height: 28px; accent-color: var(--accent); }
 .srp-chips { display: flex; flex-wrap: wrap; gap: 7px; }
 .srp-chips button { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-control); background: transparent; font-size: 0.83rem; }
 .srp-chips button small { color: var(--dim-strong); font-size: 0.75rem; }
@@ -151,7 +143,7 @@
 body:has(.srp-bewaar) .toaster { bottom: calc(92px + env(safe-area-inset-bottom)); }
 
 @media (hover: hover) {
-  .srp :is(.srp-wedstrijd, .srp-persoon, .srp-kandidaat, .srp-weekend, .srp-cel, .srp-chips button, .srp-keuze button):not(:disabled):hover { border-color: var(--accent); }
+  .srp :is(.srp-wedstrijd, .srp-persoon, .srp-kandidaat, .srp-weekend, .srp-cel, .srp-chips button):not(:disabled):hover { border-color: var(--accent); }
   .srp-cel:not(:disabled):hover { box-shadow: 0 0 0 2px var(--accent); }
 }
 @media (max-width: 640px) {
@@ -209,3 +201,5 @@ body:has(.srp-bewaar) .toaster { bottom: calc(92px + env(safe-area-inset-bottom)
 .srp-rondvraag { width: 100%; justify-content: center; margin-bottom: 10px; }
 .sr-kop-knoppen { display: flex; gap: 8px; }
 .srp-tabel thead span.lang::first-letter { text-transform: uppercase; }
+
+.srp-zelf { margin: 0; color: var(--goed); font-size: 0.9rem; font-weight: 600; }

@@ -4,16 +4,18 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 import { dateStrBE } from '@/lib/datetime'
+import { isNieuwjaar } from '@/lib/nieuwjaar'
+import { usePlatformOpen } from '@/lib/platform-open'
 import { sneeuwActief, sneeuwOpPad, isFeestdagen } from '@/lib/sneeuw'
 
 import './sneeuw.css'
 
 // Sneeuw op de site, zoals de kersteditie van de Loxone-app: zachte vlokjes die over de achtergrond
 // dwarrelen, en sneeuwkapjes op de sitekop en een paar knoppen (via de klasse `sneeuw-aan` op <html>,
-// zie sneeuw.css). Wanneer: lib/sneeuw.ts — de feestdagen, en daarna enkel bij vorst.
+// zie sneeuw.css). Wanneer: lib/sneeuw.ts — tot Kerstmis, en na de nieuwjaarseditie enkel bij vorst.
 //
 // Licht gehouden: één canvas, hooguit ~80 vlokjes, pauzeert in een verborgen tabblad, en wie
-// "minder beweging" heeft ingesteld krijgt enkel de kapjes, geen vallende sneeuw.
+// "minder beweging" heeft ingesteld krijgt enkel de kapjes, geen vallende sneeuw. In Mijn Krachtbal is er niets.
 
 const BRUGGE = { lat: 51.2093, lon: 3.2247 }
 const CACHE = 'sneeuw-temp'
@@ -54,12 +56,12 @@ export function Sneeuw() {
   const [aan, setAan] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  // Aan of uit: feestdagen meteen, anders pas na het weer.
+  // Aan of uit: kersttijd meteen, nieuwjaar niet, anders pas na het weer.
   useEffect(() => {
     let weg = false
     const vandaag = dateStrBE()
     if (isFeestdagen(vandaag)) setAan(true)
-    else
+    else if (!isNieuwjaar(vandaag))
       void huidigeTemperatuur().then((t) => {
         if (!weg) setAan(sneeuwActief(vandaag, t))
       })
@@ -68,7 +70,8 @@ export function Sneeuw() {
     }
   }, [])
 
-  const tonen = aan && sneeuwOpPad(pad)
+  const werkt = usePlatformOpen()
+  const tonen = aan && !werkt && sneeuwOpPad(pad)
 
   useEffect(() => {
     document.documentElement.classList.toggle('sneeuw-aan', tonen)

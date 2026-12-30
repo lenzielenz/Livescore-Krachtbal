@@ -71,7 +71,6 @@ const TIERS: Tier[] = [
     features: [
       'Alles van Team',
       'Analyse: ploegrapporten, spelers vergelijken, xP & aanvalspatronen',
-      'Trainingsluik: plan, progressie & aanwezigheid',
       'Voedingsplanner op maat (incl. weekplan & boodschappenlijst)',
       'Panini-kaarten, deelkaarten & PDF-export',
     ],
@@ -116,10 +115,7 @@ export default function PrijzenPage() {
         </section>
 
         {hasPaid && (
-          <p className="pr-note">
-            Indicatieve prijzen per club — jongeren-/meerploegenkorting bespreekbaar. Eén abonnement dekt
-            al je ploegen en beheerders.
-          </p>
+          <p className="pr-note">Per club, voor al je ploegen. Korting bespreekbaar.</p>
         )}
 
         {/* Tweede verdienlaag: lokale sponsoring, subtiel en passend bij de uitstraling. */}
@@ -127,11 +123,7 @@ export default function PrijzenPage() {
           <div className="pr-sponsor-body">
             <span className="pr-hero-eyebrow"><Ic>🤝</Ic> Lokale sponsoring</span>
             <h2>Zet je sponsor in de spotlight</h2>
-            <p>
-              Lokale handelaars of clubsponsors krijgen een nette plek op de club- en wedstrijdpagina's
-              (“aangeboden door …”). Veel waardevoller dan opdringerige banners — en je club deelt mee in
-              de opbrengst. Geen flikkerende advertenties, wel een verzorgde uitstraling.
-            </p>
+            <p>Een sponsor krijgt een nette plek op jullie pagina&apos;s, en je club deelt in de opbrengst.</p>
             <Link href="/registreren" className="pr-cta pr-cta-ghost">Interesse? Maak een account</Link>
           </div>
         </section>

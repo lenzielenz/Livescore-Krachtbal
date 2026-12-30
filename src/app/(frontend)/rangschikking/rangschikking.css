@@ -1,16 +1,4 @@
-/* Reeks-navigatie: snel bladeren met ‹ ›, met de keuzelijst ertussen. */
-.rang-nav {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-  margin: 6px 0 12px;
-}
-
-/* Iets minder lucht boven/onder de titel dan de gedeelde .page-title — geeft de rangschikking
-   zelf meer ruimte, essentieel om zonder scrollen te passen (RangTable.tsx meet de rest). */
-.rang-title {
-  margin: 10px 0 2px;
-}
+/* De tabelstijl van de analysepagina's. De rangschikking zelf staat in stand.css. */
 .rang-picker {
   flex: 1 1 auto;
   min-width: 0;
@@ -21,57 +9,22 @@
   color: var(--txt);
   font-size: 0.95rem;
   font-weight: 700;
-  box-shadow: 0 2px 6px light-dark(#10182818, rgba(0, 0, 0, 0.3));
-  transition: border-color var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft);
+  transition: border-color var(--dur-1) var(--ease-soft);
 }
-/* De browser-focusring gaat weg, dus er moet er een voor in de plaats komen — dezelfde zachte ring
-   als het zoekveld op het live-bord. De slagschaduw blijft staan; enkel de ring komt erbij. */
+/* De browser-focusring gaat weg, dus er komt een eigen ring voor in de plaats. */
 .rang-picker:focus {
   outline: none;
   border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
-  box-shadow:
-    0 2px 6px light-dark(#10182818, rgba(0, 0, 0, 0.3)), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-}
-.rang-arrow {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
-  border-radius: var(--r-card);
-  background: var(--panel-2);
-  color: var(--txt);
-  font-size: 1.4rem;
-  line-height: 1;
-  box-shadow: 0 2px 6px light-dark(#10182818, rgba(0, 0, 0, 0.3));
-  transition: transform 0.14s ease, border-color 0.14s ease;
-}
-.rang-arrow:not(.disabled):hover {
-  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
-  color: var(--accent);
-}
-/* Een pijl die niets kan doen (eerste of laatste reeks) mag niet liften of kleuren bij hover. */
-.rang-arrow.disabled {
-  opacity: 0.35;
-  pointer-events: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .rang-scroll {
-  /* 1 = volle rijhoogte; RangTable.tsx meet hoeveel ruimte er nog rest tot de onderkant van het
-     venster en verkleint dit tot alle ploegen zonder scrollen passen (nooit onder MIN_DENSITY). */
-  --rang-density: 1;
   overflow: auto;
-  /* Noodrem voor een ongewoon lange reeks (meer ploegen dan zelfs op MIN_DENSITY passen) of
-     wanneer JS nog niet gedraaid heeft — de rijverdichting hierboven doet het echte werk. */
   max-height: 100dvh;
   overscroll-behavior: contain;
-  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
+  border: 1px solid var(--line);
   border-radius: var(--r-card);
-  background:
-    var(--panel);
-  box-shadow:
-    0 22px 50px -18px light-dark(#10182837, rgba(0, 0, 0, 0.68)), 0 2px 10px -4px light-dark(#10182829, rgba(0, 0, 0, 0.5)), 0 0 0 1px rgba(255, 255, 255, 0.03);
+  background: var(--panel);
 }
 .rang-table {
   width: 100%;
@@ -81,8 +34,7 @@
 }
 .rang-table th,
 .rang-table td {
-  /* Bij density 1 exact de oorspronkelijke 10px; nooit onder de 4px, hoe klein --rang-density ook wordt. */
-  padding: calc(4px + 6px * var(--rang-density)) 8px;
+  padding: 10px 8px;
   text-align: center;
   vertical-align: middle;
   border-bottom: 1px solid var(--line);
@@ -91,23 +43,14 @@
   font-size: 0.8rem;
   font-weight: 800;
   color: var(--dim);
-  background: linear-gradient(180deg, color-mix(in srgb, light-dark(#fff, #1c222c) 92%, transparent) 0%, color-mix(in srgb, light-dark(#fff, #161b22) 94%, transparent) 55%, color-mix(in srgb, light-dark(#fff, #0f131a) 96%, transparent) 100%);
-  /* Kolomkoppen blijven staan bij het scrollen van een lange rangschikking — een vleugje matglas
-     geeft dat meteen een premium gevoel i.p.v. een platte balk. */
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--panel);
   position: sticky;
   top: 0;
   z-index: 2;
-  box-shadow:
-    inset 0 -2px 0 color-mix(in srgb, var(--accent) 45%, transparent), 0 4px 12px -2px light-dark(#10182829, rgba(0, 0, 0, 0.5));
 }
 .rang-table tbody tr:last-child td {
   border-bottom: none;
 }
-/* Zebra + zachte rij-overgang voor een verzorgde tabel. */
-.rang-table tbody tr.rang-row:nth-child(4n + 1) { background: light-dark(#10182806, rgba(255, 255, 255, 0.03)); }
-.rang-table tbody tr.rang-row { transition: background 0.16s ease, box-shadow 0.16s ease; }
 .rang-rank {
   width: 34px;
 }
@@ -120,40 +63,14 @@
   text-align: left;
   min-width: 160px;
 }
-.rang-team-inner {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-}
 .rang-name {
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.rang-goals {
-  color: var(--dim);
-}
 .rang-pts {
   padding-left: 4px;
   padding-right: 4px;
-}
-/* Puntjes als chip i.p.v. platte tekst — geeft de belangrijkste kolom wat gewicht en diepte.
-   Een dubbele inset (lichte rand boven, donkere onder) maakt er een klein bolletje glas van
-   i.p.v. een platte gekleurde vlek — het detail dat een chip "premium" laat aanvoelen. */
-.rang-pts-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 30px;
-  padding: 3px 10px;
-  border-radius: var(--r-control);
-  font-weight: 900;
-  font-size: 0.95rem;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 26%, transparent);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
 /* Op gsm moet de volledige stand passen zonder horizontaal te scrollen:
@@ -168,15 +85,10 @@
   }
   .rang-table th,
   .rang-table td {
-    /* Zelfde density-formule, maar met de bestaande mobiele bodem van 9px als startpunt. */
-    padding: calc(3px + 6px * var(--rang-density)) 2px;
+    padding: 9px 2px;
     font-size: 0.86rem;
   }
-  /* DV–DT-kolom verbergen, maar als 0-breedte kolom BEHOUDEN (niet display:none): zo blijft de
-     tabel 9 kolommen tellen en matcht de colSpan=9 van de detailrij — anders ontstaat er een
-     spookkolom die bij het openklappen alles opzij duwt.
-     Dubbele klasse-selector: moet winnen van `.rang-table thead th` (font-size/kleur), anders
-     lekt er een sliertje "DV–DT"-tekst naast de PTN-kop. */
+  /* DV–DT-kolom: 0 breed in plaats van weg, zodat het aantal kolommen gelijk blijft. */
   .rang-table .rang-dv {
     width: 0;
     max-width: 0;
@@ -187,21 +99,11 @@
     color: transparent;
     font-size: 0;
   }
-  .rang-logo {
-    display: none;
-  }
-  /* Het rangcijfer (podiumrondje van 24px) + het pijltje ernaast (.rang-rankline) hadden hier
-     amper 30px te verdelen — ze plakten zichtbaar tegen elkaar en tegen de ploegnaam. 10px extra
-     komt van de 5 smalle statistiek-kolommen hieronder (elk 2px minder), zodat de ploegnaamkolom
-     evenveel plaats behoudt. */
   .rang-rank {
     width: 40px;
   }
   .rang-team {
     min-width: 0;
-  }
-  .rang-team-inner {
-    gap: 0;
   }
   .rang-name {
     display: block;
@@ -224,203 +126,4 @@
     width: 38px;
     padding-right: 8px;
   }
-  /* De chip is op volle breedte iets te breed voor de smalle mobiele PTN-kolom — compacter. */
-  .rang-pts-chip {
-    min-width: 0;
-    padding: 2px 7px;
-    font-size: 0.88rem;
-  }
 }
-
-/* Positie-verschil t.o.v. vorige week + highlight van de eigen club. Rangnummer en pijltje op
-   één lijn i.p.v. gestapeld — scheelt elke rij een volledige tekstregel in hoogte, essentieel om
-   de hele rangschikking zonder scrollen te laten passen. */
-.rang-rankline {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-}
-.rang-rank .rang-pos {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-.rang-move {
-  font-size: 0.72rem;
-  font-weight: 800;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.rang-move.up { color: light-dark(#057253, #0fe0a6); }
-.rang-move.down { color: light-dark(#c4104d, #ef476f); }
-.rang-move.flat { color: var(--dim); opacity: 0.6; }
-
-/* Klikbare rij: tik om de extra cijfers uit te klappen. */
-.rang-row { cursor: pointer; }
-.rang-row:hover { background: color-mix(in srgb, var(--accent) 11%, transparent); }
-.rang-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.rang-row.open { background: color-mix(in srgb, var(--accent) 15%, transparent); }
-/* Uitklapbaar detailpaneel onder een ploeg. */
-.rang-detailrow > td { padding: 0 !important; border-bottom: 1px solid var(--line); }
-.rang-detail {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  padding: 11px 14px;
-  background: color-mix(in srgb, var(--accent) 9%, light-dark(#fff, #10141a));
-  font-size: 0.84rem;
-  color: var(--dim);
-  white-space: normal;
-  text-align: left;
-}
-.rang-detail-item b { color: var(--txt); font-variant-numeric: tabular-nums; }
-.rang-detail-item b.pos { color: light-dark(#057253, #0fe0a6); }
-.rang-detail-item b.neg { color: light-dark(#c4104d, #ef476f); }
-/* Ingang naar het ploegprofiel (volledige wedstrijdhistoriek + agenda) — op een eigen regel,
-   zodat hij niet verdwaalt tussen de cijfer-chips ervoor. */
-.rang-detail-link {
-  display: block;
-  width: 100%;
-  margin-top: 2px;
-  color: var(--accent);
-  font-weight: 700;
-  text-decoration: none;
-}
-.rang-detail-link:hover { text-decoration: underline; }
-
-/* Zones: een kleurbalkje links van de rij, plus een zachte kleurwas die van de rand naar rechts
-   uitdooft — geeft de zone meer body dan een streepje alleen, zonder de rij te laten schreeuwen.
-   Het rangcijfer blijft overal exact op dezelfde plek; enkel het badge-rondje erachter (hieronder)
-   geeft podium/gevarenzone hun eigen kleur. */
-/* De was + een trage lichtstreep die er zachtjes overheen glijdt (twee achtergrondlagen: de
-   was staat stil, alleen de streep beweegt) — het detail dat de leider "premium" laat aanvoelen
-   zonder er een animatie-feestje van te maken. */
-.rang-leader {
-  background-image:
-    linear-gradient(90deg, color-mix(in srgb, #ffb703 16%, transparent), color-mix(in srgb, #ffb703 5%, transparent) 45%, transparent 75%),
-    linear-gradient(100deg, transparent 30%, color-mix(in srgb, #ffb703 22%, transparent) 45%, transparent 60%);
-  background-repeat: no-repeat, no-repeat;
-  background-size: 100% 100%, 220% 100%;
-  background-position: 0 0, 120% 0;
-  animation: rang-sheen 6s ease-in-out infinite;
-}
-@keyframes rang-sheen {
-  0%, 100% { background-position: 0 0, 120% 0; }
-  50% { background-position: 0 0, -20% 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .rang-leader { animation: none; background-position: 0 0, 999% 0; }
-}
-/* Enkel het gouden balkje: de binnengloed tekende een los, donker vierkantje achter de "1". */
-.rang-leader td:first-child { box-shadow: inset 4px 0 0 0 #ffb703; }
-.rang-leader .rang-name { font-weight: 800; }
-.rang-silver { background: linear-gradient(90deg, color-mix(in srgb, #cfd6de 9%, transparent), transparent 70%); }
-.rang-silver td:first-child { box-shadow: inset 4px 0 0 0 #cfd6de; }
-.rang-bronze { background: linear-gradient(90deg, color-mix(in srgb, #cd7f32 10%, transparent), transparent 70%); }
-.rang-bronze td:first-child { box-shadow: inset 4px 0 0 0 #cd7f32; }
-/* Degradatie-/gevarenzone (enkel volwassen reeksen): rode was + balkje, met eenzelfde gloed-
-   behandeling als de leider — een écht alarmrood i.p.v. het gedempte rood elders (bv. de
-   positieverschil-pijltjes), zodat deze zone er meteen uitspringt als "gevaar". */
-.rang-danger { background: linear-gradient(90deg, color-mix(in srgb, #ff3b30 15%, transparent), transparent 70%); }
-.rang-danger td:first-child { box-shadow: inset 4px 0 0 0 #ff3b30; }
-/* Kampioensbadge naast de naam (enkel wanneer de titel wiskundig binnen is). */
-.rang-champ { font-size: 0.9em; }
-/* Kleursleutels in de legende. */
-.rang-key {
-  display: inline-block;
-  width: 4px;
-  height: 11px;
-  border-radius: 2px;
-  vertical-align: -1px;
-  margin-right: 3px;
-}
-.rang-key.goud { background: #ffb703; }
-.rang-key.rood { background: #ff3b30; }
-.rang-key.zilver { background: #cfd6de; }
-.rang-key.brons { background: #cd7f32; }
-/* Eigen club (ingelogd) springt eruit — wint van de podium-styling wanneer ze samenvallen. */
-.rang-mine {
-  background: color-mix(in srgb, var(--accent) 20%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
-}
-/* Enkel de naam kleurt mee — het positiecijfer blijft neutraal, net als bij elke andere rij. */
-.rang-mine .rang-name { color: var(--accent); }
-.rang-mine td:first-child { box-shadow: inset 4px 0 0 0 var(--accent); }
-
-/* Legende onder de rangschikking. */
-.rang-legend { margin: 8px 2px 0; font-size: 0.76rem; color: var(--dim); line-height: 1.4; }
-
-/* Titelstrijd: één regel boven de tabel — wiskundig kampioen, of hoeveel zeges de leider
-   nog nodig heeft (src/lib/championship.ts). Rustig, tenzij de titel binnen is. */
-.rang-titel {
-  margin: 0 0 10px;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-control);
-  background: color-mix(in srgb, var(--txt) 4%, var(--panel));
-  box-shadow: 0 4px 14px -9px light-dark(#1018282d, rgba(0, 0, 0, 0.55));
-  font-size: 0.9rem;
-  text-align: center;
-}
-.rang-titel.clinched {
-  border-color: color-mix(in srgb, #f5c542 60%, var(--line));
-  background: color-mix(in srgb, #f5c542 18%, var(--panel));
-  font-weight: 700;
-}
-.rang-gevaar {
-  border-color: color-mix(in srgb, #ef4444 45%, var(--line));
-  background: color-mix(in srgb, #ef4444 12%, var(--panel));
-}
-.rang-gevaar.zeker { font-weight: 700; }
-
-/* Topscorers van dezelfde reeks, onder de tabel — zelfde reeks, geen extra klik. */
-.rang-top { margin-top: 18px; }
-.rang-top-title { font-size: 1rem; margin: 0 0 8px; }
-.rang-top-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.rang-top-row {
-  display: grid;
-  grid-template-columns: 24px 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-control);
-  background: color-mix(in srgb, var(--txt) 3%, var(--panel));
-  box-shadow: 0 3px 10px -7px light-dark(#10182829, rgba(0, 0, 0, 0.5));
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
-}
-.rang-top-row:hover {
-  box-shadow: 0 8px 18px -10px light-dark(#1018282d, rgba(0, 0, 0, 0.55));
-}
-.rang-top-rank { font-weight: 800; color: var(--dim); text-align: center; }
-.rang-top-naam { display: flex; align-items: baseline; gap: 7px; min-width: 0; color: inherit; text-decoration: none; font-weight: 600; }
-.rang-top-naam:hover { color: var(--accent); }
-.rang-top-num {
-  font-size: 0.7rem; font-weight: 800; padding: 1px 5px; border-radius: var(--r-tag);
-  background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);
-}
-.rang-top-team { font-size: 0.76rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rang-top-cijfers { text-align: right; font-size: 0.86rem; white-space: nowrap; }
-.rang-top-sub { display: block; font-size: 0.72rem; color: var(--dim); }
-
-/* Opengeklapte rij: de ploegnaam krijgt de breedte van de cijferkolommen (zie RangTable.tsx) en
-   mag dan volledig staan, desnoods over twee regels. Moet winnen van de mobiele nowrap/ellipsis. */
-.rang-row.open .rang-name,
-.rang-table .rang-row.open .rang-name {
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  overflow-wrap: anywhere;
-}
-
-/* Seizoen naast de reeks, en ▲▼ zodra de federatie stijgers en dalers vastlegde. */
-.rang-picker.rang-seizoen { flex: 0 0 auto; }
-.rang-gevolg { margin-left: 6px; font-size: 0.72em; font-weight: 800; }
-.rang-gevolg.stijgt { color: light-dark(#0c742c, #34c759); }
-.rang-gevolg.daalt { color: light-dark(#c51c1d, #ff5b50); }
-.rang-test { display: grid; gap: 3px; margin: 12px 0; padding: 12px 14px; border-radius: var(--r-card); background: #f6a5341f; color: var(--txt); font-weight: 700; text-decoration: none; }
-.rang-test b { color: light-dark(#855b0b, #ffc163); font-size: 0.86rem; }
-.rang-test small { color: var(--dim-strong); }

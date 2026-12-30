@@ -1,12 +1,25 @@
 /* Berichten: gesprekken links, het gesprek rechts; op een gsm één van de twee. */
-.bm { --aan: #2fd18b; display: grid; grid-template-columns: 340px minmax(0, 1fr); height: calc(100dvh - 56px); }
-.bm-lijst { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px 12px; overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--line); }
-.bm-lijst > header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.bm-lijst h1 { flex: 1; margin: 0; font-size: 1.3rem; }
-.bm h2 { margin: 12px 6px 6px; font-size: 0.78rem; color: var(--dim-strong); }
+.bm { --aan: #2fd18b; display: grid; grid-template-columns: 364px minmax(0, 1fr); height: calc(100dvh - 56px); }
+.bm-lijst { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px 12px; overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--line); background: var(--panel); }
+.bm-lijst h1 { margin: 0 0 6px; font-size: 1.3rem; }
+.bm h2 { margin: 12px 4px 8px; font-size: 1rem; }
+.bm-boven { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; margin-bottom: 6px; }
+.bm-groep { display: grid; place-items: center; min-height: 48px; border: 0; border-radius: var(--r-control); background: var(--knop-2); color: var(--txt); cursor: pointer; }
+.bm-tegels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.bm-tegels.ploegen { grid-template-columns: repeat(auto-fill, minmax(7.6rem, 1fr)); margin-top: 6px; }
+.bm-tegels button { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 50px; padding: 6px 10px; border: 0; border-radius: var(--r-control); background: var(--knop-2); color: var(--txt); font: inherit; font-size: 0.92rem; font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer; }
+.bm-tegels button:hover, .bm-groep:hover { background: var(--knop-2-hover); }
+.bm-tegels button[aria-current] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.bm-tegels button svg { flex: none; color: var(--accent); }
+.bm-tegels button span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bm-tegels small { color: var(--dim-strong); font-weight: 400; }
+.bm-tegels .pijl { transition: transform var(--dur-2) var(--ease-out); }
+.bm-tegels [aria-expanded='true'] .pijl { transform: rotate(180deg); }
+.bm-zichtbaar { display: inline-flex; align-items: center; align-self: center; gap: 8px; min-height: 44px; margin-top: auto; border: 0; background: none; color: var(--dim-strong); font: inherit; font-size: 0.88rem; cursor: pointer; }
 .bm-lijst ul, .bm-mensen { margin: 0; padding: 0; list-style: none; }
 .bm-icoon { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; border: 0; border-radius: var(--r-card); background: transparent; color: var(--dim-strong); cursor: pointer; }
 .bm-nieuw { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-card); background: var(--accent); color: var(--knop-txt); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+.bm-online h2 { margin-top: 4px; }
 .bm-online ul { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 6px; }
 .bm-online li { flex: 0 0 64px; }
 .bm-online button { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 6px 2px; border: 0; border-radius: var(--r-control); background: none; color: var(--txt); font: inherit; font-size: 0.74rem; cursor: pointer; }

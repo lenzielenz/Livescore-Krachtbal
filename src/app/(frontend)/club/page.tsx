@@ -25,6 +25,7 @@ import { isSupportersMode } from '@/lib/score-mode'
 import { claimHeld, sanitizeTrust } from '@/lib/score-trust'
 import { formatEuro } from '@/lib/vergoeding'
 import { clubActies, primaireActie } from '@/lib/wedstrijddag-acties'
+import { eigenPloegen } from '@/lib/ploegen-verdelen'
 import { ClaimButton } from './ClaimButton'
 import { ClubDashboard } from './ClubDashboard'
 import { type ClubTab, ClubTabs, ClubTegels, zichtbareTabs } from './ClubMenu'
@@ -153,11 +154,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
   // "Mijn ploegen": de eigen voorkeur van de trainer/coach (team-ids); een coach zonder keuze ziet de
   // ploegen waarvan hij de opstelling zet (lib/club-functies.ts).
   const teamIdSet = new Set(teamIds.map(Number))
-  const allTeams = teams.docs.map((t) => {
-    const code = String((t as { reeks?: unknown }).reeks ?? '')
-    const cat = String((t as { category?: unknown }).category ?? '')
-    return { id: Number(t.id), name: String((t as { name?: unknown }).name ?? '—'), sub: code ? reeksNaam(code as Parameters<typeof reeksNaam>[0]) : cat }
-  })
+  const allTeams = eigenPloegen(teams.docs).map((t) => ({ id: t.id, name: t.naam, sub: '' }))
   const rawMine = (user as { myTeams?: unknown }).myTeams
   const functiePloegen = clubStaf
     ? []

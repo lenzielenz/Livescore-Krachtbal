@@ -19,17 +19,16 @@ import { magWedstrijdbladZien } from '@/lib/wedstrijdblad-toegang'
 import { isReleaseTime } from '@/lib/matchsheet-workflow'
 import { getAuthUser } from '@/lib/auth-user'
 import { getPayloadClient } from '@/lib/payload-client'
-import { vereisteOfficialsTekst } from '@/lib/reeksen'
 import { isSupportersMode } from '@/lib/score-mode'
 import { deelnameRijen, deelnameVoorstel, wieSpeelde } from '@/lib/deelname'
 import { DeelnameBevestigen, type DeelnameKant } from './DeelnameBevestigen'
 import { Afgelasten } from './Afgelasten'
 import { RapportPaneel } from './RapportPaneel'
 import { RefereePanel } from './RefereePanel'
-import { SpelerControle, type ControleRij } from './SpelerControle'
+import { type LijstSpeler, SpelersLijst } from './SpelersLijst'
 import { VoorbehoudPaneel, type BladRij } from './VoorbehoudPaneel'
 import '../../wedstrijdblad.css'
-import { formatDateTimeBE } from '@/lib/datetime'
+import { formatDateBE, formatDateTimeBE } from '@/lib/datetime'
 import { formatKmTarief } from '@/lib/vergoeding'
 import { kmTarief } from '@/lib/vergoeding-data'
 import { aanleidingenVanBlad, rapportenVanWedstrijd } from '@/lib/sr-rapport'
@@ -37,7 +36,7 @@ import { aanleidingenVanBlad, rapportenVanWedstrijd } from '@/lib/sr-rapport'
 export const dynamic = 'force-dynamic'
 
 // De wedstrijdpagina van de scheidsrechter, in drie tabbladen volgens de wedstrijddag (in plaats van alles onder
-// elkaar): VÓÓR (spelers controleren, materiële keuring, officials, vrijgeven, afgelasten, aftrap, forfait),
+// elkaar): VÓÓR (wie speelt, materiële keuring, officials, vrijgeven, afgelasten, aftrap, forfait),
 // TIJDENS (naar het aantekenen, voorbehoud en uitsluiting, blessure, noodblad) en NA (aftekenen,
 // scheidsrechtersrapport, vergoeding). Het tabblad dat bij de stand van de wedstrijd hoort, opent vanzelf; bovenaan
 // staat telkens wat nog moet.
@@ -117,10 +116,10 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
 
   // Rol bepalen: enkel de federatie ziet de vrijgavecode (om ze door te geven aan de SR).
   const isFederation = isFederationLevel(user)
-  // De controle per speler: wie staat op de lijst, is hij volgens het reglement in orde (dezelfde
-  // controle als bij het opstellen), en heeft de scheidsrechter hem gecontroleerd?
+  // Wie staat er op de lijsten? Het systeem keek elke speler na bij het opstellen; hier nog eens, want sindsdien kan er
+  // iets veranderd zijn. De scheidsrechter bevestigt enkel nog dat iedereen zijn identiteitsbewijs toonde.
   const magControleren = isFederation || (hasRole(user, 'scheidsrechter') && (await refereeMayHandleMatch(payload, user as unknown as AuthedUser, Number(matchId))))
-  const controleVan = async (side: 'home' | 'away'): Promise<ControleRij[]> => {
+  const controleVan = async (side: 'home' | 'away'): Promise<LijstSpeler[]> => {
     const roster = await buildRoster(payload, matchId, side).catch(() => null)
     const perId = new Map((roster?.players ?? []).map((p) => [p.id, p]))
     const rijen = ((side === 'home' ? sheet?.homeLineup : sheet?.awayLineup) ?? []) as { player?: unknown; rugnummer?: number | null; ibGecontroleerd?: boolean | null }[]
@@ -132,9 +131,10 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
         id,
         rugnummer: r.rugnummer ?? null,
         naam,
-        // De reden (keuring, schorsing) gaat enkel de scheidsrechter aan; de anderen zien dat er iets is.
+        getoond: Boolean(r.ibGecontroleerd),
+        // Om met het bewijs te vergelijken; dat gaat enkel de scheidsrechter aan.
+        geboren: magControleren && r.player && typeof r.player === 'object' && (r.player as { birthDate?: string | null }).birthDate ? formatDateBE((r.player as { birthDate: string }).birthDate) : null,
         blokkade: !p ? 'hoort niet (meer) bij deze ploeg' : p.selectability.level === 'block' ? (magControleren ? p.selectability.reasons.join(' ') : 'niet in orde') : null,
-        gecontroleerd: Boolean(r.ibGecontroleerd),
       }
     })
   }
@@ -166,11 +166,13 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
   const status = String(liveState?.match.status ?? match.status ?? 'scheduled')
   const fase: Fase = faseVraag === 'voor' || faseVraag === 'tijdens' || faseVraag === 'na' ? faseVraag : status === 'finished' ? 'na' : status === 'live' ? 'tijdens' : 'voor'
   const blad = (sheet ?? {}) as { keuringBevestigd?: boolean; wedstrijdstart?: { akkoord?: boolean }; scheidsrechter?: { akkoord?: boolean }; status?: string }
-  const nietGecontroleerd = [...controle.home, ...controle.away].filter((r) => !r.gecontroleerd || r.blokkade).length
+  const magNiet = [...controle.home, ...controle.away].filter((r) => r.blokkade).length
+  const zonderBewijs = [...controle.home, ...controle.away].filter((r) => !r.getoond).length
   // Per fase: wat moet er nog (een bolletje met een getal op het tabblad) — of klaar (✓).
   const teDoen: Record<Fase, string[]> = {
     voor: [
-      ...(nietGecontroleerd ? [`${nietGecontroleerd} speler${nietGecontroleerd === 1 ? '' : 's'} controleren`] : []),
+      ...(magNiet ? [`${magNiet} speler${magNiet === 1 ? ' mag' : 's mogen'} niet spelen`] : []),
+      ...(zonderBewijs ? [`identiteit van ${zonderBewijs} speler${zonderBewijs === 1 ? '' : 's'}`] : []),
       ...(blad.keuringBevestigd ? [] : ['materiële keuring bevestigen']),
       ...(blad.wedstrijdstart?.akkoord ? [] : ['wedstrijd vrijgeven']),
     ],
@@ -214,12 +216,12 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
           initialStartAkkoord={Boolean((sheet?.wedstrijdstart as { akkoord?: boolean } | undefined)?.akkoord)}
           initialStartNaam={(sheet?.wedstrijdstart as { naam?: string } | undefined)?.naam ?? ''}
           matchFinished={liveState?.match.status === 'finished'}
-          spelersNietInOrde={[...controle.home, ...controle.away].filter((r) => !r.gecontroleerd || r.blokkade).length}
+          spelersNietInOrde={[...controle.home, ...controle.away].filter((r) => r.blokkade || !r.getoond).length}
           lineupReady={{
             homeOk: countLineup(sheet?.homeLineup) >= SELECTIE_MIN,
             awayOk: countLineup(sheet?.awayLineup) >= SELECTIE_MIN,
           }}
-          officialsHint={match.reeks ? vereisteOfficialsTekst(regelReeks(match)) : null}
+          ploegen={{ home: liveState?.teams.home.name ?? 'Thuis', away: liveState?.teams.away.name ?? 'Uit' }}
           isFederation={isFederation}
           magPapieren={magControleren}
           magKwitantie={isFederation || (userOfficialId(user) != null && Number(userOfficialId(user)) === officialVanBlad)}
@@ -303,8 +305,8 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
         </p>
       ) : (
         <div className="wb-grid" style={{ marginBottom: 16 }}>
-          <SpelerControle matchId={matchId} side="home" titel={`Thuis — ${liveState?.teams.home.name ?? ''}`} rijen={controle.home} vergrendeld={!magControleren || sheet?.status === 'ingediend'} />
-          <SpelerControle matchId={matchId} side="away" titel={`Uit — ${liveState?.teams.away.name ?? ''}`} rijen={controle.away} vergrendeld={!magControleren || sheet?.status === 'ingediend'} />
+          <SpelersLijst matchId={matchId} side="home" titel={liveState?.teams.home.name ?? 'Thuis'} spelers={controle.home} mag={magControleren && sheet?.status !== 'ingediend'} />
+          <SpelersLijst matchId={matchId} side="away" titel={liveState?.teams.away.name ?? 'Uit'} spelers={controle.away} mag={magControleren && sheet?.status !== 'ingediend'} />
         </div>
       )}
 
@@ -376,13 +378,7 @@ export default async function ScheidsrechterPage({ params, searchParams }: { par
       {fase === 'tijdens' && liveState && liveState.match.status !== 'finished' && (
         <details className="sr-uitzondering">
           <summary><Ic>📝</Ic> Toestel uitgevallen? Noodblad</summary>
-          <p className="wb-sub">
-            Valt het aantekentoestel uit en kan niemand overnemen?{' '}
-            <a href={`/api/matchsheet/${matchId}/pdf?nood=1`} target="_blank" rel="noreferrer">
-              Druk het noodblad af
-            </a>{' '}
-            — vooraf ingevuld met de stand en de spelers — en noteer verder op papier. De federatie geeft de eindstand nadien in.
-          </p>
+          <p className="wb-sub"><a href={`/api/matchsheet/${matchId}/pdf?nood=1`} target="_blank" rel="noreferrer">Druk het noodblad af</a> en noteer verder op papier. De federatie geeft de eindstand in.</p>
         </details>
       )}
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 
 import { toast } from '@/components/Toaster'
@@ -22,7 +22,8 @@ const TABS: [Tab, string][] = [
 
 export function SrPlanner({ data }: { data: SrData }) {
   const router = useRouter()
-  const [tab, setTab] = useState<Tab>('verdelen')
+  const gevraagd = useSearchParams().get('tab')
+  const [tab, setTab] = useState<Tab>(TABS.find(([t]) => t === gevraagd)?.[0] ?? 'verdelen')
   const [zaterdag, setZaterdag] = useState(data.weekends[0]?.zaterdag ?? '')
   // Wat hier gewijzigd werd, bovenop wat de server gaf: na bewaren en verversen valt het vanzelf samen.
   const [keuze, setKeuze] = useState<Map<number, number | null>>(new Map())

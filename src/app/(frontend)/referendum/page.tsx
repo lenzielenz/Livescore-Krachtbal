@@ -14,10 +14,7 @@ export default function ReferendumPage() {
       <SiteHeader />
       <div className="site">
         <h1 className="page-title"><Ic>🏅</Ic> Referendum</h1>
-        <p className="acc-page-intro">
-          Wie speelde het beste seizoen? Geef <strong>5, 4, 3, 2 en 1 punt</strong> aan vijf spelers uit jouw competitie — niet
-          van je eigen club. De punten van alle spelers samen bepalen de speler en speelster van het jaar, en de beloftes.
-        </p>
+        <p className="acc-page-intro">Geef 5, 4, 3, 2 en 1 punt aan vijf spelers uit je competitie, niet van je eigen club.</p>
         <Stemmen />
       </div>
     </>

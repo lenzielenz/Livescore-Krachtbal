@@ -119,7 +119,7 @@ export default async function PronostiekStandPage() {
               🎡 Elk weekend mogen de <strong>{winnerCount}</strong> beste voorspellers van het weekend ervoor aan het bonusrad draaien.
             </p>
             <ol className="vs-rad-steps">
-              <li>Verzamel punten zoals hierboven — hoe hoger je eindigt in het weekendklassement, hoe groter je kans om bij de top {winnerCount} te horen.</li>
+              <li>De top {winnerCount} van het weekend mag draaien.</li>
               <li>Sta je erbij? Dan krijg je <strong>{SPINS_PER_WEEK} gratis draaien</strong>, elke <strong>maandag 08:00</strong> weer opnieuw.</li>
               <li>Elke draai levert een <strong>vermenigvuldiger</strong> op die je zelf kiest op een toekomstige voorspelling — geldig <strong>{TOKEN_WEEKS_VALID} weken</strong>.</li>
             </ol>

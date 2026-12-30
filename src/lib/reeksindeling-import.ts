@@ -56,7 +56,7 @@ const CODE_TO_REEKS: Record<string, string[]> = {
   U18J: ['U18J'], U18M: ['U18M'], U16J: ['U16J'],
   U16M: ['U16M'], U16MA: ['U16MA'], U16MB: ['U16MB'],
   U14J: ['U14J'], U14JA: ['U14JA'], U14JB: ['U14JB'], U14M: ['U14M'],
-  U12: ['U12'], U12A: ['U12A'], U12B: ['U12B'],
+  U12: ['U12'], U12A: ['U12A'], U12B: ['U12B'], 'U12-1': ['U12-1'], 'U12-2': ['U12-2'], 'U12-3': ['U12-3'],
 }
 
 // Langste codes eerst zodat suffix-matching klopt (bv. "1NHB" vóór "1NH").

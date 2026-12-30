@@ -81,11 +81,7 @@ export function FotoUpload({
           <span className="fo-titel">📸 Foto-opdracht</span>
         </div>
         <p className="fo-opdracht">Doe mee met de foto-opdrachten</p>
-        <p className="fo-uitleg">
-          Elke deelnemer krijgt een eigen rijtje van 50 opdrachten, in een eigen volgorde — jouw
-          foto verschijnt op het kantinescherm, met de opdracht eronder. Log in om je eerste
-          opdracht te zien.
-        </p>
+        <p className="fo-uitleg">50 foto-opdrachten, en jouw foto op het kantinescherm. Log in om te beginnen.</p>
         <div className="fo-knoppen">
           <Link href={`/inloggen?next=/tornooi/groep/${encodeURIComponent(groep)}`} className="fo-btn primair">
             📸 Log in en doe mee

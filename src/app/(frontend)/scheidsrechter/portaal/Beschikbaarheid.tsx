@@ -1,10 +1,12 @@
 'use client'
 
-import { Bike, Bus, Car, Check, CopyCheck, MessageSquareText, Users, X } from 'lucide-react'
+import { Check, ChevronRight, CopyCheck, MessageSquareText, X } from 'lucide-react'
+import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 
 import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
+import { VERVOER_INFO } from '@/components/Vervoer'
 import { formatDateBE } from '@/lib/datetime'
 import type { Vervoer } from '@/lib/scheidsrechter-planning'
 import {
@@ -27,17 +29,10 @@ export type BeschikbaarProps = {
   mijn: { matchId: number; dag: string; blok: Blok; tekst: string }[]
   begin: Record<string, DagAntwoord | undefined>
   opmerkingen: Record<string, string | undefined>
-  afspraken: { vervoer: Vervoer | null; plaats: string; terreinen: string[] | null; maxPerDag: number | null }
+  afspraken: { vervoer: Vervoer | null; plaats: string; terreinen: string[] | null; maxKm: number | null; maxPerDag: number | null }
 }
 
 type Dagen = { dag: string; antwoord?: DagAntwoord; opmerking?: string }[]
-
-const VERVOER_TEKST: Record<Vervoer, [typeof Car, string]> = {
-  auto: [Car, 'Auto'],
-  fiets: [Bike, 'Fiets'],
-  openbaar: [Bus, 'Bus of trein'],
-  meerijden: [Users, 'Rijdt mee'],
-}
 
 const volgende = (a: Antwoord | null | undefined): Antwoord | null => (a == null ? 'ja' : a === 'ja' ? 'nee' : null)
 
@@ -158,10 +153,10 @@ export function Beschikbaarheid({ officialId, weekends, aantal, mijn, begin, opm
   }
 
   const zichtbaar = enkelOpen ? weekends.filter((w) => !isKlaar(w)) : weekends
-  const [Icoon, vervoerTekst] = afspraken.vervoer ? VERVOER_TEKST[afspraken.vervoer] : [null, '']
+  const { Icoon, label: vervoerTekst } = afspraken.vervoer ? VERVOER_INFO[afspraken.vervoer] : { Icoon: null, label: '' }
   const afspraakDelen = [
     afspraken.plaats || vervoerTekst,
-    afspraken.terreinen && `${afspraken.terreinen.length} ${afspraken.terreinen.length === 1 ? 'terrein' : 'terreinen'}`,
+    afspraken.maxKm ? `tot ${afspraken.maxKm} km` : afspraken.terreinen && `${afspraken.terreinen.length} ${afspraken.terreinen.length === 1 ? 'club' : 'clubs'}`,
     afspraken.maxPerDag && `max. ${afspraken.maxPerDag} per dag`,
   ].filter(Boolean)
 
@@ -178,10 +173,11 @@ export function Beschikbaarheid({ officialId, weekends, aantal, mijn, begin, opm
       </header>
 
       {afspraakDelen.length > 0 && (
-        <p className="bk-afspraak" title={afspraken.terreinen?.join(', ')}>
+        <Link href="/scheidsrechter/portaal?tab=profiel" className="bk-afspraak" title={afspraken.terreinen?.join(', ')}>
           {Icoon && <Icoon size={18} aria-hidden />}
           <span>{afspraakDelen.join(' · ')}</span>
-        </p>
+          <ChevronRight size={18} aria-hidden />
+        </Link>
       )}
 
       <div className="bk-balk">

@@ -1,11 +1,12 @@
 import { SiteHeader } from '@/components/SiteHeader'
 import { getAuthUser } from '@/lib/auth-user'
-import { categorieVoorGeboortedatum } from '@/lib/age-categories'
+import { AGE_CATEGORIES, type AgeCategory, categorieVoorGeboortedatum } from '@/lib/age-categories'
+import { geslachtVanReeks } from '@/lib/balgewicht'
 import { nieuweSpelers } from '@/lib/intake-server'
 import { aanvragenVan } from '@/lib/lid-aanvraag'
 import { instellingen, stafClub } from '@/lib/lidgeld-server'
 import { getPayloadClient } from '@/lib/payload-client'
-import { reeksNaam } from '@/lib/reeksen'
+import { opReeks, ploegLabels } from '@/lib/ploegen-verdelen'
 import { emailVanaf } from '@/lib/registratie-server'
 import { huidigSeizoen } from '@/lib/uitlening'
 import { NieuweLeden } from './NieuweLeden'
@@ -35,7 +36,12 @@ export default async function NieuweLedenPage() {
     huidigSeizoen(payload),
     emailVanaf(payload),
   ])
-  const ploegen = teams.docs.map((t) => ({ id: Number(t.id), naam: t.reeks ? reeksNaam(t.reeks) : String(t.name ?? ''), categorie: String(t.category ?? '') }))
+  const op = opReeks(teams.docs.map((t) => ({ id: Number(t.id), naam: String(t.name ?? ''), reeks: t.reeks ?? null, cat: AGE_CATEGORIES.includes(t.category as AgeCategory) ? (t.category as AgeCategory) : 'senioren' })))
+  const labels = ploegLabels(op)
+  const ploegen = op.map((t, i) => {
+    const g = geslachtVanReeks(t.reeks)
+    return { id: t.id, naam: labels[i]!, cat: t.cat, voor: g === 'heren' ? ('m' as const) : g === 'dames' ? ('v' as const) : null }
+  })
   return (
     <>
       <SiteHeader active="clubs" />

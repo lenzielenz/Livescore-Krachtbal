@@ -71,10 +71,7 @@ export default async function WeekendPage() {
       <SiteHeader active="federatie" />
       <div className="site site-breed">
         <h1 className="page-title">Speelweekend verplaatsen</h1>
-        <p className="ft-stat">
-          Alle geplande wedstrijden van een speelweekend (zaterdag en zondag, plus een eventuele wedstrijd op een weekdag van die week) in één keer naar een ander weekend. Elke wedstrijd houdt haar dag en haar aftrapuur; afgelaste wedstrijden
-          worden zo weer speelbaar. Beide clubs, de scheidsrechter en de spelers op de selectie krijgen per wedstrijd een melding.
-        </p>
+        <p className="ft-stat">Verschuift een heel speelweekend. Dag en uur blijven; iedereen krijgt een melding.</p>
         {weekends.length === 0 ? <p className="empty">Geen geplande wedstrijden in de komende maanden.</p> : <WeekendVerplaatsen weekends={weekends} standaard={standaard} />}
       </div>
     </>

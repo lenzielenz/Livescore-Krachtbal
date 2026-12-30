@@ -110,12 +110,7 @@ export function Overzetten({ matchId, alWorpen }: { matchId: number; alWorpen: n
   return (
     <section className="sa" id="overzetten">
       <h3 className="sa-h3"><Ic>🎬</Ic> De voorstellen in de wedstrijd zetten</h3>
-      <p className="sa-lead">
-        Wat je bevestigd hebt, wordt hiermee een échte worp — met score, balbezit, zone en
-        afstand, alsof het aangetekend was. Daarna werken de veldkaart, de spelerskaarten en het
-        scoreverloop. Dit kan niet ongedaan gemaakt worden zonder de wedstrijd terug op nul te
-        zetten: worpen zijn onwijzigbaar.
-      </p>
+      <p className="sa-lead">Wordt een echte worp. Terugdraaien kan enkel door de hele wedstrijd op nul te zetten.</p>
 
       {fout && <p className="sa-let-op">{fout}</p>}
 

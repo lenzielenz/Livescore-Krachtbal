@@ -25,7 +25,7 @@ export default async function AttestPagina() {
         <header className="at-held">
           <p className="at-boven">Krachtbal · seizoen {seizoen.label}</p>
           <h1>Medisch attest bezorgen</h1>
-          <p className="at-intro">Neem een foto van het ingevulde attest of laad een scan op. Inloggen is niet nodig. Je ziet meteen of het in orde is.</p>
+          <p className="at-intro">Neem een foto of kies een scan. Je ziet meteen of het in orde is.</p>
         </header>
 
         <ol className="at-stappen">
@@ -65,19 +65,15 @@ export default async function AttestPagina() {
         <section className="at-uitleg">
           <details>
             <summary>Wanneer is het attest meteen goedgekeurd?</summary>
-            <p>
-              Als de QR-code van het lid op de foto staat, de vier zwarte hoeken in beeld zijn en de arts &quot;geschikt voor de
-              krachtbalsport&quot; duidelijk aankruiste. Anders kijkt de federatie het attest na: een blanco attest, een eigen formulier
-              van de arts, of een vakje dat niet duidelijk te lezen is.
-            </p>
+            <p>Als de QR-code en de vier hoeken in beeld zijn, met “geschikt” aangekruist. Anders kijkt de federatie na.</p>
           </details>
           <details>
             <summary>Hoelang geldt een keuring?</summary>
-            <p>Het hele competitieseizoen waarin ze gebeurde, tot 30 juni. Voor het volgende seizoen is een nieuw attest nodig.</p>
+            <p>Tot 30 juni van dit seizoen. Daarna is een nieuw attest nodig.</p>
           </details>
           <details>
             <summary>Wie ziet het attest?</summary>
-            <p>Enkel de federatie, de club en het lid (of de ouders). Het is een medisch document: wie zonder login oplaadt, ziet nooit meer dan de voornaam en de eerste letter van de familienaam.</p>
+            <p>Enkel de federatie, de club en het lid of zijn ouders.</p>
           </details>
         </section>
       </div>

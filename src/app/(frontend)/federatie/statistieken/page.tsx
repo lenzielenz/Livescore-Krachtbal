@@ -61,7 +61,6 @@ export default async function StatistiekenPage() {
       <SiteHeader active="federatie" />
       <div className="site site-breed">
         <h1 className="page-title"><Ic>📊</Ic> Statistieken</h1>
-        <p className="acc-page-intro">Seizoen {s.seizoen}. Alles komt rechtstreeks uit de leden, ploegen, wedstrijden en wedstrijdbladen.</p>
 
         <h2 className="st-kop">Leden</h2>
         <div className="st-tegels">

@@ -69,7 +69,7 @@ export async function laadMijnBeschikbaarheid(officialId: number): Promise<Besch
   mijn.sort((a, b) => `${a.dag}${a.tekst}`.localeCompare(`${b.dag}${b.tekst}`))
 
   const p: SrProfiel = profielen.get(officialId) ?? LEEG_PROFIEL
-  const clubs = p.beperkt && p.terreinen.length
+  const clubs = p.beperkt && p.maxKm == null && p.terreinen.length
     ? await payload.find({ collection: 'clubs', where: { id: { in: p.terreinen } }, select: { name: true }, sort: 'name', depth: 0, limit: 200, overrideAccess: true })
     : null
   return {
@@ -84,6 +84,7 @@ export async function laadMijnBeschikbaarheid(officialId: number): Promise<Besch
       vervoer: p.vervoer,
       plaats: p.plaats,
       terreinen: clubs ? clubs.docs.map((c) => String(c.name)) : null,
+      maxKm: p.beperkt ? p.maxKm : null,
       maxPerDag: p.maxPerDag,
     },
   }

@@ -173,10 +173,7 @@ export default async function TrendsPage({
       <SiteHeader active="training" />
       <div className="site">
         <TrainingHero active="trends" />
-        <p className="wb-intro">
-          Wie traint regelmatig, wie dreigt af te haken? Bekijk de opkomstfrequentie en
-          trainingsbelasting per speler over het seizoen.
-        </p>
+        <p className="wb-intro">Wie traint vaak, en wie dreigt af te haken?</p>
 
         {/* Seizoensnavigatie */}
         <div className="kal-bar">

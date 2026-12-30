@@ -333,10 +333,7 @@ export default async function PloegRapportPage({ searchParams }: { searchParams:
             {dangerConceded && dangerConceded.attempts > 0 && (
               <>
                 <h2 className="an-sub"><Ic>🔓</Ic> Waar ze openingen geven <span className="an-chart-hint">van waar tegenstanders tégen hen scoren</span></h2>
-                <p className="an-intro">
-                  De doelpogingen die tegenstanders <strong>tégen</strong> deze ploeg maakten. Hun zwakke zones zijn jouw
-                  kansen — speel naar waar zij het meest tegengoals slikken.
-                </p>
+                <p className="an-intro">Waar ze tegen deze ploeg scoren. Speel naar hun zwakke zones.</p>
                 <div className="gev-grid">
                   <TeamFlowMap shots={dangerConceded.shots} flowShots={dangerConceded.flowShots} />
                   <div className="gev-side">

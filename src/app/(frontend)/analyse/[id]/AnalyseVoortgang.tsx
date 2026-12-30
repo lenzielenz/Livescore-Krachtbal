@@ -244,60 +244,19 @@ export function AnalyseVoortgang(p: VoortgangInput) {
       <details className="av-handleiding">
         <summary><Ic>📖</Ic> Hoe werkt een analyse? — stap voor stap</summary>
         <ol className="av-uitleg">
-          <li>
-            <strong>Film de wedstrijd.</strong> Eén vaste plek is het makkelijkst (hoog op de
-            middellijn is ideaal, maar achter een doel of op een hoek kan ook). Beweegt de camera
-            of houd je ze in de hand, dan kan dat ook — vink later "camera bewoog" aan.
-          </li>
-          <li>
-            <strong>Kies je weg.</strong> Bij het aanmaken van een analysewedstrijd kies je
-            tussen <em>manueel aantekenen</em> — elke worp zelf aantikken op het veldschema — en
-            {' '}<em>alles uit de video</em>, waarbij je niets invoert en de server de opname
-            doorrekent. Deze analyse staat op:{' '}
-            <strong>{viaVideo ? 'alles uit de video' : 'manueel aantekenen'}</strong>.
-          </li>
+          <li><b>Film de wedstrijd.</b> Liefst van één vaste plek, hoog op de middellijn.</li>
+          <li><b>Kies je weg.</b> Zelf elke worp aantikken, of de video laten doorrekenen.</li>
           {!viaVideo && (
-            <li>
-              <strong>Teken de wedstrijd aan.</strong> Kies de veldspelers en tik elke worp aan op
-              het veldschema. Alles wordt bewaard terwijl je bezig bent — er is geen
-              &quot;opslaan&quot;-knop nodig.
-            </li>
+            <li><b>Teken de wedstrijd aan.</b> Tik elke worp aan op het veld. Alles wordt vanzelf bewaard.</li>
           )}
+          <li><b>Upload de video</b> bij Video-analyse. Een YouTube-link volstaat niet.</li>
           <li>
-            <strong>Upload de video.</strong> Op deze pagina, in het blok Video-analyse. Uploaden
-            en niet een YouTube-link plakken: een YouTube-speler laat zijn beeld niet uitlezen, en
-            dan kan er niet gekalibreerd worden.
-          </li>
-          <li>
-            <strong>Kalibreer het veld.</strong> Neem een beeld waarop je veldlijnen ziet en wijs
-            de kruisingen aan. Vergroot met de knoppen en gebruik de loep: één schermpixel is al
-            gauw vijf beeldpixels, en dat verschil zie je later terug in de gemeten meters. Zie je
-            niet alle veertien punten op één beeld — bij een pannende camera normaal — neem dan
-            een tweede beeld en duid daar de rest aan.
-          </li>
-          <li>
-            <strong>Laat de video analyseren.</strong> Kies een precisie en druk op de knop. Wat
-            de standen betekenen: <em>snel</em> kijkt 3 keer per seconde met het lichte model,
-            <em>gewoon</em> 5 keer, <em>nauwkeurig</em> 8 keer met het zware model, en
-            {' '}<em>ultra</em> 15 keer — die laatste zet je aan vóór je gaat slapen. Je ziet
-            onderweg hoe ver ze staat en rond welk uur ze klaar is; de pagina mag dicht.
-          </li>
-          <li>
-            <strong>Beoordeel de voorstellen.</strong> Elk voorstel staat op zijn eigen tijdstip in
-            de video: bevestigen of afwijzen. Dat is meteen het cijfer waar je iets aan hebt —
-            hoeveel van wat het model aandroeg, klopte — én de data waarmee het model bijgesteld
-            wordt.
-          </li>
-          <li>
-            <strong>Klopt het veld niet met het reglement?</strong> Meet breedte en de afstand
-            tussen de doellijnen op en vul ze in bij Terreinmaten — dan kloppen alle afstanden in
-            meters met dít terrein.
-          </li>
+            <b>Kalibreer het veld.</b> Wijs de kruisingen van de lijnen aan. Zie je ze niet allemaal, neem dan een tweede beeld.</li>
+          <li><b>Laat de video analyseren.</b> Snel is klaar in minuten, ultra duurt uren. De pagina mag dicht.</li>
+          <li><b>Beoordeel de voorstellen.</b> Bevestig of wijs af.</li>
+          <li><b>Wijkt het veld af?</b> Vul de echte maten in bij Terreinmaten.</li>
         </ol>
-        <p className="av-uitleg-slot">
-          Klaar? Dan staat alles hieronder: de veldkaart met elke worp, de spelerskaarten en het
-          scoreverloop. <Link href="/analyse">Terug naar alle analyses</Link>
-        </p>
+        <p className="av-uitleg-slot"><Link href="/analyse">Alle analyses</Link></p>
       </details>
     </section>
   )

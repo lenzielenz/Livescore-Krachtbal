@@ -2,6 +2,7 @@ import type { Payload } from 'payload'
 
 import { hasRole, isFederationLevel } from '@/lib/access'
 import { refereeMayHandleMatch, type AuthedUser } from '@/lib/api-auth'
+import { bevestigIdentiteit } from '@/lib/blad-speler'
 import { volgBladStatus } from '@/lib/blad-status'
 import { KEURING_ITEMS } from '@/lib/keuring'
 import { clubStaf, meld } from '@/lib/meldingen'
@@ -14,12 +15,11 @@ import { forfaitScore } from '@/lib/standings'
 import { blokNoteren, type BladBlok } from '@/lib/voorbehoud'
 import { zetForfait } from '@/lib/forfait'
 
-/** De rijen van een opstelling met het speler-id en de controle-vlag. */
-const rijenVan = (v: unknown): { player: number | null; ibGecontroleerd: boolean }[] =>
-  (Array.isArray(v) ? v : []).map((r) => {
-    const row = r as { player?: unknown; ibGecontroleerd?: boolean }
-    const pid = row.player && typeof row.player === 'object' ? (row.player as { id: number }).id : (row.player as number | null)
-    return { player: pid == null ? null : Number(pid), ibGecontroleerd: Boolean(row.ibGecontroleerd) }
+/** De spelers op een opstelling, en of ze hun identiteitsbewijs toonden. */
+const spelersVan = (v: unknown): { id: number; getoond: boolean }[] =>
+  (Array.isArray(v) ? v : []).flatMap((r) => {
+    const { player: p, ibGecontroleerd } = r as { player?: unknown; ibGecontroleerd?: boolean }
+    return p == null ? [] : [{ id: Number(typeof p === 'object' ? (p as { id: number }).id : p), getoond: Boolean(ibGecontroleerd) }]
   })
 
 const relId = (rel: unknown): number | string | null =>
@@ -137,19 +137,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
     }
 
     if (body.action === 'controle') {
-      // De scheidsrechter controleert een speler op de lijst (identiteit, alles in orde) — of
-      // trekt die controle in. Per kant en per speler, of alle spelers van een kant tegelijk.
-      if (sheet.status === 'ingediend') return Response.json({ error: 'Het blad is ingediend (Item 37).' }, { status: 409 })
-      const side = body.side === 'away' ? 'away' : 'home'
-      const key = side === 'home' ? 'homeLineup' : 'awayLineup'
-      const ok = body.ok !== false
-      const rijen = ((sheet[key] as Record<string, unknown>[] | undefined) ?? []).map((r) => {
-        const pid = r.player && typeof r.player === 'object' ? (r.player as { id: number }).id : (r.player as number)
-        const raak = body.alle === true || Number(body.playerId) === Number(pid)
-        return { player: pid, rugnummer: r.rugnummer ?? null, deelgenomen: Boolean(r.deelgenomen), ibGecontroleerd: raak ? ok : Boolean(r.ibGecontroleerd) }
-      })
-      await payload.update({ collection: 'matchsheets', id: sheet.id, data: { [key]: rijen }, overrideAccess: true })
-      return Response.json({ ok: true, gecontroleerd: rijen.filter((r) => r.ibGecontroleerd).map((r) => r.player) })
+      // De speler toonde zijn paspoort of een ander bewijs van identiteit: één tik per speler, of iedereen tegelijk.
+      const r = await bevestigIdentiteit(payload, Number(matchId), body.side === 'away' ? 'away' : 'home', body.alle === true ? 'alle' : Number(body.playerId), body.ok !== false)
+      return r.ok ? Response.json(r) : Response.json({ error: r.error }, { status: r.status })
     }
 
     if (body.action === 'keuring') {
@@ -233,15 +223,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
         if (countLineup(sheet.homeLineup) < SELECTIE_MIN) tekort.push('opstelling thuis')
         if (countLineup(sheet.awayLineup) < SELECTIE_MIN) tekort.push('opstelling uit')
         if (!sheet.keuringBevestigd) tekort.push('materiële keuring bevestigen')
-        // Elke speler op de lijst: door de scheidsrechter gecontroleerd ("jij bent die speler") én
-        // nog altijd speelgerechtigd volgens het reglement (vergunning, keuring, knipjes, vastspelen).
-        const nietGecontroleerd = [...rijenVan(sheet.homeLineup), ...rijenVan(sheet.awayLineup)].filter((r) => !r.ibGecontroleerd).length
-        if (nietGecontroleerd) tekort.push(`${nietGecontroleerd} speler${nietGecontroleerd === 1 ? '' : 's'} nog te controleren`)
+        // Elke speler toonde vóór de wedstrijd zijn identiteitsbewijs.
+        const zonderBewijs = [...spelersVan(sheet.homeLineup), ...spelersVan(sheet.awayLineup)].filter((r) => !r.getoond).length
+        if (zonderBewijs) tekort.push(`identiteit van ${zonderBewijs} speler${zonderBewijs === 1 ? '' : 's'}`)
+        // Wie niet mag spelen, geraakt niet op de lijst. Maar er kan sindsdien iets veranderd zijn (een schorsing, een
+        // vergunning die verviel): daarom kijkt het systeem hier iedereen nog eens na.
         for (const side of ['home', 'away'] as const) {
           const roster = await buildRoster(payload, matchId, side)
           const geblokkeerd = new Map((roster?.players ?? []).filter((p) => p.selectability.level === 'block').map((p) => [p.id, p]))
-          for (const r of rijenVan(side === 'home' ? sheet.homeLineup : sheet.awayLineup)) {
-            const p = r.player != null ? geblokkeerd.get(r.player) : undefined
+          for (const { id } of spelersVan(side === 'home' ? sheet.homeLineup : sheet.awayLineup)) {
+            const p = geblokkeerd.get(id)
             if (p) tekort.push(`${p.name} mag niet spelen (${p.selectability.reasons.join(' ')})`)
           }
         }

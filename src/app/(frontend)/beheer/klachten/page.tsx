@@ -50,12 +50,7 @@ export default async function KlachtenPage({ searchParams }: { searchParams: Pro
       <SiteHeader active="federatie" />
       <div className="site site-breed">
         <h1 className="page-title"><Ic>⚖️</Ic> Klachten over wedstrijdbladen</h1>
-        <p className="acc-page-intro">
-          Een club klaagt over een ingediend blad. <strong>Heropenen</strong> zet het blad terug op &quot;af te tekenen&quot;: de fout wordt
-          verbeterd en beide kapiteins en de scheidsrechter tekenen opnieuw — daarna gaat het weer naar iedereen. De vorige PDF blijft
-          bewaard. <strong>Afwijzen</strong> laat het ingediende blad gelden. Beide clubs krijgen een melding.{' '}
-          {alle ? <Link href="/beheer/klachten">Enkel open klachten</Link> : <Link href="/beheer/klachten?alle=1">Ook behandelde tonen</Link>}
-        </p>
+        <p className="acc-page-intro">{alle ? <Link href="/beheer/klachten">Enkel open klachten</Link> : <Link href="/beheer/klachten?alle=1">Ook behandelde tonen</Link>}</p>
         {lijst.length === 0 ? <p className="empty">Geen open klachten. <Ic>⚖️</Ic></p> : <KlachtenBeheer lijst={lijst} />}
       </div>
     </>

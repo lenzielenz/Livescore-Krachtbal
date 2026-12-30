@@ -4,8 +4,11 @@ import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { GET as lineupGet, POST as lineupPost } from '@/app/api/matchsheet/[matchId]/lineup/route'
+import { GET as officialsGet } from '@/app/api/matchsheet/[matchId]/officials/route'
+import { POST as refereePost } from '@/app/api/matchsheet/[matchId]/referee/route'
+import { POST as nummerPost } from '@/app/api/matchsheet/[matchId]/rugnummer/route'
 import { boeteVoorstellen } from '@/lib/boetes'
-import { buildMatchState, startMatch } from '@/lib/match-engine'
+import { buildMatchSheet, buildMatchState, startMatch } from '@/lib/match-engine'
 import { opstellingHerinneringen } from '@/lib/opstelling'
 import { laadVerdeling, verdeel, zetCoach } from '@/lib/ploegen-verdelen-server'
 import config from '@/payload.config'
@@ -31,6 +34,11 @@ const zet = async (wie: string, m: number, spelers: number[], extra: object = {}
   const r = await lineupPost(new Request('http://localhost/api', { method: 'POST', headers: { Authorization: `JWT ${tok[wie]}` }, body: JSON.stringify({ side: 'home', players: spelers.map((x, i) => ({ player: x, rugnummer: i + 1 })), ...extra }) }), p(m))
   return { s: r.status, j: await r.json() }
 }
+const roep = async (route: typeof nummerPost, wie: string, m: number, body: object) => {
+  const r = await route(new Request('http://localhost/api', { method: 'POST', headers: { Authorization: `JWT ${tok[wie]}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), p(m))
+  return { s: r.status, j: await r.json() }
+}
+const nummer = (wie: string, m: number, wieSpeler: number, rugnummer: unknown) => roep(nummerPost, wie, m, { side: 'home', player: wieSpeler, rugnummer })
 const stap = (n: string, van: string, naar: string) => ({ speler: id[n], van: id[van], naar: id[naar] })
 
 describe('verdelen, opstellen, starten', () => {
@@ -69,6 +77,8 @@ describe('verdelen, opstellen, starten', () => {
     await user('fan', { roles: ['viewer'], club: id.club })
     await user('ouder', { roles: ['viewer'], kinderen: [id.a1] })
     await user('ouder2', { roles: ['viewer'], kinderen: [id.a2] })
+    await user('fluit', { roles: ['scheidsrechter'] })
+    await user('fed', { roles: ['federatie'] })
     const match = async (dagen: number, extra: object = {}) =>
       Number((await payload.create({ collection: 'matches', data: { homeTeam: id.A, awayTeam: id.X, reeks: 'LH', date: new Date(Date.now() + dagen * DAG).toISOString(), status: 'scheduled', goalAreaDepth: 10, ...extra } as never, overrideAccess: true })).id)
     id.m = await match(1)
@@ -117,6 +127,48 @@ describe('verdelen, opstellen, starten', () => {
     expect(na.j.current.map((x: { player: number }) => x.player)).toEqual([id.a3, id.a1, id.a5, id.a2, id.a6])
     expect(na.j.kapitein).toBe(id.a5)
     expect((await zet('coachA', id.m!, [id.geen!, id.a1!, id.a2!])).s).toBe(400)
+    // Wie volgens het reglement niet mag spelen, komt er bij niemand op, ook niet bij de federatie.
+    expect(await zet('fed', id.m!, [id.geen!, id.a1!, id.a2!])).toMatchObject({ s: 400, j: { error: expect.stringContaining('mag niet spelen') } })
+  })
+
+  it('tenue vergeten: een ander rugnummer, enkel op dit blad', async () => {
+    expect(await nummer('coachA', id.m!, id.a1!, 17)).toEqual({ s: 200, j: { ok: true, rugnummer: 17 } })
+    expect((await lees('coachA', id.m!)).j.current.find((x: { player: number }) => x.player === id.a1).rugnummer).toBe(17)
+    expect((await speler('a1')).shirtNumber).toBe(1)
+    expect(await nummer('coachA', id.m!, id.a3!, 17)).toMatchObject({ s: 409, j: { error: `Nummer 17 is al van a1 ${S}.` } })
+    for (const n of [0, -1, 2.5, 'x', 1000]) expect((await nummer('coachA', id.m!, id.a1!, n)).s, String(n)).toBe(400)
+    expect((await nummer('coachA', id.m!, id.a4!, 40)).s).toBe(404)
+    for (const wie of ['coachB', 'fan', 'ander']) expect((await nummer(wie, id.m!, id.a1!, 18)).s, wie).toBe(wie === 'ander' ? 200 : 403)
+  })
+
+  it('de scheidsrechter bevestigt de identiteit per speler, ook als hij snel tikt', async () => {
+    const tik = (wie: string, body: object) => roep(refereePost as typeof nummerPost, wie, id.m!, { action: 'controle', side: 'home', ...body })
+    expect((await tik('coachA', { playerId: id.a1 })).s).toBe(403)
+    await Promise.all([id.a3, id.a1, id.a5].map((x) => tik('fluit', { playerId: x })))
+    expect((await tik('fluit', { playerId: id.a5, ok: false })).j.gecontroleerd).toEqual([id.a3, id.a1])
+    // Vrijgeven kan pas als iedereen zijn bewijs toonde.
+    expect((await roep(refereePost as typeof nummerPost, 'fed', id.m!, { action: 'wedstrijdstart', akkoord: true })).j.error).toContain('identiteit van 3 spelers')
+    // Wijzigt de coach zijn opstelling, dan blijft wie al getoond had bevestigd.
+    await zet('coachA', id.m!, [id.a3!, id.a1!, id.a4!])
+    expect((await tik('fluit', { playerId: id.a4 })).j.gecontroleerd).toEqual([id.a3, id.a1, id.a4])
+  })
+
+  it('officials: de namen van de club, wie het al deed eerst, en de coach staat klaar', async () => {
+    const vraag = async (wie: string) => {
+      const r = await officialsGet(new Request('http://localhost/api', { headers: { Authorization: `JWT ${tok[wie]}` } }), p(id.m!))
+      return { s: r.status, j: await r.json() }
+    }
+    expect((await vraag('coachA')).s).toBe(403)
+    await payload.update({ collection: 'users', id: id.u_coachA!, data: { name: 'Carl Coach' }, overrideAccess: true })
+    await payload.create({ collection: 'matchsheets', data: { match: id.m2, status: 'concept', officials: { aantekenaar: 'Mia Moeder', tijdopnemer: 'Tom' } } as never, overrideAccess: true })
+    const { s, j } = await vraag('fluit')
+    expect(s).toBe(200)
+    expect(j.home).toMatchObject({ coach: 'Carl Coach', vaak: { Aantekenaar: ['Mia Moeder'], Coach: ['Carl Coach'] } })
+    expect(j.home.namen).toEqual(expect.arrayContaining([`a1 ${S}`, 'Carl Coach', 'Mia Moeder']))
+    expect(j.home.namen).not.toContain(`jong ${S}`) // te jong om official te zijn
+    expect(j.home.namen).not.toContain(`x1 ${S}`) // van de andere club
+    expect(j.away.namen).toContain(`x1 ${S}`)
+    await payload.delete({ collection: 'matchsheets', where: { match: { equals: id.m2 } }, overrideAccess: true })
   })
 
   it('klaar: de ouders horen het één keer, en opnieuw als hun kind er toch niet bij is', async () => {
@@ -187,11 +239,18 @@ describe('verdelen, opstellen, starten', () => {
       const st = await buildMatchState(payload, id.m2!)
       expect(st?.lineup.home).toEqual([id.geen, id.a5, id.a2, id.a3])
       const rij = [id.geen!, id.a5!, id.a2!, id.a3!, id.a4!]
+      // Tijdens de wedstrijd: het nummer wijzigt op het blad, en blijft staan als de coach daarna nog iemand toevoegt. Een
+      // supporter die aantekent, komt er niet aan.
+      expect((await nummer('fan', id.m2!, id.a5!, 77)).s).toBe(403)
+      expect((await nummer('coachA', id.m2!, id.a5!, 77)).s).toBe(200)
       expect((await zet('coachA', id.m2!, [id.a5!, id.geen!, id.a2!, id.a3!, id.a4!])).s).toBe(409)
       expect((await zet('coachA', id.m2!, rij.slice(0, 4))).s).toBe(409)
       expect((await zet('coachA', id.m2!, [...rij, id.a1!])).s).toBe(200)
+      expect((await buildMatchSheet(payload, id.m2!)).rosters.home).toContainEqual({ shirtNumber: 77, name: `a5 ${S}` })
       await payload.update({ collection: 'matches', id: id.m2!, data: { status: 'finished', finishedAt: new Date(Date.now() - 5 * DAG).toISOString() } as never, overrideAccess: true })
       expect(await zet('coachA', id.m2!, rij)).toMatchObject({ s: 409, j: { error: 'De wedstrijd is gespeeld.' } })
+      expect((await nummer('coachA', id.m2!, id.a5!, 78)).s).toBe(409)
+      expect((await nummer('fed', id.m2!, id.a5!, 78)).s).toBe(200)
     })
 
     it('begon ze zonder opstelling, dan komt er geen meer bij', async () => {

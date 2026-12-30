@@ -19,14 +19,15 @@ import { haalSpeler, type TestData, testId, testRoster, vanTestId, zetKapitein, 
 import { toast } from '@/components/Toaster'
 import { useActionQueue } from '@/lib/use-action-queue'
 import { fmtClock, useLiveClock } from '@/lib/use-live-clock'
-import { type BladSpeler, DoelBlad, KapiteinBlad, SpelersBlad, WisselBlad } from './Ploegbladen'
+import { bewaarNummer } from '@/components/Rugnummer'
+import { type BladSpeler, DoelBlad, KapiteinBlad, NummerBlad, SpelersBlad, WisselBlad } from './Ploegbladen'
 import { TestVerloop } from './TestVerloop'
 import { WachtrijMeldingen } from './WachtrijMeldingen'
 import { useLiveStream } from '@/lib/use-live-stream'
 import './simple-scorekeeper.css'
 
 type RosterPlayer = Omit<BladSpeler, 'kort'> & { teamId: number }
-type Blad = { soort: 'doel'; side: SimpleSide; points: 1 | 2 } | { soort: 'wissel' | 'kapitein' | 'kapitein-moet' | 'spelers'; side: SimpleSide }
+type Blad = { soort: 'doel'; side: SimpleSide; points: 1 | 2 } | { soort: 'wissel' | 'kapitein' | 'kapitein-moet' | 'spelers' | 'nummers'; side: SimpleSide }
 
 // Simpele aantekenmodus (snelscoremodus): snel scoren met +1 (nekworp) / +2
 // (rugworp), zoals aan de tornooitafel. Geen veldschema, geen worp-per-worp data.
@@ -40,6 +41,7 @@ export function SimpleScorekeeper({
   supportersMode = false,
   test: testStart = null,
   startKlaar = null,
+  metBlad = null,
 }: {
   matchId: number
   initialState: MatchState
@@ -54,6 +56,8 @@ export function SimpleScorekeeper({
   /** Federatieflow vóór de aftrap: wat ontbreekt er nog (opstelling, akkoord scheidsrechter)?
    *  null = startklaar (of niet van toepassing). */
   startKlaar?: { ontbreekt: string[] } | null
+  /** Welke ploegen een opstelling op het wedstrijdblad hebben: daar kan een rugnummer nog wijzigen. */
+  metBlad?: { home: boolean; away: boolean } | null
 }) {
   const [state, setState] = useState<MatchState>(initialState)
   const [error, setError] = useState<string | null>(null)
@@ -61,7 +65,9 @@ export function SimpleScorekeeper({
   const [test, setTest] = useState<TestData | null>(testStart?.data ?? null)
   // Met testspelers werkt dit scherm zoals in de federatieflow: een scorer kiezen en wisselen.
   const [testAan, setTestAan] = useState(Boolean(testStart?.aan))
-  const roster: RosterPlayer[] = test ? testRoster(test.stand, state.teams.home.id, state.teams.away.id) : echteSpelers
+  // Een rugnummer dat hier net gewijzigd werd (iemand vergat zijn tenue), tot het scherm opnieuw laadt.
+  const [nieuwNr, setNieuwNr] = useState<Record<number, number>>({})
+  const roster: RosterPlayer[] = test ? testRoster(test.stand, state.teams.home.id, state.teams.away.id) : echteSpelers.map((p) => (nieuwNr[p.id] ? { ...p, shirtNumber: nieuwNr[p.id]! } : p))
   const metSpelers = !supportersMode || (test != null && testAan)
   // Welk blad staat er open (Ploegbladen.tsx), en wat kan je nog even terugdraaien?
   const [blad, setBlad] = useState<Blad | null>(null)
@@ -620,16 +626,16 @@ export function SimpleScorekeeper({
                 </div>
               )}
               {/* Wisselen enkel als er met spelers aangetekend wordt — in supporters-modus is een doel gewoon een doel. */}
-              {!finished && metSpelers && teamRosterOf(side).length > 0 && (
-                <button type="button" className="ssk-veld" aria-label={`Wisselen bij ${team.name}`} onClick={() => setBlad({ soort: 'wissel', side })}>
+              {!finished && metSpelers && (teamRosterOf('home').length > 0 || teamRosterOf('away').length > 0) && (
+                <button type="button" className="ssk-veld" disabled={!teamRosterOf(side).length} aria-label={teamRosterOf(side).length ? `Wisselen bij ${team.name}` : `${team.name} heeft nog geen opstelling`} onClick={() => setBlad({ soort: 'wissel', side })}>
                   <span>
-                    {ploeg(side).veld.map((p) => (
-                      <i key={p.id} className={p.id === ploeg(side).kapitein ? 'c' : ''}>
-                        {p.shirtNumber}
+                    {Array.from({ length: 4 }, (_, i) => ploeg(side).veld[i]).map((p, i) => (
+                      <i key={p?.id ?? `leeg${i}`} className={!p ? 'leeg' : p.id === ploeg(side).kapitein ? 'c' : ''}>
+                        {p?.shirtNumber}
                       </i>
                     ))}
                   </span>
-                  <strong>⇄ Wissel</strong>
+                  <strong>{teamRosterOf(side).length ? '⇄ Wissel' : 'Geen spelers'}</strong>
                 </button>
               )}
               {!live && !finished && test && metSpelers && (
@@ -837,6 +843,7 @@ export function SimpleScorekeeper({
             setBlad(null)
           }}
           onSpelers={test ? () => setBlad({ soort: 'spelers', side: blad.side }) : undefined}
+          onNummers={metBlad?.[blad.side] && !test ? () => setBlad({ soort: 'nummers', side: blad.side }) : undefined}
           onKapitein={() => setBlad({ soort: 'kapitein', side: blad.side })}
           onDicht={() => setBlad(null)}
         />
@@ -850,6 +857,19 @@ export function SimpleScorekeeper({
             setBlad(null)
           }}
           onDicht={blad.soort === 'kapitein' ? () => setBlad(null) : undefined}
+        />
+      )}
+      {blad?.soort === 'nummers' && (
+        <NummerBlad
+          ploeg={state.teams[blad.side].name}
+          kleur={blad.side === 'home' ? homeC : awayC}
+          spelers={echteSpelers.filter((p) => p.teamId === state.teams[blad.side].id).map((p) => ({ ...p, shirtNumber: nieuwNr[p.id] ?? p.shirtNumber }))}
+          onZet={async (id, nr) => {
+            const ok = await bewaarNummer(matchId, blad.side, id, nr)
+            if (ok) setNieuwNr((x) => ({ ...x, [id]: nr }))
+            return ok
+          }}
+          onDicht={() => setBlad(null)}
         />
       )}
       {blad?.soort === 'spelers' && test && (

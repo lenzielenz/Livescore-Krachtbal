@@ -23,10 +23,7 @@ export default function UitlegAantekenenPage() {
         <h1 className="page-title">
           Een wedstrijd <span className="brand">aantekenen</span>
         </h1>
-        <p className="uit-lead">
-          Voor aan de tornooitafel. Doorloop de stappen hieronder en tik ze zelf eens door in het
-          oefenscherm — daar gebeurt niets echt: geen wedstrijd, geen melding, niemand die meekijkt.
-        </p>
+        <p className="uit-lead">Tik het zelf eens door in het oefenscherm. Daar gebeurt niets echt.</p>
 
         <div className="uit-snel">
           <a className="va-btn primary" href={UITLEG_PDF_PAD} target="_blank" rel="noopener noreferrer">

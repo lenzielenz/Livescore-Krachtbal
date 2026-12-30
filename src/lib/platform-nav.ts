@@ -1,5 +1,5 @@
 import { hasRole, isFederationLevel, userClubId, userOfficialId, userPlayerId } from './access'
-import { CLUB_NAV, clubNavVoor, clubRechtenVan, clubRolLabel } from './club-nav'
+import { CLUB_NAV, clubNavVoor, type ClubRechten, clubRechtenVan, clubRolLabel, ploegTitel } from './club-nav'
 import { FED_NAV, navVoor, type FedNavGroup, type FedNavItem } from './federatie-nav'
 import { TEST_FUNCTIE } from './testspelers'
 
@@ -9,7 +9,8 @@ import { TEST_FUNCTIE } from './testspelers'
 //
 //   Voor jou         iedereen: profiel, badges, eigen ledenfiche(s)
 //   Scheidsrechter   rol scheidsrechter, of de federatie met een eigen scheidsrechtersdossier
-//   Mijn club        clubstaf, coach, trainer … (lib/club-nav.ts), of de federatie met een eigen club
+//   Mijn club        clubstaf, of de federatie met een eigen club (lib/club-nav.ts). Een coach, trainer of
+//                    jeugdverantwoordelijke krijgt hier "Mijn ploeg": enkel wat bij zijn functie hoort
 //   Jouw taken       losse functies die de federatie toekende (lib/function-grants.ts)
 //   Federatie        federatie of admin (lib/federatie-nav.ts)
 //
@@ -107,14 +108,14 @@ export function platformBlokken(user: unknown, functies: string[] = []): Platfor
   const fedGroepen = fed ? navVoor({ isAdmin: hasRole(user, 'admin') }) : []
   const inFed = new Set(fedGroepen.flatMap((g) => g.items.map((i) => i.href)))
   // De federatie met een eigen club mag daar alles, zoals voorheen via "Mijn club".
-  const rechten = fed ? (userClubId(user) != null ? { beheerder: true, staf: true, training: true, federatie: !hasRole(user, 'club-beheerder', 'club-medewerker') } : null) : clubRechtenVan(user)
+  const rechten: ClubRechten | null = fed ? (userClubId(user) != null ? { beheerder: true, staf: true, training: true, federatie: !hasRole(user, 'club-beheerder', 'club-medewerker') } : null) : clubRechtenVan(user)
   if (rechten) {
     // Eigen sleutels (club-…): sommige luiken bestaan ook bij de federatie. Hetzelfde scherm staat er
     // maar één keer in.
     const groepen = clubNavVoor(rechten)
       .map((g) => ({ ...g, key: `club-${g.key}`, items: g.items.filter((i) => !inFed.has(i.href)).map((i) => ({ ...i, key: `club-${i.key}` })) }))
       .filter((g) => g.items.length > 0)
-    uit.push({ key: 'club', titel: 'Mijn club', href: '/club', groepen })
+    uit.push(rechten.functies ? { key: 'club', titel: ploegTitel(rechten.functies), href: groepen[0]?.items[0]?.href ?? '/club', groepen } : { key: 'club', titel: 'Mijn club', href: '/club', groepen })
   }
 
   if (!fed && functies.length) {
@@ -152,11 +153,11 @@ export function takenBronnen(user: unknown, blokken: PlatformBlok[]): string[] {
   return uit
 }
 
-/** Wat het vaakst nodig is, per blok, voor op de startpagina. */
+/** Wat het vaakst nodig is, per blok, voor op de startpagina en in het Meer-menu (lib/kop-menu.ts). */
 const SNEL: Partial<Record<BlokSleutel, string[]>> = {
-  scheidsrechter: ['sr-wedstrijden', 'sr-beschikbaar', 'sr-vrij', 'sr-vergoeding'],
-  club: ['club-wedstrijden', 'club-ploegen', 'club-wie-komt', 'club-leden', 'club-geld', 'club-training', 'club-trainingskalender', 'club-aanwezigheid'],
-  federatie: ['aanvragen', 'planner', 'scheidsrechters', 'leden'],
+  scheidsrechter: ['sr-wedstrijden', 'sr-beschikbaar', 'sr-vrij', 'sr-vergoeding', 'sr-qr', 'sr-dossier'],
+  club: ['club-wedstrijden', 'club-ploegen', 'club-wie-komt', 'club-leden', 'club-geld', 'club-feedback', 'club-bladen'],
+  federatie: ['aanvragen', 'planner', 'scheidsrechters', 'leden', 'wedstrijden', 'facturen'],
 }
 
 export function snelItems(blok: PlatformBlok, hoeveel = 4): FedNavItem[] {

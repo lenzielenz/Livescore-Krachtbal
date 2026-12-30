@@ -246,12 +246,7 @@ export default async function BadgesPage() {
       <SiteHeader />
       <div className="site">
         <h1 className="page-title">🏅 <span className="brand">Mijn badges</span></h1>
-        <p className="wb-intro">
-          Verzamel badges door wedstrijden bij te wonen (ook op verplaatsing), sfeerfoto’s te plaatsen,
-          uitslagen juist te voorspellen, te stemmen voor de held van de match en zelf aan te tekenen.
-          Brons haal je snel — goud en legende vragen een heel seizoen inzet.
-          {' '}<Link href="/profiel/paspoort" style={{ color: 'var(--accent)', fontWeight: 700 }}>Supporterpaspoort</Link>
-        </p>
+        <p className="wb-intro"><Link href="/profiel/paspoort" style={{ color: 'var(--accent)', fontWeight: 700 }}>Supporterpaspoort</Link></p>
 
         <div className="bg-progress">
           <div className="bg-progress-top">

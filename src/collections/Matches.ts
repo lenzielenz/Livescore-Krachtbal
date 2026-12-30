@@ -1,5 +1,6 @@
 import type { CollectionConfig, FieldHook, Where } from 'payload'
 
+import { inReeks } from '../lib/ploeg-reeksen'
 import { isFederationLevel } from '../lib/access'
 import { CATEGORY_OPTIONS } from '../lib/categories'
 import { unpairFieldScreensForMatch } from '../lib/field-screens-data'
@@ -393,7 +394,7 @@ export const Matches: CollectionConfig = {
             const otherId = other && typeof other === 'object' ? (other as { id?: unknown }).id : other
             // Analyse-wedstrijd → enkel analyse-ploegen; competitie-wedstrijd → enkel competitie-ploegen.
             const and: Where[] = [
-              ...(vrijeReeks(sd) ? [] : [{ reeks: { equals: sd.reeks } }]),
+              ...(vrijeReeks(sd) ? [] : [inReeks(String(sd.reeks))]),
               { analyseOnly: sd.analyseOnly ? { equals: true } : { not_equals: true } },
             ]
             if (otherId != null) and.push({ id: { not_equals: otherId } })
@@ -414,7 +415,7 @@ export const Matches: CollectionConfig = {
             const otherId = other && typeof other === 'object' ? (other as { id?: unknown }).id : other
             // Analyse-wedstrijd → enkel analyse-ploegen; competitie-wedstrijd → enkel competitie-ploegen.
             const and: Where[] = [
-              ...(vrijeReeks(sd) ? [] : [{ reeks: { equals: sd.reeks } }]),
+              ...(vrijeReeks(sd) ? [] : [inReeks(String(sd.reeks))]),
               { analyseOnly: sd.analyseOnly ? { equals: true } : { not_equals: true } },
             ]
             if (otherId != null) and.push({ id: { not_equals: otherId } })

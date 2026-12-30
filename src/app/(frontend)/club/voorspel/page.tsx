@@ -17,6 +17,7 @@ import { InviteCopy, PoolCreate, PoolJoin, PoolLeave } from './PoolManager'
 import { ScopePicker } from './ScopePicker'
 import './voorspel.css'
 import { formatDateBE } from '@/lib/datetime'
+import { eigenPloegen } from '@/lib/ploegen-verdelen'
 
 export const dynamic = 'force-dynamic'
 
@@ -61,7 +62,7 @@ export default async function VoorspelPage({ searchParams }: { searchParams: Pro
 
   const scopeOptions = [
     { value: 'club', label: '🏠 Hele club' },
-    ...clubTeams.map((t) => ({ value: `team:${t.id}`, label: `👥 ${t.name}${t.reeks ? ` · ${reeksNaam(t.reeks)}` : ''}` })),
+    ...eigenPloegen(teamsRes.docs as { id: unknown }[]).map((t) => ({ value: `team:${t.id}`, label: `👥 ${t.naam}` })),
     ...reeksen.map((r) => ({ value: `reeks:${r}`, label: `📋 Hele reeks · ${reeksNaam(r)}` })),
   ]
 

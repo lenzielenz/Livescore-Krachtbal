@@ -5,18 +5,16 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 
 import { loginNaarEmail } from '@/lib/demoruimte/rollen'
+import { naInloggen } from '@/lib/na-inloggen'
 import { clearNavAuth } from '@/lib/nav-auth-cache'
 import { isDemoOmgeving } from '@/lib/omgeving'
 
-// Gebrande frontend-login: logt in via Payload's REST-auth en stuurt door naar
-// Mijn Krachtbal, voor elk account hetzelfde venster (supporter, club, scheidsrechter, federatie).
+// Gebrande frontend-login: logt in via Payload's REST-auth en stuurt door naar de wedstrijden, voor
+// elk account (supporter, club, scheidsrechter, federatie). Zie lib/na-inloggen.ts.
 export function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  // Optionele terugkeerbestemming (?next=/…). Enkel interne paden toelaten — nooit een externe
-  // URL — zodat de login niet als open redirect misbruikt kan worden.
-  const nextRaw = searchParams.get('next')
-  const nextPath = nextRaw && nextRaw.startsWith('/') && !nextRaw.startsWith('//') ? nextRaw : '/hub'
+  const nextPath = naInloggen(searchParams.get('next'))
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)

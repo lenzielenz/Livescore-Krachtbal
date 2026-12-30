@@ -1,0 +1,463 @@
+/* Een lange lijst namen (Leden, Accounts): zoeken, filteren, één regel per naam, en alles van één persoon in een venster. */
+.ll {
+  display: grid;
+  gap: 12px;
+}
+.ll :is(button, input, select),
+.lp :is(button, input, select) {
+  font: inherit;
+}
+.ll-balk {
+  position: sticky;
+  z-index: 5;
+  top: calc(var(--fs-top, 56px));
+  display: flex;
+  gap: 8px;
+  margin: 0 -4px;
+  padding: 6px 4px;
+  background: var(--bg);
+}
+.ll-zoek {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--knop-rand);
+  border-radius: var(--r-control);
+  background: var(--panel);
+  color: var(--dim);
+}
+.ll-zoek:focus-within {
+  border-color: var(--accent);
+}
+.ll-zoek input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--txt);
+  outline: none;
+}
+.ll-nieuw,
+.ll-dien,
+.lp-voet .hoofd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--accent);
+  color: var(--knop-txt);
+  font-weight: 700;
+  cursor: pointer;
+}
+.ll-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.2rem), 1fr));
+  gap: 6px;
+}
+.ll-filters button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--txt);
+  font-size: 0.88rem;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+}
+.ll-filters b {
+  min-width: 1.4em;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+.ll-filters button:hover,
+.ll-functies button:hover {
+  background: var(--knop-2-hover);
+}
+.ll :is(.ll-filters, .ll-functies) button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 18%, var(--panel));
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.ll-functies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ll-functies button {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--txt);
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.ll-functies select {
+  min-height: 46px;
+  max-width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--knop-rand);
+  border-radius: var(--r-control);
+  background: var(--panel);
+  color: var(--txt);
+}
+.ll-ploegen {
+  display: grid;
+  gap: 8px;
+  align-items: start;
+}
+.ll-ploegen > section,
+.ll-lijst {
+  border-radius: var(--r-card);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ll-ploegen h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.ll-ploegen h2 button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--txt);
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.ll-ploegen h2 button:disabled {
+  cursor: default;
+}
+.ll-ploegen h2 span {
+  flex: 1;
+  min-width: 0;
+}
+.ll-ploegen h2 em {
+  color: var(--let-op);
+  font-size: 0.84rem;
+  font-style: normal;
+  font-weight: 700;
+}
+.ll-ploegen h2 b {
+  color: var(--dim-strong);
+  font-variant-numeric: tabular-nums;
+}
+.ll-ploegen h2 svg {
+  flex: none;
+  color: var(--dim);
+  transition: rotate var(--dur-2) var(--ease-out);
+}
+.ll-ploegen h2 button[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+:is(.ll-ploegen ul, ul.ll-lijst) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:is(.ll-ploegen, .ll-lijst) li {
+  border-top: 1px solid var(--line);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 52px;
+}
+.ll-lijst > li:first-child {
+  border-top: 0;
+}
+:is(.ll-ploegen, .ll-lijst) li > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px 6px 14px;
+  border: 0;
+  background: none;
+  color: var(--txt);
+  text-align: left;
+  cursor: pointer;
+}
+:is(.ll-ploegen, .ll-lijst) li > button:hover {
+  background: var(--knop-2-hover);
+}
+:is(.ll-ploegen, .ll-lijst) li i {
+  flex: none;
+  width: 1.9em;
+  color: var(--dim-strong);
+  font-size: 0.92rem;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+:is(.ll-ploegen, .ll-lijst) li span {
+  flex: 1;
+  min-width: 0;
+}
+:is(.ll-ploegen, .ll-lijst) li :is(b, small) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+:is(.ll-ploegen, .ll-lijst) li b {
+  font-weight: 700;
+  line-height: 1.25;
+}
+:is(.ll-ploegen, .ll-lijst) li small {
+  color: var(--dim-strong);
+  font-size: 0.84rem;
+  line-height: 1.3;
+}
+:is(.ll-ploegen, .ll-lijst) li em {
+  display: flex;
+  flex: none;
+  align-items: center;
+  color: var(--dim-strong);
+  font-size: 0.84rem;
+  font-style: normal;
+  font-weight: 700;
+}
+:is(.ll-ploegen, .ll-lijst) li em.goed {
+  color: var(--goed);
+}
+:is(.ll-ploegen, .ll-lijst) li em.let-op {
+  color: var(--let-op);
+}
+:is(.ll-ploegen, .ll-lijst) li em.fout {
+  color: var(--fout);
+}
+:is(.ll-ploegen, .ll-lijst) li em.accent {
+  color: var(--accent);
+}
+:is(.ll-ploegen, .ll-lijst) li > button > svg {
+  flex: none;
+  color: var(--dim);
+}
+.ll-export {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  min-height: 44px;
+}
+@media (max-width: 520px) {
+  .ll-nieuw {
+    width: 48px;
+    padding: 0;
+  }
+  .ll-nieuw span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+@media (min-width: 1100px) {
+  .ll-ploegen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+/* ── Alles van één persoon ── */
+.lp {
+  display: grid;
+  gap: 18px;
+}
+.lp h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.lp h3 small {
+  color: var(--dim-strong);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.lp h3 small.fout {
+  color: var(--fout);
+}
+.lp fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.lp fieldset h3:not(:first-child) {
+  margin-top: 18px;
+}
+.lp-blader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: -6px 0 -4px;
+  color: var(--dim-strong);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.lp-blader button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--txt);
+  cursor: pointer;
+}
+.lp :is(button, input, select):disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.lp-let {
+  margin: 8px 0 0;
+  color: var(--let-op);
+  font-size: 0.88rem;
+}
+.lp-velden {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 12px;
+}
+.lp-velden :is(label, .lp-veld) {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+}
+.lp-velden :is(label, .lp-veld) > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--dim-strong);
+  font-size: 0.86rem;
+}
+.lp-velden em {
+  color: var(--let-op);
+  font-style: normal;
+  font-weight: 700;
+}
+.lp-velden :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--knop-rand);
+  border-radius: var(--r-control);
+  background: var(--bg);
+  color: var(--txt);
+}
+.lp-velden input[type='file'] {
+  padding: 10px 12px;
+  font-size: 0.85rem;
+}
+.lp-velden .mist :is(input, select) {
+  border-color: var(--let-op);
+}
+.lp-twee {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.lp-twee button,
+.lp-tegels button {
+  min-height: 46px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--txt);
+  cursor: pointer;
+}
+.lp :is(.lp-twee, .lp-tegels) button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 18%, var(--panel));
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  font-weight: 700;
+}
+.lp-tegels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 6px;
+}
+.lp-tegels button {
+  padding: 9px 12px;
+  text-align: left;
+}
+.lp-tegels :is(b, small) {
+  display: block;
+}
+.lp-tegels small {
+  margin-top: 1px;
+  color: var(--dim-strong);
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.lp-meer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lp-meer :is(a, .cl-btn, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--txt);
+  font-size: 0.88rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lp-voet {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  margin: 0 -18px -18px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.lp-voet button {
+  flex: 1;
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--txt);
+  font-weight: 700;
+  cursor: pointer;
+}
+.lp-mail {
+  margin: 0;
+  color: var(--dim-strong);
+  overflow-wrap: anywhere;
+}
+.lp-tegels + .lp-velden {
+  margin-top: 10px;
+}

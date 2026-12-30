@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, ArrowLeftRight, Ban, Bell, BellOff, BellRing, Building2, ChartBarBig, Check, CheckCheck, CircleAlert, Eye, EyeOff, Flag, HandHelping, Image as Foto, Info, Lock, LockOpen, LogOut, Megaphone, PenLine, Plus, Search, SendHorizontal, Shield, Shirt, Trash2, UserRound, Users, Volleyball, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, Ban, Bell, BellOff, BellRing, Building2, ChartBarBig, Check, CheckCheck, ChevronDown, CircleAlert, Eye, EyeOff, Flag, HandHelping, Image as Foto, Info, Lock, LockOpen, LogOut, Megaphone, Plus, Search, SendHorizontal, Shield, Shirt, Trash2, UserRound, UserRoundPlus, Users, Volleyball, X, type LucideIcon } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { type CSSProperties, type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
@@ -74,8 +74,32 @@ export function Berichten({ mij, begin, stilBegin }: { mij: number; begin: Gespr
     }
   }
 
-  const actief = lijst.filter((g) => g.laatste)
-  const rest = lijst.filter((g) => !g.laatste)
+  const [zoek, setZoek] = useState('')
+  const [vondst, setVondst] = useState<Vondst>({ mensen: [], ploegen: [] })
+  const q = zoek.trim().toLowerCase()
+  useEffect(() => {
+    if (q.length < 2) return
+    let weg = false
+    const t = setTimeout(() => haal<Vondst>(`${URL}/zoek?q=${encodeURIComponent(q)}`).then((d) => !weg && setVondst(d)).catch(() => {}), 250)
+    return () => {
+      weg = true
+      clearTimeout(t)
+    }
+  }, [q])
+  const start = (body: object) =>
+    post<{ sleutel: string }>(URL, body)
+      .then((d) => {
+        setZoek('')
+        begonnen(d.sleutel)
+      })
+      .catch((err: Error) => toast('error', err.message))
+
+  const past = (g: Gesprek) => !q || g.titel.toLowerCase().includes(q)
+  // Wat nieuw is staat bovenaan, daarna het laatst gebruikte. Groepen zonder berichten zijn tegels: klaar om te schrijven.
+  const actief = lijst.filter((g) => g.laatste && past(g)).sort((a, b) => Number(b.nieuw) - Number(a.nieuw))
+  const leeg = lijst.filter((g) => !g.laatste && past(g))
+  const mensen = q.length < 2 ? [] : vondst.mensen
+  const ploegen = q.length < 2 ? [] : vondst.ploegen
   const rij = (g: Gesprek) => (
     <li key={g.sleutel}>
       <button type="button" className={`bm-rij${g.nieuw ? ' nieuw' : ''}${open === g.sleutel ? ' open' : ''}`} aria-current={open === g.sleutel || undefined} onClick={() => ga(g.sleutel)}>
@@ -99,22 +123,51 @@ export function Berichten({ mij, begin, stilBegin }: { mij: number; begin: Gespr
   return (
     <div className={`bm${open ? ' in' : ''}`}>
       <aside className="bm-lijst" aria-label="Gesprekken">
-        <header>
-          <h1>Berichten</h1>
-          <button type="button" className="bm-icoon" aria-pressed={stil} aria-label={stil ? 'Je bent onzichtbaar' : 'Anderen zien dat je online bent'} title={stil ? 'Onzichtbaar' : 'Zichtbaar online'} onClick={() => void wisselStil()}>
-            {stil ? <EyeOff size={19} aria-hidden /> : <Eye size={19} aria-hidden />}
+        <h1>Berichten</h1>
+        <div className="bm-boven">
+          <label className="bm-zoek">
+            <Search size={18} aria-hidden />
+            <input type="search" value={zoek} placeholder="Naam of ploeg" aria-label="Zoek een gesprek, persoon of ploeg" onChange={(e) => setZoek(e.target.value)} />
+          </label>
+          <button type="button" className="bm-groep" aria-label="Nieuwe groep" title="Nieuwe groep" onClick={() => setNieuw(true)}>
+            <UserRoundPlus size={20} aria-hidden />
           </button>
-          <button type="button" className="bm-nieuw" onClick={() => setNieuw(true)}>
-            <PenLine size={17} aria-hidden /> Nieuw
-          </button>
-        </header>
-        <Online onKies={(id) => post<{ sleutel: string }>(URL, { actie: 'start', wie: [id] }).then((d) => begonnen(d.sleutel)).catch((err: Error) => toast('error', err.message))} />
+        </div>
+        {!q && <Online onKies={(id) => void start({ actie: 'start', wie: [id] })} />}
         {actief.length > 0 && <ul>{actief.map(rij)}</ul>}
-        {rest.length > 0 && (
-          <>
-            {actief.length > 0 && <h2>Nog leeg</h2>}
-            <ul>{rest.map(rij)}</ul>
-          </>
+        <Tegels lijst={leeg} open={open} uit={Boolean(q)} onKies={ga} />
+        {(mensen.length > 0 || ploegen.length > 0) && (
+          <ul className="bm-mensen kies">
+            {ploegen.map((t) => (
+              <li key={`p${t.id}`}>
+                <button type="button" onClick={() => void start({ actie: 'ploeg', ploeg: t.id })}>
+                  <Beeld soort="tussen" titel={t.naam} />
+                  <span>
+                    <strong>{t.naam}</strong>
+                    <small>Begeleiding</small>
+                  </span>
+                </button>
+              </li>
+            ))}
+            {mensen.map((p) => (
+              <li key={p.id}>
+                <button type="button" onClick={() => void start({ actie: 'start', wie: [p.id] })}>
+                  <Beeld soort="direct" titel={p.naam} online={p.online} />
+                  <span>
+                    <strong>{p.naam}</strong>
+                    <small>{[p.rol, p.club].filter(Boolean).join(' · ')}</small>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {q.length >= 2 && !actief.length && !leeg.length && !mensen.length && !ploegen.length && <p className="bm-stil">Niets gevonden</p>}
+        {!q && (
+          <button type="button" className="bm-zichtbaar" aria-pressed={!stil} onClick={() => void wisselStil()}>
+            {stil ? <EyeOff size={17} aria-hidden /> : <Eye size={17} aria-hidden />}
+            {stil ? 'Je bent onzichtbaar' : 'Anderen zien dat je online bent'}
+          </button>
         )}
       </aside>
       {open ? (
@@ -127,6 +180,41 @@ export function Berichten({ mij, begin, stilBegin }: { mij: number; begin: Gespr
       )}
       {nieuw && <Nieuw onSluit={() => setNieuw(false)} onKlaar={begonnen} />}
     </div>
+  )
+}
+
+/** De groepen waar nog niets in staat, als kleine tegels. Meer dan drie ploegen zitten samen in één tegel. */
+function Tegels({ lijst, open, uit, onKies }: { lijst: Gesprek[]; open: string | null; uit: boolean; onKies: (g: string) => void }) {
+  const [toon, setToon] = useState(false)
+  if (!lijst.length) return null
+  const ploegen = lijst.filter((g) => g.soort === 'ploeg').sort((a, b) => a.titel.localeCompare(b.titel, 'nl', { numeric: true }))
+  const samen = !uit && ploegen.length > 3
+  const los = samen ? lijst.filter((g) => g.soort !== 'ploeg') : lijst
+  const tegel = (g: Gesprek, icoon = true) => {
+    const Icoon = ICOON[g.soort]
+    return (
+      <button key={g.sleutel} type="button" aria-current={open === g.sleutel || undefined} onClick={() => onKies(g.sleutel)}>
+        {icoon && <Icoon size={18} aria-hidden />}
+        <span>{g.titel}</span>
+      </button>
+    )
+  }
+  return (
+    <section className="bm-schrijfnaar" aria-label="Schrijf naar">
+      {!uit && <h2>Schrijf naar</h2>}
+      <div className="bm-tegels">
+        {los.map((g) => tegel(g))}
+        {samen && (
+          <button type="button" aria-expanded={toon} onClick={() => setToon(!toon)}>
+            <Shirt size={18} aria-hidden />
+            <span>Een ploeg</span>
+            <small>{ploegen.length}</small>
+            <ChevronDown size={17} className="pijl" aria-hidden />
+          </button>
+        )}
+      </div>
+      {samen && toon && <div className="bm-tegels ploegen">{ploegen.map((g) => tegel(g, false))}</div>}
+    </section>
   )
 }
 
@@ -621,7 +709,7 @@ function Nieuw({ onSluit, onKlaar }: { onSluit: () => void; onKlaar: (sleutel: s
   const erin = (p: Persoon) => gekozen.some((x) => x.id === p.id)
   const lijst = vondst.mensen.filter((p) => !erin(p))
   return (
-    <FedDialoog titel="Nieuw gesprek" onClose={onSluit}>
+    <FedDialoog titel="Nieuwe groep" onClose={onSluit}>
       <div className="bm-zoek">
         <Search size={18} aria-hidden />
         <input type="search" value={q} placeholder="Naam of ploeg" aria-label="Zoek een persoon of ploeg" onChange={(e) => setQ(e.target.value)} />

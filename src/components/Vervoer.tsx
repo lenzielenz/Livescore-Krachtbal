@@ -1,10 +1,11 @@
-import { Bike, Bus, Car, Users } from 'lucide-react'
+import { Bike, Bus, Car, Footprints, Users } from 'lucide-react'
 
 import type { Vervoer } from '@/lib/scheidsrechter-planning'
 
 export const VERVOER_INFO: Record<Vervoer, { Icoon: typeof Car; label: string }> = {
   auto: { Icoon: Car, label: 'Auto' },
   fiets: { Icoon: Bike, label: 'Fiets' },
+  tevoet: { Icoon: Footprints, label: 'Te voet' },
   openbaar: { Icoon: Bus, label: 'Bus of trein' },
   meerijden: { Icoon: Users, label: 'Rijdt mee' },
 }

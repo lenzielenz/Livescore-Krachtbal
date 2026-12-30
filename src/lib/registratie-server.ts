@@ -70,7 +70,8 @@ export async function emailVanaf(payload: Payload): Promise<number> {
 
 export type LidGegevens = {
   playerId?: number | null
-  teamId: number
+  /** Mag leeg blijven bij wie niet speelt. */
+  teamId: number | null
   voornaam: string
   achternaam: string
   birthDate: string
@@ -114,7 +115,9 @@ export async function lidOpslaan(payload: Payload, clubId: number | string, g: L
   }
 
   const ploegen = await clubPloegen(payload, clubId)
-  if (!ploegen.has(Number(g.teamId))) return { ok: false, status: 403, error: 'Deze ploeg hoort niet bij jouw club.' }
+  const speelt = g.soortLid !== 'lid'
+  if (speelt && !g.teamId) return { ok: false, status: 400, error: 'Kies een ploeg.' }
+  if (g.teamId && !ploegen.has(Number(g.teamId))) return { ok: false, status: 403, error: 'Deze ploeg hoort niet bij jouw club.' }
 
   let bestaand: SpelerDoc | null = null
   if (g.playerId != null) {
@@ -151,18 +154,24 @@ export async function lidOpslaan(payload: Payload, clubId: number | string, g: L
     if (elders?.clubId != null && elders.clubId !== Number(clubId)) return { ok: false, status: 409, error: `${voornaam} is al lid van ${elders.club || 'een andere club'}. Vraag een clubwissel.`, code: 'clubwissel' }
   }
 
-  // Rugnummer: opgegeven, of het eerstvolgende vrije nummer in de ploeg.
+  // Wie niet speelt, hoeft geen ploeg te kiezen. Het dossier hangt wel aan een ploeg (zo weten we bij welke club hij hoort):
+  // die van vroeger, of de eerste van de club. Nergens in de app telt hij daar als speler mee.
+  const teamId = Number(g.teamId) || relId(bestaand?.team) || [...ploegen][0]
+  if (!teamId) return { ok: false, status: 400, error: 'Je club heeft nog geen ploegen.' }
+
+  // Rugnummer: opgegeven, of het eerstvolgende vrije nummer in de ploeg. Wie niet speelt, heeft er geen.
   let shirtNumber = g.shirtNumber != null && Number.isFinite(Number(g.shirtNumber)) ? Number(g.shirtNumber) : null
+  if (!speelt) shirtNumber = 0
   if (shirtNumber == null) {
-    if (bestaand && relId(bestaand.team) === Number(g.teamId)) shirtNumber = Number(bestaand.shirtNumber ?? 0)
+    if (bestaand && Number(bestaand.shirtNumber) > 0 && relId(bestaand.team) === teamId) shirtNumber = Number(bestaand.shirtNumber ?? 0)
     else {
-      const ploeg = await payload.find({ collection: 'players', where: { team: { equals: g.teamId } }, depth: 0, limit: 500 })
+      const ploeg = await payload.find({ collection: 'players', where: { team: { equals: teamId } }, depth: 0, limit: 500 })
       shirtNumber = ploeg.docs.reduce((mx, p) => Math.max(mx, Number(p.shirtNumber) || 0), 0) + 1
     }
   }
 
   const data = {
-    team: Number(g.teamId),
+    team: teamId,
     voornaam,
     achternaam,
     birthDate: g.birthDate,
@@ -190,6 +199,48 @@ export async function lidOpslaan(payload: Payload, clubId: number | string, g: L
   // die is nodig om in te dienen. Een gewijzigd adres haalt de vorige ouder eraf.
   if (ouderEmail || ouder2Email || String(bestaand?.ouderEmail ?? '') || String(bestaand?.ouder2Email ?? '')) await zorgVoorOuderLogin(payload, id)
   return { ok: true, id }
+}
+
+/**
+ * Een ouder koppelen aan zijn kind(eren) in deze club: het adres komt op hun fiche en het account krijgt toegang (lib/ouders.ts).
+ * `kinderen` is de volledige lijst: wie er niet meer in staat, wordt losgekoppeld. Een kind heeft hoogstens twee ouders.
+ */
+export async function ouderOpslaan(payload: Payload, clubId: number | string, o: { naam: string; email: string; kinderen: number[] }): Promise<Uitkomst> {
+  const email = o.email.trim().toLowerCase()
+  const naam = o.naam.replace(/\s+/g, ' ').trim()
+  if (!geldigEmail(email)) return { ok: false, status: 400, error: 'Dat e-mailadres klopt niet.' }
+  const ploegen = await clubPloegen(payload, clubId)
+  const kiest = new Set(o.kinderen)
+  const res = await payload.find({
+    collection: 'players',
+    where: { and: [{ team: { in: ploegen.size ? [...ploegen] : [-1] } }, { or: [{ id: { in: kiest.size ? [...kiest] : [-1] } }, { ouderEmail: { equals: email } }, { ouder2Email: { equals: email } }] }] },
+    depth: 0,
+    limit: 100,
+    overrideAccess: true,
+  })
+  const op = (v: unknown) => String(v ?? '').trim().toLowerCase()
+  if ([...kiest].some((id) => !res.docs.some((p) => Number(p.id) === id))) return { ok: false, status: 404, error: 'Lid niet gevonden in jouw club.' }
+  if (!res.docs.length) return { ok: false, status: 400, error: 'Kies het kind van deze ouder.' }
+  const doen: { id: number; data: { ouderEmail?: string | null; ouder2Email?: string | null } }[] = []
+  for (const p of res.docs) {
+    const [een, twee] = [op(p.ouderEmail), op(p.ouder2Email)]
+    const al = een === email || twee === email
+    const id = Number(p.id)
+    if (!kiest.has(id)) doen.push({ id, data: { ...(een === email ? { ouderEmail: null } : {}), ...(twee === email ? { ouder2Email: null } : {}) } })
+    else if (al) continue
+    else if (op(p.email) === email) return { ok: false, status: 400, error: `Dat is het adres van ${p.name} zelf.` }
+    else if (!een) doen.push({ id, data: { ouderEmail: email } })
+    else if (!twee) doen.push({ id, data: { ouder2Email: email } })
+    else return { ok: false, status: 409, error: `${p.name} heeft al twee ouders.` }
+  }
+  for (const d of doen) {
+    await payload.update({ collection: 'players', id: d.id, data: d.data, overrideAccess: true })
+    await zorgVoorOuderLogin(payload, d.id)
+  }
+  // Een account dat we net maakten, heet nog "Ouder van …": zet er de echte naam op. Een bestaande naam blijft van hem.
+  const u = (await payload.find({ collection: 'users', where: { email: { equals: email } }, depth: 0, limit: 1, overrideAccess: true })).docs[0]
+  if (u && naam && (!u.name || String(u.name).startsWith('Ouder van '))) await payload.update({ collection: 'users', id: u.id, data: { name: naam }, overrideAccess: true })
+  return { ok: true, id: Number(u?.id ?? 0) }
 }
 
 export type IndienResultaat = { ingediend: number[]; overgeslagen: { id: number; naam: string; reden: string }[] }

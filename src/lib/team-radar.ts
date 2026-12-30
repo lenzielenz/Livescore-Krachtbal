@@ -3,6 +3,7 @@ import type { Payload, Where } from 'payload'
 import { loadMatchThrowData } from './match-engine'
 import { seasonClause } from './seasons'
 import { readSimpleScore } from './simple-score'
+import { inReeks } from './ploeg-reeksen'
 
 // Ploeg-radar per reeks: aggregeert per ploeg de seizoensbrede aanvals- en verdedigingscijfers,
 // zodat twee ploegen onderling én met het reeks-gemiddelde vergeleken kunnen worden.
@@ -41,7 +42,7 @@ const rel = (v: unknown): number | null =>
 
 export async function buildTeamRadar(payload: Payload, reeks: string, seizoen?: string | null, matchFilter?: Where | null): Promise<{ teams: TeamRadar[]; results: TeamMatchResult[] }> {
   const teamsRes = await payload
-    .find({ collection: 'teams', where: { and: [{ reeks: { equals: reeks } }, ...(matchFilter ? [matchFilter] : [])] }, depth: 0, limit: 200 })
+    .find({ collection: 'teams', where: { and: [inReeks(reeks), ...(matchFilter ? [matchFilter] : [])] }, depth: 0, limit: 200 })
     .catch(() => ({ docs: [] as { id: number; name: string }[] }))
   const teamName = new Map<number, string>(teamsRes.docs.map((t) => [t.id, t.name as string]))
   const teamIds = teamsRes.docs.map((t) => t.id)

@@ -125,21 +125,15 @@
   color: var(--txt);
 }
 /* Officials-/spelersvelden: per veld direct tonen of het ingevulde ok is. */
-.off-lbl {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+.off-staat {
+  margin: 12px 0 0;
+  color: var(--dim-strong);
+  font-size: 0.86rem;
+  font-weight: 600;
 }
-.off-st {
-  font-weight: 700;
-  font-size: 0.74rem;
-  white-space: nowrap;
+.off-staat.ok {
+  color: var(--goed);
 }
-.off-st.ok { color: light-dark(#0a7149, #2a9d6a); }
-.off-st.bad { color: light-dark(#bb2f1a, #e0533d); }
-.wb-input.field-ok { border-color: #2a9d6a; }
-.wb-input.field-bad { border-color: #e0533d; }
 
 /* Klaar-checklist op de scheidsrechterpagina (vóór "wedstrijd starten"). */
 .sr-checks {
@@ -473,3 +467,141 @@
 .sr-uitzondering { margin: 16px 0; border: 1px dashed var(--line); border-radius: var(--r-card); padding: 10px 14px; }
 .sr-uitzondering > summary { cursor: pointer; font-weight: 700; color: var(--dim); }
 .sr-uitzondering[open] > summary { margin-bottom: 12px; }
+
+/* Het rugnummer van één speler voor deze wedstrijd (components/Rugnummer.tsx). */
+.rugnr {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--knop-rand);
+  border-radius: var(--r-control);
+  background: var(--bg);
+  color: var(--txt);
+  font: inherit;
+  font-size: 1.06rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* De spelers bij de scheidsrechter (SpelersLijst.tsx): tik op de rij en zijn identiteit is bevestigd. */
+.sl-kop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+.sl-kop h2 {
+  margin: 0;
+}
+.sl-kop span {
+  flex: none;
+  color: var(--dim-strong);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sl-kop span.klaar {
+  color: var(--goed);
+}
+.sl ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sl li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 4px 6px;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+}
+.sl li.getoond {
+  background: color-mix(in srgb, var(--goed) 15%, var(--panel));
+}
+.sl li.fout {
+  background: color-mix(in srgb, var(--fout) 14%, var(--panel));
+}
+.sl li > b {
+  flex: 0 0 46px;
+  text-align: center;
+}
+.sl .rugnr {
+  position: relative;
+  z-index: 1;
+}
+.sl-wie {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.sl-wie small {
+  display: block;
+  color: var(--dim-strong);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.sl li.fout small {
+  color: var(--fout);
+}
+.sl-id {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 6px;
+  min-width: 104px;
+  min-height: 44px;
+  padding: 0 11px;
+  border: 1px solid var(--knop-rand);
+  border-radius: var(--r-control);
+  background: var(--panel);
+  color: var(--txt);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* De hele rij is de knop; enkel het rugnummer ligt erboven. */
+.sl-id::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.sl-id:focus-visible {
+  outline: none;
+}
+.sl-id:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sl-id[aria-pressed='true'] {
+  border-color: transparent;
+  background: none;
+  color: var(--goed);
+}
+.sl-id:disabled {
+  cursor: default;
+}
+.sl-alle {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+  border: 1px solid var(--knop-rand);
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--txt);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

@@ -58,10 +58,7 @@ export function Overnemen({
 
   return (
     <div className="sk-overnemen">
-      <p>
-        Valt het toestel van <b>{scorerName}</b> uit (batterij leeg, gsm vastgelopen)? Neem dan hier over: de stand blijft
-        zoals ze op de server staat.
-      </p>
+      <p>Toestel uitgevallen? Neem hier over, de stand blijft.</p>
       <p className="sk-overnemen-stil">
         {laatstActief
           ? `Laatste teken van dat toestel: ${Math.floor(stil / 60000)} min ${Math.floor((stil % 60000) / 1000)} s geleden.`

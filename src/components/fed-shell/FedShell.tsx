@@ -1,14 +1,16 @@
 'use client'
 
-import { ChevronDown, ChevronRight, Eye, Globe, LogOut, Menu, Search, UserRound, X } from 'lucide-react'
+import { ChevronDown, ChevronRight, Eye, Globe, ListTodo, LogOut, Menu, Search, UserRound, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { Fragment, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { ThemaKeuze } from '@/components/ThemaKeuze'
 import { actiefItem, type FedNavGroup, groepVan, tellersPerItem } from '@/lib/federatie-nav'
 import type { BlokSleutel } from '@/lib/platform-nav'
+import { meldPlatformOpen } from '@/lib/platform-open'
 import { uitloggen, zetKijkmodus } from '@/lib/sessie-client'
+import { bewaardeTaken, haalTaken, type TakenStand } from '@/lib/taken-client'
 import { KijkmodusBalk } from '@/components/KijkmodusBalk'
 import { Bel } from './Bel'
 import { ChatKnop } from './ChatKnop'
@@ -22,12 +24,7 @@ import './fed-shell.css'
 // en daarnaast de pagina zelf. De pagina's blijven wat ze zijn; enkel hun kader verandert. Voor iedereen
 // hetzelfde venster: welke blokken erin staan, beslist FedShellGate (lib/platform-nav.ts).
 
-type Taak = { sleutel: string; href: string; aantal: number; dringend: 'rood' | 'oranje' | 'groen' }
-type TakenStand = { taken: Taak[]; totaal: number; aanvragen?: { nieuw: number; bezig: number; wacht: number; open: number } | null }
-
-const TAKEN_KEY = 'kb-platform-taken'
-const GROEPEN_KEY = 'kb-platform-groepen'
-const TAKEN_VERS_MS = 30_000
+const KLAP_KEY = 'kb-platform-klap'
 
 type ShellProps = {
   /** Het menu, al gefilterd op wat deze gebruiker mag (platformMenu). */
@@ -79,7 +76,9 @@ function ShellBinnen({ groepen, blokken, naam, rolLabel, takenUrls, children }: 
   const [menuOpen, setMenuOpen] = useState(false)
   const [paletOpen, setPaletOpen] = useState(false)
   const [stand, setStand] = useState<TakenStand | null>(null)
-  // Door de gebruiker (in)geklapte groepen; ontbreekt een groep, dan beslist `standaardOpen`.
+  // Eén blok tegelijk open (Voor jou, Mijn club, Federatie …), zodat het menu kort blijft: het blok waar je zit, of
+  // wat je zelf laatst opende. De groepen erin: wat je zelf in- of uitklapte, anders enkel waar je nu bent.
+  const [blokOpen, setBlokOpen] = useState<string | null>(null)
   const [klap, setKlap] = useState<Record<string, boolean>>({})
   const gebruikersmenu = useRef<HTMLDetailsElement>(null)
 
@@ -90,62 +89,55 @@ function ShellBinnen({ groepen, blokken, naam, rolLabel, takenUrls, children }: 
     if (stand.aanvragen?.nieuw) t.aanvragen = stand.aanvragen.nieuw
     return t
   }, [groepen, stand])
-  // Federatie: veel tools, dus enkel open wat nu telt (huidige groep, openstaand werk). Voor de anderen
-  // past het menu in één keer op het scherm: alles open. Wat iemand zelf in- of uitklapt, wint altijd.
-  const standaardOpen = (key: string, heeftTeller: boolean) => !isFed || key === 'jij' || key === 'scheidsrechter' || actieveGroep?.key === key || heeftTeller
-  const isOpen = (g: { key: string; items: { key: string }[] }) => klap[g.key] ?? standaardOpen(g.key, g.items.some((i) => tellers[i.key]))
-
-  // Eerder ingeklapte/uitgeklapte groepen terughalen (pas na het mounten: geen hydration-verschil).
-  useEffect(() => {
-    try {
-      const bewaard = JSON.parse(localStorage.getItem(GROEPEN_KEY) ?? 'null') as Record<string, boolean> | null
-      if (bewaard && typeof bewaard === 'object') setKlap(bewaard)
-    } catch {
-      /* geen opslag — gewoon de standaard */
+  const blokkenLijst = useMemo(() => {
+    const uit: { key: string; titel: string; groepen: FedNavGroup[] }[] = []
+    for (const g of groepen) {
+      if (!g.blok) continue
+      if (g.blok.eerste) uit.push({ key: g.blok.key, titel: g.blok.titel, groepen: [] })
+      uit[uit.length - 1]!.groepen.push(g)
     }
-  }, [])
-  const wissel = (key: string, nu: boolean) => {
-    const volgende = { ...klap, [key]: !nu }
-    setKlap(volgende)
+    return uit
+  }, [groepen])
+  const actiefBlok = actieveGroep?.blok?.key ?? null
+  const groepOpen = (g: FedNavGroup, kort: boolean) => klap[g.key] ?? (kort || actieveGroep?.key === g.key)
+  const som = (g: FedNavGroup) => g.items.reduce((n, i) => n + (tellers[i.key] ?? 0), 0)
+
+  const bewaar = (blok: string | null, k: Record<string, boolean>) => {
+    setBlokOpen(blok)
+    setKlap(k)
     try {
-      localStorage.setItem(GROEPEN_KEY, JSON.stringify(volgende))
+      localStorage.setItem(KLAP_KEY, JSON.stringify({ blok, klap: k }))
     } catch {
-      /* idem */
+      /* geen opslag: gewoon de standaard */
     }
   }
-
-  // Open taken voor de tellers. Hoogstens om de 30 s opvragen: navigeren tussen tools hoeft de
-  // databank niet telkens te raken, en de tellers zijn een wegwijzer, geen live bord.
-  const laadTaken = useCallback((geforceerd = false) => {
-    if (!takenSleutel) return
+  // Pas na het mounten terughalen: geen hydration-verschil. Waar je nu zit, gaat voor.
+  useEffect(() => {
     try {
-      const c = JSON.parse(sessionStorage.getItem(TAKEN_KEY) ?? 'null') as { s: TakenStand; t: number; van: string } | null
-      if (c && c.van === takenSleutel && !geforceerd) {
-        setStand(c.s)
-        if (Date.now() - c.t < TAKEN_VERS_MS) return
-      }
+      const b = JSON.parse(localStorage.getItem(KLAP_KEY) ?? 'null') as { blok?: string | null; klap?: Record<string, boolean> } | null
+      setKlap(b?.klap ?? {})
+      setBlokOpen(actiefBlok ?? b?.blok ?? null)
     } catch {
-      /* geen opslag — gewoon opvragen */
+      setBlokOpen(actiefBlok)
     }
-    void Promise.all(
-      takenSleutel.split('|').map((u) =>
-        fetch(u, { credentials: 'include' })
-          .then((r) => (r.ok ? (r.json() as Promise<TakenStand>) : null))
-          .catch(() => null),
-      ),
-    ).then((alle) => {
-      const goed = alle.filter((x): x is TakenStand => x != null)
-      if (!goed.length) return
-      const s: TakenStand = { taken: goed.flatMap((x) => x.taken), totaal: goed.reduce((n, x) => n + x.totaal, 0), aanvragen: goed.find((x) => x.aanvragen)?.aanvragen ?? null }
-      setStand(s)
-      try {
-        sessionStorage.setItem(TAKEN_KEY, JSON.stringify({ s, t: Date.now(), van: takenSleutel }))
-      } catch {
-        /* idem */
-      }
-    })
-  }, [takenSleutel])
+  }, [actiefBlok])
+
+  // Open taken voor de tellers (lib/taken-client.ts).
+  const laadTaken = useCallback(
+    (geforceerd = false) => {
+      if (!takenSleutel) return
+      const urls = takenSleutel.split('|')
+      const oud = geforceerd ? null : bewaardeTaken(urls)
+      if (oud) setStand(oud.stand)
+      if (oud?.vers) return
+      void haalTaken(urls).then((nieuw) => nieuw && setStand(nieuw))
+    },
+    [takenSleutel],
+  )
   useEffect(() => laadTaken(), [pad, laadTaken])
+
+  // Geen sneeuw of vuurwerk terwijl je werkt.
+  useEffect(() => meldPlatformOpen(), [])
 
   // Mobiel menu en gebruikersmenu sluiten bij navigatie.
   useEffect(() => {
@@ -174,7 +166,8 @@ function ShellBinnen({ groepen, blokken, naam, rolLabel, takenUrls, children }: 
     }
   }, [])
 
-  const totaal = stand?.totaal ?? 0
+  // Hoeveel soorten werk er liggen, niet de som: 100 wedstrijden zonder scheidsrechter is één ding om te doen.
+  const teDoen = stand?.taken.filter((t) => t.aantal > 0).length ?? 0
 
   return (
     <div className="fs">
@@ -193,34 +186,43 @@ function ShellBinnen({ groepen, blokken, naam, rolLabel, takenUrls, children }: 
         </div>
 
         <nav className="fs-nav">
-          {groepen.map((g) => {
-            const open = isOpen(g)
-            const groepTeller = g.items.reduce((n, i) => n + (tellers[i.key] ?? 0), 0)
-            const lijst = (top = false) => (
-              <ul className={`fs-lijst${top ? ' fs-lijst-top' : ''}`}>
-                {g.items.map((i) => (
-                  <NavLink key={i.key} item={i} actief={actief?.key === i.key} teller={tellers[i.key]} />
-                ))}
-              </ul>
-            )
-            // Een overzicht, of een blok met maar één groep: de bloktitel zegt het al, geen tweede kop.
-            const zonderKop = g.key.endsWith('overzicht') || g.titel === g.blok?.titel
+          {groepen
+            .filter((g) => !g.blok)
+            .map((g) => (
+              <Lijst key={g.key} groep={g} actief={actief?.key} tellers={tellers} top />
+            ))}
+          {blokkenLijst.map((b) => {
+            // Wie maar één blok heeft, hoeft niets open te klappen.
+            const open = blokkenLijst.length === 1 || blokOpen === b.key
+            const n = b.groepen.reduce((t, g) => t + som(g), 0)
+            const kort = b.groepen.reduce((t, g) => t + g.items.length, 0) <= 8
             return (
-              <Fragment key={g.key}>
-                {g.blok?.eerste && <h2 className="fs-blok">{g.blok.titel}</h2>}
-                {zonderKop ? (
-                  lijst(true)
-                ) : (
-                  <section className="fs-groep">
-                    <button type="button" className="fs-groep-kop" aria-expanded={open} onClick={() => wissel(g.key, open)}>
-                      {open ? <ChevronDown className="fs-chev" aria-hidden /> : <ChevronRight className="fs-chev" aria-hidden />}
-                      <span>{g.titel}</span>
-                      {!open && groepTeller > 0 && <span className="fs-teller fs-teller-klein">{groepTeller}</span>}
-                    </button>
-                    {open && lijst()}
-                  </section>
-                )}
-              </Fragment>
+              <section key={b.key} className="fs-blok">
+                <h2>
+                  <button type="button" aria-expanded={open} disabled={blokkenLijst.length === 1} onClick={() => bewaar(open ? null : b.key, klap)}>
+                    <span>{b.titel}</span>
+                    {!open && n > 0 && <span className="fs-teller">{kortGetal(n)}</span>}
+                    {blokkenLijst.length > 1 && <ChevronDown className="fs-chev" aria-hidden />}
+                  </button>
+                </h2>
+                {open &&
+                  b.groepen.map((g) => {
+                    // Een overzicht, of een blok met maar één groep: de bloktitel zegt het al, geen tweede kop.
+                    if (g.key.endsWith('overzicht') || g.titel === b.titel) return <Lijst key={g.key} groep={g} actief={actief?.key} tellers={tellers} top />
+                    const uit = groepOpen(g, kort)
+                    const m = som(g)
+                    return (
+                      <div key={g.key} className="fs-groep">
+                        <button type="button" className="fs-groep-kop" aria-expanded={uit} onClick={() => bewaar(blokOpen, { ...klap, [g.key]: !uit })}>
+                          <span>{g.titel}</span>
+                          {!uit && m > 0 && <span className="fs-teller fs-teller-klein">{kortGetal(m)}</span>}
+                          <ChevronDown className="fs-chev" aria-hidden />
+                        </button>
+                        {uit && <Lijst groep={g} actief={actief?.key} tellers={tellers} />}
+                      </div>
+                    )
+                  })}
+              </section>
             )
           })}
         </nav>
@@ -263,10 +265,10 @@ function ShellBinnen({ groepen, blokken, naam, rolLabel, takenUrls, children }: 
 
           <div className="fs-top-rechts">
             {isFed && <SnelMenu />}
-            {totaal > 0 && (
-              <Link href={takenHref} className="fs-open-taken" title="Open taken op het overzicht">
-                <span className="fs-teller">{totaal}</span>
-                <span className="fs-open-taken-tekst">open</span>
+            {teDoen > 0 && (
+              <Link href={takenHref} className="fs-icoonknop fs-bel" aria-label={`Te doen: ${teDoen}`} title="Te doen">
+                <ListTodo className="fs-icon" aria-hidden />
+                <span className="fs-bel-n">{teDoen}</span>
               </Link>
             )}
             <ChatKnop />
@@ -318,6 +320,19 @@ function ShellBinnen({ groepen, blokken, naam, rolLabel, takenUrls, children }: 
   )
 }
 
+/** Een grote teller zegt niets meer: dan is het gewoon veel. */
+const kortGetal = (n: number) => (n > 99 ? '99+' : n)
+
+function Lijst({ groep, actief, tellers, top }: { groep: FedNavGroup; actief?: string; tellers: Record<string, number>; top?: boolean }) {
+  return (
+    <ul className={`fs-lijst${top ? ' fs-lijst-top' : ''}`}>
+      {groep.items.map((i) => (
+        <NavLink key={i.key} item={i} actief={actief === i.key} teller={tellers[i.key]} />
+      ))}
+    </ul>
+  )
+}
+
 function NavLink({ item, actief, teller }: { item: { key: string; label: string; hint: string; href: string; icon: Parameters<typeof FedIcon>[0]['naam'] }; actief: boolean; teller?: number }) {
   return (
     <li>
@@ -326,7 +341,7 @@ function NavLink({ item, actief, teller }: { item: { key: string; label: string;
         <span className="fs-link-tekst">{item.label}</span>
         {teller ? (
           <span className="fs-teller" aria-label={`${teller} open`}>
-            {teller}
+            {kortGetal(teller)}
           </span>
         ) : null}
       </Link>

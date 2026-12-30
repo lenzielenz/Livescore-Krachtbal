@@ -13,7 +13,7 @@ const YOUTH_REEKSEN = [
   'U18J', 'U18M',
   'U16J', 'U16M', 'U16MA', 'U16MB',
   'U14J', 'U14JA', 'U14JB', 'U14M',
-  'U12', 'U12A', 'U12B',
+  'U12', 'U12-1', 'U12-2', 'U12-3', 'U12A', 'U12B',
 ] as const
 
 const MEDAL = ['🥇', '🥈', '🥉']
@@ -75,7 +75,7 @@ export default async function SupersterPage({ searchParams }: { searchParams: Pr
       <main className="ss-page">
         <header className="ss-intro">
           <h1>⭐ <span className="brand">Jeugd-superster</span></h1>
-          <p>Wie scoort het meest in zijn reeks? Doelpunten én rugworpen (+2) tellen mee — jongens en meisjes apart. Seizoen {seizoen}.</p>
+          <p>Seizoen {seizoen} · wie scoort het meest in zijn reeks?</p>
         </header>
 
         {top && (

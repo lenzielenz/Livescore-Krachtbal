@@ -78,11 +78,7 @@ export function Kalibratiekaartje({
         <text x={BREED / 2} y={HOOG - 5} className="kk-tekst midden">zijlijn rechts</text>
         <text x={BREED / 2} y={MARGE_Y - 7} className="kk-tekst midden">zijlijn links</text>
       </svg>
-      <p className="kk-uitleg">
-        Links en rechts zijn afgesproken vanaf de <strong>achterlijn aan de thuiskant, kijkend naar
-        de uitkant</strong> — sta je daar, dan wijst je linkerhand naar boven op dit kaartje. Tik
-        een punt aan om het te (her)zetten.
-      </p>
+      <p className="kk-uitleg">Tik een punt aan. Links en rechts: gezien vanaf de achterlijn van de thuisploeg.</p>
     </div>
   )
 }

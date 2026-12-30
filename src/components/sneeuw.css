@@ -6,7 +6,13 @@
   width: 100vw;
   height: 100vh;
   pointer-events: none;
-  z-index: 60;
+  /* Onder de sitekop (40), dus ook onder het Meer-menu en de weerkaart. */
+  z-index: 39;
+}
+
+/* Mijn Krachtbal blijft rustig, ook in het ogenblik vóór lib/platform-open.ts het weet. */
+body:has(.fs) .sneeuw-canvas {
+  display: none;
 }
 
 /* Sneeuwkapje: een witte, licht golvende rand bovenop een knop. */

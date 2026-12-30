@@ -84,13 +84,7 @@ export default async function LedenPage({ searchParams }: { searchParams: Promis
         <h1 className="page-title">
           <span className="brand">Leden &amp; keuring</span>
         </h1>
-        <p className="acc-page-intro">
-          Alle leden van alle clubs, met hun vergunning en medische keuring. Een keuring geldt 365 dagen. Een verlopen keuring{' '}
-          <strong>{beleid === 'blokkeren' ? 'blokkeert de opstelling' : 'geeft een waarschuwing in de opstelling'}</strong>
-          {beleid === 'waarschuwen' && t.verlopen > 0 ? ` — blokkeren zou nu ${t.verlopen} speler${t.verlopen === 1 ? '' : 's'} raken` : ''} (
-          <Link href="/admin/globals/settings">instelling</Link>). De medische kaart draagt een QR-code:{' '}
-          <Link href="/medische-kaart/opladen"><Ic>📷</Ic> kaarten opladen</Link> in een stapel zet elke kaart bij het juiste lid.
-        </p>
+        <p className="acc-page-intro">Verlopen keuring: <strong>{beleid === 'blokkeren' ? 'mag niet spelen' : 'waarschuwing'}</strong>{beleid === 'waarschuwen' && t.verlopen > 0 ? ` (${t.verlopen})` : ''} · <Link href="/admin/globals/settings">Wijzig</Link> · <Link href="/medische-kaart/opladen">Kaarten opladen</Link></p>
 
         <nav className="led-tegels" aria-label="Tellingen">
           {tegels.map((x) => (

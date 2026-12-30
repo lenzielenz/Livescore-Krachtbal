@@ -9,14 +9,16 @@ import { QrCode } from '@/components/QrCode'
 import { toast } from '@/components/Toaster'
 import { formatDateBE } from '@/lib/datetime'
 import { HELPT } from '@/lib/helpen'
+import type { AgeCategory } from '@/lib/age-categories'
 import type { NieuweSpeler } from '@/lib/intake-server'
 import type { Aanvraag } from '@/lib/lid-aanvraag'
+import { ploegKeuze } from '@/lib/ploegen-verdelen'
 import { post } from '@/lib/post'
 import { Balie } from './Balie'
 import { Weg } from './Weg'
 
 type Rij = Aanvraag & { categorie: string }
-export type Ploeg = { id: number; naam: string; categorie: string }
+export type Ploeg = { id: number; naam: string; cat: AgeCategory; voor: 'm' | 'v' | null }
 
 export function NieuweLeden({ clubId, open, startJaar, emailVanaf, spelers, ploegen, aanvragen }: { clubId: number; open: boolean; startJaar: number; emailVanaf: number; spelers: NieuweSpeler[]; ploegen: Ploeg[]; aanvragen: Rij[] }) {
   const router = useRouter()
@@ -58,8 +60,9 @@ export function NieuweLeden({ clubId, open, startJaar, emailVanaf, spelers, ploe
       {aanvragen.length > 0 && <h2 className="lg-h">Online aangemeld</h2>}
       <ul className="lg-lijst">
         {aanvragen.map((a) => {
-          const passend = ploegen.filter((p) => p.categorie === a.categorie)
-          const gekozen = keuze[a.id] ?? (passend.length === 1 || (a.soortLid === 'lid' && ploegen.length) ? String((passend[0] ?? ploegen[0]).id) : '')
+          // Wie niet speelt, hoort bij om het even welke ploeg; een speler enkel bij die van zijn leeftijd en geslacht.
+          const { eerst, hoger } = a.soortLid === 'lid' ? { eerst: ploegen, hoger: [] } : ploegKeuze(ploegen, (a.categorie || null) as AgeCategory | null, a.geslacht)
+          const gekozen = keuze[a.id] ?? (eerst.length === 1 || (a.soortLid === 'lid' && eerst.length) ? String(eerst[0]!.id) : '')
           return (
             <li key={a.id} className="lg-kaart">
               <div className="lg-aanvraag">
@@ -78,7 +81,7 @@ export function NieuweLeden({ clubId, open, startJaar, emailVanaf, spelers, ploe
                 <div className="lg-acties">
                   <select aria-label={`Ploeg voor ${a.voornaam}`} value={gekozen} onChange={(e) => setKeuze((k) => ({ ...k, [a.id]: e.target.value }))}>
                     <option value="">Ploeg…</option>
-                    {ploegen.map((p) => <option key={p.id} value={p.id}>{p.naam}</option>)}
+                    {[...eerst, ...hoger].map((p) => <option key={p.id} value={p.id}>{p.naam}</option>)}
                   </select>
                   <button type="button" className="lg-knop ja" aria-label={`${a.voornaam} goedkeuren`} disabled={!gekozen || bezig === a.id} onClick={() => beslis(a, Number(gekozen))}><Check size={20} strokeWidth={3} aria-hidden /></button>
                   <button type="button" className="lg-knop nee" aria-label={`${a.voornaam} weigeren`} disabled={bezig === a.id} onClick={() => setWeiger(a.id)}><X size={20} strokeWidth={3} aria-hidden /></button>

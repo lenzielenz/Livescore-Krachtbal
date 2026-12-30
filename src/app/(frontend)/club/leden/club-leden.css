@@ -90,3 +90,92 @@
   .cl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .cl-keuring { color: light-dark(#7d600c, #f6c544); }
+
+/* Een ouder koppelen aan een kind, of omgekeerd: zoeken en aantikken. */
+.fk-tegels.drie {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.lp-nr {
+  max-width: 260px;
+  margin-top: 10px;
+}
+.ok {
+  display: grid;
+  gap: 8px;
+}
+.ok ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ok ul button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--txt);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.ok ul button:hover {
+  background: var(--knop-2-hover);
+}
+.ok small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--dim-strong);
+  font-weight: 400;
+}
+.ok-zoek {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border: 1px solid var(--knop-rand);
+  border-radius: var(--r-control);
+  background: var(--bg);
+  color: var(--dim-strong);
+}
+.ok-zoek:focus-within {
+  border-color: var(--accent);
+}
+.lp .ok-zoek input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--txt);
+  font: inherit;
+}
+.ok-gekozen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ok-gekozen button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--accent) 18%, var(--panel));
+  color: var(--txt);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

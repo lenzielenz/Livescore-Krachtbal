@@ -5,6 +5,8 @@ import {
   officialFieldStatus,
   requiredOfficials,
   validateOfficials,
+  officialKant,
+  zoekNamen,
 } from '@/lib/officials-rules'
 
 describe('isVolledigeNaam (naam + voornaam vereist)', () => {
@@ -109,5 +111,24 @@ describe('officialFieldStatus (per-veld feedback)', () => {
     expect(
       officialFieldStatus('coachUit', { coachUit: 'Karel Karels', grensrechterThuis: 'Karel Karels' }),
     ).toBe('ok')
+  })
+})
+
+describe('officials snel invullen', () => {
+  const namen = ['Anna De Smet', 'Bram Aerts', 'Jan-Pieter Claes', 'Zoë Baert']
+  it('één letter volstaat; wie met zijn voornaam klopt staat eerst', () => {
+    expect(zoekNamen('a', [], namen)).toEqual(['Anna De Smet', 'Bram Aerts'])
+    expect(zoekNamen('b', [], namen)).toEqual(['Bram Aerts', 'Zoë Baert'])
+    expect(zoekNamen('zoe b', [], namen)).toEqual(['Zoë Baert'])
+    expect(zoekNamen('pie', [], namen)).toEqual(['Jan-Pieter Claes'])
+    expect(zoekNamen('x', [], namen)).toEqual([])
+  })
+  it('niets getikt: eerst wie de taak al deed; wie al ergens staat valt weg', () => {
+    expect(zoekNamen('', ['Zoë Baert'], namen, [], 2)).toEqual(['Zoë Baert', 'Anna De Smet'])
+    expect(zoekNamen('', ['Zoë Baert'], namen, ['zoe baert', 'Anna De Smet'])).toEqual(['Bram Aerts', 'Jan-Pieter Claes'])
+  })
+  it('de tijdopnemer komt nationaal van de bezoekers, anders van de thuisploeg', () => {
+    expect([officialKant('tijdopnemer', '1NAH'), officialKant('tijdopnemer', 'U14J'), officialKant('tijdopnemer', 'LH')]).toEqual(['away', 'home', 'home'])
+    expect([officialKant('grensrechterUit', '1NAH'), officialKant('coachUit', null), officialKant('aantekenaar', '1NAH')]).toEqual(['away', 'away', 'home'])
   })
 })

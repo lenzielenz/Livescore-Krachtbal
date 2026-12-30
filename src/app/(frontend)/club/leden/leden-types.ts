@@ -1,0 +1,56 @@
+import type { PloegKeuze } from '@/lib/functie-zin'
+import type { VPloeg } from '@/lib/ploegen-verdelen'
+import type { RegistratieInput } from '@/lib/registratie'
+
+/** Een ploeg om uit te kiezen, met voor welke leeftijd en wie ze is. */
+export type LidPloeg = PloegKeuze & Pick<VPloeg, 'cat' | 'voor'>
+
+export type ClubLid = {
+  id: number
+  teamId: number
+  naam: string
+  voornaam: string
+  achternaam: string
+  birthDate: string
+  geslacht: string
+  soortLid: string
+  shirtNumber: number
+  medischeKeuringOp: string
+  attestUrl: string | null
+  registratieStatus: string
+  afkeurReden: string
+  vergunningsstatus: string
+  medischAttest: boolean
+  actief: boolean
+  email: string
+  /** Account gekoppeld aan dit dossier (eigen login), of null. */
+  login: { id: number; email: string } | null
+  /** Wat hij in de club doet: op zijn account, of klaargezet zolang hij er geen heeft (lib/lid-functies.ts). */
+  functies: string[]
+  functieTeams: number[]
+  /** E-mailadres van een ouder (jeugd) en diens account, dat het dossier van het kind ziet. */
+  ouderEmail: string
+  ouder2Email: string
+  ouder: { id: number; email: string } | null
+  /** Ligt er een aanvraag voor een medische kaart bij de federatie? */
+  kaartOpen: boolean
+  /** Vastspelen: hoe vaak hoger gespeeld, of vast in een hogere reeks (lib/competitieregels.ts). */
+  knipjes: string | null
+  /** Volledig en nog niet bij de federatie (ingevuld door de lijst). */
+  kanIndienen?: boolean
+}
+
+export const registratieVan = (l: ClubLid): RegistratieInput => ({
+  voornaam: l.voornaam,
+  achternaam: l.achternaam,
+  birthDate: l.birthDate,
+  geslacht: l.geslacht,
+  soortLid: l.soortLid,
+  medischeKeuringOp: l.medischeKeuringOp,
+  email: l.email,
+  heeftAttest: Boolean(l.attestUrl),
+  registratieStatus: l.registratieStatus,
+  vergunningsstatus: l.vergunningsstatus,
+  medischAttest: l.medischAttest,
+  actief: l.actief,
+})

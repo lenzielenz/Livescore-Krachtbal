@@ -4,8 +4,10 @@ import { Check, Users } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useState } from 'react'
 
-import { OFFICIAL_LABELS, type OfficialFunctie, officialFieldStatus } from '@/lib/officials-rules'
 import { Blad } from '@/components/Blad'
+import { OfficialsVelden } from '@/components/OfficialsVelden'
+import { type OfficialFunctie, officialFieldStatus } from '@/lib/officials-rules'
+import type { Reeks } from '@/lib/reeksen'
 
 // Wat de scheidsrechter vóór het indienen nog doet, op hetzelfde scherm als het tekenen: de namen van de officials, en
 // enkel na een wedstrijd op papier wie speelde. Anders volgt dat uit het veld en de wissels en kan hij het verbeteren.
@@ -80,7 +82,7 @@ export function SpeeldeBlad({ matchId, kanten, begin, onKlaar, onDicht }: { matc
   )
 }
 
-export function OfficialsBlad({ matchId, velden, begin, onKlaar, onDicht }: { matchId: string; velden: OfficialFunctie[]; begin: Record<string, string>; onKlaar: (o: Record<string, string>) => void; onDicht: () => void }) {
+export function OfficialsBlad({ matchId, reeks, ploegen, velden, begin, onKlaar, onDicht }: { matchId: string; reeks: Reeks | null; ploegen: { home: string; away: string }; velden: OfficialFunctie[]; begin: Record<string, string>; onKlaar: (o: Record<string, string>) => void; onDicht: () => void }) {
   const [namen, setNamen] = useState(begin)
   const [bezig, setBezig] = useState(false)
   const [fout, setFout] = useState<string | null>(null)
@@ -95,19 +97,7 @@ export function OfficialsBlad({ matchId, velden, begin, onKlaar, onDicht }: { ma
   return (
     <Blad titel="Officials" onDicht={onDicht}>
       <form className="aft-form" onSubmit={bewaar}>
-        {velden.map((k) => {
-          const st = officialFieldStatus(k, namen)
-          return (
-            <label key={k}>
-              {OFFICIAL_LABELS[k]}
-              <span>
-                <input value={namen[k] ?? ''} onChange={(e) => setNamen((n) => ({ ...n, [k]: e.target.value }))} placeholder="Voornaam en naam" autoComplete="off" autoCapitalize="words" enterKeyHint="next" maxLength={80} />
-                {st === 'ok' && <Check size={20} aria-label="In orde" />}
-              </span>
-              {st === 'conflict' && <small>Een coach kan geen grensrechter zijn.</small>}
-            </label>
-          )
-        })}
+        <OfficialsVelden matchId={matchId} reeks={reeks} ploegen={ploegen} velden={velden} verplicht={new Set(velden)} namen={namen} onWijzig={setNamen} />
         <Bewaar bezig={bezig} fout={fout} uit={velden.some((k) => officialFieldStatus(k, namen) !== 'ok')} tekst="Klaar" />
       </form>
     </Blad>

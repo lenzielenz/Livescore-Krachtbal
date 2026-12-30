@@ -74,10 +74,6 @@ export default async function MijnIdeeenPage() {
       <SiteHeader />
       <div className="site">
         <h1 className="page-title"><Ic>💡</Ic> <span className="brand">Mijn ideeën</span></h1>
-        <p className="wb-intro">
-          Alles wat je via de <Link href="/ideeenbus" style={{ color: 'var(--accent)', fontWeight: 700 }}>ideeënbus</Link> doorgaf,
-          met de status erbij — zo zie je meteen of er al iets mee gebeurd is.
-        </p>
 
         {ideeen.length === 0 ? (
           <section className="wb-card" style={{ maxWidth: 440 }}>

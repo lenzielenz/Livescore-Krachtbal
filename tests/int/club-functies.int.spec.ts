@@ -108,4 +108,18 @@ describe('clubfuncties en wedstrijdselectie', () => {
     expect(d0).toMatchObject({ geselecteerd: 1, gespeeld: 1 })
     expect(d1).toMatchObject({ geselecteerd: 1, gespeeld: 0 })
   })
+
+  it('een lid zonder login: de functie wacht, en gaat mee zodra er een account aan hangt', async () => {
+    const baas = { id: 1, roles: ['club-beheerder'], club: ids.club }
+    const lid = ids.spelers[3]!
+    const body = { lidId: lid, clubFuncties: ['trainer'], functieTeams: [ids.jeugd] }
+    expect((await teamRoute(post({ ...baas, club: ids.ander }, body))).status).toBeGreaterThanOrEqual(403)
+    expect((await teamRoute(post(baas, { ...body, functieTeams: [ids.tegen] }))).status).toBe(403)
+    expect((await teamRoute(post(baas, body))).status).toBe(200)
+    expect(await payload.findByID({ collection: 'players', id: lid, depth: 0, overrideAccess: true })).toMatchObject({ wachtFuncties: 'trainer', wachtTeams: String(ids.jeugd) })
+    const account = await payload.create({ collection: 'users', data: { email: `wacht-${STAMP}@test.be`, password: 'wacht-test-123', roles: ['club-lid'] as never, club: ids.club, player: lid }, depth: 0, overrideAccess: true })
+    expect(account.clubFuncties).toEqual(['trainer'])
+    expect((account.functieTeams as unknown[]).map(Number)).toEqual([ids.jeugd])
+    expect((await payload.findByID({ collection: 'players', id: lid, depth: 0, overrideAccess: true })).wachtFuncties || '').toBe('')
+  })
 })

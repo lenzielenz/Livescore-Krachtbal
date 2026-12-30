@@ -27,6 +27,8 @@ export type FunctieDef = {
   /** Clubgebonden functies (de clubtools) vereisen een club bij de toekenning; scheidsrechter-/
    * federatiefuncties zijn club-onafhankelijk. */
   clubGebonden: boolean
+  /** Niet meer in gebruik: niet meer te kiezen, maar oude toekenningen blijven leesbaar. */
+  weg?: true
 }
 
 export const FUNCTIES: FunctieDef[] = [
@@ -35,7 +37,7 @@ export const FUNCTIES: FunctieDef[] = [
   { value: 'cast', label: '📺 Schermen naar tv', groep: 'clubs', clubGebonden: true },
   { value: 'club/veldscherm', label: '🏟️ Veldscherm', groep: 'clubs', clubGebonden: true },
   { value: 'beheer/spelers', label: '➕ Spelers toevoegen', groep: 'clubs', clubGebonden: true },
-  { value: 'beheer/training/aanwezigheid', label: '✅ Aanwezigheidslijst', groep: 'clubs', clubGebonden: true },
+  { value: 'beheer/training/aanwezigheid', label: '✅ Aanwezigheidslijst', groep: 'clubs', clubGebonden: true, weg: true },
   { value: 'beheer/leden', label: '🩺 Ledenkeuring', groep: 'federatie', clubGebonden: false },
   { value: 'beheer/aantekenaars', label: '✏️ Aantekenaars', groep: 'federatie', clubGebonden: false },
   { value: 'beheer/planning', label: '📅 Seizoensplanning', groep: 'federatie', clubGebonden: false },

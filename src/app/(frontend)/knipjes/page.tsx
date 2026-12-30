@@ -78,7 +78,7 @@ export default async function KnipjesDashboard() {
         Knipjes <span className="brand">·</span> overzicht
       </h1>
       <p className="wb-intro">
-        Selectieblokkade vanaf <strong>{drempel}</strong> openstaande knipjes (configureerbaar via Federatie-instellingen).
+        Geblokkeerd vanaf <strong>{drempel}</strong> knipjes
       </p>
 
       <div className="wb-grid">

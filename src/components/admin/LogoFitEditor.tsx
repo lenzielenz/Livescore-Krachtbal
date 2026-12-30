@@ -75,10 +75,7 @@ export const LogoFitEditor: NumberFieldClientComponent = ({ path }) => {
   return (
     <div className="field-type" style={{ marginBottom: 20 }}>
       <label className="field-label">Logo bijsnijden &amp; voorvertoning</label>
-      <p style={{ fontSize: 13, color: 'var(--theme-elevation-500)', margin: '0 0 10px' }}>
-        Zoom in en versleep het logo zodat het de ronde badge perfect vult. Dit is exact hoe het
-        logo op de site getoond wordt.
-      </p>
+      <p style={{ fontSize: 13, color: 'var(--theme-elevation-500)', margin: '0 0 10px' }}>Zoom en versleep tot het logo de cirkel vult.</p>
 
       {url ? (
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>

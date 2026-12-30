@@ -157,23 +157,95 @@
   background: var(--bg);
   color: var(--accent);
 }
-/* Uitgelichte hoofdingang: de volle knop van het menu, zodat hij in één oogopslag te vinden is. */
-.sh-more-hoofd {
+/* Ingelogd: snelkoppelingen per status in twee kolommen, zodat alles van jou in één blik te zien is. */
+.sh-more-menu.ingelogd {
+  width: min(calc(100vw - 20px), 25rem);
+}
+.sh-tegels,
+.ingelogd .sh-more-account {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 2px 4px 4px;
+}
+.sh-tegel {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 4px;
-  padding: 15px 16px;
-  font-size: 1.05rem;
-  font-weight: 900;
-  color: var(--knop-txt);
-  background: var(--accent);
-  border: 1px solid color-mix(in srgb, var(--accent) 80%, #fff);
-  transition: transform var(--dur-1) var(--ease-out), filter var(--dur-1) var(--ease-soft);
+  gap: 9px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 6px 10px;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--txt);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color var(--dur-1) var(--ease-soft);
 }
-.sh-more-hoofd:hover {
-  color: var(--knop-txt);
-  filter: brightness(1.05);
+.sh-tegel:hover {
+  background: var(--knop-2-hover);
+}
+/* De ene tegel die eruit springt: niet groter, wel met een rand en tint in de accentkleur. */
+.sh-tegel.hoofd,
+.sh-tegel[aria-current='page'] {
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  font-weight: 800;
+}
+.sh-tegel.hoofd > .ic {
+  color: var(--accent);
+}
+/* Uitgelogd is het menu smal: twee tegels met een lang woord naast elkaar. */
+.sh-more-menu:not(.ingelogd) .sh-tegel {
+  gap: 7px;
+  padding-inline: 8px;
+}
+.sh-tegel.breed {
+  grid-column: 1 / -1;
+}
+.sh-tegel-wie {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sh-tegel-wie small {
+  display: block;
+  color: var(--dim);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.sh-tegel-ic {
+  flex: 0 0 auto;
+  width: 19px;
+  height: 19px;
+  color: var(--accent);
+}
+.sh-tegel > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sh-tegel > b {
+  flex: 0 0 auto;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--live);
+  color: white;
+  font-size: 0.72rem;
+  line-height: 20px;
+  text-align: center;
+}
+/* De site zelf: geen vlakken, zodat je eigen snelkoppelingen eruit springen. */
+.sh-tegels.rustig {
+  gap: 0 6px;
+}
+.sh-tegels.rustig .sh-more-item,
+.ingelogd .sh-more-account .sh-more-item {
+  padding: 9px 8px;
+  font-size: 0.86rem;
 }
 
 /* Registreren-link (supporter), rechts in de balk. */

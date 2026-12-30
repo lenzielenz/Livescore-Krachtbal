@@ -34,10 +34,7 @@ export default async function ErelijstPage() {
       <SiteHeader />
       <div className="site">
         <h1 className="page-title"><Ic>🏆</Ic> Erelijst</h1>
-        <p className="page-sub">
-          Alle kampioenen, bekerwinnaars en referendumlaureaten uit de geschiedenis van de federatie — zoek een club
-          of speler, of blader door het volledige archief.
-        </p>
+        <p className="page-sub">Zoek een club of speler.</p>
         <ErelijstBrowser
           kampioenenSeizoenen={kampioenenSeizoenen}
           bekerwinnaarsSeizoenen={bekerwinnaarsSeizoenen}

@@ -52,10 +52,7 @@ export default async function GroepPronostiekPage({ params }: { params: Promise<
         <main className="trn-hub">
           <section className="trn-hub-sec">
             {stand.length === 0 ? (
-              <p className="trn-empty">
-                Nog geen gescoorde tips. Meespelen doe je bij een categorie: open het schema en geef
-                je uitslag door vóór de aftrap.
-              </p>
+              <p className="trn-empty">Nog geen tips. Open een schema en voorspel vóór de aftrap.</p>
             ) : (
               <>
                 <ol className="tp-stand">
@@ -72,10 +69,7 @@ export default async function GroepPronostiekPage({ params }: { params: Promise<
                     </li>
                   ))}
                 </ol>
-                <p className="trn-hint">
-                  Exact = 10 punten · juiste winnaar én saldo = 6 · juiste winnaar = 3 · nabijheid tot 3 ·
-                  dichtst bij = 2 bonus.
-                </p>
+                <p className="trn-hint">Exact 10 · winnaar en saldo 6 · winnaar 3 · nabijheid tot 3 · dichtst bij +2</p>
               </>
             )}
           </section>

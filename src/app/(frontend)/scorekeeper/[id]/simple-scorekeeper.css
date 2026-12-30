@@ -182,7 +182,12 @@
      grote tikdoelen aan het veld. */
   flex: 1 1 auto;
   align-content: stretch;
+  /* Naam, score, doelpunt, wissel, spelers, tellers: beide ploegen delen deze rijen, dus een lange naam of een ploeg
+     zonder spelers verschuift niets. De doelpuntknoppen krijgen de rest van de hoogte. */
+  grid-template-rows: auto auto 1fr auto auto auto;
+  row-gap: 0;
 }
+.ssk-board:not(:has(.ssk-goalbtns)) { grid-template-rows: repeat(6, auto); align-content: start; }
 .ssk-team {
   --team-color: var(--accent, #0fe0a6);
   background:
@@ -192,9 +197,10 @@
   border-radius: var(--r-card);
   padding: 16px 12px;
   text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   /* Glow in de clubkleur van de ploeg. */
   box-shadow: 0 0 26px -6px color-mix(in srgb, var(--team-color) 55%, transparent), var(--card-shadow, 0 12px 34px light-dark(#1018281f, rgba(0, 0, 0, 0.38)));
@@ -204,6 +210,12 @@
 .ssk-team {
   position: relative;
 }
+.ssk-team > .ssk-team-name { grid-row: 1; }
+.ssk-team > .ssk-score { grid-row: 2; margin-top: 12px; }
+.ssk-team > .ssk-goalbtns { grid-row: 3; margin-top: 12px; }
+.ssk-team > .ssk-veld { grid-row: 4; margin-top: 12px; }
+.ssk-team > .ssk-spelers { grid-row: 5; }
+.ssk-team > .ssk-stats { grid-row: 6; margin-top: 12px; }
 .ssk-undo {
   position: absolute;
   top: 8px;
@@ -269,7 +281,6 @@
   grid-template-columns: 1.5fr 1fr;
   gap: 10px;
   /* Alle resterende hoogte van het ploegvak — je kúnt er bijna niet naast tikken. */
-  flex: 1 1 auto;
   min-height: clamp(110px, 18dvh, 240px);
 }
 .ssk-goal {

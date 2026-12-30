@@ -43,10 +43,7 @@ export default async function AnalyseClubsPage() {
       <div className="site">
         <AnalyseNav active="beheer" />
         <h1 className="page-title"><span className="brand">Analyse-clubs</span></h1>
-        <p className="acc-page-intro">
-          Je eigen clubs voor analyse. Ze staan volledig los van de competitie. Maak hier clubs aan, en koppel er
-          daarna <Link href="/analyse/beheer/ploegen" style={{ color: 'var(--accent)' }}>ploegen</Link> onder.
-        </p>
+        <p className="acc-page-intro">Enkel voor jouw analyses. Daarna: <Link href="/analyse/beheer/ploegen" style={{ color: 'var(--accent)' }}>ploegen</Link></p>
         <AnalyseClubsManager clubs={clubs} />
       </div>
     </>

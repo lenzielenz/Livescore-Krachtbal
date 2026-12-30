@@ -40,6 +40,10 @@ export const REEKS_OPTIONS = [
   { label: 'U12 — U12', value: 'U12' },
   { label: 'U12A — U12 A', value: 'U12A' },
   { label: 'U12B — U12 B', value: 'U12B' },
+  // Na de heenronde: U12 A en B opnieuw verdeeld, van sterk naar minder sterk (lib/ploeg-reeksen.ts).
+  { label: 'U12-1 — U12-1', value: 'U12-1' },
+  { label: 'U12-2 — U12-2', value: 'U12-2' },
+  { label: 'U12-3 — U12-3', value: 'U12-3' },
   // Overig
   { label: 'Recreatief', value: 'recreatief' },
   { label: 'Beker', value: 'beker' },
@@ -123,6 +127,9 @@ const REEKS_CATEGORIE: Record<Reeks, Category> = {
   U12: 'U12',
   U12A: 'U12',
   U12B: 'U12',
+  'U12-1': 'U12',
+  'U12-2': 'U12',
+  'U12-3': 'U12',
   recreatief: 'senioren',
   beker: 'senioren',
   andere: 'senioren',
@@ -163,6 +170,9 @@ const REEKS_BALKLEUR: Record<Reeks, KrachtbalKleur> = {
   U12: 'geel',
   U12A: 'geel',
   U12B: 'geel',
+  'U12-1': 'geel',
+  'U12-2': 'geel',
+  'U12-3': 'geel',
   U14J: 'geel',
   U14JA: 'geel',
   U14JB: 'geel',
@@ -191,6 +201,9 @@ const JEUGD_2X20: ReadonlySet<Reeks> = new Set<Reeks>([
   'U12',
   'U12A',
   'U12B',
+  'U12-1',
+  'U12-2',
+  'U12-3',
   'U14J',
   'U14JA',
   'U14JB',
@@ -212,18 +225,6 @@ export function reeksHalfDurationSeconds(reeks: Reeks): number {
   return (reeksType(reeks) === 'jeugd' ? 20 : 25) * 60
 }
 
-/** Korte omschrijving van de vereiste officials per reekstype (voor de scheidsrechter). */
-export function vereisteOfficialsTekst(reeks: Reeks): string {
-  switch (reeksType(reeks)) {
-    case 'jeugd':
-      return 'Thuis levert: aantekenaar + tijdopnemer, grensrechter (mag 2× dezelfde persoon) en terreinafgevaardigde (geen andere functie). Bezoekers: minstens 4 spelers + 1 coach (U18+).'
-    case 'nationaal':
-      return 'Thuis: aantekenaar/scorer + terreinafgevaardigde + 1 grensrechter + coach. Bezoekers: tijdopnemer + grensrechter + coach (coach mag kapitein zijn).'
-    default:
-      return 'Best minstens 5 personen aanwezig; coach telt niet als noodzakelijke official. Een coach mag geen grensrechter zijn (Art. 25).'
-  }
-}
-
 /**
  * Niveau van een reeks voor het vastspelen (lager getal = hogere reeks): de competitierang, en bij
  * de jeugd A boven B (bv. U14JA boven U14JB). null = geen rangorde (beker, recreatief, eindronde).
@@ -234,6 +235,8 @@ export function reeksRang(reeks: string | null | undefined): number | null {
   if (r != null) return r
   if (/^U\d+[A-Z]*A$/.test(reeks)) return 1
   if (/^U\d+[A-Z]*B$/.test(reeks)) return 2
+  const nr = /^U\d+-(\d)$/.exec(reeks)?.[1]
+  if (nr) return Number(nr)
   return null
 }
 

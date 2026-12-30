@@ -23,7 +23,7 @@ const lineupFields: Field[] = [
     defaultValue: false,
     admin: { description: 'O-markering: heeft effectief deelgenomen.' },
   },
-  { name: 'ibGecontroleerd', label: 'IB gecontroleerd', type: 'checkbox', defaultValue: false },
+  { name: 'ibGecontroleerd', label: 'Identiteitsbewijs getoond', type: 'checkbox', defaultValue: false },
 ]
 
 // Genereer bij aanmaak een geheime per-wedstrijd vrijgavecode (6 cijfers). De federatie

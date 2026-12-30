@@ -45,7 +45,7 @@ export default async function ClubBoetesPage() {
       <div className="site site-breed">
         <h1 className="page-title"><Ic>💶</Ic> Boetes &amp; kosten</h1>
         <p className="acc-page-intro">
-          Openstaand: <strong>{formatEuro(open.reduce((t, b) => t + b.bedrag, 0))}</strong>. Betaald? Meld het hier, de federatie bevestigt. Niet akkoord? Betwist met een woordje uitleg.
+          Openstaand: <strong>{formatEuro(open.reduce((t, b) => t + b.bedrag, 0))}</strong>
         </p>
         <ClubBoetes boetes={boetes} />
 

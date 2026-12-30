@@ -91,11 +91,7 @@ export default async function UitleningenPage() {
       <SiteHeader active="clubs" />
       <div className="site site-breed">
         <h1 className="page-title"><Ic>🤝</Ic> Uitleningen van jeugdspelers</h1>
-        <p className="acc-page-intro">
-          Een jeugdspeler kan voor één competitie bij een andere club spelen (RCVK item 45). De uitlenende club stelt de overeenkomst op en tekent, de
-          ontvangende club tekent, de federatie bevestigt. Pas dan staat de speler op de selectielijst van die ploeg. Hij blijft lid van zijn eigen club.
-          Seizoen {seizoen.label}.
-        </p>
+        <p className="acc-page-intro">Seizoen {seizoen.label}. De speler mag meedoen zodra beide clubs tekenden en de federatie bevestigde.</p>
         <Uitleningen rijen={rijen} staf={staf} spelers={spelers} ploegen={ploegen} standaardNaam={String((me as { name?: unknown }).name ?? '')} />
       </div>
     </>

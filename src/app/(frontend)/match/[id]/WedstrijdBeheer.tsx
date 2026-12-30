@@ -166,10 +166,7 @@ export function WedstrijdBeheer({
 
       <div className={`wb-beheer-rij ${ffSaved !== 'geen' ? 'wb-beheer-rij-ff' : ''}`}>
         <span className="wb-beheer-lbl">Forfait (FF)</span>
-        <p className="wb-beheer-tip dim">
-          Ploeg niet opgedaagd? Duid meteen aan wie forfait gaf — de uitslag (30–0 / 0–30 / 0–0) komt
-          er meteen op te staan en de wedstrijd sluit af, met 4 punten voor de winnaar en 0 voor de forfaitgever.
-        </p>
+        <p className="wb-beheer-tip dim">Wie gaf forfait? De uitslag (30–0, 0–30 of 0–0) staat er meteen en de wedstrijd sluit af.</p>
         <div className="wb-beheer-opties">
           {opties.map((o) => (
             <button

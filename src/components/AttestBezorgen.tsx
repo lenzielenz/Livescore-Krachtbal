@@ -187,10 +187,7 @@ function Resultaat({ u, voorbeeld, onOpnieuw }: { u: Uitkomst; voorbeeld: string
           <Ic>✓</Ic>
         </div>
         <h3>Goedgekeurd</h3>
-        <p>
-          Het medisch attest van <strong>{u.naam}</strong> is in orde{u.seizoen ? ` voor het seizoen ${u.seizoen}` : ''}. Alles stond juist: de QR-code, de
-          hoeken en het vakje &quot;geschikt&quot;.
-        </p>
+        <p>Het attest van <strong>{u.naam}</strong> is in orde{u.seizoen ? ` voor ${u.seizoen}` : ''}.</p>
         {u.meldingen.map((m) => (
           <p key={m} className="ab-let">
             {m}

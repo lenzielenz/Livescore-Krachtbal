@@ -91,6 +91,10 @@ export default function PrivacyPage() {
               onderaan elke mail. We onthouden dan dat je hem niet meer wil.
             </li>
             <li>
+              <b>Scheidsrechters</b>: hoe je komt, vanuit welke gemeente en waar je wil fluiten. Enkel jij en wie de wedstrijden
+              verdeelt, zien dat.
+            </li>
+            <li>
               <b>Inschrijvingen</b> voor tornooien, opleidingen en activiteiten: je naam en met hoeveel je
               komt. Enkel de organisator ziet wie er komt.
             </li>

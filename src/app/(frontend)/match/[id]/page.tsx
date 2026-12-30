@@ -523,13 +523,6 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           {state.match.status === 'scheduled' && matchDoc?.date && !toekomstig && (
             <a className="match-meta-bit match-meta-cal" href={`/api/match/${matchId}/ics`} title="Zet deze wedstrijd in je agenda" aria-label="Zet deze wedstrijd in je agenda"><Ic>🗓️</Ic></a>
           )}
-          {/* Enkel een link tonen als er al een video is — een uitnodiging om er ÉÉN toe te voegen
-              hoort hier niet meer: de tribune moet naar foto's leiden, niet naar video-onderhoud. */}
-          {mayVideo && matchDoc?.videoUrl && (
-            <Link className="match-meta-bit match-meta-video" href={`/analyse/${matchId}#video`}>
-              <Ic>🎥</Ic> Video bekijken
-            </Link>
-          )}
           {/* Weer aan het veld als klein chipje in de kopregel; tik → details over de volle breedte
               eronder. Het verbergt zichzelf buiten het voorspelvenster en na de napraatperiode. */}
           {matchDoc?.date && (weatherLat != null || weatherPlace) && (

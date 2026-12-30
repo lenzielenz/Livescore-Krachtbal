@@ -58,10 +58,7 @@ export default async function MijnOntwikkelingPage() {
     return (
       <Shell>
         <header className="mo-head"><h1><Ic>📈</Ic> Mijn ontwikkeling</h1></header>
-        <p className="mo-empty">
-          Je account is nog niet aan een speler-dossier gekoppeld. Vraag je club-beheerder om je te koppelen,
-          dan zie je hier je eigen wedstrijden, doelpunten, rugworpen en badges.
-        </p>
+        <p className="mo-empty">Je account hangt nog niet aan een speler. Vraag het aan je clubbeheerder.</p>
       </Shell>
     )
   }
@@ -121,7 +118,6 @@ export default async function MijnOntwikkelingPage() {
       )}
 
       <div className="mo-links">
-        <Link href="/beheer/training/progressie" className="mo-link"><Ic>🏋️</Ic> Mijn training</Link>
         <Link href="/profiel/scorecard" className="mo-link">🃏 Mijn scorecard</Link>
       </div>
     </Shell>

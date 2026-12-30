@@ -49,9 +49,9 @@ export function clubOverzicht(inp: ClubOverzichtInput): { totaal: LedenTelling; 
 
   const kerncijfers: Kerncijfer[] = [
     { sleutel: 'leden', waarde: String(totaal.totaal), label: totaal.leden ? `leden (${totaal.spelers} spelers)` : 'leden', href: '/club/leden', toon: 'neutraal' },
-    { sleutel: 'ok', waarde: String(totaal.ok), label: 'mogen spelen', href: '/club/leden', toon: 'goed' },
-    { sleutel: 'wacht', waarde: String(totaal.wacht), label: 'bij de federatie', href: '/club/leden', toon: totaal.wacht ? 'let-op' : 'neutraal' },
-    { sleutel: 'todo', waarde: String(totaal.todo), label: 'aan te vullen', href: '/club/leden', toon: totaal.todo ? 'actie' : 'neutraal' },
+    { sleutel: 'ok', waarde: String(totaal.ok), label: 'mogen spelen', href: '/club/leden?toon=ok', toon: 'goed' },
+    { sleutel: 'wacht', waarde: String(totaal.wacht), label: 'bij de federatie', href: '/club/leden?toon=wacht', toon: totaal.wacht ? 'let-op' : 'neutraal' },
+    { sleutel: 'todo', waarde: String(totaal.todo), label: 'aan te vullen', href: '/club/leden?toon=todo', toon: totaal.todo ? 'actie' : 'neutraal' },
     { sleutel: 'blessures', waarde: String(blessuresOpen), label: 'open blessures', href: '/ongevallen', toon: inp.blessures.teBezorgen ? 'actie' : blessuresOpen ? 'let-op' : 'neutraal' },
     { sleutel: 'boetes', waarde: euro(inp.boetes.bedrag), label: inp.boetes.aantal ? `open (${meervoud(inp.boetes.aantal, 'boete', 'boetes')})` : 'open boetes', href: '/club/boetes', toon: inp.boetes.teBetalen ? 'actie' : inp.boetes.aantal ? 'let-op' : 'neutraal' },
   ]
@@ -77,6 +77,8 @@ export type ExportLid = {
   voornaam: string
   achternaam: string
   ploeg: string
+  /** Coach, trainer …; leeg voor wie enkel speelt. */
+  functie?: string
   rugnummer: number | null
   geboortedatum: string
   geslacht: string
@@ -92,6 +94,7 @@ const KOLOMMEN: [keyof ExportLid, string][] = [
   ['achternaam', 'Naam'],
   ['voornaam', 'Voornaam'],
   ['ploeg', 'Ploeg'],
+  ['functie', 'Functie'],
   ['rugnummer', 'Rugnummer'],
   ['geboortedatum', 'Geboortedatum'],
   ['geslacht', 'Geslacht'],

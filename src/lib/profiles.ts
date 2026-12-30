@@ -34,7 +34,6 @@ export const PROFILES: Profile[] = [
       { href: '/ongevallen', label: '🚑 Blessures & ongevallen' },
       { href: '/referendum', label: '🏅 Referendum' },
       { href: '/beheer/spelers', label: '➕ Spelers toevoegen' },
-      { href: '/beheer/training/aanwezigheid', label: '✅ Aanwezigheidslijst' },
     ],
   },
   {

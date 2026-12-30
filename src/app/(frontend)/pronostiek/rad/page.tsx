@@ -101,12 +101,12 @@ export default async function RadPage() {
         ) : eligible ? (
           <div className="rad-card">
             <h2>Je beurten zijn op</h2>
-            <p>Je draaide deze week 3× en gebruikte je boosters. Eindig opnieuw bij de besten om volgende week weer te mogen draaien.</p>
+            <p>Je draaide alles. Eindig weer bij de besten om volgende week te draaien.</p>
           </div>
         ) : (
           <div className="rad-card">
             <h2>Speel mee voor het rad</h2>
-            <p>Enkel de <strong>besten</strong> van het weekend mogen aan het rad draaien (hoe meer deelnemers, hoe meer winnaars). Voorspel mee en knok je naar de top! <Link href="/" style={{ color: '#ffd166' }}>Voorspel mee</Link></p>
+            <p>Enkel de <strong>besten</strong> van het weekend draaien. <Link href="/" style={{ color: '#ffd166' }}>Voorspel mee</Link></p>
           </div>
         )}
       </div>

@@ -42,10 +42,6 @@ export default async function VerzekerdenPage({ searchParams }: { searchParams: 
       <SiteHeader active="federatie" />
       <div className="site site-breed">
         <h1 className="page-title"><Ic>🛡️</Ic> Verzekerden</h1>
-        <p className="acc-page-intro">
-          Wie in een seizoen aangesloten (en dus verzekerd) was: spelers met een geldige vergunning en goedgekeurde gewone leden, per club, met de
-          datum van aansluiting. Wie stopt of van club verandert, blijft in de lijst van dat seizoen staan tot de dag dat het veranderde.
-        </p>
         <form className="wb-card" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: '0.82rem' }}>
             Seizoen

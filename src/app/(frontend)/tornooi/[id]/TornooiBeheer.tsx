@@ -268,16 +268,10 @@ export function TornooiBeheer({
       </div>
 
       {!magHerloten ? (
-        <p className="trn-hint">
-          Het schema hertekenen kan niet meer: er is al gespeeld. Een fout genoteerde uitslag herstel je via de
-          aantekentafel (<Ic>🔓</Ic> Score aanpassen).
-        </p>
+        <p className="trn-hint">Er is al gespeeld, dus het schema ligt vast. Een fout? Pas de score aan (<Ic>🔓</Ic>).</p>
       ) : format === 'roundrobin' ? (
         <div className="trn-field">
-          <span>
-            Speelschema — stel zelf de wedstrijden samen: wie tegen wie, in deze volgorde, en (optioneel) om welk uur.
-            Kan zolang er nog niet gespeeld is.
-          </span>
+          <span>Speelschema: wie tegen wie, en om welk uur.</span>
           <ul className="trn-planlist">
             {plan.map((r, i) => (
               <li key={i}>

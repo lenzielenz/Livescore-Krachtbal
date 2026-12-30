@@ -1,12 +1,14 @@
 'use client'
 
+import { Undo2 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import Ic from '@/components/Ic'
 import { toast } from '@/components/Toaster'
 import { brusselsParts, brusselsWallUtc, dateStrBE, formatDateBE, formatDateTimeBE, formatTimeBE, shiftDateStr, zaterdagVan } from '@/lib/datetime'
+import { type Botsing, botsingen } from '@/lib/planner-botsingen'
 import type { VerplaatsingRij } from '@/lib/verplaatsing'
 import { type PlannerRef, WedstrijdPaneel } from './WedstrijdPaneel'
 
@@ -23,8 +25,8 @@ export type PlannerWedstrijd = {
   afgelast: boolean
   /** Toegewezen scheidsrechter (officials-id), of null. */
   scheidsrechter: number | null
-  thuis: { id: number; naam: string; club: number; clubNaam: string }
-  uit: { id: number; naam: string; club: number; clubNaam: string }
+  thuis: { id: number; naam: string; club: number; clubNaam: string; reeks: string }
+  uit: { id: number; naam: string; club: number; clubNaam: string; reeks: string }
 }
 type Onb = { club: number; weekend: string; hard: boolean; reden: string | null }
 
@@ -55,6 +57,8 @@ export function Planner({
   const [reeks, setReeks] = useState<string>('')
   const [club, setClub] = useState<string>('')
   const [bezig, setBezig] = useState(false)
+  /** Net via de lijst met botsingen gekozen: die kaart valt op. */
+  const [gesprongen, setGesprongen] = useState<number | null>(null)
 
   const datumVan = (w: PlannerWedstrijd) => wijz[w.id] ?? w.datum
   const reeksen = useMemo(() => [...new Set(wedstrijden.map((w) => w.reeks))].sort(), [wedstrijden])
@@ -67,19 +71,18 @@ export function Planner({
     return [...m].sort((a, b) => a[1].localeCompare(b[1]))
   }, [wedstrijden])
 
+  const refNaam = useMemo(() => new Map(refs.map((r) => [r.id, r.naam])), [refs])
   const onbMap = useMemo(() => new Map(onbeschikbaar.map((o) => [`${o.club}|${o.weekend}`, o])), [onbeschikbaar])
   const vrijMap = useMemo(() => new Map(vrijeWeekends.map((v) => [v.weekend, v])), [vrijeWeekends])
 
-  // Huidige stand: per weekend de wedstrijden, en per ploeg per weekend hoeveel wedstrijden.
+  // Huidige stand: per weekend de wedstrijden.
   const stand = useMemo(() => {
     const perWeekend = new Map<string, PlannerWedstrijd[]>()
-    const ploegWeekend = new Map<string, number>()
     for (const w of wedstrijden) {
       const wk = weekendVan(wijz[w.id] ?? w.datum)
       perWeekend.set(wk, [...(perWeekend.get(wk) ?? []), w])
-      for (const p of [w.thuis.id, w.uit.id]) ploegWeekend.set(`${p}|${wk}`, (ploegWeekend.get(`${p}|${wk}`) ?? 0) + 1)
     }
-    return { perWeekend, ploegWeekend }
+    return { perWeekend }
   }, [wedstrijden, wijz])
 
   const weekends = useMemo(() => {
@@ -90,22 +93,24 @@ export function Planner({
     return uit
   }, [stand])
 
-  const problemenVan = (w: PlannerWedstrijd): { t: string; hard: boolean }[] => {
-    const wk = weekendVan(datumVan(w))
-    const uit: { t: string; hard: boolean }[] = []
-    for (const p of [w.thuis, w.uit]) if ((stand.ploegWeekend.get(`${p.id}|${wk}`) ?? 0) > 1) uit.push({ t: `${p.naam} speelt 2× dit weekend`, hard: true })
-    const o = onbMap.get(`${w.thuis.club}|${wk}`)
-    if (o) uit.push({ t: `terrein ${w.thuis.clubNaam} niet vrij${o.reden ? ` (${o.reden})` : ''}`, hard: o.hard })
-    const v = vrijMap.get(wk)
-    if (v) uit.push({ t: `weekend zonder competitie${v.reden ? ` (${v.reden})` : ''}`, hard: true })
-    return uit
-  }
+  const lijstBotsingen = useMemo(
+    () => botsingen(wedstrijden.map((w) => ({ ...w, datum: wijz[w.id] ?? w.datum, weekend: weekendVan(wijz[w.id] ?? w.datum) })), onbMap, vrijMap),
+    [wedstrijden, wijz, onbMap, vrijMap],
+  )
+  const perWedstrijd = useMemo(() => {
+    const m = new Map<number, { t: string; hard: boolean }[]>()
+    for (const b of lijstBotsingen) for (const id of b.wedstrijden) m.set(id, [...(m.get(id) ?? []), { t: b.titel, hard: b.hard }])
+    return m
+  }, [lijstBotsingen])
+  const problemenVan = (w: PlannerWedstrijd) => perWedstrijd.get(w.id) ?? []
 
   /** De wedstrijden die samen verplaatsen met deze (koppel: zelfde clubs, zelfde weekend). */
   const groepVan = (id: number): PlannerWedstrijd[] => {
     const w = wedstrijden.find((x) => x.id === id)
     if (!w) return []
-    if (!samen) return [w]
+    return samen ? koppelVan(w) : [w]
+  }
+  const koppelVan = (w: PlannerWedstrijd): PlannerWedstrijd[] => {
     const wk = weekendVan(datumVan(w))
     return wedstrijden.filter((x) => weekendVan(datumVan(x)) === wk && x.thuis.club === w.thuis.club && x.uit.club === w.uit.club)
   }
@@ -118,7 +123,7 @@ export function Planner({
     if (groep.some((g) => weekendVan(datumVan(g)) === wk)) return { kan: true, reden: null }
     for (const g of groep) {
       for (const p of [g.thuis, g.uit]) {
-        const ander = (stand.perWeekend.get(wk) ?? []).find((x) => !ids.has(x.id) && (x.thuis.id === p.id || x.uit.id === p.id))
+        const ander = (stand.perWeekend.get(wk) ?? []).find((x) => !x.afgelast && !ids.has(x.id) && (x.thuis.id === p.id || x.uit.id === p.id))
         if (ander) return { kan: false, reden: `${p.naam} speelt dan al` }
       }
       const o = onbMap.get(`${g.thuis.club}|${wk}`)
@@ -164,7 +169,6 @@ export function Planner({
 
   const zichtbaar = (w: PlannerWedstrijd) => (!reeks || w.reeks === reeks) && (!club || String(w.thuis.club) === club || String(w.uit.club) === club)
   const gewijzigd = wedstrijden.filter((w) => wijz[w.id])
-  const alleProblemen = wedstrijden.filter((w) => problemenVan(w).some((p) => p.hard))
 
   const opslaan = async () => {
     setBezig(true)
@@ -217,6 +221,18 @@ export function Planner({
   const gekozenAanvragen = aanvragen.filter((a) => aanvraagKeuze.has(a.id))
 
   const gekozenGroep = gekozen != null ? groepVan(gekozen) : []
+  const gekozenW = gekozen != null ? (wedstrijden.find((w) => w.id === gekozen) ?? null) : null
+  /** Naar een wedstrijd springen: filters weg, de kaart in beeld en het paneel open. */
+  const spring = (id: number) => {
+    setReeks('')
+    setClub('')
+    setGekozen(null)
+    setGesprongen(id)
+    setOpen(id)
+  }
+  useEffect(() => {
+    if (gesprongen != null) document.getElementById(`pl-${gesprongen}`)?.scrollIntoView({ block: 'center', inline: 'center' })
+  }, [gesprongen, reeks, club])
   const openW = open != null ? (wedstrijden.find((w) => w.id === open) ?? null) : null
 
   return (
@@ -238,31 +254,24 @@ export function Planner({
             </option>
           ))}
         </select>
-        <label className="pl-samen">
-          <input type="checkbox" checked={samen} onChange={(e) => setSamen(e.target.checked)} /> Gekoppelde wedstrijden samen verplaatsen
-        </label>
-        <span className="pl-stat">
-          <Ic>{alleProblemen.length ? <span className="pl-rood"><Ic>⛔</Ic> {alleProblemen.length} botsing(en)</span> : '✅ geen botsingen'}</Ic> · {gewijzigd.length} wijziging(en)
-        </span>
-        <button type="button" className="ft-btn" disabled={!geschiedenis.length} onClick={() => {
-          setWijz(geschiedenis[geschiedenis.length - 1])
-          setGeschiedenis(geschiedenis.slice(0, -1))
-        }}>
-          ↶ Ongedaan
-        </button>
-        <button type="button" className="ft-btn ft-primair" disabled={!gewijzigd.length || bezig} onClick={() => void opslaan()}>
-          {bezig ? 'Bezig…' : `Opslaan en iedereen verwittigen (${gewijzigd.length})`}
-        </button>
       </div>
 
-      {gekozen != null && (
-        <p className="pl-hint" role="status">
-          {gekozenGroep.length > 1 ? `${gekozenGroep.length} gekoppelde wedstrijden` : 'Wedstrijd'} gekozen — tik een weekend om te verplaatsen, of{' '}
-          <button type="button" className="pl-link" onClick={() => setGekozen(null)}>
-            annuleer
+      <Botsingen lijst={lijstBotsingen} wedstrijden={wedstrijden} datumVan={datumVan} onKies={spring} />
+
+      {gekozenW && (
+        <div className="pl-hint" role="status">
+          <strong>
+            Tik een weekend{gekozenGroep.length > 1 ? ` voor deze ${gekozenGroep.length}` : ''}
+          </strong>
+          {koppelVan(gekozenW).length > 1 && (
+            <label className="pl-samen">
+              <input type="checkbox" checked={samen} onChange={(e) => setSamen(e.target.checked)} /> Met de andere van {gekozenW.thuis.clubNaam} – {gekozenW.uit.clubNaam}
+            </label>
+          )}
+          <button type="button" className="ft-btn" onClick={() => setGekozen(null)}>
+            Annuleer
           </button>
-          .
-        </p>
+        </div>
       )}
 
       <div className="pl-bord">
@@ -292,11 +301,12 @@ export function Planner({
               {gekozen != null && check.reden && !vrij && <p className={check.kan ? 'pl-zacht' : 'pl-reden'}>{check.reden}</p>}
               {lijst.map((w) => {
                 const probs = problemenVan(w)
-                const koppel = (stand.perWeekend.get(wk) ?? []).filter((x) => x.thuis.club === w.thuis.club && x.uit.club === w.uit.club).length > 1
+                const koppel = koppelVan(w).length > 1
                 return (
                   <button
                     type="button"
                     key={w.id}
+                    id={`pl-${w.id}`}
                     draggable
                     onDragStart={() => setGekozen(w.id)}
                     onClick={(e) => {
@@ -313,7 +323,7 @@ export function Planner({
                       setOpen(w.id)
                     }}
                     title="Aantikken om aan te passen · slepen om te verplaatsen"
-                    className={`pl-kaart ${gekozenGroep.some((g) => g.id === w.id) ? 'pl-gekozen' : ''} ${probs.some((p) => p.hard) ? 'pl-botst' : probs.length ? 'pl-let' : ''} ${wijz[w.id] ? 'pl-nieuw' : ''}`}
+                    className={`pl-kaart ${gekozenGroep.some((g) => g.id === w.id) ? 'pl-gekozen' : ''} ${probs.some((p) => p.hard) ? 'pl-botst' : probs.length ? 'pl-let' : ''} ${wijz[w.id] ? 'pl-nieuw' : ''} ${gesprongen === w.id ? 'pl-hier' : ''}`}
                   >
                     <span className="pl-r1">
                       {formatDateBE(datumVan(w), { weekday: 'short' })} {formatTimeBE(datumVan(w))} · {w.reeks} <Ic>{koppel ? '🔗' : ''}</Ic> <Ic>{w.afgelast ? '⛈️' : ''}</Ic>
@@ -321,7 +331,7 @@ export function Planner({
                     <span className="pl-r2">
                       {w.thuis.naam} – {w.uit.naam}
                     </span>
-                    {w.scheidsrechter == null && <span className="pl-oranje"><Ic>🧑</Ic>‍<Ic>⚖️</Ic> nog geen scheidsrechter</span>}
+                    {w.scheidsrechter != null && <span className="pl-r1"><Ic>⚖️</Ic> {refNaam.get(w.scheidsrechter)}</span>}
                     {probs.map((p) => (
                       <span key={p.t} className={p.hard ? 'pl-rood' : 'pl-oranje'}>
                         <Ic>{p.hard ? '⛔' : '⚠️'}</Ic> {p.t}
@@ -336,11 +346,26 @@ export function Planner({
         })}
       </div>
 
+      {gewijzigd.length > 0 && (
+        <div className="pl-bewaar">
+          <button type="button" className="ft-btn" aria-label="Laatste stap ongedaan maken" disabled={!geschiedenis.length} onClick={() => {
+            setWijz(geschiedenis[geschiedenis.length - 1])
+            setGeschiedenis(geschiedenis.slice(0, -1))
+          }}>
+            <Undo2 size={18} aria-hidden /> Ongedaan
+          </button>
+          <button type="button" className="ft-btn ft-primair" disabled={bezig} onClick={() => void opslaan()}>
+            {bezig ? 'Bezig…' : `Bewaar ${gewijzigd.length} en verwittig`}
+          </button>
+        </div>
+      )}
+
       {openW && (
         <WedstrijdPaneel
           w={openW}
           huidig={datumVan(openW)}
           problemen={problemenVan(openW)}
+          dubbel={lijstBotsingen.some((b) => b.sleutel.startsWith('dubbel|') && b.wedstrijden.includes(openW.id))}
           refs={refs}
           onDatum={(iso) => zetDatum(openW.id, iso)}
           onWeekend={() => {
@@ -354,7 +379,7 @@ export function Planner({
 
       <h2 style={{ margin: '20px 0 8px', fontSize: '1.05rem' }}><Ic>🔁</Ic> Verplaatsingsaanvragen van clubs</h2>
       {aanvragen.length === 0 ? (
-        <p className="empty">Geen openstaande aanvragen.</p>
+        <p className="empty">Geen aanvragen</p>
       ) : (
         <div className="ft-lijst">
           <div className="bt-bulk" style={{ position: 'static' }}>
@@ -370,7 +395,6 @@ export function Planner({
                 <button type="button" className="ft-btn" disabled={bulkBezig} onClick={() => void bulkAanvragen(gekozenAanvragen, 'afwijzen')}>Afwijzen ({gekozenAanvragen.length})</button>
               </>
             )}
-            {akkoordBeide.length === 0 && gekozenAanvragen.length === 0 && <span className="ft-stat">Vink aanvragen aan om ze samen te behandelen.</span>}
           </div>
           {aanvragen.map((a) => (
             <div key={a.id} className={`ft-kaart${aanvraagKeuze.has(a.id) ? ' bt-gekozen' : ''}`}>
@@ -411,5 +435,52 @@ export function Planner({
         </div>
       )}
     </div>
+  )
+}
+
+const ZOVEEL = 4
+
+/** Wat botst er? Per probleem het weekend en de wedstrijden; tik en je zit erop. */
+function Botsingen({ lijst, wedstrijden, datumVan, onKies }: { lijst: Botsing[]; wedstrijden: PlannerWedstrijd[]; datumVan: (w: PlannerWedstrijd) => string; onKies: (id: number) => void }) {
+  const [alles, setAlles] = useState(false)
+  if (!lijst.length) return null
+  const van = new Map(wedstrijden.map((w) => [w.id, w]))
+  const n = lijst.filter((b) => b.hard).length
+  return (
+    <section className="pl-botsingen" aria-label="Botsingen">
+      <h2>{n ? (n === 1 ? '1 botsing' : `${n} botsingen`) : 'Liever niet'}</h2>
+      <ul>
+        {(alles ? lijst : lijst.slice(0, ZOVEEL)).map((b) => (
+          <li key={b.sleutel} className={b.hard ? 'hard' : ''}>
+            <p>
+              <strong>{b.titel}</strong>
+              <span>weekend {formatDateBE(b.weekend, { day: 'numeric', month: 'short' })}</span>
+            </p>
+            {b.wedstrijden.slice(0, alles ? undefined : ZOVEEL).map((id) => {
+              const w = van.get(id)
+              if (!w) return null
+              return (
+                <button key={id} type="button" onClick={() => onKies(id)}>
+                  <b>
+                    {formatDateBE(datumVan(w), { weekday: 'short' })} {formatTimeBE(datumVan(w))}
+                  </b>
+                  <span>
+                    {w.thuis.naam} – {w.uit.naam}
+                  </span>
+                  {/* In de beker zegt de reeks van de ploegen welke wedstrijd het is. */}
+                  <small>{w.reeks === 'beker' ? `beker ${[...new Set([w.thuis.reeks, w.uit.reeks])].filter(Boolean).join('/')}` : w.reeks}</small>
+                </button>
+              )
+            })}
+            {!alles && b.wedstrijden.length > ZOVEEL && <small className="meer">en nog {b.wedstrijden.length - ZOVEEL}</small>}
+          </li>
+        ))}
+      </ul>
+      {(lijst.length > ZOVEEL || lijst.some((b) => b.wedstrijden.length > ZOVEEL)) && (
+        <button type="button" className="ft-btn" aria-expanded={alles} onClick={() => setAlles(!alles)}>
+          {alles ? 'Toon minder' : `Toon alle ${lijst.length}`}
+        </button>
+      )}
+    </section>
   )
 }

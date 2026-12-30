@@ -101,10 +101,7 @@ export function VeldschermManager({
       {demoScreens.length > 0 && (
         <div className="vb-demo">
           <h2 className="vb-demo-title">Demo — visueel testen</h2>
-          <p className="vb-demo-hint">
-            Twee vaste testschermen, los van je echte velden: een wachtscherm en een scorebord met een
-            fictieve wedstrijd. Handig om het uiterlijk te tunen zonder een echte wedstrijd te starten.
-          </p>
+          <p className="vb-demo-hint">Twee testschermen, los van je echte velden.</p>
           <div className="vb-grid">
             {demoScreens.map((s) => (
               <VeldCard key={s.id} screen={s} clubId={clubId} beheer={beheer} url={origin ? `${origin}/veld/club/${s.id}` : `/veld/club/${s.id}`} demo />

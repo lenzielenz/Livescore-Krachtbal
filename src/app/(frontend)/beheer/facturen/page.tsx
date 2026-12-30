@@ -27,10 +27,6 @@ export default async function FacturenPage() {
       <SiteHeader active="federatie" />
       <div className="site site-breed">
         <h1 className="page-title"><Ic>🧾</Ic> Facturen</h1>
-        <p className="acc-page-intro">
-          Maak per club een factuur met wat ze verschuldigd is, kijk ze na en verstuur ze. Betalingen komen binnen via het bankafschrift (de
-          gestructureerde mededeling koppelt ze vanzelf){mollieActief() ? ', online, ' : ' '}of manueel.
-        </p>
         {ontbreekt.length > 0 && (
           <p className="fa-let">
             Nog in te stellen in het beheerpaneel (Federatie-instellingen → Facturatie aan de clubs): {ontbreekt.join(', ')}.

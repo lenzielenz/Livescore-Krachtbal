@@ -417,6 +417,10 @@ export const Players: CollectionConfig = {
         { name: 'afkeurReden', label: 'Reden van afkeuring', type: 'text', access: federatieVeld },
       ],
     },
+    // Functies van een lid zonder login, tot er een account aan hangt (lib/lid-functies.ts). Een functie geeft rechten:
+    // enkel via /api/club/team, nooit rechtstreeks.
+    { name: 'wachtFuncties', type: 'text', access: { read: fieldIsFederation, create: () => false, update: () => false }, admin: { hidden: true } },
+    { name: 'wachtTeams', type: 'text', access: { read: fieldIsFederation, create: () => false, update: () => false }, admin: { hidden: true } },
     ...analyseEntityFields,
   ],
 }

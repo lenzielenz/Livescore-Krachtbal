@@ -3,6 +3,7 @@ import type { Payload, Where } from 'payload'
 import { buildExpectedPoints } from './expected-points'
 import { loadMatchThrowData } from './match-engine'
 import { seasonClause } from './seasons'
+import { inReeks } from './ploeg-reeksen'
 
 // Match-gerelateerde radar-statistiek per speler (seizoen, per reeks). De assen zijn
 // krachtbal-specifiek: aanval (worpvolume), succesvolle aanvallen (conversie), worpafstand,
@@ -59,7 +60,7 @@ const rel = (v: unknown): number | null =>
 
 export async function buildRadarStats(payload: Payload, reeks: string, seizoen?: string | null, matchFilter?: Where | null): Promise<RadarPlayer[]> {
   const teamsRes = await payload
-    .find({ collection: 'teams', where: { and: [{ reeks: { equals: reeks } }, ...(matchFilter ? [matchFilter] : [])] }, depth: 0, limit: 200 })
+    .find({ collection: 'teams', where: { and: [inReeks(reeks), ...(matchFilter ? [matchFilter] : [])] }, depth: 0, limit: 200 })
     .catch(() => ({ docs: [] as { id: number; name: string }[] }))
   const teamName = new Map<number, string>(teamsRes.docs.map((t) => [t.id, t.name as string]))
   const teamIds = teamsRes.docs.map((t) => t.id)

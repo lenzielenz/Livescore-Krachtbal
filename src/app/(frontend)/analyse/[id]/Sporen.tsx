@@ -92,18 +92,10 @@ export function Sporen({ matchId }: { matchId: number }) {
   return (
     <section className="sa" id="sporen">
       <h3 className="sa-h3"><Ic>🏃</Ic> Wie liep waar?</h3>
-      <p className="sa-lead">
-        De tracker volgde deze sporen over het veld. Zeg per spoor welke speler het is — de
-        loopafstand, sprintjes en topsnelheid komen dan op de juiste spelerskaart. Wisselde het
-        spoor van identiteit (dat gebeurt bij drukte), wijs de stukken dan gewoon allebei toe;
-        ze tellen op.
-      </p>
+      <p className="sa-lead">Zeg bij elk spoor welke speler het is. Eén speler mag meer sporen hebben.</p>
 
       {verouderd && (
-        <p className="sa-let-op">
-          De tracking is opnieuw gedraaid sinds de vorige toewijzing — de sporen zijn nieuw
-          genummerd, dus die toewijzing telt niet meer. Wijs de sporen hieronder opnieuw toe.
-        </p>
+        <p className="sa-let-op">De sporen zijn vernieuwd. Wijs ze opnieuw toe.</p>
       )}
 
       <div className="ms-cijfers">
@@ -163,13 +155,7 @@ export function Sporen({ matchId }: { matchId: number }) {
         </tbody>
       </table>
 
-      <p className="sa-hint">
-        "Gemiddeld op" is de plek in veldmeters (breedte, lengte vanaf de thuis-achterlijn) — zo
-        herken je een verdediger van een aanvaller. Sporen die je niet thuisbrengt (scheids,
-        publiek langs de lijn) laat je gewoon leeg: die tellen nergens in mee. Let op de
-        overlapzone: staat een speler tegelijk op beide camera&apos;s, dan kan dat stuk dubbel
-        tellen — wijs bij twijfel per speler de camera toe die hem het best zag.
-      </p>
+      <p className="sa-hint">“Gemiddeld op” is zijn plaats op het veld. Scheidsrechter of publiek? Laat leeg.</p>
       {melding && <p className="sa-klaar">{melding}</p>}
     </section>
   )

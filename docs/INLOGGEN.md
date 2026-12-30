@@ -70,4 +70,5 @@ maken; sessie), routes `src/app/api/auth/oauth/[dienst]/`. Tests: `tests/unit/oa
   willekeurig adres in het token zetten en zo andermans account overnemen ("nOAuth").
 - Na het inloggen stuurt een korte pagina op het eigen domein door naar de bestemming: zo is de eerste pagina
   een same-origin navigatie en aanvaardt Payload het sessiecookie meteen (CSRF-regel van Payload).
-- Terugsturen enkel naar een pad binnen de site (geen open redirect).
+- Terugsturen enkel naar een pad binnen de site (geen open redirect). Zonder `?next=` is dat voor iedereen de
+  wedstrijdpagina (`src/lib/na-inloggen.ts`).

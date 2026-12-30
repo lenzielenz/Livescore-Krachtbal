@@ -47,10 +47,7 @@ export function KalenderPlan({ ronde }: { ronde: number }) {
 
   return (
     <div className="ft-wrap">
-      <p className="ft-stat">
-        Maakt een volledige heen- en terugronde per reeks. Gekoppelde ploegen (bv. heren en dames van dezelfde club) spelen hetzelfde weekend tegen dezelfde club, op hetzelfde terrein, na
-        elkaar. Weekends dat een terrein niet vrij is, worden vermeden. Eerst een voorstel — er wordt niets bewaard tot je bevestigt. Verwerk eerst de inschrijvingen.
-      </p>
+      <p className="ft-stat">Heen en terug per reeks, koppels samen. Je ziet eerst een voorstel.</p>
       {plan && (
         <div className="ft-balk" style={{ position: 'static', flexWrap: 'wrap' }}>
           {plan.reeksen.map((r) => (
@@ -84,11 +81,7 @@ export function KalenderPlan({ ronde }: { ronde: number }) {
             <strong>
               {plan.stats.wedstrijden} wedstrijden · {plan.stats.reeksen} reeksen · {plan.weekends.length} weekends
             </strong>
-            <span className="ft-stat">
-              Koppels samen: {plan.stats.koppelsSamen} van {plan.stats.koppels} wedstrijden
-              {plan.stats.koppels ? ` (${Math.round((plan.stats.koppelsSamen / plan.stats.koppels) * 100)}%)` : ''}.
-              {' '}Een koppel valt enkel samen tegen clubs die in beide reeksen een gekoppelde ploeg hebben.
-            </span>
+            <span className="ft-stat">Koppels samen: {plan.stats.koppelsSamen} van {plan.stats.koppels}{plan.stats.koppels ? ` (${Math.round((plan.stats.koppelsSamen / plan.stats.koppels) * 100)}%)` : ''}</span>
             {hard.length === 0 && zacht.length === 0 && <span><Ic>✅</Ic> Alle wensen gerespecteerd.</span>}
             {hard.map((p, i) => (
               <span key={`h${i}`} className="ft-fout">

@@ -238,7 +238,7 @@ describe('de keten van de federatie: van eerste lid tot boete en document', () =
     expect(Number((await blad(ids.m1)).assignedReferee)).toBe(ids.official)
     // Hij ziet het in zijn meldingen, niet enkel als push die hij misschien niet aanzette.
     // Twee wedstrijden in één keer verdeeld: één bericht, met allebei erin.
-    expect((await meldingenVan(refUser, 'Je fluit 2 wedstrijden')).length).toBe(1)
+    expect((await meldingenVan(refUser, 'Bevestig 2 wedstrijden')).length).toBe(1)
 
     // Een tweede scheidsrechter neemt mLaat over en dan terug: wie er een kwijtraakt, hoort het ook.
     const tweede = Number((await json(await scheidsrechtersRoute(req('fed', { naam: `Reserve Keten ${S}`, email: `reserve-${S}@keten.be` })))).officialId)

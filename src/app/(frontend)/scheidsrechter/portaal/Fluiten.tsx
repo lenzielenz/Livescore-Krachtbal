@@ -9,6 +9,8 @@ import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { useActie } from '@/components/use-actie'
 import { dateStrBE, formatDateBE } from '@/lib/datetime'
 import type { FluitWedstrijd } from '@/lib/sr-aanduiding'
+import type { Verdienste } from '@/lib/sr-verdienste'
+import { formatEuro } from '@/lib/vergoeding'
 
 const perDag = (l: FluitWedstrijd[]) => {
   const m = new Map<string, FluitWedstrijd[]>()
@@ -18,7 +20,23 @@ const perDag = (l: FluitWedstrijd[]) => {
   }
   return [...m.entries()]
 }
-const dagNaam = (dag: string) => formatDateBE(`${dag}T12:00:00Z`, { weekday: 'long', day: 'numeric', month: 'long' })
+const euro = (n: number) => formatEuro(n).replace(',00', '')
+/** Wat je krijgt voor deze wedstrijd: het bedrag, en hoe het samengesteld is. */
+function Geld({ v }: { v: Verdienste }) {
+  return (
+    <span className="fl-geldje">
+      <b>
+        {v.geschat && v.km > 0 && '± '}
+        {euro(v.bedrag)}
+      </b>
+      {v.km > 0 ? <small>waarvan {v.km} km</small> : v.kmOnbekend ? <small>+ km</small> : null}
+    </span>
+  )
+}
+const dagNaam = (dag: string) => {
+  const t = formatDateBE(`${dag}T12:00:00Z`, { weekday: 'long', day: 'numeric', month: 'long' })
+  return t[0]!.toUpperCase() + t.slice(1)
+}
 
 /** Mijn wedstrijden: eerst wat nog moet, dan per dag. Een nieuwe aanduiding vraagt één tik. */
 export function MijnFluiten({ lijst }: { lijst: FluitWedstrijd[] }) {
@@ -53,7 +71,12 @@ export function MijnFluiten({ lijst }: { lijst: FluitWedstrijd[] }) {
         <section key={dag} className="fl-dag">
           <h2>
             {dagNaam(dag)}
-            {ws.length > 1 && <span>{ws.length}×</span>}
+            {ws.length > 1 && (
+              <span>
+                {ws.length} wedstrijden · {ws.some((w) => w.verdienste.geschat && w.verdienste.km) && '± '}
+                {euro(ws.reduce((n, w) => n + w.verdienste.bedrag, 0))}
+              </span>
+            )}
           </h2>
           {ws.map((w) => (
             <Mijn key={w.id} w={w} />
@@ -93,6 +116,7 @@ function Mijn({ w }: { w: FluitWedstrijd }) {
               <MapPin size={14} aria-hidden /> {w.terrein}
             </span>
           ))}
+        <Geld v={w.verdienste} />
       </div>
       <div className="fl-knoppen">
         {w.kanNog && !w.akkoord ? (
@@ -196,6 +220,7 @@ function Vrij({ w }: { w: FluitWedstrijd }) {
             <MapPin size={14} aria-hidden /> {w.terrein}
           </span>
         )}
+        <Geld v={w.verdienste} />
         {w.redenen.length > 0 && <span className="fl-reden">{w.redenen.join(' · ')}</span>}
       </div>
       {kan && (

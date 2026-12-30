@@ -10,6 +10,7 @@ import { dateStrBE } from '@/lib/datetime'
 import { LIVE_VIEW_COOKIE, type LiveView } from '@/lib/live-view'
 import { getPayloadClient } from '@/lib/payload-client'
 import { isSupportersMode } from '@/lib/score-mode'
+import { NieuwjaarBalk } from '@/components/NieuwjaarBalk'
 import { TornooiTeaser } from '@/components/TornooiTeaser'
 import { LiveBoard } from './live/LiveBoard'
 import { loadLiveDay, loadLiveWeekend, loadSpeeldagen, resolveDefaultDay, weekendZaterdag } from './live/loadLiveDay'
@@ -51,6 +52,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <>
       <SiteHeader active="wedstrijden" />
       <div className="lb-page">
+        <NieuwjaarBalk nu={Date.now()} />
         {/* Titel + quote zijn oriëntatie voor nieuwkomers (de merknaam staat al vast in de
             SiteHeader erboven) — ingelogd ken je de site al, dan mag dit plaatsmaken voor de
             wedstrijden zelf. */}

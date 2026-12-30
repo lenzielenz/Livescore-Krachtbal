@@ -45,10 +45,7 @@ export function AantekenaarVeld() {
     <div className="field-type" style={{ marginBottom: 16 }}>
       <label className="field-label">Aangetekend door</label>
       {lijst.length === 0 ? (
-        <div style={{ padding: '8px 12px', opacity: 0.7 }}>
-          Nog niemand. Het spoor wordt automatisch geboekt bij elke aantekenactie; wedstrijden van
-          vóór die invoering hebben er geen.
-        </div>
+        <div style={{ padding: '8px 12px', opacity: 0.7 }}>Nog niemand.</div>
       ) : (
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
           <thead>

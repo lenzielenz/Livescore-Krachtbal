@@ -6,13 +6,12 @@
 .fl-nu.live { background: color-mix(in srgb, var(--nee) 20%, var(--panel)); }
 .fl-nu svg { flex: 0 0 auto; color: var(--open); }
 .fl-nu.live svg { color: var(--nee); }
-.fl-nu span { display: grid; min-width: 0; }
+.fl-nu span { display: grid; flex: 1; min-width: 0; }
 .fl-nu small { color: var(--dim-strong); }
 .fl-vraag { justify-self: start; margin: 0; padding: 6px 14px; border-radius: var(--r-tag); background: #f6c544; color: #1d1503; font-size: 0.86rem; font-weight: 600; }
 .fl-dag { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .fl-dag h2 { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 1rem; }
-.fl-dag h2::first-letter { text-transform: uppercase; }
-.fl-dag h2 span { padding: 1px 9px; border-radius: var(--r-tag); background: var(--panel-2); font-size: 0.78rem; }
+.fl-dag h2 span { margin-left: auto; color: var(--dim-strong); font-size: 0.88rem; font-weight: 400; }
 .fl-kaart { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
 .fl-kaart.open { border-color: color-mix(in srgb, var(--open) 65%, transparent); }
 .fl-uur { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; align-self: start; }
@@ -22,6 +21,8 @@
 .fl-wat em { display: inline-flex; align-items: center; gap: 4px; color: var(--ja); font-style: normal; font-weight: 700; }
 .fl-plek { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; color: var(--dim-strong); font-size: 0.86rem; }
 a.fl-plek { min-height: 40px; color: var(--accent); font-weight: 600; text-decoration: none; }
+.fl-geldje { display: inline-flex; align-items: baseline; gap: 7px; }
+.fl-geldje b { color: var(--ja); font-size: 1rem; font-variant-numeric: tabular-nums; }
 .fl-reden { color: var(--open); font-size: 0.82rem; }
 .fl-knoppen { display: flex; gap: 8px; }
 .fl-knoppen > *, .fl-keuze button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; min-width: 46px; padding: 0 14px; border: 0; border-radius: var(--r-card); background: var(--panel-2); color: var(--txt); font: inherit; font-size: 0.9rem; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap; }
@@ -42,3 +43,14 @@ a.fl-plek { min-height: 40px; color: var(--accent); font-weight: 600; text-decor
   .fl-knoppen { grid-column: 1 / -1; margin-top: 4px; }
   .fl-knoppen > :first-child { flex: 1; }
 }
+.fl-nu + .fl { margin-top: 14px; }
+.fl-geld { display: grid; gap: 10px; justify-items: start; max-width: 420px; padding: 18px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
+.fl-geld h2 { margin: 0; font-size: 1rem; }
+.fl-geld > strong { font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.fl-geld dl { display: grid; gap: 4px; width: 100%; margin: 0 0 6px; }
+.fl-geld dl div { display: flex; justify-content: space-between; }
+.fl-geld dt { color: var(--dim-strong); }
+.fl-geld dd { margin: 0; font-variant-numeric: tabular-nums; }
+.mp { display: grid; gap: 18px; max-width: 720px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
+.mp-bewaar { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); min-height: 50px; border: 0; border-radius: var(--r-control); background: var(--accent); color: var(--knop-txt); font: inherit; font-weight: 700; cursor: pointer; }
+.mp-bewaar:disabled { background: var(--panel-2); color: var(--dim-strong); cursor: default; }

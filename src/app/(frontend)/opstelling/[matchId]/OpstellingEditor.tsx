@@ -1,12 +1,12 @@
 'use client'
 
-import { Check, Lock, Pencil, Star, Trash2 } from 'lucide-react'
+import { Check, Lock, Pencil, Star } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { bewaarNummer, Rugnummer } from '@/components/Rugnummer'
 import { toast } from '@/components/Toaster'
-import { LINEUP_MIN, SELECTIE_MAX, SELECTIE_MIN } from '@/lib/match-readiness'
+import { SELECTIE_MAX, SELECTIE_MIN } from '@/lib/match-readiness'
 import type { Stand } from '@/lib/opstelling'
-import { kortNaam } from '@/lib/ploegen-verdelen'
 
 type Speler = {
   id: number
@@ -27,10 +27,12 @@ type Antwoord = {
   confirmed?: boolean
   kapitein?: number | null
   vergrendeld?: string | null
+  /** Mag deze gebruiker nog een rugnummer wijzigen? Dat kan ook als de rest vastligt. */
+  nummersOpen?: boolean
   stand: Stand
   error?: string
 }
-/** Volgorde telt: de eerste vier staan op het veld, de rest zit op de bank. Zo start de wedstrijd ook. */
+/** Wie meespeelt, in de volgorde waarin de coach ze aantikte: de eerste vier beginnen (de tafel wisselt vrij). */
 type Ploeg = { rij: number[]; nummers: Record<number, number>; kapitein: number | null }
 const LEEG: Ploeg = { rij: [], nummers: {}, kapitein: null }
 
@@ -44,7 +46,6 @@ export function OpstellingEditor({ matchId, kant, onStand }: { matchId: number; 
   const [klaar, setKlaar] = useState(false)
   // Terwijl er gespeeld wordt: wie er al in stond, blijft staan; er komt enkel iemand bij.
   const [blijft, setBlijft] = useState<number[]>([])
-  const [actief, setActief] = useState<number | null>(null)
   const [staat, setStaat] = useState<'voorstel' | 'bewaard' | 'bezig' | 'fout' | ''>('')
   const [bezig, setBezig] = useState(false)
   const rij = useRef<Promise<unknown>>(Promise.resolve())
@@ -61,7 +62,7 @@ export function OpstellingEditor({ matchId, kant, onStand }: { matchId: number; 
       const kan = new Set(d.players.filter((p) => p.selectability.level !== 'block').map((p) => p.id))
       // Wie intussen naar een andere ploeg verhuisde, valt eruit.
       const bewaard = d.current.map((c) => c.player).filter((x): x is number => d.players.some((p) => p.id === x))
-      // Nog niets op het blad: stel de vaste ploeg voor, of die van de vorige keer. Wie niet komt of niet mag, valt weg.
+      // Nog niets op het blad: stel de favoriete ploeg voor, of die van de vorige keer. Wie niet komt of niet mag, valt weg.
       const voorstel = (d.favorites?.length ? d.favorites : d.players.filter((p) => p.suggested).map((p) => p.id)).filter((id) => kan.has(id) && d.players.find((p) => p.id === id)?.komt !== 'nee').slice(0, SELECTIE_MAX)
       setPloeg({ rij: bewaard.length ? bewaard : voorstel, nummers: Object.fromEntries(d.current.filter((c) => c.player != null && c.rugnummer != null).map((c) => [c.player!, c.rugnummer!])), kapitein: d.kapitein ?? null })
       setStaat(bewaard.length ? 'bewaard' : voorstel.length ? 'voorstel' : '')
@@ -100,9 +101,16 @@ export function OpstellingEditor({ matchId, kant, onStand }: { matchId: number; 
   /** Elke wijziging wordt vanzelf bewaard, kort na de laatste tik. */
   const wijzig = (p: Ploeg) => {
     setPloeg(p)
+    if (wacht.current) clearTimeout(wacht.current)
+    // Twee keer hetzelfde nummer weigert de server. De nummers kleuren rood en de knop zegt welk; bewaren volgt zodra het klopt.
+    const nrs = p.rij.map((id) => p.nummers[id] ?? data?.players.find((x) => x.id === id)?.shirtNumber).filter(Boolean)
+    if (new Set(nrs).size < nrs.length) {
+      teBewaren.current = null
+      setStaat('fout')
+      return
+    }
     setStaat('bezig')
     teBewaren.current = p
-    if (wacht.current) clearTimeout(wacht.current)
     wacht.current = setTimeout(() => {
       teBewaren.current = null
       stuur(p).then(
@@ -141,33 +149,35 @@ export function OpstellingEditor({ matchId, kant, onStand }: { matchId: number; 
   const dicht = klaar || Boolean(slot)
   const bezigNu = data.stand.status === 'live'
   const nummers = ploeg.rij.map(nummer).filter(Boolean)
-  const dubbel = nummers.find((n, i) => nummers.indexOf(n) !== i)
+  const dubbele = new Set(nummers.filter((n, i) => nummers.indexOf(n) !== i))
+  const dubbel = [...dubbele][0]
   const genoeg = ploeg.rij.length >= SELECTIE_MIN && ploeg.rij.length <= SELECTIE_MAX
 
   const tik = (id: number) => {
     if (dicht || blijft.includes(id)) return
-    if (ploeg.rij.includes(id)) return haalWeg(id)
+    if (ploeg.rij.includes(id)) return wijzig({ ...ploeg, rij: ploeg.rij.filter((x) => x !== id), kapitein: ploeg.kapitein === id ? null : ploeg.kapitein })
     if (ploeg.rij.length >= SELECTIE_MAX) return toast('error', `Er kunnen er hoogstens ${SELECTIE_MAX} op het blad`)
     wijzig({ ...ploeg, rij: [...ploeg.rij, id] })
   }
-  const haalWeg = (id: number) => {
-    setActief(null)
-    wijzig({ ...ploeg, rij: ploeg.rij.filter((x) => x !== id), kapitein: ploeg.kapitein === id ? null : ploeg.kapitein })
-  }
-  /** Eerst iemand aantikken, dan een tweede: ze wisselen van plaats. */
-  const tikPlek = (id: number) => {
-    if (dicht || bezigNu) return
-    if (actief == null || actief === id) return setActief(actief === id ? null : id)
-    const r = [...ploeg.rij]
-    const [a, b] = [r.indexOf(actief), r.indexOf(id)]
-    ;[r[a], r[b]] = [r[b]!, r[a]!]
-    setActief(null)
-    wijzig({ ...ploeg, rij: r })
-  }
   const vul = (ids: number[]) => {
     const kan = ids.filter((id) => per.has(id) && per.get(id)!.selectability.level !== 'block').slice(0, SELECTIE_MAX)
-    setActief(null)
     wijzig({ ...ploeg, rij: kan, kapitein: ploeg.kapitein != null && kan.includes(ploeg.kapitein) ? ploeg.kapitein : null })
+  }
+  /** Tenue vergeten? Het nummer wijzigt enkel voor deze wedstrijd. Ligt de opstelling vast, dan gaat het apart naar het blad. */
+  const zetNummer = async (id: number, n: number) => {
+    const ander = ploeg.rij.find((x) => x !== id && nummer(x) === n)
+    if (!n || ander != null) {
+      toast('error', ander != null ? `Nummer ${n} is al van ${per.get(ander)?.name}.` : 'Geef een nummer vanaf 1.')
+      return false
+    }
+    const nieuw = (p: Ploeg) => ({ ...p, nummers: { ...p.nummers, [id]: n } })
+    if (!dicht && !blijft.includes(id)) wijzig(nieuw(ploeg))
+    else {
+      await rij.current
+      if (!(await bewaarNummer(matchId, kant, id, n))) return false
+      setPloeg(nieuw)
+    }
+    return true
   }
   const zetKlaar = async (aan: boolean) => {
     if (wacht.current) clearTimeout(wacht.current)
@@ -176,7 +186,6 @@ export function OpstellingEditor({ matchId, kant, onStand }: { matchId: number; 
     try {
       const j = await stuur(ploeg, { confirmed: aan })
       setKlaar(aan)
-      setActief(null)
       setStaat('bewaard')
       if (aan) toast('success', j.bericht ? 'Klaar. Je spelers kregen bericht.' : 'Opstelling klaar')
     } catch (e) {
@@ -190,157 +199,126 @@ export function OpstellingEditor({ matchId, kant, onStand }: { matchId: number; 
       await stuur(ploeg, { saveFavorites: true })
       setVast(ploeg.rij)
       setStaat('bewaard')
-      toast('success', 'Onthouden als vaste ploeg')
+      toast('success', 'Bewaard als favoriet. Volgende keer staat deze ploeg al klaar.')
     } catch (e) {
       toast('error', (e as Error).message)
     }
     setBezig(false)
   }
 
-  const plek = (i: number) => {
-    const p = per.get(ploeg.rij[i] ?? -1)
-    if (!p) return <span key={`leeg${i}`} className="op-plek leeg" aria-hidden />
-    return (
-      <button key={p.id} type="button" className={`op-plek${actief === p.id ? ' actief' : ''}`} disabled={dicht || bezigNu} aria-pressed={actief === p.id} aria-label={`${p.name}, nummer ${nummer(p.id)}${ploeg.kapitein === p.id ? ', kapitein' : ''}`} onClick={() => tikPlek(p.id)}>
-        <b>{nummer(p.id) || '–'}</b>
-        {ploeg.kapitein === p.id && <i aria-hidden>C</i>}
-        <span>{kortNaam(p.name)}</span>
-      </button>
-    )
-  }
-  const gekozen = actief != null ? per.get(actief) : null
   const kan = data.players.filter((p) => p.selectability.level !== 'block')
   const kanNiet = data.players.filter((p) => p.selectability.level === 'block')
-  const letOp = ploeg.rij.map((id) => per.get(id)).filter((p): p is Speler => p != null && p.selectability.level !== 'ok')
   const komen = kan.filter((p) => p.komt === 'ja').map((p) => p.id)
   const zelfde = vast.length === ploeg.rij.length && vast.every((id) => ploeg.rij.includes(id))
+  // Ligt de opstelling vast, dan staat er enkel nog wie meespeelt.
+  const lijst = dicht ? ploeg.rij.map((id) => per.get(id)).filter((p): p is Speler => p != null) : kan
 
   return (
     <section className={`op${dicht ? ' dicht' : ''}`} aria-label={data.teamName}>
-      <div className="op-links">
-        <div className="op-veld">
-          {Array.from({ length: LINEUP_MIN }, (_, i) => plek(i))}
-        </div>
-        <div className="op-bank">
-          <small>Bank</small>
-          {Array.from({ length: SELECTIE_MAX - LINEUP_MIN }, (_, i) => plek(i + LINEUP_MIN))}
-        </div>
-        {gekozen && !dicht && (
-          <div className="op-doe">
-            <b>{gekozen.name}</b>
-            <label>
-              Nr.
-              <input
-                inputMode="numeric"
-                aria-label={`Rugnummer van ${gekozen.name}`}
-                value={nummer(gekozen.id) || ''}
-                onChange={(e) => wijzig({ ...ploeg, nummers: { ...ploeg.nummers, [gekozen.id]: Number(e.target.value.replace(/\D/g, '').slice(0, 3)) } })}
-              />
-            </label>
-            <button type="button" aria-pressed={ploeg.kapitein === gekozen.id} onClick={() => wijzig({ ...ploeg, kapitein: ploeg.kapitein === gekozen.id ? null : gekozen.id })}>
-              <i aria-hidden>C</i> Kapitein
+      <header className="op-boven">
+        <h2>{dicht ? 'Wie speelt mee' : 'Wie speelt mee?'}</h2>
+        <span>
+          {ploeg.rij.length} van {SELECTIE_MAX}
+        </span>
+      </header>
+      {!dicht && !bezigNu && (vast.length > 0 || komen.length > 0 || ploeg.rij.length > 0) && (
+        <div className="doc-chips" role="group" aria-label="Vul in">
+          {vast.length > 0 && !zelfde && (
+            <button type="button" onClick={() => vul(vast)}>
+              <Star size={16} aria-hidden /> Favoriet
             </button>
-            <button type="button" aria-label={`${gekozen.name} weghalen`} onClick={() => haalWeg(gekozen.id)}>
-              <Trash2 size={18} aria-hidden />
-            </button>
-            <small>Tik op een ander om te wisselen</small>
-          </div>
-        )}
-        {letOp.length > 0 && !slot && (
-          <ul className="op-letop">
-            {letOp.map((p) => (
-              <li key={p.id}>
-                <b>{kortNaam(p.name)}</b> {redenen(p)}
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="op-klaar">
-          {slot ? (
-            <p>
-              <Lock size={18} aria-hidden /> {slot}
-            </p>
-          ) : klaar ? (
-            <>
-              <strong>
-                <Check size={22} aria-hidden /> Opstelling klaar
-              </strong>
-              <button type="button" className="db-knop" disabled={bezig} onClick={() => void zetKlaar(false)}>
-                <Pencil size={17} aria-hidden />
-                Wijzig
-              </button>
-            </>
-          ) : (
-            <>
-              <button type="button" className="op-groot" disabled={bezig || !genoeg || dubbel != null} onClick={() => void zetKlaar(true)}>
-                <Check size={22} aria-hidden />
-                {!genoeg ? `Nog ${SELECTIE_MIN - ploeg.rij.length} te kiezen` : dubbel != null ? `Twee keer nummer ${dubbel}` : ploeg.kapitein == null ? 'Klaar, zonder kapitein' : 'Klaar'}
-              </button>
-              <small role="status">{staat === 'voorstel' ? 'Voorstel' : staat === 'bezig' ? 'Bewaren…' : staat === 'bewaard' ? 'Bewaard' : staat === 'fout' ? 'Niet bewaard' : ''}</small>
-            </>
           )}
-        </div>
-      </div>
-      {!dicht && (
-        <div className="op-rechts">
-          <div className="doc-chips" role="group" aria-label="Vul in">
-            {vast.length > 0 && !zelfde && !bezigNu && (
-              <button type="button" onClick={() => vul(vast)}>
-                <Star size={16} aria-hidden /> Vaste ploeg
-              </button>
-            )}
-            {komen.length > 0 && !bezigNu && (
-              <button type="button" onClick={() => vul(komen)}>
-                <Check size={16} aria-hidden /> Wie komt ({komen.length})
-              </button>
-            )}
-            {genoeg && !zelfde && !bezigNu && (
-              <button type="button" disabled={bezig || dubbel != null} onClick={() => void onthoud()}>
-                <Star size={16} aria-hidden /> Onthoud deze
-              </button>
-            )}
-            {ploeg.rij.length > 0 && !bezigNu && (
-              <button type="button" onClick={() => vul([])}>
-                Leeg
-              </button>
-            )}
-          </div>
-          <ul className="op-spelers">
-            {kan.map((p) => {
-              const i = ploeg.rij.indexOf(p.id)
-              return (
-                <li key={p.id}>
-                  <button type="button" aria-pressed={i >= 0} title={redenen(p) || undefined} className={p.komt === 'nee' ? 'nee' : ''} onClick={() => tik(p.id)}>
-                    <b className={p.selectability.level}>{nummer(p.id) || '–'}</b>
-                    <span>{kortNaam(p.name)}</span>
-                    {p.komt && <em className={p.komt}>{p.komt === 'ja' ? 'Komt' : 'Kan niet'}</em>}
-                    {(p.geleendVan || p.uitgeleendVan) && (
-                      <small>
-                        {p.uitgeleendVan || p.geleendVan}
-                        {p.knipjes && ` ${p.knipjes.keer}/${p.knipjes.max}`}
-                      </small>
-                    )}
-                    {i >= 0 && <i>{i < LINEUP_MIN ? 'Veld' : 'Bank'}</i>}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-          {!kan.length && <p className="empty">Nog geen spelers die mogen spelen.</p>}
-          {kanNiet.length > 0 && (
-            <details className="op-niet">
-              <summary>Mag niet spelen ({kanNiet.length})</summary>
-              <ul className="op-letop">
-                {kanNiet.map((p) => (
-                  <li key={p.id}>
-                    <b>{kortNaam(p.name)}</b> {redenen(p)}
-                  </li>
-                ))}
-              </ul>
-            </details>
+          {komen.length > 0 && (
+            <button type="button" onClick={() => vul(komen)}>
+              <Check size={16} aria-hidden /> Wie komt ({komen.length})
+            </button>
+          )}
+          {ploeg.rij.length > 0 && (
+            <button type="button" onClick={() => vul([])}>
+              Leeg
+            </button>
           )}
         </div>
       )}
+      <ul className="op-lijst">
+        {lijst.map((p) => {
+          const erin = ploeg.rij.includes(p.id)
+          const isKap = ploeg.kapitein === p.id
+          const extra = [p.uitgeleendVan || p.geleendVan, p.knipjes && `${p.knipjes.keer}/${p.knipjes.max}`].filter(Boolean).join(' ')
+          return (
+            <li key={p.id} className={erin ? (dubbele.has(nummer(p.id)) ? 'erin dubbel' : 'erin') : p.komt === 'nee' ? 'nee' : ''}>
+              {erin && data.nummersOpen !== false ? <Rugnummer nr={nummer(p.id)} naam={p.name} onZet={(n) => zetNummer(p.id, n)} /> : <b>{nummer(p.id) || '–'}</b>}
+              <button type="button" className="op-naam" aria-pressed={erin} disabled={dicht || blijft.includes(p.id)} onClick={() => tik(p.id)}>
+                {p.name}
+                {extra && <small>{extra}</small>}
+                {p.selectability.level === 'warn' && !slot && <small className="let">{redenen(p)}</small>}
+              </button>
+              {p.komt && !dicht && <em className={p.komt}>{p.komt === 'ja' ? 'Komt' : 'Kan niet'}</em>}
+              {erin && !dicht ? (
+                <button type="button" className="op-c" aria-pressed={isKap} aria-label={`${p.name} is kapitein`} onClick={() => wijzig({ ...ploeg, kapitein: isKap ? null : p.id })}>
+                  C
+                </button>
+              ) : (
+                isKap && (
+                  <span className="op-c" aria-label="Kapitein">
+                    C
+                  </span>
+                )
+              )}
+              {!dicht && (
+                <i className="op-vink" aria-hidden>
+                  {erin && <Check size={17} strokeWidth={3} />}
+                </i>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      {!lijst.length && <p className="empty">Nog geen spelers die mogen spelen.</p>}
+      {ploeg.rij.length > 0 && data.nummersOpen !== false && <p className="op-hint">Tenue vergeten? Tik op het nummer. Dat geldt enkel voor deze wedstrijd.</p>}
+      {!dicht && kanNiet.length > 0 && (
+        <details className="op-niet">
+          <summary>Mag niet spelen ({kanNiet.length})</summary>
+          <ul>
+            {kanNiet.map((p) => (
+              <li key={p.id}>
+                <b>{p.name}</b> {redenen(p)}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <div className="op-klaar">
+        {slot ? (
+          <p>
+            <Lock size={18} aria-hidden /> {slot}
+          </p>
+        ) : klaar ? (
+          <>
+            <strong>
+              <Check size={22} aria-hidden /> Opstelling klaar
+            </strong>
+            <button type="button" className="db-knop" disabled={bezig} onClick={() => void zetKlaar(false)}>
+              <Pencil size={17} aria-hidden />
+              Wijzig
+            </button>
+          </>
+        ) : (
+          <>
+            {!bezigNu && (
+              <button type="button" className="op-fav" aria-pressed={zelfde && vast.length > 0} disabled={bezig || !genoeg || dubbel != null || zelfde} onClick={() => void onthoud()}>
+                <Star size={20} aria-hidden />
+                {zelfde && vast.length > 0 ? 'Favoriet' : 'Bewaar'}
+              </button>
+            )}
+            <button type="button" className="op-groot" disabled={bezig || !genoeg || dubbel != null} onClick={() => void zetKlaar(true)}>
+              <Check size={22} aria-hidden />
+              {!genoeg ? `Nog ${SELECTIE_MIN - ploeg.rij.length} te kiezen` : dubbel != null ? `Twee keer nummer ${dubbel}` : ploeg.kapitein == null ? 'Klaar, zonder kapitein' : 'Klaar'}
+            </button>
+            <small role="status">{staat === 'voorstel' ? 'Voorstel' : staat === 'bezig' ? 'Bewaren…' : staat === 'bewaard' ? 'Bewaard' : staat === 'fout' ? 'Niet bewaard' : ''}</small>
+          </>
+        )}
+      </div>
     </section>
   )
 }

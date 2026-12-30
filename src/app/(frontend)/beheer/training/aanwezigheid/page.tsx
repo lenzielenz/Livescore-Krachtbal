@@ -140,10 +140,6 @@ export default async function AanwezigheidPage() {
       <SiteHeader active="training" />
       <div className="site">
         <TrainingHero active="aanwezigheid" />
-        <p className="wb-intro">
-          Kies je reeks (U12, U14, dames, heren …) en hou per training bij wie er was. Onder
-          <strong> Algemeen</strong> zie je over het hele seizoen hoeveel % van de club kwam trainen.
-        </p>
         <AanwezigheidPanel
           clubs={clubs}
           fixedClubId={fixedClubId}

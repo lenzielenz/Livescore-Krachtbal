@@ -51,12 +51,7 @@ export default async function AnalyseBeheerPage() {
       <div className="site">
         <AnalyseNav active="beheer" />
         <h1 className="page-title"><span className="brand">Mijn analyse-data</span></h1>
-        <p className="acc-page-intro">
-          Hier bouw je je <strong>eigen database</strong> op: clubs, ploegen en spelers — volledig los van de competitie.
-          De spelers en ploegen uit de competitie kan je hier niet kiezen; alles wat je hier aanmaakt is enkel voor
-          jouw analyses. Begin bij een <strong>club</strong>, maak daar <strong>ploegen</strong> onder aan, en vul ze met
-          <strong> spelers</strong>.
-        </p>
+        <p className="acc-page-intro">Je eigen clubs, ploegen en spelers, los van de competitie. Begin bij een club.</p>
         <div className="anb-cards">
           {cards.map((c) => (
             <Link key={c.href} href={c.href} className={`an-tool tone-${c.tone}`}>

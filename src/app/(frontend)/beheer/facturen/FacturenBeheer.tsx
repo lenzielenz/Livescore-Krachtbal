@@ -67,7 +67,7 @@ function Opmaken({ onKlaar }: { onKlaar: () => void }) {
   return (
     <section className="wb-card fa-blok">
       <h2>Nieuwe facturen opmaken</h2>
-      <p className="wb-sub">Per club een concept met wat ze verschuldigd is en nog niet gefactureerd werd. Niets wordt dubbel gefactureerd; je kijkt alles na vóór het versturen.</p>
+      <p className="wb-sub">Eén concept per club, met wat nog niet gefactureerd is.</p>
       <div className="fa-vinken">
         {(
           [
@@ -234,10 +234,7 @@ function Bankafschrift({ onKlaar }: { onKlaar: () => void }) {
   return (
     <section className="wb-card fa-blok">
       <h2>Bankafschrift inlezen</h2>
-      <p className="wb-sub">
-        Exporteer de verrichtingen van de rekening als CSV (KBC, BNP Paribas Fortis, Belfius, ING…). Elke betaling met de gestructureerde mededeling van
-        een factuur wordt eraan gekoppeld. Je ziet eerst wat er gebeurt; niets wordt twee keer geboekt.
-      </p>
+      <p className="wb-sub">Kies het CSV-bestand van je bank. Je ziet eerst wat er gebeurt.</p>
       <input
         type="file"
         accept=".csv,text/csv,text/plain"

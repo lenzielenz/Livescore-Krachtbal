@@ -46,10 +46,6 @@ export default async function ClubsPage() {
       <SiteHeader active="federatie" />
       <div className="site site-breed">
         <h1 className="page-title">Clubs &amp; logins</h1>
-        <p className="acc-page-intro">
-          Elke club heeft minstens één clubbeheerder nodig: die registreert de leden, maakt de opstellingen en geeft zijn eigen
-          medewerkers een rol. Uitnodigen geeft een eenmalige link (24 uur geldig) die je zelf doorstuurt.
-        </p>
         <ClubsBeheer clubs={rijen} />
       </div>
     </>

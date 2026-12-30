@@ -80,6 +80,9 @@ export function isClubStaff(user: unknown): boolean {
  * INVOEREN wordt apart gecheckt (isFederationLevel || isClubStaff) — een club-lid kijkt enkel. */
 export function canTraining(user: unknown): boolean {
   if (isFederationLevel(user) || hasRole(user, 'club-beheerder', 'club-medewerker', 'club-lid')) return true
+  // Wie een ploeg van zijn club leidt, ook als hij verder gewoon supporter is.
+  const functies = (user as { clubFuncties?: unknown } | null)?.clubFuncties
+  if (userClubId(user) != null && Array.isArray(functies) && functies.some((f) => f === 'coach' || f === 'trainer' || f === 'jeugdverantwoordelijke')) return true
   return Boolean((user as { trainingAccess?: unknown } | null)?.trainingAccess)
 }
 
