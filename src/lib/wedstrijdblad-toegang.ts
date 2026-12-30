@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isClubStaff, isFederationLevel, userClubId, userPlayerId, userRoles } from './access'
+import { hasRole, isFederationLevel, userClubId, userPlayerId, userRoles } from './access'
+import { magInClub } from './club-rechten'
 import { isAssignedReferee, refereeMayHandleMatch, type AuthedUser } from './api-auth'
 import { magOpstellingVoor } from './club-functies'
 
@@ -22,7 +23,7 @@ export function magWedstrijdbladZienVoor(
   if (!user) return false
   if (isFederationLevel(user) || hasRole(user, 'scheidsrechter')) return true
   const eigenClub = userClubId(user)
-  if (isClubStaff(user) && eigenClub != null && [w.home.club, w.away.club].some((c) => c != null && String(c) === String(eigenClub))) return true
+  if (magInClub(user, 'wedstrijden') && eigenClub != null && [w.home.club, w.away.club].some((c) => c != null && String(c) === String(eigenClub))) return true
   if ([w.home, w.away].some((t) => magOpstellingVoor(user, t))) return true
   const speler = relId(userPlayerId(user))
   return speler != null && w.spelers.includes(speler)
@@ -82,7 +83,7 @@ export async function magTekenenVoor(
     const team = t as { id: number; club?: unknown; category?: string | null }
     const club = relId(team.club)
     if (club == null || String(userClubId(user) ?? '') !== String(club)) return false
-    return isClubStaff(user) || hasRole(user, 'kapitein') || magOpstellingVoor(user, { id: team.id, club: team.club as number, category: team.category })
+    return magInClub(user, 'wedstrijden') || hasRole(user, 'kapitein') || magOpstellingVoor(user, { id: team.id, club: team.club as number, category: team.category })
   }
   return [...(kant(match.homeTeam, sheet.homeLineup) ? ['kapiteinThuis' as const] : []), ...(kant(match.awayTeam, sheet.awayLineup) ? ['kapiteinUit' as const] : [])]
 }

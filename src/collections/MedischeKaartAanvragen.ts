@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from '../lib/access'
+import { isFederationLevel, userClubId } from '../lib/access'
+import { magInClub } from '../lib/club-rechten'
 
 // Aanvraag van een medische kaart bij de federatie — door het lid zelf (vanuit zijn profiel), door een
 // ouder voor zijn kind of door de club voor een lid. De federatie behandelt ze (verstuurd/geweigerd);
@@ -14,7 +15,7 @@ export const MedischeKaartAanvragen: CollectionConfig = {
       if (isFederationLevel(req.user)) return true
       const ors: Record<string, unknown>[] = []
       const club = userClubId(req.user)
-      if (club != null && hasRole(req.user, 'club-beheerder', 'club-medewerker')) ors.push({ club: { equals: club } })
+      if (club != null && magInClub(req.user, 'leden')) ors.push({ club: { equals: club } })
       const speler = (req.user as { player?: unknown } | null)?.player
       const spelerId = speler && typeof speler === 'object' ? (speler as { id?: unknown }).id : speler
       if (spelerId != null) ors.push({ player: { equals: spelerId } })

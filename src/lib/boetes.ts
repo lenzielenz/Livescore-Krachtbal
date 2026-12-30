@@ -189,7 +189,7 @@ export async function boeteVoorstellen(payload: Payload, dagen = 120, nu = Date.
       if (!pastDoelgroep(s, categorieVanTeam(ploeg))) continue
       if (await voorstel(payload, `voorbehoud:${s.id}:${k.id}`, { club, soort: s, match: m.id, omschrijving: `${s.naam}: voorbehoud niet bekrachtigd — ${wedstrijdTitel(m)}` })) nieuw++
     }
-    await meld(payload, await clubStaf(payload, club), {
+    await meld(payload, await clubStaf(payload, club, 'geld'), {
       titel: '⚖️ Voorbehoud vervallen',
       tekst: `Het voorbehoud bij ${wedstrijdTitel(m)} werd niet binnen de 5 werkdagen bekrachtigd.${vb.length ? ' De federatie kan de administratieve kosten aanrekenen.' : ''}`,
       url: `/aftekenen/${m.id}`,
@@ -230,7 +230,7 @@ const zet = (payload: Payload, id: number, data: Record<string, unknown>) =>
   payload.update({ collection: 'boetes', id, data: data as never, overrideAccess: true })
 
 async function meldClub(payload: Payload, b: { club?: unknown; omschrijving?: unknown; bedrag?: unknown }, titel: string, tekst: string) {
-  await meld(payload, await clubStaf(payload, relId(b.club)), { titel, tekst: `${String(b.omschrijving)} — ${formatEuro(Number(b.bedrag ?? 0))}. ${tekst}`.trim(), url: '/club/boetes' })
+  await meld(payload, await clubStaf(payload, relId(b.club), 'geld'), { titel, tekst: `${String(b.omschrijving)} — ${formatEuro(Number(b.bedrag ?? 0))}. ${tekst}`.trim(), url: '/club/boetes' })
 }
 
 /** Federatie: wat er met een boete gebeurt. */

@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from './access'
+import { hasRole, isClubStaff, isFederationLevel, userClubId } from './access'
 import { withLock } from './async-mutex'
 import { isKleur, leesKolommen, STANDAARD_KOLOMMEN, verzet, type Bord, type BordKaart, type BordSoort } from './bord'
 import { withDbLock } from './db-lock'
@@ -15,7 +15,7 @@ const fout = (status: number, error: string): BordUitkomst => ({ ok: false, stat
 type Ik = { id?: unknown }
 type Doc = { id: number; naam: string; soort: BordSoort; user?: unknown; club?: unknown; kolommen?: unknown }
 
-const clubVanStaf = (user: unknown): number | null => (hasRole(user as never, 'club-beheerder', 'club-medewerker') ? relId(userClubId(user as never)) : null)
+const clubVanStaf = (user: unknown): number | null => (isClubStaff(user) ? relId(userClubId(user as never)) : null)
 
 /** Welke soorten borden kan deze gebruiker maken? */
 export function bordSoorten(user: unknown): BordSoort[] {

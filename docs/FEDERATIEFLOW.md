@@ -10,14 +10,39 @@ en welke regel de server afdwingt. Test dit eerst op de federatie-testomgeving
 (24 uur), dezelfde als bij "wachtwoord vergeten"; de persoon kiest zelf een wachtwoord. Een
 federatie- of adminaccount, of een account van een andere club, wordt nooit overgenomen.
 
-## 2. Rechten in de club — clubbeheerder
+## 2. Rechten in trappen — federatie, club, lid
 
-`/beheer/club-team`: elk lid krijgt een **rol** en eventueel **functies** (meerdere tegelijk).
+**Trap 1, de federatie** (`/beheer/rechten`, tab *Clubs*): per club, of voor alle clubs samen, aantikken wat ze mag, en
+kiezen wie ze beheert (typ een naam van die club, of een e-mailadres om iemand uit te nodigen). Alles staat standaard aan.
 
-| | Mag |
+| Recht | Wat erin zit |
 |---|---|
-| club-beheerder (admin van de club) | alles van de eigen club |
-| club-medewerker | aantekenen, opstellingen, spelers en training |
+| Wedstrijden | opstelling, aantekenen, verplaatsen |
+| Leden | leden, ploegen, attesten, clubwissel |
+| Geld | lidgeld, facturen, boetes, bestellen |
+| Bestuur | inschrijving, vergaderingen, documenten |
+| Nieuws | nieuws, nieuwsbrief, pronostiek |
+| Schermen | veldscherm, kantine, tv |
+
+**Trap 2, de clubbeheerder** (`/beheer/club-team`, of *Rechten* op de fiche in `/club/leden`): hij heeft alles wat zijn
+club heeft en geeft het per lid door. Wat de club niet kreeg, staat op slot. Met één recht of meer is een lid
+*clubmedewerker*; zonder recht gewoon lid. Uitdelen kan enkel de beheerder, en wie beheerder is, beslist de federatie.
+Heeft een lid nog geen login, dan wachten zijn rechten op zijn fiche; *Geef een login* stuurt hem een mail of geeft een
+link om door te sturen.
+
+Zet de federatie een recht uit, dan is de hele club het meteen kwijt, ook de beheerder en wie het van hem kreeg. Weer
+aan: iedereen heeft het terug. Een medewerker van vóór dit systeem, bij wie nog niets gekozen is, houdt alles van zijn
+club. Meldingen gaan naar wie het recht heeft; heeft niemand het, dan naar de beheerder.
+
+Regels: `src/lib/club-rechten.ts` (puur; `magInClub(user, 'geld')`). Databank: `clubs.rechtenUit`, `users.clubRechten`,
+`players.wachtRechten`; `users.clubUit` vult de server zelf in (`club-rechten-server.ts`). Een nieuw clubscherm of een
+nieuwe route krijgt een van deze zes rechten. De losse functies van de federatie (bv. scheidsrechters verdelen) staan op
+dezelfde pagina onder *Eén persoon*.
+
+Daarnaast heeft iemand **functies** (meerdere tegelijk). Ook die reiken niet verder dan wat de club mag.
+
+| Functie | Mag |
+|---|---|
 | coach | opstelling van zijn ploegen |
 | trainer | training van zijn ploegen |
 | jeugdverantwoordelijke | opstelling en training van alle jeugdploegen van de club |
@@ -48,7 +73,7 @@ De blokken komen uit `src/lib/platform-nav.ts`, de inhoud ervan uit `src/lib/clu
 en route controleert zelf de rechten.
 
 In het blok *Mijn club* volgt wie wat ziet de tabel hierboven: een coach ziet geen leden en geen geld, enkel
-de beheerder ziet *Coaches & trainers*. De functie van een lid zonder login wacht op zijn fiche en gaat naar zijn account zodra dat er is
+de beheerder ziet *Rechten*, en een medewerker ziet wat hij kreeg. De functie van een lid zonder login wacht op zijn fiche en gaat naar zijn account zodra dat er is
 (`src/lib/lid-functies.ts`). Naast Leden, Blessures, Boetes en Facturen staat hoeveel er te doen
 is (`/api/club/taken`, enkel voor de staf).
 
@@ -66,7 +91,7 @@ Code: `src/lib/wie-komt.ts`.
    pc. Wie te oud, te jong of met een doktersverbod is, kan er niet naartoe; dames of heren is enkel een opmerking. Na
    een nieuw seizoen zet *Zet juist* wie niet meer past in zijn nieuwe ploeg. Bewaren is alles of niets. Een bezet
    rugnummer wordt het laagste vrije. Coach, speler en ouders krijgen elk één bericht.
-2. **Bij elke ploeg een coach**: enkel de clubbeheerder kiest hem, daar of op *Coaches & trainers*. De
+2. **Bij elke ploeg een coach**: enkel de clubbeheerder kiest hem, daar of op *Rechten*. De
    jeugdverantwoordelijke verdeelt enkel tussen de jeugdploegen; een coach ziet er zijn eigen ploeg.
 3. **De coach maakt zijn opstelling** op `/opstelling/[id]`: vier op het veld, vier op de bank, met wie al zei dat hij
    komt. Alles wordt vanzelf bewaard. Met *Klaar* horen de spelers (of hun ouders) dat ze spelen; wie er daarna uit valt,
@@ -97,7 +122,9 @@ federatie houden hun eigen bord (`/federatie/aanvragen`).
 **Berichten** (`/berichten`, 💬 bovenaan). Gesprekken die er vanzelf zijn: je ploeg (spelers, coaches en de ouders van
 minderjarigen), je club, de staf, alle clubs, de scheidsrechters, de federatie en *Iedereen* (enkel de federatie
 schrijft). Daarnaast rechtstreeks naar één persoon, een eigen groep, of naar de begeleiding van een andere ploeg (de
-volgende tegenstander staat klaar). Een groen bolletje toont wie online is; met het oogje maak je jezelf onzichtbaar.
+volgende tegenstander staat klaar). *Nieuw bericht* toont meteen iedereen van je ploeg en je club: één tik en je schrijft, of
+*Groep* voor meer mensen. Ook vanaf een ledenfiche (`/berichten?met=<lid>`; bij een kind zijn ouders) en vanaf *Rechten*
+(`?aan=<account>`). Een groen bolletje toont wie online is; met het oogje maak je jezelf onzichtbaar.
 Wie bij een gesprek hoort, volgt uit de rechten van dat moment. Niemand leest mee in een gesprek waar hij niet bij
 hoort, ook de beheerder niet; een bericht melden stuurt de tekst naar de federatie.
 
@@ -109,7 +136,8 @@ dat is, volgt uit de ledenfiche, niet uit de club die iemand op zijn profiel aan
 van, zonder dat iemand dat moet goedkeuren. De rol `club-lid` volgt uit het veld `club` (`src/lib/clublid.ts`); een
 andere club kiezen of ze weghalen past ze aan, en een functie als coach verhuist niet mee. Een gewoon lid leest mee met
 zijn club en met *Iedereen*. Hij zoekt of schrijft geen personen, is zelf niet te vinden en ziet geen gegevens van
-andere leden: een club kiezen kan immers iedereen. Dat komt erbij zodra de club een ledenfiche aan zijn account hangt.
+andere leden: een club kiezen kan immers iedereen. Met *Word lid om te schrijven* vraagt hij het aan zijn club; die ziet hem
+sowieso staan bij *Nieuw lid* onder *Kozen jullie club* en maakt hem met één tik lid, of koppelt hem als ouder.
 Zonder club toont Berichten de clubkeuze. Regels: `src/lib/berichten.ts`. Live via de gedeelde
 SSE-laag (`/api/berichten/stream`): die zegt enkel dát er iets veranderde.
 
@@ -125,21 +153,27 @@ verborgen gegevens (plaats, tijd) en hebben geen publieke link (`/api/berichten/
 hoort). **Helpers**: wie op zijn inschrijving aanduidt dat hij bv. aan de bar wil helpen, zit vanzelf in dat gesprek met
 de clubstaf.
 
-## 3. Spelers registreren — club, dan federatie
+## 3. Eerst lid, dan speler — club, dan federatie
 
-**Aan de balie** (`/club/nieuwe-leden`): het korte formulier *Nieuwe speler* (naam, geboortedatum, geslacht, ploeg,
-e-mail) en meteen daarna het medisch document van die speler, met zijn eigen QR-code, om door te sturen of af te drukken.
-Zo ook bij *Lid toevoegen* op `/club/leden` en bij een online aanvraag die de club goedkeurt. Is mail ingesteld
-(`RESEND_API_KEY`), dan gaat de PDF ook meteen naar de ouder of het lid; wie al een login heeft, krijgt een melding
-(`src/lib/medisch-document.ts`). Op hetzelfde scherm staat elke
-nieuwe speler met zijn vier stappen: gegevens, dokter, federatie, speelt. Is het attest goedgekeurd en alles
+**Nieuw lid** (`/club/nieuwe-leden`, en *Nieuw lid* op `/club/leden`). Iedereen begint als lid:
+
+1. **Lid**: naam en geboortedatum volstaan; hij staat meteen in de ledenlijst.
+2. **Speler**: man of vrouw, ploeg (enkel die van zijn leeftijd), e-mail van de ouder of hemzelf, telefoon. Staat alles er,
+   dan is hij speler. *Later aanvullen* mag: hij staat dan bij *Onderweg* en onder *Wordt speler* in de ledenlijst.
+   *Speelt niet* en hij blijft gewoon lid.
+3. **Dokter**: het medisch document met zijn eigen QR-code komt er meteen bij, om door te sturen of af te drukken.
+   Is mail ingesteld (`RESEND_API_KEY`), dan gaat de PDF ook naar de ouder of het lid (`src/lib/medisch-document.ts`).
+4. **Federatie**, en dan **speelt** hij.
+
+De overgang van lid naar speler gebeurt op één plaats: `lidOpslaan` met `wordtSpeler` (`src/lib/registratie-server.ts`),
+ook als je zijn gegevens op `/club/leden` aanvult. Een online aanvraag heeft alles al: goedkeuren maakt meteen een speler.
+Op hetzelfde scherm staat bij elk lid waar hij zit. Is het attest goedgekeurd en alles
 volledig, dan gaat de registratie **vanzelf** naar de federatie. Lidgeld en de login voor de ouder komen er ook
 vanzelf bij. Code: `src/lib/intake.ts`, `src/lib/intake-server.ts`. Of in detail:
 
 1. Club, `/club/leden`: één regel per lid, gemaakt voor 500 namen (zoeken, tellers als filter, ploegen dicht vanaf 40 leden).
-   Tik een lid aan voor zijn functie(s), gegevens en keuring; *Bewaar en volgende* loopt de lijst af. *Lid toevoegen*
-   vraagt eerst wie het is: een **speler** (zijn ploeg volgt uit leeftijd en geslacht), iemand die **niet speelt** (geen
-   ploeg, geen rugnummer) of een **ouder** (meteen gekoppeld aan zijn kinderen).
+   Tik een lid aan voor zijn functie(s), gegevens, keuring en rechten; *Bewaar en volgende* loopt de lijst af. *Nieuw lid*
+   vraagt eerst of het een **lid** is of een **ouder** (meteen gekoppeld aan zijn kinderen).
 2. Wie volledig is, staat onder *Klaar*: dien alles in één keer in. Achter elke naam staat de stand.
 3. Federatie, `/beheer/leden` → *Registraties & kaarten*: de wachtrij met attest, vergunningsnummer,
    goedkeuren (ook alles tegelijk) of afkeuren met een reden. Ook op het bord.
@@ -689,7 +723,7 @@ Details en aannames: [REGELS-CONFORMITEIT.md §6](REGELS-CONFORMITEIT.md).
 - Op *Mijn profiel* ziet de ouder het **dossier van elk kind**: status, keuring, hoe het met het medisch attest
   staat (goedgekeurd, bij de federatie, afgekeurd met reden). Hij **drukt er het attest af** (met de QR van dat
   kind) en **bezorgt het** (camera met kader of bestand). De club krijgt telkens een melding.
-- De club kan ook bij de ouder beginnen: *Lid toevoegen* → *Ouder*, het kind zoeken en aantikken (`ouderOpslaan`). Onder *Ouders*
+- De club kan ook bij de ouder beginnen: *Nieuw lid* → *Ouder*, het kind zoeken en aantikken (`ouderOpslaan`). Onder *Ouders*
   staat wie van wie is; een volwassen lid kan op zijn eigen fiche aan zijn kinderen gekoppeld worden.
 - Verandert de club het adres, dan ziet de vorige ouder het dossier niet meer. Een ouder kan zichzelf
   niet aan een kind koppelen: enkel de club (via het adres) of de federatie (`Users.kinderen`).

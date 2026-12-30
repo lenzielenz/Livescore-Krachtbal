@@ -1,12 +1,16 @@
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 
 import { SiteHeader } from '@/components/SiteHeader'
 import { isFederationLevel } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
 import { getAuthUser } from '@/lib/auth-user'
+import { clubsMetRechten } from '@/lib/club-rechten-beheer'
 import { FUNCTIES } from '@/lib/function-grants'
 import { getPayloadClient } from '@/lib/payload-client'
+import { ClubRechten } from './ClubRechten'
 import { RechtenManager, type Grant } from './RechtenManager'
+import '../attesten/attesten.css'
 import '../leden/leden.css'
 import './rechten.css'
 
@@ -20,20 +24,19 @@ const rel = (v: unknown): { id: number | null; label: string } => {
   return { id: typeof v === 'number' ? v : null, label: '—' }
 }
 
-// Federatie/admin: ken één functie (veldscherm, kantinescherm, ledenkeuring, ...) toe aan één
-// gebruiker, los van diens rol — zie lib/function-grants.ts voor de volledige lijst en de motivatie
-// (club-medewerker kreeg tot nu automatisch alle clubtools; dat wordt vervangen door deze expliciete
-// toekenning per functie, club-beheerder behoudt zijn volledige toegang).
-export default async function RechtenPage() {
+// Rechten in trappen (lib/club-rechten.ts). Eerst de clubs: wat mag elke club, en wie beheert ze? De clubbeheerder deelt
+// dat zelf uit aan zijn leden (/beheer/club-team). Onder "Eén persoon" staan de losse functies van de federatie, zoals
+// scheidsrechters verdelen (lib/function-grants.ts).
+export default async function RechtenPage({ searchParams }: { searchParams: Promise<{ toon?: string }> }) {
   const me = await getAuthUser()
   if (!isFederationLevel(me)) {
     return (
       <>
         <SiteHeader active="federatie" />
         <div className="site site-breed">
-          <h1 className="page-title"><span className="brand">Rechten</span></h1>
+          <h1 className="page-title">Rechten</h1>
           <p className="empty">
-            Enkel de federatie/admin kan functies toekennen.{' '}
+            Enkel de federatie.{' '}
             <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
@@ -42,6 +45,21 @@ export default async function RechtenPage() {
   }
 
   const payload = await getPayloadClient()
+  const persoon = (await searchParams).toon === 'persoon'
+  const kader = (inhoud: ReactNode) => (
+    <>
+      <SiteHeader active="federatie" />
+      <div className="site site-breed">
+        <h1 className="page-title">Rechten</h1>
+        <nav className="an-tabs" aria-label="Rechten van">
+          <Link href="/beheer/rechten" aria-current={persoon ? undefined : 'page'}>Clubs</Link>
+          <Link href="/beheer/rechten?toon=persoon" aria-current={persoon ? 'page' : undefined}>Eén persoon</Link>
+        </nav>
+        {inhoud}
+      </div>
+    </>
+  )
+  if (!persoon) return kader(<ClubRechten clubs={await clubsMetRechten(payload)} />)
   const [usersRes, clubsRes, grantsRes] = await Promise.all([
     payload.find({ collection: 'users', sort: 'email', depth: 0, limit: 2000 }).catch(() => ({ docs: [] as Record<string, unknown>[] })),
     payload.find({ collection: 'clubs', where: competitionWhere(), sort: 'name', depth: 0, limit: 500 }).catch(() => ({ docs: [] as { id: number; name: string }[] })),
@@ -57,13 +75,5 @@ export default async function RechtenPage() {
     return { id: (g as { id: number }).id, userId: u.id ?? 0, userLabel: u.label, functie: String((g as { functie?: unknown }).functie ?? ''), clubId: c.id, clubName: c.id ? c.label : null }
   })
 
-  return (
-    <>
-      <SiteHeader active="federatie" />
-      <div className="site site-breed">
-        <h1 className="page-title"><span className="brand">Rechten</span></h1>
-        <RechtenManager grants={grants} users={users} clubs={clubs} functies={FUNCTIES} />
-      </div>
-    </>
-  )
+  return kader(<RechtenManager grants={grants} users={users} clubs={clubs} functies={FUNCTIES} />)
 }

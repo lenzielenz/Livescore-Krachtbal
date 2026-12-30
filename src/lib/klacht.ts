@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from './access'
+import { isFederationLevel, userClubId } from './access'
+import { magInClub } from './club-rechten'
 import { clubStaf, federatieAccounts, meld } from './meldingen'
 
 // Klacht over een ingediend wedstrijdblad. Een van beide clubs klaagt met een reden; de federatie
@@ -25,7 +26,7 @@ export function klachtWeigering(
 ): string | null {
   if (!user) return 'Log in om een klacht in te dienen.'
   const club = userClubId(user)
-  if (!hasRole(user, 'club-beheerder', 'club-medewerker') || club == null) return 'Enkel de clubverantwoordelijken van een van beide ploegen dienen een klacht in.'
+  if (!magInClub(user, 'wedstrijden') || club == null) return 'Enkel de clubverantwoordelijken van een van beide ploegen dienen een klacht in.'
   if (![w.homeClub, w.awayClub].some((c) => c != null && String(c) === String(club))) return 'Je club speelde deze wedstrijd niet.'
   if (w.bladStatus !== 'ingediend') return 'Een klacht kan pas als het blad ingediend is.'
   if (w.openKlachtVanClub) return 'Je club heeft al een open klacht over dit blad.'
@@ -61,7 +62,7 @@ export async function klachtIndienen(payload: Payload, user: unknown, matchId: n
     overrideAccess: true,
   })
   const andere = club === w.homeClub ? w.awayClub : w.homeClub
-  await meld(payload, [...(await federatieAccounts(payload)), ...(await clubStaf(payload, andere))], {
+  await meld(payload, [...(await federatieAccounts(payload)), ...(await clubStaf(payload, andere, 'wedstrijden'))], {
     titel: `⚖️ Klacht over het wedstrijdblad ${w.titel}`,
     tekst: r.length > 140 ? `${r.slice(0, 137)}…` : r,
     url: '/beheer/klachten',
@@ -109,7 +110,7 @@ export async function klachtBehandelen(payload: Payload, user: unknown, klachtId
     data: { status: actie === 'heropenen' ? 'heropend' : 'afgewezen', beslissing: t || null, behandeldDoor: Number((user as { id?: unknown }).id), behandeldOp: nu, ...(oudePdf ? { pdfVoorHeropenen: oudePdf } : {}) },
     overrideAccess: true,
   })
-  const iedereen = [...(await clubStaf(payload, w.homeClub)), ...(await clubStaf(payload, w.awayClub))]
+  const iedereen = [...(await clubStaf(payload, w.homeClub, 'wedstrijden')), ...(await clubStaf(payload, w.awayClub, 'wedstrijden'))]
   await meld(payload, iedereen, {
     titel: actie === 'heropenen' ? `↺ Wedstrijdblad heropend: ${w.titel}` : `⚖️ Klacht afgewezen: ${w.titel}`,
     tekst:

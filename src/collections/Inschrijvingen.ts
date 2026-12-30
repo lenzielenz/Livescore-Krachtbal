@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from '../lib/access'
+import { isFederationLevel, userClubId } from '../lib/access'
+import { magInClub } from '../lib/club-rechten'
 import { REEKS_OPTIONS } from '../lib/reeksen'
 
 // Inschrijving van ploegen voor een nieuw seizoen (lib/inschrijving.ts). De federatie opent een
@@ -51,7 +52,7 @@ export const InschrijvingsRondes: CollectionConfig = {
 const lezen = ({ req }: { req: { user?: unknown } }): boolean | Where => {
   if (isFederationLevel(req.user)) return true
   const club = userClubId(req.user)
-  return club != null && hasRole(req.user, 'club-beheerder', 'club-medewerker') ? { club: { equals: club } } : false
+  return club != null && magInClub(req.user, 'bestuur') ? { club: { equals: club } } : false
 }
 
 export const Inschrijvingen: CollectionConfig = {

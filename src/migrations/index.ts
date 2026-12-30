@@ -185,6 +185,7 @@ import * as migration_20261230_020000_u12_deel2_kalender from './20261230_020000
 import * as migration_20261230_030000_sr_voorkeur from './20261230_030000_sr_voorkeur';
 import * as migration_20261230_100000_clublid_uit_keuze from './20261230_100000_clublid_uit_keuze';
 import * as migration_20261230_140000_attest_bij_club from './20261230_140000_attest_bij_club';
+import * as migration_20261230_180000_rechten_in_trappen from './20261230_180000_rechten_in_trappen';
 
 export const migrations = [
   {
@@ -1116,5 +1117,10 @@ export const migrations = [
     up: migration_20261230_140000_attest_bij_club.up,
     down: migration_20261230_140000_attest_bij_club.down,
     name: '20261230_140000_attest_bij_club',
+  },
+  {
+    up: migration_20261230_180000_rechten_in_trappen.up,
+    down: migration_20261230_180000_rechten_in_trappen.down,
+    name: '20261230_180000_rechten_in_trappen',
   },
 ];

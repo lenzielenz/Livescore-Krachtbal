@@ -2,7 +2,7 @@
 // Bovenop de rollen (lib/access.ts): de rol zegt wat je in de club mag in het algemeen
 // (club-beheerder = admin van de club, club-medewerker, club-lid), de functie voor welke ploegen.
 //
-//   admin (club-beheerder)    alles van de eigen club (rol, geen functie)
+//   admin (club-beheerder)    alles wat zijn club mag (rol, geen functie; lib/club-rechten.ts)
 //   jeugdverantwoordelijke    opstellingen en training van alle jeugdploegen van de club
 //   trainer                   training van zijn ploegen
 //   coach                     opstellingen van zijn ploegen
@@ -10,7 +10,8 @@
 //
 // Meerdere functies tegelijk mogen; een scheidsrechter kan ook speler of coach zijn.
 
-import { hasRole, isClubStaff, isFederationLevel, userClubId, userRoles } from './access'
+import { hasRole, isFederationLevel, userClubId, userRoles } from './access'
+import { clubHeeft, magInClub } from './club-rechten'
 
 export type ClubFunctie = 'jeugdverantwoordelijke' | 'trainer' | 'coach' | 'speler' | 'lid'
 
@@ -55,8 +56,8 @@ const isJeugd = (team: FunctieTeam) => Boolean(team.category) && team.category !
  */
 export function magOpstellingVoor(user: unknown, team: FunctieTeam): boolean {
   if (isFederationLevel(user) || hasRole(user, 'scheidsrechter')) return true
-  if (!vanEigenClub(user, team)) return false
-  if (isClubStaff(user)) return true
+  if (!vanEigenClub(user, team) || !clubHeeft(user, 'wedstrijden')) return false
+  if (magInClub(user, 'wedstrijden')) return true
   const f = clubFunctiesVan(user)
   if (f.includes('coach') && functieTeamIds(user).has(String(team.id))) return true
   return f.includes('jeugdverantwoordelijke') && isJeugd(team)
@@ -71,7 +72,7 @@ export function leidtOpstelling(user: unknown, team: FunctieTeam): boolean {
 export function magTrainingVoor(user: unknown, team: FunctieTeam): boolean {
   if (isFederationLevel(user)) return true
   if (!vanEigenClub(user, team)) return false
-  if (isClubStaff(user)) return true
+  if (magInClub(user, 'wedstrijden') || magInClub(user, 'leden')) return true
   const f = clubFunctiesVan(user)
   if ((f.includes('trainer') || f.includes('coach')) && functieTeamIds(user).has(String(team.id))) return true
   return f.includes('jeugdverantwoordelijke') && isJeugd(team)

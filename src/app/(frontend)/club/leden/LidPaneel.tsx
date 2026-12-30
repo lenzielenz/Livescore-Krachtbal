@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, FileText, IdCard, Printer, Send } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, FileText, IdCard, KeyRound, MessageCircle, Printer, Send } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 
@@ -8,8 +8,10 @@ import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { FunctieKeuze } from '@/components/FunctieKeuze'
 import { Herstellink } from '@/components/Herstellink'
 import { MedischDocument } from '@/components/MedischDocument'
+import { RechtenKeuze } from '@/components/RechtenKeuze'
 import { toast } from '@/components/Toaster'
 import { categorieVoorGeboortedatum } from '@/lib/age-categories'
+import { type ClubRecht, rechtenZin } from '@/lib/club-rechten'
 import { ATTEST_ACCEPT, fotoKlaar } from '@/lib/foto-klaar'
 import type { MeegegevenDocument } from '@/lib/medisch-document'
 import { documentTitel, documentUrl, drukAf, stuurDoor } from '@/lib/pdf-delen'
@@ -17,21 +19,10 @@ import { ploegKeuze } from '@/lib/ploegen-verdelen'
 import { clubMagBewerken, leeftijd, ontbreektVoorIndienen } from '@/lib/registratie'
 import { type ClubLid, type LidPloeg, registratieVan } from './leden-types'
 import { KinderKiezen, kinderenVan, type Ouder, OuderVeld } from './OuderKind'
-import { type Soort, SoortKeuze } from './OuderPaneel'
-
-export async function stuur(url: string, body: unknown): Promise<{ ok: boolean; data: Record<string, unknown> }> {
-  try {
-    const vorm = body instanceof FormData
-    const res = await fetch(url, { method: 'POST', credentials: 'include', ...(vorm ? { body } : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) })
-    return { ok: res.ok, data: (await res.json().catch(() => ({}))) as Record<string, unknown> }
-  } catch {
-    return { ok: false, data: { error: 'Geen verbinding. Probeer opnieuw.' } }
-  }
-}
+import { stuur } from './stuur'
 
 /** Leden van vóór de registratie hebben enkel een volledige naam: splits op de eerste spatie. */
-const naamDelen = (l: ClubLid | null): [string, string] => {
-  if (!l) return ['', '']
+const naamDelen = (l: ClubLid): [string, string] => {
   if (l.voornaam || l.achternaam) return [l.voornaam, l.achternaam]
   const i = l.naam.indexOf(' ')
   return i < 0 ? [l.naam, ''] : [l.naam.slice(0, i), l.naam.slice(i + 1)]
@@ -48,13 +39,12 @@ export function LidPaneel({
   emailVanaf,
   startJaar,
   beheert,
-  soort = 'speler',
-  onSoort,
+  kan,
   onSluit,
   onBewaard,
   onGa,
 }: {
-  lid: ClubLid | null
+  lid: ClubLid
   /** Waar we zitten in de lijst waaruit dit lid geopend is. */
   plaats: { nr: number; van: number } | null
   teams: LidPloeg[]
@@ -62,79 +52,86 @@ export function LidPaneel({
   ouders: Ouder[]
   emailVanaf: number
   startJaar: number
-  /** Bij een nieuw lid: speelt hij of niet? */
-  soort?: Soort
-  onSoort?: (s: Soort) => void
-  /** De clubbeheerder: enkel hij geeft functies en herstellinks. */
+  /** De clubbeheerder: enkel hij geeft rechten, functies en een login. */
   beheert: boolean
+  /** Welke rechten de club zelf heeft. */
+  kan: ClubRecht[]
   onSluit: () => void
   onBewaard: () => void
   onGa: (stap: 1 | -1) => void
 }) {
   const [voornaam, achternaam] = naamDelen(lid)
   const [begin] = useState(() => ({
-    // Wie niet speelt, heeft geen ploeg nodig; 0 = vanzelf volgens zijn leeftijd.
-    teamId: lid && lid.soortLid !== 'lid' ? lid.teamId : 0,
+    // Wie niet speelt, heeft geen ploeg nodig; 0 = nog te kiezen.
+    teamId: lid.soortLid !== 'lid' ? lid.teamId : 0,
     voornaam,
     achternaam,
-    birthDate: lid?.birthDate ?? '',
-    geslacht: lid?.geslacht ?? '',
-    soortLid: lid?.soortLid ?? (soort === 'lid' ? 'lid' : 'speler'),
-    shirtNumber: lid?.shirtNumber ? String(lid.shirtNumber) : '',
-    medischeKeuringOp: lid?.medischeKeuringOp ?? '',
-    email: lid?.email ?? '',
-    ouderEmail: lid?.ouderEmail ?? '',
-    ouder2Email: lid?.ouder2Email ?? '',
+    birthDate: lid.birthDate,
+    geslacht: lid.geslacht,
+    /** "wordt": een lid dat speler wordt zodra zijn gegevens er zijn (lib/registratie-server.ts). */
+    soort: lid.wordtSpeler ? 'wordt' : lid.soortLid,
+    shirtNumber: lid.shirtNumber ? String(lid.shirtNumber) : '',
+    medischeKeuringOp: lid.medischeKeuringOp,
+    email: lid.email,
+    ouderEmail: lid.ouderEmail,
+    ouder2Email: lid.ouder2Email,
   }))
   const [v, setV] = useState(begin)
-  const [functies, setFuncties] = useState(lid?.functies ?? [])
-  const [ploegen, setPloegen] = useState(lid?.functieTeams ?? [])
-  const [beginKinderen] = useState(() => (lid?.email ? kinderenVan(lid.email, leden) : []))
+  const [functies, setFuncties] = useState(lid.functies)
+  const [ploegen, setPloegen] = useState(lid.functieTeams)
+  const [rechten, setRechten] = useState(lid.rechten)
+  const [link, setLink] = useState<string | null>(null)
+  const [beginKinderen] = useState(() => (lid.email ? kinderenVan(lid.email, leden) : []))
   const [kinderen, setKinderen] = useState(beginKinderen)
   const [bestand, setBestand] = useState<File | null>(null)
   const [bezig, setBezig] = useState(false)
-  /** Net toegevoegd: zijn medisch document komt meteen mee. */
+  /** Net speler geworden: zijn medisch document komt meteen mee. */
   const [nieuw, setNieuw] = useState<{ id: number; document: MeegegevenDocument } | null>(null)
 
-  const open = !lid || clubMagBewerken(lid.registratieStatus)
+  const open = clubMagBewerken(lid.registratieStatus)
   // Goedgekeurd: naam, geboortedatum en geslacht wijzigt enkel de federatie.
-  const vast = lid != null && (lid.registratieStatus === 'goedgekeurd' || lid.vergunningsstatus === 'geldig')
-  const speelt = v.soortLid !== 'lid'
+  const vast = lid.registratieStatus === 'goedgekeurd' || lid.vergunningsstatus === 'geldig'
+  const speelt = v.soort !== 'lid'
+  const speler = v.soort === 'speler'
   const jaren = leeftijd(v.birthDate || null)
   const jong = jaren == null ? Boolean(v.ouderEmail || v.ouder2Email) : jaren < 18 || Boolean(v.ouderEmail || v.ouder2Email)
-  // Bij een nieuw lid is een leeg veld nog geen fout.
-  const mist = new Set(lid ? ontbreektVoorIndienen({ ...registratieVan(lid), ...v, heeftAttest: Boolean(lid.attestUrl || bestand) }, undefined, emailVanaf) : [])
+  const alsLid = { soortLid: speler ? 'speler' : 'lid', wordtSpeler: v.soort === 'wordt' }
+  const mist = new Set(ontbreektVoorIndienen({ ...registratieVan(lid), ...v, ...alsLid, heeftAttest: Boolean(lid.attestUrl || bestand) }, undefined, emailVanaf))
 
-  // Zijn ploegen: eerst die van zijn leeftijd, dan één hoger. De eerste staat al aan.
+  // Zijn ploegen: eerst die van zijn leeftijd, dan één hoger. Is er maar één, dan staat die al aan.
   const keuze = ploegKeuze(teams, categorieVoorGeboortedatum(v.birthDate, startJaar), v.geslacht === 'm' || v.geslacht === 'v' ? v.geslacht : null)
   const passend = [...keuze.eerst, ...keuze.hoger]
   const nu = teams.find((t) => t.id === v.teamId)
-  const opties = nu && !passend.includes(nu) && (lid || !v.birthDate) ? [nu, ...passend] : passend
-  const ploeg = opties.some((t) => t.id === v.teamId) ? v.teamId : (v.birthDate ? (keuze.eerst[0]?.id ?? 0) : 0)
+  const opties = nu && !passend.includes(nu) ? [nu, ...passend] : passend
+  const ploeg = opties.some((t) => t.id === v.teamId) ? v.teamId : v.birthDate && keuze.eerst.length === 1 ? keuze.eerst[0]!.id : 0
   const volwassen = jaren != null && jaren >= 18
 
-  const functieAnders = lid != null && (!gelijk(functies, lid.functies) || !gelijk(ploegen, lid.functieTeams))
-  const gegevensAnders = !lid || (Object.keys(v) as (keyof typeof v)[]).some((k) => String(v[k]) !== String(begin[k]))
+  const functieAnders = !gelijk(functies, lid.functies) || !gelijk(ploegen, lid.functieTeams)
+  const rechtAnders = rechten != null && lid.rechten != null && !gelijk(rechten, lid.rechten)
+  // Staat zijn enige ploeg al aan, dan volstaat het om te bewaren.
+  const gegevensAnders = (v.soort === 'wordt' && ploeg > 0) || (Object.keys(v) as (keyof typeof v)[]).some((k) => String(v[k]) !== String(begin[k]))
   const kindAnders = volwassen && !gelijk(kinderen, beginKinderen)
-  const anders = functieAnders || gegevensAnders || kindAnders || bestand != null
+  const anders = functieAnders || rechtAnders || gegevensAnders || kindAnders || bestand != null
 
   const bewaar = async (dan: 'sluit' | 'volgende') => {
     if (!anders) return dan === 'volgende' ? onGa(1) : onSluit()
     setBezig(true)
     try {
-      if (lid && functieAnders) {
+      if (rechtAnders) {
+        const r = await stuur('/api/club/team', { lidId: lid.id, rechten })
+        if (!r.ok) return toast('error', String(r.data.error ?? 'De rechten zijn niet bewaard.'))
+      }
+      if (functieAnders) {
         const r = await stuur('/api/club/team', { lidId: lid.id, clubFuncties: functies, functieTeams: functies.includes('coach') || functies.includes('trainer') ? ploegen : [] })
         if (!r.ok) return toast('error', String(r.data.error ?? 'De functie is niet bewaard.'))
       }
-      let id = lid?.id ?? null
       let document: MeegegevenDocument | null = null
       if (open && gegevensAnders) {
-        const r = await stuur('/api/club/leden', { actie: 'opslaan', playerId: id, ...v, teamId: speelt ? ploeg : null, shirtNumber: speelt ? v.shirtNumber : '' })
+        const r = await stuur('/api/club/leden', { actie: 'opslaan', playerId: lid.id, ...v, ...alsLid, teamId: speelt ? ploeg || null : null, shirtNumber: speelt ? v.shirtNumber : '' })
         if (!r.ok) {
-          if (functieAnders) onBewaard()
-          return toast('error', `${functieAnders ? 'De functie is bewaard, de gegevens niet: ' : ''}${String(r.data.error ?? 'Bewaren mislukt.')}`)
+          if (functieAnders || rechtAnders) onBewaard()
+          return toast('error', `${functieAnders || rechtAnders ? 'De gegevens zijn niet bewaard: ' : ''}${String(r.data.error ?? 'Bewaren mislukt.')}`)
         }
-        id = Number(r.data.id)
         document = (r.data.document ?? null) as MeegegevenDocument | null
       }
       if (kindAnders) {
@@ -144,9 +141,9 @@ export function LidPaneel({
           return toast('error', `Bewaard, maar het kind is niet gekoppeld: ${String(r.data.error ?? 'fout')}`)
         }
       }
-      if (open && bestand && id != null) {
+      if (open && bestand) {
         const vorm = new FormData()
-        vorm.set('playerId', String(id))
+        vorm.set('playerId', String(lid.id))
         vorm.set('bestand', await fotoKlaar(bestand))
         const r = await stuur('/api/club/leden/attest', vorm)
         if (!r.ok) {
@@ -154,9 +151,9 @@ export function LidPaneel({
           return toast('error', `Bewaard, maar het attest niet: ${String(r.data.error ?? 'fout')}`)
         }
       }
-      toast('success', lid ? 'Bewaard.' : `${v.voornaam} is toegevoegd.`)
+      toast('success', document ? `${v.voornaam} is nu speler.` : 'Bewaard.')
       onBewaard()
-      if (!lid && id != null && document && !bestand) return setNieuw({ id, document })
+      if (document) return setNieuw({ id: lid.id, document })
       if (dan === 'volgende') onGa(1)
       else onSluit()
     } finally {
@@ -164,8 +161,29 @@ export function LidPaneel({
     }
   }
 
+  const geefLogin = async () => {
+    setBezig(true)
+    const r = await stuur('/api/club/leden', { actie: 'login', playerId: lid.id })
+    setBezig(false)
+    if (!r.ok) return toast('error', String(r.data.error ?? 'Dat lukte niet.'))
+    onBewaard()
+    if (r.data.gemaild) toast('success', `${v.voornaam} kreeg een mail om in te loggen.`)
+    else if (r.data.link) setLink(String(r.data.link))
+    else toast('success', `${v.voornaam} kan inloggen.`)
+  }
+  const deelLink = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: 'Je login voor Krachtbal Live', url: link! })
+      else {
+        await navigator.clipboard.writeText(link!)
+        toast('success', 'Link gekopieerd')
+      }
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') toast('error', 'Kopiëren lukte niet')
+    }
+  }
+
   const dienIn = async () => {
-    if (!lid) return
     setBezig(true)
     const r = await stuur('/api/club/leden', { actie: 'indienen', playerIds: [lid.id] })
     setBezig(false)
@@ -197,7 +215,7 @@ export function LidPaneel({
   ]
   if (nieuw) {
     return (
-      <FedDialoog titel={`${v.voornaam} is toegevoegd`} onClose={onSluit}>
+      <FedDialoog titel={`${v.voornaam} is speler`} onClose={onSluit}>
         <div className="lp">
           <h3>Nu naar de dokter</h3>
           <MedischDocument lid={nieuw.id} naam={`${v.voornaam} ${v.achternaam}`} voornaam={v.voornaam} code={nieuw.document.code} gemaild={nieuw.document.gemaild} />
@@ -211,9 +229,9 @@ export function LidPaneel({
     )
   }
   return (
-    <FedDialoog titel={lid ? lid.naam : 'Nieuw lid'} onClose={onSluit} breed>
+    <FedDialoog titel={lid.naam} onClose={onSluit} breed>
       <div className="lp">
-        {lid && plaats && plaats.van > 1 && (
+        {plaats && plaats.van > 1 && (
           <nav className="lp-blader" aria-label="Blader door de lijst">
             <button type="button" aria-label="Vorig lid" disabled={bezig || plaats.nr === 1} onClick={() => onGa(-1)}>
               <ChevronLeft size={20} aria-hidden />
@@ -227,46 +245,35 @@ export function LidPaneel({
           </nav>
         )}
 
-        {!lid && onSoort && (
-          <section>
-            <SoortKeuze
-              soort={speelt ? 'speler' : 'lid'}
-              onKies={(s) => {
-                if (s === 'ouder') onSoort(s)
-                else setV((o) => ({ ...o, soortLid: s }))
-              }}
-            />
-          </section>
-        )}
-
-        {lid && <section>
+        <section>
           <h3>Functie</h3>
           <FunctieKeuze
-            naam={lid?.naam ?? 'dit lid'}
+            naam={lid.naam}
             functies={functies}
             ploegen={ploegen}
             teams={teams}
             bezig={bezig}
-            speler={{ aan: speelt, vast: !open, zet: (aan) => setV((o) => ({ ...o, soortLid: aan ? 'speler' : 'lid' })) }}
+            speler={{ aan: speelt, vast: !open, zet: (aan) => setV((o) => ({ ...o, soort: !aan ? 'lid' : lid.soortLid === 'lid' ? 'wordt' : 'speler' })) }}
             alleenSpeler={!beheert}
             onZet={(f, p) => {
               setFuncties(f)
               setPloegen(p)
             }}
           />
-          {functies.length > 0 && !lid.login && <p className="lp-let">Gaat in zodra {v.voornaam || 'dit lid'} een login heeft.</p>}
-        </section>}
+        </section>
+
+        {(functies.length > 0 || Boolean(rechten?.length)) && !lid.login && !link && <p className="lp-let">Gaat in zodra {v.voornaam || 'dit lid'} een login heeft.</p>}
 
         <fieldset disabled={!open || bezig}>
           <h3>
             Gegevens
             {!open && <small>Ligt bij de federatie</small>}
-            {lid?.registratieStatus === 'afgekeurd' && lid.afkeurReden && <small className="fout">Afgekeurd: {lid.afkeurReden}</small>}
+            {lid.registratieStatus === 'afgekeurd' && lid.afkeurReden && <small className="fout">Afgekeurd: {lid.afkeurReden}</small>}
           </h3>
           <div className="lp-velden">
-            {veld('voornaam', 'Voornaam', ['voornaam'], { disabled: vast && Boolean(lid?.voornaam) })}
-            {veld('achternaam', 'Naam', ['naam'], { disabled: vast && Boolean(lid?.achternaam) })}
-            {veld('birthDate', 'Geboortedatum', ['geboortedatum'], { type: 'date', disabled: vast && Boolean(lid?.birthDate) })}
+            {veld('voornaam', 'Voornaam', ['voornaam'], { disabled: vast && Boolean(lid.voornaam) })}
+            {veld('achternaam', 'Naam', ['naam'], { disabled: vast && Boolean(lid.achternaam) })}
+            {veld('birthDate', 'Geboortedatum', ['geboortedatum'], { type: 'date', disabled: vast && Boolean(lid.birthDate) })}
             <div className={mist.has('geslacht') ? 'lp-veld mist' : 'lp-veld'} role="group" aria-label="Geslacht">
               <span>
                 Geslacht
@@ -274,7 +281,7 @@ export function LidPaneel({
               </span>
               <div className="lp-twee">
                 {(['m', 'v'] as const).map((g) => (
-                  <button key={g} type="button" aria-pressed={v.geslacht === g} disabled={vast && Boolean(lid?.geslacht)} onClick={() => setV((o) => ({ ...o, geslacht: g }))}>
+                  <button key={g} type="button" aria-pressed={v.geslacht === g} disabled={vast && Boolean(lid.geslacht)} onClick={() => setV((o) => ({ ...o, geslacht: g }))}>
                     {g === 'm' ? 'Man' : 'Vrouw'}
                   </button>
                 ))}
@@ -285,9 +292,12 @@ export function LidPaneel({
             {jong && (v.ouderEmail || v.ouder2Email) && <OuderVeld label="Tweede ouder" waarde={v.ouder2Email} bekend={bekend} onZet={(x) => setV((o) => ({ ...o, ouder2Email: x }))} />}
           </div>
 
-          {speelt && opties.length > 0 && (v.birthDate || lid) && (
+          {speelt && opties.length > 0 && (
             <>
-              <h3>Ploeg</h3>
+              <h3>
+                Ploeg
+                {!ploeg && <small>Kies er één</small>}
+              </h3>
               <div className="fk-tegels" role="group" aria-label="Ploeg">
                 {opties.map((t) => (
                   <button key={t.id} type="button" aria-pressed={ploeg === t.id} onClick={() => setV((o) => ({ ...o, teamId: t.id }))}>
@@ -299,7 +309,7 @@ export function LidPaneel({
             </>
           )}
 
-          {speelt && (
+          {speler && (
             <>
               <h3>Medische keuring</h3>
               <div className="lp-velden">
@@ -319,12 +329,38 @@ export function LidPaneel({
         {volwassen && v.email.trim() && (
           <section>
             <h3>Ouder van</h3>
-            <KinderKiezen leden={leden} gekozen={kinderen} onZet={setKinderen} bezig={bezig} behalve={lid?.id} />
+            <KinderKiezen leden={leden} gekozen={kinderen} onZet={setKinderen} bezig={bezig} behalve={lid.id} />
           </section>
         )}
 
-        {lid && (
+        {beheert && rechten && (
+          <details className="lp-rechten">
+            <summary>
+              <h3>Rechten</h3>
+              <span>{rechtenZin(rechten) || 'Geen'}</span>
+              <ChevronDown size={20} aria-hidden />
+            </summary>
+            <RechtenKeuze voor={lid.naam} aan={rechten} kan={kan} bezig={bezig} onZet={(r, aan) => setRechten(aan ? [...rechten, r] : rechten.filter((x) => x !== r))} />
+          </details>
+        )}
+
+        {link && (
+          <button type="button" className="lp-deel" onClick={() => void deelLink()}>
+            <Send size={18} aria-hidden /> Stuur {v.voornaam} de link om in te loggen
+          </button>
+        )}
+
           <div className="lp-meer">
+            {(lid.login || lid.ouder) && (
+              <Link href={`/berichten?met=${lid.id}`}>
+                <MessageCircle size={17} aria-hidden /> Bericht
+              </Link>
+            )}
+            {beheert && !lid.login && !link && lid.email && (
+              <button type="button" disabled={bezig} onClick={() => void geefLogin()}>
+                <KeyRound size={17} aria-hidden /> Geef een login
+              </button>
+            )}
             <Link href={`/lid/${lid.id}`}>
               <IdCard size={17} aria-hidden /> Ledenfiche
             </Link>
@@ -333,7 +369,7 @@ export function LidPaneel({
                 <FileText size={17} aria-hidden /> Attest bekijken
               </a>
             )}
-            {speelt && (
+            {lid.soortLid !== 'lid' && (
               <>
                 <button type="button" onClick={() => void stuurDoor(documentUrl(lid.id), documentTitel(v.voornaam))}>
                   <Send size={17} aria-hidden /> Medisch document doorsturen
@@ -346,19 +382,18 @@ export function LidPaneel({
             {beheert && lid.login && <Herstellink userId={lid.login.id} email={lid.login.email} chipClassName="cl-btn" label="Nieuw wachtwoord" />}
             {beheert && lid.ouder && <Herstellink userId={lid.ouder.id} email={lid.ouder.email} chipClassName="cl-btn" label="Wachtwoord ouder" />}
           </div>
-        )}
 
         <footer className="lp-voet">
-          {lid && open && !anders && mist.size === 0 && speelt && lid.kanIndienen ? (
+          {open && !anders && mist.size === 0 && speler && lid.kanIndienen ? (
             <button type="button" className="hoofd" disabled={bezig} onClick={() => void dienIn()}>
               <Send size={18} aria-hidden /> Indienen bij de federatie
             </button>
           ) : (
             <button type="button" className="hoofd" disabled={bezig || !anders} onClick={() => void bewaar(volgende ? 'volgende' : 'sluit')}>
-              {bezig ? 'Bezig…' : !lid ? 'Toevoegen' : volgende ? 'Bewaar en volgende' : 'Bewaar'}
+              {bezig ? 'Bezig…' : volgende ? 'Bewaar en volgende' : 'Bewaar'}
             </button>
           )}
-          {lid && volgende && anders && (
+          {volgende && anders && (
             <button type="button" disabled={bezig} onClick={() => void bewaar('sluit')}>
               Bewaar
             </button>

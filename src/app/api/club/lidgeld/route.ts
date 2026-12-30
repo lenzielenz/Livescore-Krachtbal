@@ -1,6 +1,7 @@
 import { authUser } from '@/lib/api-auth'
+import { clubMet } from '@/lib/club-rechten'
 import { leesJson, relId } from '@/lib/federatie-api'
-import { bankInlezen, betalingBoeken, betalingSchrappen, herinnerLaat, instellingenBewaren, kwijtschelden, lidgeldMaken, stafClub, type Fout } from '@/lib/lidgeld-server'
+import { bankInlezen, betalingBoeken, betalingSchrappen, herinnerLaat, instellingenBewaren, kwijtschelden, lidgeldMaken, type Fout } from '@/lib/lidgeld-server'
 import { getPayloadClient } from '@/lib/payload-client'
 import { leesbareFout } from '@/lib/route-uitkomst'
 import { huidigSeizoen } from '@/lib/uitlening'
@@ -12,7 +13,7 @@ import { huidigSeizoen } from '@/lib/uitlening'
 export async function POST(req: Request) {
   const payload = await getPayloadClient()
   const user = await authUser(payload, req)
-  const club = stafClub(user)
+  const club = clubMet(user, 'geld')
   if (!user || club == null) return Response.json({ error: 'Enkel de staf van de club.' }, { status: 403 })
   const b = await leesJson(req)
   const id = relId(b?.id)

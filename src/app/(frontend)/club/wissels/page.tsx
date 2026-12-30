@@ -1,7 +1,8 @@
 import Link from 'next/link'
 
 import { SiteHeader } from '@/components/SiteHeader'
-import { hasRole, isFederationLevel, userClubId } from '@/lib/access'
+import { isFederationLevel, userClubId } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
 import { getAuthUser } from '@/lib/auth-user'
 import { isJuni } from '@/lib/clubwissel'
 import { wisselsVan } from '@/lib/clubwissel-server'
@@ -33,7 +34,7 @@ export default async function WisselsPage() {
   }
   const payload = await getPayloadClient()
   const fed = isFederationLevel(me)
-  const club = hasRole(me, 'club-beheerder', 'club-medewerker') && userClubId(me) != null ? Number(userClubId(me)) : null
+  const club = magInClub(me, 'leden') && userClubId(me) != null ? Number(userClubId(me)) : null
   const u = me as { player?: unknown; kinderen?: unknown[] }
   const eigen = [relId(u.player), ...(u.kinderen ?? []).map(relId)].filter((x): x is number => x != null)
   const [rijen, teams, leden] = await Promise.all([

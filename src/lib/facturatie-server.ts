@@ -260,7 +260,7 @@ export async function factuurVersturen(payload: Payload, id: number, nu: Date = 
   })
   if (r.ok) {
     const f = (await laad(payload, id))!
-    await meld(payload, await clubStaf(payload, relId(f.club)), {
+    await meld(payload, await clubStaf(payload, relId(f.club), 'geld'), {
       titel: `🧾 Nieuwe factuur ${r.nummer}`,
       tekst: `${formatEuro(Number(f.totaal ?? 0))}, te betalen vóór ${formatDateBE(String(f.vervaldatum))} met mededeling ${f.ogm}.`,
       url: '/club/facturen',
@@ -279,7 +279,7 @@ export async function factuurAnnuleren(payload: Payload, id: number, reden: stri
   const betaald = await payload.count({ collection: 'betalingen', where: { factuur: { equals: id } }, overrideAccess: true })
   if (betaald.totalDocs) return fout(409, 'Er staan betalingen op deze factuur. Schrap die eerst (of laat ze staan en maak een creditlijn op een volgende factuur).')
   await payload.update({ collection: 'facturen', id, data: { status: 'geannuleerd', geannuleerdOp: new Date().toISOString(), annuleerReden: r } as never, overrideAccess: true })
-  await meld(payload, await clubStaf(payload, relId(f.club)), { titel: `🧾 Factuur ${f.nummer} geannuleerd`, tekst: r, url: '/club/facturen' })
+  await meld(payload, await clubStaf(payload, relId(f.club), 'geld'), { titel: `🧾 Factuur ${f.nummer} geannuleerd`, tekst: r, url: '/club/facturen' })
   return { ok: true }
 }
 
@@ -356,7 +356,7 @@ export async function betalingRegistreren(payload: Payload, b: BetalingInvoer): 
         if (m) await boeteBehandelen(payload, Number(m[1]), 'betaald').catch(() => null)
       }
     }
-    await meld(payload, await clubStaf(payload, relId(f.club)), { titel: `✅ Factuur ${f.nummer} betaald`, tekst: `${formatEuro(na.totaal)} ontvangen. Bedankt!`, url: '/club/facturen' })
+    await meld(payload, await clubStaf(payload, relId(f.club), 'geld'), { titel: `✅ Factuur ${f.nummer} betaald`, tekst: `${formatEuro(na.totaal)} ontvangen. Bedankt!`, url: '/club/facturen' })
   }
   return { ok: true, id: Number(doc.id), stand: na }
 }

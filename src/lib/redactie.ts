@@ -1,7 +1,8 @@
 import type { Payload } from 'payload'
 import sharp from 'sharp'
 
-import { hasRole, isFederationLevel, userClubId } from './access'
+import { isFederationLevel } from './access'
+import { clubMet, type ClubRecht } from './club-rechten'
 import { relId } from './meldingen'
 import type { Uitkomst } from './wie-komt'
 
@@ -9,9 +10,10 @@ import type { Uitkomst } from './wie-komt'
 // ingrijpen bij een club (het staat op de gedeelde nieuwspagina); een nieuwsbrief en zijn adressen blijven van de club.
 
 export type Redactie = { fed: boolean; club: number | null }
-export function redactieVan(user: unknown): Redactie | null {
+/** `recht`: wat iemand in zijn club moet mogen. Nieuws schrijven, tenzij anders gezegd (de agenda: bestuur, bestellen: geld). */
+export function redactieVan(user: unknown, recht: ClubRecht = 'nieuws'): Redactie | null {
   const fed = isFederationLevel(user as never)
-  const club = hasRole(user as never, 'club-beheerder', 'club-medewerker') ? relId(userClubId(user as never)) : null
+  const club = clubMet(user, recht)
   return fed || club != null ? { fed, club } : null
 }
 

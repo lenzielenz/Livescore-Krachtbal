@@ -156,6 +156,11 @@
   font-size: 0.86rem;
   overflow-wrap: anywhere;
 }
+a.ct-knop {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
 .ct-knop {
   min-height: 44px;
   padding: 0 14px;

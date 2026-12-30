@@ -1,6 +1,5 @@
 import type { Payload, Where } from 'payload'
 
-import { hasRole, userClubId } from './access'
 import { withLock } from './async-mutex'
 import { dateStrBE, formatDateBE, shiftDateStr } from './datetime'
 import { withDbLock } from './db-lock'
@@ -18,11 +17,6 @@ const fout = (status: number, error: string): Fout => ({ ok: false, status, erro
 
 /** Alles wat aan het geld van één club raakt, gebeurt na elkaar: nooit twee keer geboekt of klaargezet. */
 const opBeurt = <T>(payload: Payload, club: number, fn: () => Promise<T>): Promise<T> => withLock(`lidgeld:${club}`, () => withDbLock(payload, 'clubLidgeld', club, fn))
-
-/** De club waarvan deze gebruiker de staf is, of null. */
-export function stafClub(user: unknown): number | null {
-  return hasRole(user, 'club-beheerder', 'club-medewerker') ? relId(userClubId(user)) : null
-}
 
 export type Instellingen = { open: boolean; rekeninghouder: string; iban: string; tarieven: Tarieven; schijven: number; binnenDagen: number; toeslagen: Toeslag[] }
 

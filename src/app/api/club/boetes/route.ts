@@ -1,4 +1,5 @@
-import { hasRole, userClubId } from '@/lib/access'
+import { userClubId } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
 import { authUser } from '@/lib/api-auth'
 import { boeteDoorClub } from '@/lib/boetes'
 import { getPayloadClient } from '@/lib/payload-client'
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
   const user = await authUser(payload, req)
   if (!user) return Response.json({ error: 'Niet ingelogd.' }, { status: 401 })
   const club = userClubId(user)
-  if (club == null || !hasRole(user, 'club-beheerder', 'club-medewerker')) return Response.json({ error: 'Enkel de clubbeheerder.' }, { status: 403 })
+  if (club == null || !magInClub(user, 'geld')) return Response.json({ error: 'Enkel de clubbeheerder.' }, { status: 403 })
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null
   const id = Number(body?.id)
   const actie = body?.actie

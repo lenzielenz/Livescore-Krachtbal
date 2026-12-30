@@ -1,3 +1,4 @@
+import type { ClubRecht } from '@/lib/club-rechten'
 import type { PloegKeuze } from '@/lib/functie-zin'
 import type { VPloeg } from '@/lib/ploegen-verdelen'
 import type { RegistratieInput } from '@/lib/registratie'
@@ -14,6 +15,8 @@ export type ClubLid = {
   birthDate: string
   geslacht: string
   soortLid: string
+  /** Nog lid: wordt speler zodra zijn gegevens er zijn. */
+  wordtSpeler: boolean
   shirtNumber: number
   medischeKeuringOp: string
   attestUrl: string | null
@@ -28,6 +31,8 @@ export type ClubLid = {
   /** Wat hij in de club doet: op zijn account, of klaargezet zolang hij er geen heeft (lib/lid-functies.ts). */
   functies: string[]
   functieTeams: number[]
+  /** Wat hij in de club mag beheren, op dezelfde manier. Null: de clubbeheerder zelf, die alles mag. */
+  rechten: ClubRecht[] | null
   /** E-mailadres van een ouder (jeugd) en diens account, dat het dossier van het kind ziet. */
   ouderEmail: string
   ouder2Email: string
@@ -38,12 +43,17 @@ export type ClubLid = {
   kanIndienen?: boolean
 }
 
+/** Wat genoeg is om een kind te kiezen (OuderKind.tsx). */
+export type Kind = Pick<ClubLid, 'id' | 'naam' | 'birthDate'>
+
 export const registratieVan = (l: ClubLid): RegistratieInput => ({
   voornaam: l.voornaam,
   achternaam: l.achternaam,
   birthDate: l.birthDate,
   geslacht: l.geslacht,
   soortLid: l.soortLid,
+  wordtSpeler: l.wordtSpeler,
+  ouderEmail: l.ouderEmail,
   medischeKeuringOp: l.medischeKeuringOp,
   email: l.email,
   heeftAttest: Boolean(l.attestUrl),

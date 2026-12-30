@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from './access'
+import { isFederationLevel, userClubId } from './access'
+import { magInClub } from './club-rechten'
 import { formatDateBE } from './datetime'
 import { comiteVoor, VOORBEHOUD_ONDERWERPEN, type VoorbehoudOnderwerp } from './voorbehoud-onderwerpen'
 import { clubStaf, federatieAccounts, meld } from './meldingen'
@@ -148,7 +149,7 @@ export async function voorbehoudenOpenen(payload: Payload, matchId: number, nu: 
       overrideAccess: true,
     })
     nieuw++
-    await meld(payload, await clubStaf(payload, club), {
+    await meld(payload, await clubStaf(payload, club, 'wedstrijden'), {
       titel: `⚖️ Voorbehoud te bekrachtigen: ${titel}`,
       tekst: `Uw kapitein liet voorbehoud aantekenen. Bekrachtig het tegen ${formatDateBE(tegen.toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })} met een uitgebreid relaas, of zie ervan af. Zonder antwoord vervalt het en volgen 75 euro administratieve kosten (RCVK item 25).`,
       url: `/aftekenen/${matchId}`,
@@ -171,7 +172,7 @@ export async function voorbehoudBeantwoorden(
   const k = await payload.findByID({ collection: 'klachten', id: klachtId, depth: 1, overrideAccess: true }).catch(() => null)
   if (!k || k.soort !== 'voorbehoud') return { ok: false, status: 404, error: 'Voorbehoud niet gevonden.' }
   const club = relId(k.club)
-  const vanClub = club != null && String(userClubId(user)) === String(club) && hasRole(user, 'club-beheerder', 'club-medewerker')
+  const vanClub = club != null && String(userClubId(user)) === String(club) && magInClub(user, 'wedstrijden')
   if (!vanClub && !isFederationLevel(user)) return { ok: false, status: 403, error: 'Enkel de clubverantwoordelijken van die ploeg beantwoorden dit voorbehoud.' }
   if (k.status !== 'te_bekrachtigen') return { ok: false, status: 409, error: 'Dit voorbehoud is al beantwoord.' }
   if (k.bekrachtigTegen && new Date(String(k.bekrachtigTegen)).getTime() < nu.getTime() && !isFederationLevel(user)) {

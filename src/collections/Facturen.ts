@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from '../lib/access'
+import { isFederationLevel, userClubId } from '../lib/access'
+import { magInClub } from '../lib/club-rechten'
 
 // Facturen van de federatie aan de clubs (lib/facturatie.ts, lib/facturatie-server.ts). Een concept bewerkt de
 // federatie nog; bij het versturen krijgt de factuur een doorlopend nummer en een gestructureerde mededeling,
@@ -11,7 +12,7 @@ const lezen = ({ req }: { req: { user?: unknown } }): boolean | Where => {
   if (isFederationLevel(req.user)) return true
   const club = userClubId(req.user)
   // De club ziet haar verstuurde (en geannuleerde) facturen, nooit een concept.
-  return club != null && hasRole(req.user, 'club-beheerder', 'club-medewerker')
+  return club != null && magInClub(req.user, 'geld')
     ? { and: [{ club: { equals: club } }, { status: { not_equals: 'concept' } }] }
     : false
 }

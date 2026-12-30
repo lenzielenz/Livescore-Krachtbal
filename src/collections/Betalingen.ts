@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from '../lib/access'
+import { isFederationLevel, userClubId } from '../lib/access'
+import { magInClub } from '../lib/club-rechten'
 
 // Betalingen op facturen (lib/facturatie-server.ts). Een betaling is een feit en verandert nooit (zoals een
 // worp in de match-engine): manueel geregistreerd, uit een bankafschrift ingelezen, of online (Mollie). Fout?
@@ -9,7 +10,7 @@ import { hasRole, isFederationLevel, userClubId } from '../lib/access'
 const lezen = ({ req }: { req: { user?: unknown } }): boolean | Where => {
   if (isFederationLevel(req.user)) return true
   const club = userClubId(req.user)
-  return club != null && hasRole(req.user, 'club-beheerder', 'club-medewerker') ? { club: { equals: club } } : false
+  return club != null && magInClub(req.user, 'geld') ? { club: { equals: club } } : false
 }
 
 export const Betalingen: CollectionConfig = {

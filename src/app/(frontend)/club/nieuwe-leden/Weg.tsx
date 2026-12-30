@@ -11,10 +11,10 @@ import { ATTEST_ACCEPT, fotoKlaar } from '@/lib/foto-klaar'
 import type { NieuweSpeler } from '@/lib/intake-server'
 import { documentTitel, documentUrl, drukAf, stuurDoor } from '@/lib/pdf-delen'
 import { post } from '@/lib/post'
-import type { Ploeg } from './NieuweLeden'
+import type { Ploeg, WordtSpeler } from './NieuwLid'
 
-/** Waar zit elke nieuwe speler, en wat is de volgende stap? Wie aan de club is, staat bovenaan. */
-export function Weg({ spelers, ploegen }: { spelers: NieuweSpeler[]; ploegen: Ploeg[] }) {
+/** Waar zit elk nieuw lid, en wat is de volgende stap? Wie aan de club is, staat bovenaan. */
+export function Weg({ spelers, ploegen, onVul }: { spelers: NieuweSpeler[]; ploegen: Ploeg[]; /** Een lid dat nog speler moet worden: verder naar stap 2. */ onVul: (l: WordtSpeler) => void }) {
   const naam = new Map(ploegen.map((p) => [p.id, p.naam]))
   const wacht = (s: NieuweSpeler) => s.stand.actie === 'federatie' || s.stand.actie === 'nakijken'
   const bezig = spelers.filter((s) => s.stand.actie !== 'klaar').sort((a, b) => Number(wacht(a)) - Number(wacht(b)))
@@ -23,7 +23,7 @@ export function Weg({ spelers, ploegen }: { spelers: NieuweSpeler[]; ploegen: Pl
   return (
     <>
       {bezig.length > 0 && <h2 className="lg-h">Onderweg <span>{bezig.length}</span></h2>}
-      <ul className="lg-lijst">{bezig.map((s) => <Speler key={s.id} s={s} ploeg={naam.get(s.ploeg ?? -1) ?? ''} />)}</ul>
+      <ul className="lg-lijst">{bezig.map((s) => <Speler key={s.id} s={s} ploeg={naam.get(s.ploeg ?? -1) ?? ''} onVul={onVul} />)}</ul>
       {klaar.length > 0 && (
         <details className="nl-af">
           <summary><Check size={18} strokeWidth={3} aria-hidden /> Mag spelen <span>{klaar.length}</span></summary>
@@ -34,7 +34,7 @@ export function Weg({ spelers, ploegen }: { spelers: NieuweSpeler[]; ploegen: Pl
   )
 }
 
-function Speler({ s, ploeg }: { s: NieuweSpeler; ploeg: string }) {
+function Speler({ s, ploeg, onVul }: { s: NieuweSpeler; ploeg: string; onVul: (l: WordtSpeler) => void }) {
   const router = useRouter()
   const kies = useRef<HTMLInputElement>(null)
   const [bezig, setBezig] = useState(false)
@@ -98,8 +98,8 @@ function Speler({ s, ploeg }: { s: NieuweSpeler; ploeg: string }) {
           </>
         )}
         {actie === 'indienen' && <button type="button" className="lg-knop hoofd" disabled={bezig} onClick={() => void dienIn()}><Send size={18} aria-hidden /> Dien in</button>}
-        {actie === 'gegevens' && <Link className="lg-knop hoofd" href="/club/leden"><Pencil size={18} aria-hidden /> Vul aan</Link>}
-        {actie === 'afgekeurd' && <Link className="lg-knop" href="/club/leden" aria-label={`Gegevens van ${s.voornaam} aanpassen`}><Pencil size={18} aria-hidden /></Link>}
+        {actie === 'gegevens' && (s.lid ? <button type="button" className="lg-knop hoofd" onClick={() => onVul({ id: s.id, naam: s.naam, voornaam: s.voornaam, ...s.lid! })}><Pencil size={18} aria-hidden /> Vul aan</button> : <Link className="lg-knop hoofd" href={`/club/leden?lid=${s.id}`}><Pencil size={18} aria-hidden /> Vul aan</Link>)}
+        {actie === 'afgekeurd' && <Link className="lg-knop" href={`/club/leden?lid=${s.id}`} aria-label={`Gegevens van ${s.voornaam} aanpassen`}><Pencil size={18} aria-hidden /></Link>}
       </div>
     </li>
   )

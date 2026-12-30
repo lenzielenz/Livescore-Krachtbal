@@ -1,6 +1,8 @@
 import type { CollectionBeforeChangeHook, Payload } from 'payload'
 
+import type { UserRole } from './access'
 import { CLUB_FUNCTIES } from './club-functies'
+import { type ClubRecht, leesRechten, schrijfRechten } from './club-rechten'
 import { relId } from './meldingen'
 
 // Een functie (coach, trainer, jeugdverantwoordelijke …) geeft rechten, en die hangen aan een account. Maar een club kent
@@ -33,14 +35,25 @@ export async function leesKeuze(payload: Payload, club: number | string, body: R
 export const zetWachtend = (payload: Payload, speler: number, k: Keuze) =>
   payload.update({ collection: 'players', id: speler, data: { wachtFuncties: k.functies.join(','), wachtTeams: k.teams.join(',') }, depth: 0, overrideAccess: true })
 
-/** Hangt er een account aan een lid (nieuw, of net gekoppeld), dan krijgt het de functies die klaarstonden. */
+/** Zo ook met wat hij in de club mag (lib/club-rechten.ts). */
+export const zetWachtendeRechten = (payload: Payload, speler: number, r: ClubRecht[]) =>
+  payload.update({ collection: 'players', id: speler, data: { wachtRechten: schrijfRechten(r) }, depth: 0, overrideAccess: true })
+
+/** Eén recht of meer maakt iemand medewerker van zijn club; geen enkel maakt hem weer gewoon lid. */
+export function rollenMetRechten(rollen: UserRole[], r: ClubRecht[]): UserRole[] {
+  const rest = rollen.filter((x) => x !== 'club-medewerker' && x !== 'club-lid' && x !== 'viewer')
+  return [...rest, r.length ? 'club-medewerker' : 'club-lid']
+}
+
+/** Hangt er een account aan een lid (nieuw, of net gekoppeld), dan krijgt het de functies en rechten die klaarstonden. */
 export const neemWachtendeFuncties: CollectionBeforeChangeHook = async ({ data, originalDoc, req }) => {
   const speler = relId(data.player)
   if (speler == null || speler === relId(originalDoc?.player)) return data
   const p = await req.payload.findByID({ collection: 'players', id: speler, depth: 1, disableErrors: true, overrideAccess: true, req })
   if (!p) return data
   const w = wachtFuncties(p)
-  if (!w.functies.length) return data
+  const rechten = leesRechten(p.wachtRechten)
+  if (!w.functies.length && !rechten.length) return data
   // Enkel als het account bij de club van dat lid hoort: een functie geldt nergens anders.
   const club = relId(data.club ?? originalDoc?.club)
   const clubVanLid = relId(p.club) ?? (p.team && typeof p.team === 'object' ? relId(p.team.club) : null)
@@ -48,6 +61,11 @@ export const neemWachtendeFuncties: CollectionBeforeChangeHook = async ({ data, 
   const al = <T>(k: string) => ((data[k] ?? originalDoc?.[k] ?? []) as T[])
   data.clubFuncties = [...new Set([...al<string>('clubFuncties'), ...w.functies])]
   data.functieTeams = [...new Set([...al<unknown>('functieTeams').map((t) => relId(t)!), ...w.teams])]
-  await req.payload.update({ collection: 'players', id: speler, data: { wachtFuncties: '', wachtTeams: '' }, depth: 0, overrideAccess: true, req })
+  const rollen = al<UserRole>('roles')
+  if (rechten.length && !rollen.some((r) => r === 'admin' || r === 'federatie' || r === 'club-beheerder')) {
+    data.roles = rollenMetRechten(rollen, rechten)
+    data.clubRechten = schrijfRechten(rechten)
+  }
+  await req.payload.update({ collection: 'players', id: speler, data: { wachtFuncties: '', wachtTeams: '', wachtRechten: '' }, depth: 0, overrideAccess: true, req })
   return data
 }

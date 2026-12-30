@@ -17,6 +17,7 @@ import { ledenToonPerPloeg } from '@/lib/club-taken'
 import { dateStrBE, formatDateBE, shiftDateStr, zaterdagVan } from '@/lib/datetime'
 import { facturenLijst } from '@/lib/facturatie-server'
 import { getAuthUser } from '@/lib/auth-user'
+import { type ClubRecht, rechtenInMenu } from '@/lib/club-rechten'
 import { clubLogoFit, clubLogoUrl } from '@/lib/match-engine'
 import { getMatchReadiness } from '@/lib/matchsheet-data'
 import { sheetOpenForScoring } from '@/lib/matchsheet-workflow'
@@ -118,10 +119,12 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
   }
   const clubId = userClubId(user)
   const isBeheerder = hasRole(user, 'club-beheerder') || isFederationLevel(user)
-  // Clubstaf (en federatie) beheert alle wedstrijden van de club en tekent aan; een coach zet enkel
-  // de opstelling van zijn ploegen.
-  const clubStaf = isFederationLevel(user) || hasRole(user, 'club-beheerder', 'club-medewerker')
-  const magAantekenen = clubStaf || hasRole(user, 'scorekeeper')
+  // Wat hij in de club mag (lib/club-rechten.ts). Met "Wedstrijden" beheert hij alle wedstrijden van de club en tekent
+  // hij aan; een coach zet enkel de opstelling van zijn ploegen.
+  const rechten = rechtenInMenu(user)
+  const clubStaf = rechten.length > 0
+  const magWedstrijden = rechten.includes('wedstrijden')
+  const magAantekenen = magWedstrijden || hasRole(user, 'scorekeeper')
   if (clubId == null) {
     return (
       <Shell>
@@ -129,7 +132,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
       </Shell>
     )
   }
-  const tabs = zichtbareTabs(clubStaf)
+  const tabs = zichtbareTabs(rechten)
   const tab: ClubTab = tabs.includes(tabRaw as ClubTab) ? (tabRaw as ClubTab) : 'overzicht'
 
   const [club, teams, supportersMode] = await Promise.all([
@@ -140,9 +143,9 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
   const teamIds = teams.docs.map((t) => t.id)
   if (teamIds.length === 0) {
     return (
-      <Shell tabs={<ClubTabs actief={tab} staf={clubStaf} />}>
+      <Shell tabs={<ClubTabs actief={tab} rechten={rechten} />}>
         <p className="empty">{club?.name ? `${club.name}: ` : ''}nog geen ploegen geregistreerd.</p>
-        {tab === 'meer' && <ClubTegels tab="meer" staf={clubStaf} beheerder={isBeheerder} />}
+        {tab === 'meer' && <ClubTegels tab="meer" rechten={rechten} beheerder={isBeheerder} />}
       </Shell>
     )
   }
@@ -158,7 +161,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
   const teamIdSet = new Set(teamIds.map(Number))
   const allTeams = eigenPloegen(teams.docs).map((t) => ({ id: t.id, name: t.naam, sub: '' }))
   const rawMine = (user as { myTeams?: unknown }).myTeams
-  const functiePloegen = clubStaf
+  const functiePloegen = magWedstrijden
     ? []
     : teams.docs.filter((t) => magOpstellingVoor(user, { id: t.id, club: clubId, category: String((t as { category?: unknown }).category ?? '') })).map((t) => Number(t.id))
   const myTeams = (Array.isArray(rawMine) && rawMine.length ? rawMine.map(Number).filter((n) => Number.isFinite(n)) : functiePloegen).filter((id) => teamIdSet.has(id))
@@ -168,7 +171,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
 
   // ── Clubdashboard (Overzicht: kop, cijfers, te doen; Leden: ploegtabel) ──
   const tweeWeken = Date.now() + 14 * 86_400_000
-  const ov = clubStaf && (tab === 'overzicht' || tab === 'leden') ? await clubCijfers(payload, clubId, teams.docs as unknown as Record<string, unknown>[], rows, supportersMode, tweeWeken) : null
+  const ov = clubStaf && (tab === 'overzicht' || tab === 'leden') ? await clubCijfers(payload, clubId, teams.docs as unknown as Record<string, unknown>[], rows, supportersMode, tweeWeken, rechten) : null
   const seizoenStart = Number(((await payload.findGlobal({ slug: 'season' }).catch(() => null)) as { startYear?: unknown } | null)?.startYear)
   const seizoen = Number.isFinite(seizoenStart) && seizoenStart > 0 ? `${seizoenStart}–${seizoenStart + 1}` : null
   const dashboard = (delen: ('kop' | 'cijfers' | 'taken' | 'ploegen')[]) =>
@@ -183,8 +186,8 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
       />
     ) : null
 
-  const tabBalk = <ClubTabs actief={tab} staf={clubStaf} tellers={ov && tab === 'overzicht' ? { overzicht: ov.teDoen.length } : {}} />
-  const kaart = (m: Row) => <WedstrijdKaart key={m.id} m={m} supportersMode={supportersMode} magAantekenen={magAantekenen} magVerplaatsen={clubStaf} />
+  const tabBalk = <ClubTabs actief={tab} rechten={rechten} tellers={ov && tab === 'overzicht' ? { overzicht: ov.teDoen.length } : {}} />
+  const kaart = (m: Row) => <WedstrijdKaart key={m.id} m={m} supportersMode={supportersMode} magAantekenen={magAantekenen} magVerplaatsen={magWedstrijden} />
   const focusBalk =
     mySet.size > 0 ? (
       <p className="myteams-focusbar">
@@ -258,7 +261,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
     const volgorde = [...weekends.keys()].sort((a, b) => (a === 'live' ? -1 : b === 'live' ? 1 : a.localeCompare(b)))
     return (
       <Shell tabs={tabBalk}>
-        {clubStaf && <p><VeldenKiezer clubId={Number(clubId)} velden={aantalVelden(club?.velden)} /></p>}
+        {magWedstrijden && <p><VeldenKiezer clubId={Number(clubId)} velden={aantalVelden(club?.velden)} /></p>}
         <MyTeamsPicker teams={allTeams} initial={myTeams} />
         {focusBalk}
         {visibleRows.length === 0 ? (
@@ -287,7 +290,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
             )
           })
         )}
-        <ClubTegels tab="wedstrijden" staf={clubStaf} beheerder={isBeheerder} />
+        <ClubTegels tab="wedstrijden" rechten={rechten} beheerder={isBeheerder} />
       </Shell>
     )
   }
@@ -296,7 +299,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
   if (tab === 'leden') {
     return (
       <Shell tabs={tabBalk}>
-        <ClubTegels tab="leden" staf={clubStaf} beheerder={isBeheerder} />
+        <ClubTegels tab="leden" rechten={rechten} beheerder={isBeheerder} />
         {dashboard(['ploegen'])}
       </Shell>
     )
@@ -326,7 +329,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
             <span className="cdash-label">open {boetes.docs.length === 1 ? 'boete' : 'boetes'} ({formatEuro(boetes.docs.reduce((t, b) => t + (Number(b.bedrag) || 0), 0))})</span>
           </Link>
         </div>
-        <ClubTegels tab="geld" staf={clubStaf} beheerder={isBeheerder} />
+        <ClubTegels tab="geld" rechten={rechten} beheerder={isBeheerder} />
         <p className="wb-sub">Een opgelegde boete komt op de volgende factuur van de federatie; betaal ze dan samen met die factuur.</p>
       </Shell>
     )
@@ -335,7 +338,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
   // ── Meer ──
   return (
     <Shell tabs={tabBalk}>
-      <ClubTegels tab="meer" staf={clubStaf} beheerder={isBeheerder} />
+      <ClubTegels tab="meer" rechten={rechten} beheerder={isBeheerder} />
       <details className="cmenu-extra">
         <summary><Ic>📸</Ic> Weekendplan als Instagram-Story</summary>
         <InstagramWeekendCard />
@@ -435,7 +438,7 @@ async function wedstrijdRijen(payload: Payload, user: unknown, clubId: number | 
 }
 
 /** Kerncijfers, te doen en ledenbestand per ploeg (lib/club-overzicht.ts). Alles afgeleid. */
-async function clubCijfers(payload: Payload, clubId: number | string, teams: Record<string, unknown>[], rows: Row[], supportersMode: boolean, tweeWeken: number) {
+async function clubCijfers(payload: Payload, clubId: number | string, teams: Record<string, unknown>[], rows: Row[], supportersMode: boolean, tweeWeken: number, rechten: ClubRecht[]) {
   const teamIds = teams.map((t) => t.id as number)
   const [toonPerPloeg, blessures, boetes] = await Promise.all([
     ledenToonPerPloeg(payload, teamIds),
@@ -447,6 +450,7 @@ async function clubCijfers(payload: Payload, clubId: number | string, teams: Rec
       .catch(() => ({ docs: [] as { status?: unknown; bedrag?: unknown }[] })),
   ])
   return clubOverzicht({
+    rechten,
     ploegen: teams.map((t) => ({
       id: Number(t.id),
       naam: String(t.name ?? '—'),

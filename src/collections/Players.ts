@@ -1,6 +1,7 @@
 import { APIError, type Access, type CollectionConfig, type FieldAccess } from 'payload'
 
 import { fieldIsFederation, hasRole, isFederationLevel, userClubId } from '../lib/access'
+import { magInClub } from '../lib/club-rechten'
 import { analyseEntityFields } from '../lib/analyse-fields'
 import { POSITION_OPTIONS } from '../lib/positions'
 import { GESLACHT_OPTIONS, REGISTRATIE_OPTIONS, SOORT_LID_OPTIONS, volledigeNaam } from '../lib/registratie'
@@ -20,7 +21,7 @@ export type VergunningStatus = 'geen' | 'aangevraagd' | 'geldig'
 // (multi-tenant isolatie — AUDIT §4). Verwijderen enkel federatie.
 const canWritePlayers: Access = ({ req }) => {
   if (isFederationLevel(req.user)) return true
-  if (!hasRole(req.user, 'club-beheerder', 'club-medewerker')) return false
+  if (!magInClub(req.user, 'leden')) return false
   const clubId = userClubId(req.user)
   return clubId != null ? { 'team.club': { equals: clubId } } : false
 }
@@ -29,7 +30,7 @@ const canWritePlayers: Access = ({ req }) => {
 // club-beheerder ziet ze enkel van de EIGEN leden — vroeger las hij die van elke club.
 const sensitiveFieldRead: FieldAccess = ({ req, doc }) => {
   if (isFederationLevel(req.user) || hasRole(req.user, 'scheidsrechter')) return true
-  if (!hasRole(req.user, 'club-beheerder')) return false
+  if (!hasRole(req.user, 'club-beheerder') || !magInClub(req.user, 'leden')) return false
   const eigen = userClubId(req.user)
   return eigen != null && relId((doc as { club?: unknown } | undefined)?.club) === String(eigen)
 }
@@ -44,7 +45,7 @@ const relId = (v: unknown): string | null => {
 // Het lid zelf en de ouders lezen en wijzigen ze via "Mijn profiel" (server-side, lib/ledenfiche.ts).
 const persoonsgegevensRead: FieldAccess = ({ req, doc }) => {
   if (isFederationLevel(req.user)) return true
-  if (!hasRole(req.user, 'club-beheerder', 'club-medewerker')) return false
+  if (!magInClub(req.user, 'leden')) return false
   const eigen = userClubId(req.user)
   return eigen != null && relId((doc as { club?: unknown } | undefined)?.club) === String(eigen)
 }
@@ -107,7 +108,7 @@ export const Players: CollectionConfig = {
     beforeChange: [
       ({ data, originalDoc, req }) => {
         if (!req.user || isFederationLevel(req.user)) return data
-        if (!hasRole(req.user, 'club-beheerder', 'club-medewerker')) return data
+        if (!magInClub(req.user, 'leden')) return data
         const eigen = userClubId(req.user)
         if (eigen == null || relId(data?.club ?? (originalDoc as { club?: unknown } | undefined)?.club) !== String(eigen)) {
           throw new APIError('Je kan enkel spelers in een ploeg van je eigen club zetten.', 403)
@@ -364,6 +365,14 @@ export const Players: CollectionConfig = {
               admin: { description: 'Een gewoon lid speelt geen wedstrijden en heeft geen vergunning nodig.' },
             },
             {
+              // Iedereen begint als lid. Staat dit aan, dan wordt het lid speler zodra zijn gegevens ingevuld zijn
+              // (lib/registratie-server.ts → lidOpslaan); wie niet speelt, zet het uit.
+              name: 'wordtSpeler',
+              label: 'Wordt speler',
+              type: 'checkbox',
+              defaultValue: false,
+            },
+            {
               name: 'vergunningsnummer',
               label: 'Vergunningsnummer',
               type: 'text',
@@ -421,6 +430,7 @@ export const Players: CollectionConfig = {
     // enkel via /api/club/team, nooit rechtstreeks.
     { name: 'wachtFuncties', type: 'text', access: { read: fieldIsFederation, create: () => false, update: () => false }, admin: { hidden: true } },
     { name: 'wachtTeams', type: 'text', access: { read: fieldIsFederation, create: () => false, update: () => false }, admin: { hidden: true } },
+    { name: 'wachtRechten', type: 'text', access: { read: fieldIsFederation, create: () => false, update: () => false }, admin: { hidden: true } },
     ...analyseEntityFields,
   ],
 }

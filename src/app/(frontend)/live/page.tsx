@@ -43,7 +43,7 @@ export default async function LivePage({ searchParams }: { searchParams: Promise
       <SiteHeader active="wedstrijden" />
       <div className="lb-page">
         <TournamentLiveStrip />
-        <LiveBoard date={selected} today={today} matches={days} speeldagen={speeldagen} view={view} myClubId={myClubId} myTeamId={myTeamId} myTeamIds={myTeamIds} supportersMode={supportersMode} userId={user?.id ?? null} aantekenRol={aantekenRolVan((user as { roles?: string[] } | null)?.roles)} />
+        <LiveBoard date={selected} today={today} matches={days} speeldagen={speeldagen} view={view} myClubId={myClubId} myTeamId={myTeamId} myTeamIds={myTeamIds} supportersMode={supportersMode} userId={user?.id ?? null} aantekenRol={aantekenRolVan(user)} />
       </div>
     </>
   )

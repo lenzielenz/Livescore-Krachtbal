@@ -1,4 +1,5 @@
-import { canAnalyse, hasRole, isClubStaff, isFederationLevel, userClubId } from '@/lib/access'
+import { canAnalyse, hasRole, isFederationLevel, userClubId } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
 import { authUser, mayScoreMatch } from '@/lib/api-auth'
 import { getPayloadClient } from '@/lib/payload-client'
 import { POSITION_OPTIONS } from '@/collections/Players'
@@ -73,7 +74,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       const team = await payload.findByID({ collection: 'teams', id: teamId, depth: 0 }).catch(() => null)
       const eigen = userClubId(user)
       const vanEigenClub = eigen != null && String(rel(team?.club)) === String(eigen)
-      if (!vanEigenClub || !isClubStaff(user)) {
+      if (!vanEigenClub || !magInClub(user, 'wedstrijden')) {
         return Response.json(
           { error: 'Een speler toevoegen aan deze ploeg kan enkel de club zelf, de scheidsrechter of de federatie.' },
           { status: 403 },

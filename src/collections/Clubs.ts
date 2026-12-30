@@ -1,7 +1,8 @@
 import type { CollectionConfig } from 'payload'
 
-import { isFederationLevel } from '../lib/access'
+import { fieldIsFederation, isFederationLevel } from '../lib/access'
 import { analyseEntityFields } from '../lib/analyse-fields'
+import { vergeetClubUit } from '../lib/club-rechten-server'
 import { geocodePlaats } from '../lib/geocode'
 
 // Bovenste niveau van de hiërarchie: Club → Ploegen (per categorie) → Spelers.
@@ -29,7 +30,7 @@ export const Clubs: CollectionConfig = {
     // Vul de coördinaten automatisch in vanuit de gemeente/plaats wanneer ze nog ontbreken, zodat
     // de buienradar van de thuiswedstrijden meteen werkt na het invullen van de locatie.
     beforeChange: [
-      async ({ data }) => {
+      async ({ data, req }) => {
         if (!data) return data
         // Weergavetitel bijhouden: "naam" voor een competitie-club, "naam (analyse)" voor een
         // analyse-only club. Zo zijn twee gelijknamige clubs (één in de competitie, één in de
@@ -41,7 +42,7 @@ export const Clubs: CollectionConfig = {
         const hasLng = typeof data.lng === 'number' && Number.isFinite(data.lng)
         // Enkel geocoderen wanneer er een plaats is én er nog geen coördinaten zijn — handmatig
         // ingegeven (exacte) coördinaten blijven dus altijd behouden.
-        if (plaats && !(hasLat && hasLng)) {
+        if (plaats && !(hasLat && hasLng) && !req.context?.zonderPlaats) {
           const coords = await geocodePlaats(plaats)
           if (coords) {
             data.lat = coords.lat
@@ -51,6 +52,8 @@ export const Clubs: CollectionConfig = {
         return data
       },
     ],
+    // Wat de federatie een club laat doen (rechtenUit) geldt meteen voor al haar accounts.
+    afterChange: [vergeetClubUit],
     // Een club verwijderen ruimt alles netjes op, anders blokkeren FK's het verwijderen:
     //  1) de wedstrijden van haar ploegen (+ worpen/balbezit/wedstrijdblad/…),
     //  2) accounts die aan de club hingen worden losgekoppeld (niet verwijderd),
@@ -239,6 +242,8 @@ export const Clubs: CollectionConfig = {
           ],
         },
         { name: 'velden', label: 'Aantal velden', type: 'number', defaultValue: 1, min: 1, max: 6 },
+        // Welke clubrechten de federatie UIT zette (lib/club-rechten.ts); leeg = de club heeft alles. Via /beheer/rechten.
+        { name: 'rechtenUit', type: 'text', access: { read: fieldIsFederation, create: fieldIsFederation, update: fieldIsFederation }, admin: { hidden: true } },
         {
           type: 'row',
           fields: [

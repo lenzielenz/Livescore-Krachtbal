@@ -1,7 +1,7 @@
 import { SiteHeader } from '@/components/SiteHeader'
 import { attestenVanClub } from '@/lib/attest-club'
 import { getAuthUser } from '@/lib/auth-user'
-import { stafClub } from '@/lib/lidgeld-server'
+import { clubMet } from '@/lib/club-rechten'
 import { getPayloadClient } from '@/lib/payload-client'
 import { AttestenClub } from './AttestenClub'
 import '../lidgeld/lidgeld.css'
@@ -13,7 +13,7 @@ export const metadata = { title: 'Medische attesten' }
 // De medische attesten van de club. Met de persoonlijke QR van een lid gaat een ingescand blad rechtstreeks naar de
 // federatie. Een blanco blad komt hier: de verantwoordelijke zegt van wie het is, en dan gaat het door (lib/attest-club.ts).
 export default async function ClubAttestenPage() {
-  const club = stafClub(await getAuthUser())
+  const club = clubMet(await getAuthUser(), 'leden')
   if (club == null) {
     return (
       <>

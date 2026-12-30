@@ -50,7 +50,7 @@ export function BackToSite() {
         🔄 Uitslagen ophalen bij de federatie
       </Link>
       <Link href="/beheer/rechten" style={linkStyle}>
-        🔑 Functies toekennen
+        🔑 Rechten
       </Link>
     </div>
   )

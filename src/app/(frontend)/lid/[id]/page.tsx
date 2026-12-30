@@ -4,7 +4,8 @@ import Ic from '@/components/Ic'
 import { LedenficheForm } from '@/components/LedenficheForm'
 import { LidDocumenten } from '@/components/LidDocumenten'
 import { SiteHeader } from '@/components/SiteHeader'
-import { hasRole, isFederationLevel } from '@/lib/access'
+import { isFederationLevel } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
 import { getAuthUser } from '@/lib/auth-user'
 import { formatDateBE } from '@/lib/datetime'
 import { ficheLezen, magFiche } from '@/lib/ledenfiche'
@@ -36,7 +37,7 @@ export default async function LidPagina({ params }: { params: Promise<{ id: stri
     )
   }
   const [fiche, docs, lm] = await Promise.all([ficheLezen(payload, id), documentenVan(payload, me, id), lidmaatschapVan(payload, id)])
-  const staf = isFederationLevel(me) || hasRole(me, 'club-beheerder', 'club-medewerker')
+  const staf = isFederationLevel(me) || magInClub(me, 'leden')
   const { naam, lidSinds, ficheBijgewerktOp, ...gegevens } = fiche!
   void lidSinds
   return (

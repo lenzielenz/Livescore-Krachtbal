@@ -1,4 +1,5 @@
-import { hasRole, isFederationLevel, userClubId } from '@/lib/access'
+import { isFederationLevel, userClubId } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
 import { authUser } from '@/lib/api-auth'
 import { factuurPdfGegevens, magFactuurZien } from '@/lib/facturatie-server'
 import { getPayloadClient } from '@/lib/payload-client'
@@ -13,7 +14,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const id = Number((await params).id)
   const f = Number.isSafeInteger(id) ? await payload.findByID({ collection: 'facturen', id, depth: 0, overrideAccess: true }).catch(() => null) : null
   const club = userClubId(user)
-  if (!f || !magFactuurZien(user, f as never, isFederationLevel(user), club != null ? Number(club) : null, hasRole(user, 'club-beheerder', 'club-medewerker'))) {
+  if (!f || !magFactuurZien(user, f as never, isFederationLevel(user), club != null ? Number(club) : null, magInClub(user, 'geld'))) {
     return Response.json({ error: 'Factuur niet gevonden.' }, { status: 404 })
   }
   const data = await factuurPdfGegevens(payload, id)

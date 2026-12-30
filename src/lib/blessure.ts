@@ -173,7 +173,7 @@ export async function blessureMelden(
     tekst: 'Laat de aangifte en het geneeskundig getuigschrift invullen en stuur ze via je profiel terug naar de federatie.',
     url: '/profiel#ongevallen',
   })
-  const anderen = [...(await clubStaf(payload, club)), ...federatie.docs.map((u) => Number(u.id))].filter(
+  const anderen = [...(await clubStaf(payload, club, 'leden')), ...federatie.docs.map((u) => Number(u.id))].filter(
     (id) => id !== melder && !spelerAccounts.includes(id),
   )
   await meld(payload, anderen, { titel: `🚑 Blessure: ${naam}${ploeg}`, tekst: `${moment}. ${omschrijving}`, url: '/ongevallen' })

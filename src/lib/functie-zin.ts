@@ -1,6 +1,6 @@
 import { reeksGroep } from './reeks-groepen'
 
-// Wat doet iemand in de club, in gewone woorden: "Coach van U18 Jongens en U12". Voor Coaches & trainers.
+// Wat doet iemand in de club, in gewone woorden: "Coach van U18 Jongens en U12". Voor Rechten.
 
 export type PloegKeuze = { id: number; naam: string; reeks: string | null }
 

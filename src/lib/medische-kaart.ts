@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from './access'
+import { isFederationLevel, userClubId } from './access'
+import { magInClub } from './club-rechten'
 import { accountsVanSpeler, clubStaf, meld, relId } from './meldingen'
 import { isOuderVan } from './ouders'
 import { attestOpslaan, type AttestUitkomst } from './attest-server'
@@ -18,7 +19,7 @@ export async function kaartAanvragen(payload: Payload, user: unknown, playerId: 
   const club = relId(speler.club)
   const eigenSpeler = relId((user as { player?: unknown } | null)?.player) === playerId
   const ouder = isOuderVan(user, playerId)
-  const clubStafVanLid = hasRole(user, 'club-beheerder', 'club-medewerker') && club != null && String(userClubId(user)) === String(club)
+  const clubStafVanLid = magInClub(user, 'leden') && club != null && String(userClubId(user)) === String(club)
   if (!eigenSpeler && !ouder && !clubStafVanLid && !isFederationLevel(user)) {
     return { ok: false, status: 403, error: 'Je kan enkel voor jezelf, je kind of een lid van je eigen club een kaart aanvragen.' }
   }
@@ -39,7 +40,7 @@ export async function kaartAanvragen(payload: Payload, user: unknown, playerId: 
   })
   const naam = String(speler.name ?? '')
   if (via !== 'club') {
-    await meld(payload, await clubStaf(payload, club), {
+    await meld(payload, await clubStaf(payload, club, 'leden'), {
       titel: via === 'ouder' ? `🩺 Een ouder vroeg de medische kaart van ${naam} aan` : `🩺 ${naam} vroeg een medische kaart aan`,
       tekst: 'De aanvraag ging rechtstreeks naar de federatie.',
       url: '/club/leden',
@@ -81,7 +82,7 @@ export async function kaartBehandelen(
       status === 'verstuurd'
         ? { titel: '🩺 Medische kaart verstuurd', tekst: `Voor ${naam}.${opmerking ? ` ${opmerking}` : ''}` }
         : { titel: '🩺 Aanvraag medische kaart geweigerd', tekst: `Voor ${naam}.${opmerking ? ` Reden: ${opmerking}` : ''}` }
-    await meld(payload, [...(playerId != null ? await accountsVanSpeler(payload, playerId) : []), ...(await clubStaf(payload, relId(a.club)))], {
+    await meld(payload, [...(playerId != null ? await accountsVanSpeler(payload, playerId) : []), ...(await clubStaf(payload, relId(a.club), 'leden'))], {
       ...m,
       url: '/meldingen',
     })
@@ -119,7 +120,7 @@ export async function keuringInvoeren(
   const uit = await attestOpslaan(payload, { playerId, bestand: g.bestand, userId: Number((user as { id: unknown }).id), via: 'lid', keuringOp: datum })
   const naam = String(speler.name ?? '')
   const ouder = isOuderVan(user, playerId)
-  await meld(payload, await clubStaf(payload, relId(speler.club)), {
+  await meld(payload, await clubStaf(payload, relId(speler.club), 'leden'), {
     titel: uit.status === 'goedgekeurd' ? `✅ Medisch attest van ${naam} goedgekeurd` : `🩺 Nieuw medisch attest voor ${naam}`,
     tekst: `${ouder ? 'Een ouder' : naam} laadde het attest op. ${uit.status === 'goedgekeurd' ? 'Alles stond juist: de keuring geldt.' : `De federatie kijkt het na: ${uit.reden ?? ''}`}`,
     url: '/club/leden',

@@ -1,12 +1,13 @@
 import type { Access, CollectionConfig, Where } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from '../lib/access'
+import { isFederationLevel } from '../lib/access'
+import { clubMet } from '../lib/club-rechten'
 
 // Nieuws schrijven gebeurt op /redactie (lib/redactie.ts): de federatie voor zichzelf, een club voor haar club.
-// Hier dezelfde regel voor het beheerpaneel: een clubbeheerder raakt enkel aan het nieuws van zijn eigen club.
+// Hier dezelfde regel voor het beheerpaneel: een club raakt enkel aan haar eigen nieuws.
 const canManageNews: Access = ({ req }) => {
   if (isFederationLevel(req.user)) return true
-  const club = hasRole(req.user, 'club-beheerder') ? userClubId(req.user) : null
+  const club = clubMet(req.user, 'nieuws')
   return club != null ? { club: { equals: club } } : false
 }
 
@@ -26,7 +27,7 @@ export const News: CollectionConfig = {
       if (beheer === true) return true
       return beheer ? { or: [{ published: { equals: true } }, beheer as Where] } : { published: { equals: true } }
     },
-    create: ({ req, data }) => isFederationLevel(req.user) || (hasRole(req.user, 'club-beheerder') && userClubId(req.user) != null && Number(data?.club) === Number(userClubId(req.user))),
+    create: ({ req, data }) => isFederationLevel(req.user) || (clubMet(req.user, 'nieuws') != null && Number(data?.club) === clubMet(req.user, 'nieuws')),
     update: canManageNews,
     delete: canManageNews,
   },

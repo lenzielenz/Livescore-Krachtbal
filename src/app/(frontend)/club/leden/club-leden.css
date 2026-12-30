@@ -92,9 +92,6 @@
 .cl-keuring { color: light-dark(#7d600c, #f6c544); }
 
 /* Een ouder koppelen aan een kind, of omgekeerd: zoeken en aantikken. */
-.fk-tegels.drie {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 .lp-nr {
   max-width: 260px;
   margin-top: 10px;

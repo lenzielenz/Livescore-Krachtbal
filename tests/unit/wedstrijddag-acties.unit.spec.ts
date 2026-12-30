@@ -138,10 +138,11 @@ describe('aanteken-knop op het live-bord', () => {
   const basis = { supportersMode: false, myClubId: 7, homeClubId: 7, awayClubId: 9, iemandAnders: false }
   it('rollen: federatie/aantekenaar/scheidsrechter = alle, clubstaf = club, supporter = niets', async () => {
     const { aantekenRolVan } = await import('@/lib/wedstrijddag-acties')
-    expect(aantekenRolVan(['federatie'])).toBe('alle')
-    expect(aantekenRolVan(['scheidsrechter'])).toBe('alle')
-    expect(aantekenRolVan(['club-medewerker'])).toBe('club')
-    expect(aantekenRolVan(['viewer'])).toBeNull()
+    expect(aantekenRolVan({ roles: ['federatie'] })).toBe('alle')
+    expect(aantekenRolVan({ roles: ['scheidsrechter'] })).toBe('alle')
+    expect(aantekenRolVan({ roles: ['club-medewerker'], club: 7 })).toBe('club')
+    expect(aantekenRolVan({ roles: ['club-medewerker'], club: 7, clubRechten: 'geld' })).toBeNull()
+    expect(aantekenRolVan({ roles: ['viewer'], club: 7 })).toBeNull()
     expect(aantekenRolVan(null)).toBeNull()
   })
   it('supportersmodus: iedereen, behalve als een ander al aantekent', async () => {

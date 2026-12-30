@@ -59,7 +59,7 @@
 .lg-kaart > .lg-acties { flex-wrap: nowrap; padding: 0 14px 14px; }
 .lg-kaart > .lg-acties select { flex: 1 1 auto; }
 
-/* ── Nieuwe speler: balie en de weg ernaartoe ── */
+/* ── Nieuw lid: balie en de weg naar het veld ── */
 .nl-start { display: inline-flex; align-items: center; justify-content: center; gap: 10px; justify-self: start; min-height: 60px; padding: 0 28px; border: 0; border-radius: var(--r-card); background: var(--accent); color: var(--knop-txt) !important; font-size: 1.12rem !important; font-weight: 800 !important; }
 @media (max-width: 640px) { .nl-start { justify-self: stretch; } }
 .lg-h { margin: 8px 0 -4px; font-size: 1.02rem; }
@@ -92,7 +92,15 @@
 .nl-speler[aria-busy='true'] { opacity: 0.6; }
 .nl-kop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .nl-kop small { font-size: 0.8rem; color: var(--dim-strong); text-align: right; }
-.nl-stappen { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; list-style: none; }
+.nl-form h3 { margin: 0; font-size: 1.05rem; }
+.nl-anders button { min-height: 48px; border: 0; border-radius: var(--r-control); background: var(--knop-2); font-weight: 600; }
+.nl-koos { display: grid; gap: 0; margin: 0; padding: 0 14px; border-radius: var(--r-card); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); list-style: none; }
+.nl-koos li { display: flex; align-items: center; gap: 8px; padding: 9px 0; }
+.nl-koos li + li { border-top: 1px solid var(--line); }
+.nl-koos li > span { flex: 1; min-width: 0; }
+.nl-koos :is(strong, small) { display: block; overflow-wrap: anywhere; }
+.nl-koos small { color: var(--dim-strong); font-size: 0.82rem; }
+.nl-stappen { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0; padding: 0; list-style: none; }
 .nl-stappen li { position: relative; display: grid; justify-items: center; gap: 4px; font-size: 0.74rem; color: var(--dim-strong); }
 .nl-stappen li + li::before { content: ''; position: absolute; top: 11px; right: calc(50% + 14px); left: calc(-50% + 14px); height: 2px; background: var(--line); }
 .nl-stappen li.ok + li::before { background: var(--ja); }

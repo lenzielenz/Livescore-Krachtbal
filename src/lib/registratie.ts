@@ -71,7 +71,10 @@ export type RegistratieInput = {
   birthDate?: string | Date | null
   geslacht?: string | null
   email?: string | null
+  ouderEmail?: string | null
   soortLid?: string | null
+  /** Een lid dat speler wordt zodra zijn gegevens er zijn. */
+  wordtSpeler?: boolean | null
   medischeKeuringOp?: string | Date | null
   heeftAttest?: boolean
   registratieStatus?: string | null
@@ -100,6 +103,11 @@ export function ontbreektVoorIndienen(p: RegistratieInput, nu: Date = new Date()
   if (leeg(p.birthDate)) mist.push('geboortedatum')
   if (leeg(p.geslacht)) mist.push('geslacht')
   if (!leeg(p.birthDate) && emailVerplicht(p.birthDate, emailVanaf, nu) && !geldigEmail(p.email)) mist.push('e-mailadres')
+  if (p.wordtSpeler) {
+    // Zijn ploeg is het laatste wat telt: staat alles er, dan is hij geen lid meer dat speler wordt, maar speler.
+    if ((leeftijd(p.birthDate, nu) ?? 18) < 18 && !geldigEmail(p.ouderEmail)) mist.push('e-mailadres ouder')
+    return [...mist, 'ploeg']
+  }
   // Een gewoon lid speelt niet: geen medische keuring nodig.
   if ((p.soortLid ?? 'speler') !== 'lid') {
     if (!keuringGeldig(p.medischeKeuringOp, nu)) mist.push(p.medischeKeuringOp ? 'geldige keuringsdatum' : 'keuringsdatum')
@@ -132,6 +140,7 @@ export type RegistratieIcoon = { icoon: string; label: string; toon: 'ok' | 'wac
 
 /** Het icoon achter een naam in de clublijst. */
 export function registratieIcoon(p: RegistratieInput, nu: Date = new Date(), emailVanaf: number = EMAIL_VERPLICHT_VANAF): RegistratieIcoon {
+  if (p.wordtSpeler) return { icoon: '✎', label: 'Wordt speler', toon: 'todo' }
   if ((p.soortLid ?? 'speler') === 'lid') return { icoon: '👤', label: 'Gewoon lid', toon: 'lid' }
   if (isSpeelgerechtigd(p)) return { icoon: '✅', label: 'Mag spelen', toon: 'ok' }
   if (p.registratieStatus === 'ingediend') return { icoon: '⏳', label: 'Wacht op de federatie', toon: 'wacht' }

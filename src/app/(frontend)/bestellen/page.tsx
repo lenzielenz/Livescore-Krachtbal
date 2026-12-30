@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 export default async function BestellenPage() {
   const payload = await getPayloadClient()
   const user = (await getAuthUser()) as { id?: unknown; name?: unknown; email?: unknown } | null
-  const club = user ? (redactieVan(user)?.club ?? null) : null
+  const club = user ? (redactieVan(user, 'geld')?.club ?? null) : null
   const [winkel, mijn, clubDoc, s] = await Promise.all([
     laadWinkel(payload),
     mijnBestellingen(payload, user),

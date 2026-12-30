@@ -24,7 +24,7 @@ export default async function AgendaPage() {
   const user = await getAuthUser()
   const vandaag = dateStrBE()
   const items = await laadAgenda(await getPayloadClient(), user, vandaag)
-  const r = user ? redactieVan(user) : null
+  const r = user ? redactieVan(user, 'bestuur') : null
   return (
     <>
       <SiteHeader />

@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isFederationLevel } from './access'
+import { isFederationLevel } from './access'
+import { magInClub } from './club-rechten'
 import { magFiche } from './ledenfiche'
 import { relId } from './meldingen'
 import { clubStaf, meld } from './meldingen'
@@ -24,7 +25,7 @@ const TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp
 export type DocRij = { id: number; titel: string; soort: DocSoort; opmerking: string | null; url: string | null; op: string; zichtbaarVoorLid: boolean; magWeg: boolean }
 
 /** Is deze gebruiker staf (club of federatie) — dan ziet hij ook de interne documenten. */
-const isStaf = (user: unknown) => isFederationLevel(user) || hasRole(user, 'club-beheerder', 'club-medewerker')
+const isStaf = (user: unknown) => isFederationLevel(user) || magInClub(user, 'leden')
 
 export async function documentenVan(payload: Payload, user: unknown, playerId: number): Promise<DocRij[] | null> {
   if (!(await magFiche(payload, user, playerId))) return null
@@ -79,7 +80,7 @@ export async function documentOpladen(
   })
   // Het lid of een ouder laadt iets op: de club hoort het.
   if (!isStaf(user)) {
-    await meld(payload, await clubStaf(payload, club), { titel: `📎 Nieuw document voor ${String(p.name ?? '')}`, tekst: `${DOC_SOORT_LABEL[soort]}: ${titel}`, url: `/lid/${playerId}` })
+    await meld(payload, await clubStaf(payload, club, 'leden'), { titel: `📎 Nieuw document voor ${String(p.name ?? '')}`, tekst: `${DOC_SOORT_LABEL[soort]}: ${titel}`, url: `/lid/${playerId}` })
   }
   return { ok: true, id: Number(doc.id) }
 }

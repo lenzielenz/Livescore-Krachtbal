@@ -3,6 +3,8 @@
 // bepaald wat er getoond wordt en in welke volgorde. Niets wordt opgeslagen: alles volgt uit de
 // leden, blessures, boetes en wedstrijden zoals ze nu zijn.
 
+import type { ClubRecht } from './club-rechten'
+
 /** Toestand van één lid, zoals registratieIcoon (lib/registratie.ts) ze geeft. */
 export type LidToon = 'ok' | 'wacht' | 'todo' | 'fout' | 'lid'
 
@@ -16,7 +18,12 @@ export type ClubOverzichtInput = {
   boetes: { aantal: number; bedrag: number; teBetalen: number }
   /** Wedstrijden binnen de komende twee weken waarvan de eigen opstelling nog niet klaar is. */
   opstellingenTeDoen: number
+  /** Wat de kijker in de club mag; zonder = alles. */
+  rechten?: ClubRecht[]
 }
+
+/** Bij welk recht hoort een cijfer of taak? */
+const HOORT_BIJ: Record<string, ClubRecht> = { leden: 'leden', ok: 'leden', wacht: 'leden', todo: 'leden', blessures: 'leden', boetes: 'geld', opstelling: 'wedstrijden' }
 
 export type LedenTelling = { totaal: number; spelers: number; ok: number; wacht: number; todo: number; leden: number }
 
@@ -65,7 +72,8 @@ export function clubOverzicht(inp: ClubOverzichtInput): { totaal: LedenTelling; 
   if (inp.boetes.teBetalen) teDoen.push({ sleutel: 'boetes', tekst: `${meervoud(inp.boetes.teBetalen, 'boete', 'boetes')} te betalen`, href: '/club/boetes', dringend: true })
   teDoen.sort((a, b) => Number(b.dringend) - Number(a.dringend))
 
-  return { totaal, kerncijfers, teDoen, ploegen }
+  const mag = (x: { sleutel: string }) => !inp.rechten || inp.rechten.includes(HOORT_BIJ[x.sleutel]!)
+  return { totaal, kerncijfers: kerncijfers.filter(mag), teDoen: teDoen.filter(mag), ploegen: !inp.rechten || inp.rechten.includes('leden') ? ploegen : [] }
 }
 
 // ── Ledenbestand exporteren ─────────────────────────────────────────────────────────────────────

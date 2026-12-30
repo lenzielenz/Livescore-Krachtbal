@@ -371,6 +371,7 @@ export interface Club {
   lat?: number | null;
   lng?: number | null;
   velden?: number | null;
+  rechtenUit?: string | null;
   telefoon?: string | null;
   website?: string | null;
   secretarisNaam?: string | null;
@@ -470,6 +471,8 @@ export interface User {
    */
   clubFuncties?: ('jeugdverantwoordelijke' | 'trainer' | 'coach' | 'speler' | 'lid')[] | null;
   functieTeams?: (number | Team)[] | null;
+  clubRechten?: string | null;
+  clubUit?: string | null;
   /**
    * Clubs die deze supporter volgt i.p.v. een eigen club te kiezen. De gebruiker beheert dit zelf.
    */
@@ -815,6 +818,7 @@ export interface Player {
    * Een gewoon lid speelt geen wedstrijden en heeft geen vergunning nodig.
    */
   soortLid?: ('speler' | 'lid') | null;
+  wordtSpeler?: boolean | null;
   /**
    * Enkel de federatie vult dit in.
    */
@@ -828,6 +832,7 @@ export interface Player {
   afkeurReden?: string | null;
   wachtFuncties?: string | null;
   wachtTeams?: string | null;
+  wachtRechten?: string | null;
   /**
    * Aangemaakt in de analysemodule. Verschijnt nooit in de competitie (live, rangschikking, beheer) — enkel in de eigen analyse-database.
    */
@@ -4153,6 +4158,7 @@ export interface ClubsSelect<T extends boolean = true> {
   lat?: T;
   lng?: T;
   velden?: T;
+  rechtenUit?: T;
   telefoon?: T;
   website?: T;
   secretarisNaam?: T;
@@ -4227,6 +4233,7 @@ export interface PlayersSelect<T extends boolean = true> {
   ficheBijgewerktOp?: T;
   ouder2Email?: T;
   soortLid?: T;
+  wordtSpeler?: T;
   vergunningsnummer?: T;
   medischeKeuringOp?: T;
   medischAttestBestand?: T;
@@ -4237,6 +4244,7 @@ export interface PlayersSelect<T extends boolean = true> {
   afkeurReden?: T;
   wachtFuncties?: T;
   wachtTeams?: T;
+  wachtRechten?: T;
   analyseOnly?: T;
   analyseOwner?: T;
   updatedAt?: T;
@@ -5727,6 +5735,8 @@ export interface UsersSelect<T extends boolean = true> {
   team?: T;
   clubFuncties?: T;
   functieTeams?: T;
+  clubRechten?: T;
+  clubUit?: T;
   followedClubs?: T;
   photo?: T;
   photoZoom?: T;

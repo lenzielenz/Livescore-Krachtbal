@@ -10,6 +10,9 @@
 // wanneer er geen scheidsrechter meer in het spel was. Hier staat de regel één keer, puur en
 // getest, zodat elk scherm hetzelfde zegt.
 
+import { userRoles } from './access'
+import { magInClub } from './club-rechten'
+
 export type WedstrijdActie = 'opstelling' | 'aantekenen' | 'wachtOpScheidsrechter' | 'bekijk'
 
 export function clubActies(opts: {
@@ -59,11 +62,10 @@ export function primaireActie(acties: WedstrijdActie[]): WedstrijdActie | null {
  */
 export type AantekenRol = 'alle' | 'club' | null
 
-export function aantekenRolVan(roles: readonly string[] | null | undefined): AantekenRol {
-  const r = new Set(roles ?? [])
+export function aantekenRolVan(user: unknown): AantekenRol {
+  const r = new Set(userRoles(user) as string[])
   if (r.has('admin') || r.has('federatie') || r.has('scorekeeper') || r.has('scheidsrechter')) return 'alle'
-  if (r.has('club-beheerder') || r.has('club-medewerker')) return 'club'
-  return null
+  return magInClub(user, 'wedstrijden') ? 'club' : null
 }
 
 /** Toont het live-bord voor deze wedstrijd een "Aantekenen"-knop aan deze kijker? */

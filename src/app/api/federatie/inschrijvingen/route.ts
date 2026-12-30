@@ -42,7 +42,7 @@ export async function POST(req: Request) {
         overrideAccess: true,
       })
       const clubs = await payload.find({ collection: 'clubs', where: { analyseOnly: { not_equals: true } }, depth: 0, limit: 500, overrideAccess: true })
-      const staf = (await Promise.all(clubs.docs.map((c) => clubStaf(payload, Number(c.id))))).flat()
+      const staf = (await Promise.all(clubs.docs.map((c) => clubStaf(payload, Number(c.id), 'bestuur')))).flat()
       await meld(payload, staf, { titel: `📝 Inschrijvingen ${seizoen} zijn open`, tekst: `Schrijf jullie ploegen in vóór ${d}/${m}/${y}, met jullie voorkeuren.`, url: '/club/inschrijving' })
       return Response.json({ ok: true, id: r.id })
     }

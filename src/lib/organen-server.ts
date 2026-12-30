@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from './access'
+import { isFederationLevel } from './access'
+import { clubMet } from './club-rechten'
 import { type Kijker, NIEMAND } from './documenten'
 import { meld, relId } from './meldingen'
 import { leesLeden, type Orgaan, organenLijst, STANDAARD_ORGANEN } from './organen'
@@ -22,7 +23,7 @@ export async function kijkerVan(payload: Payload, user: { id?: unknown } | null 
   return {
     ingelogd: true,
     fed: isFederationLevel(user as never),
-    club: hasRole(user as never, 'club-beheerder', 'club-medewerker') ? relId(userClubId(user as never)) : null,
+    club: clubMet(user, 'bestuur'),
     leden: [...new Set(leden)],
     organen: (organen ?? (await laadOrganen(payload))).filter((o) => o.leden.some((l) => l.u === mij)).map((o) => o.code),
   }

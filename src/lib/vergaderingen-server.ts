@@ -55,7 +55,7 @@ async function wieNaam(payload: Payload, d: Doc): Promise<string> {
 /** Wie een taak kan krijgen: de staf van de club, of de leden van het comité met een account en de federatie. */
 async function mensenVan(payload: Payload, d: Doc): Promise<Verg['mensen']> {
   const club = relId(d.club)
-  const ids = club != null ? await clubStaf(payload, club) : [...new Set([...((await laadOrganen(payload)).find((o) => o.code === d.orgaan)?.leden.map((l) => l.u).filter((u): u is number => u != null) ?? []), ...(await federatieAccounts(payload))])]
+  const ids = club != null ? await clubStaf(payload, club, 'bestuur') : [...new Set([...((await laadOrganen(payload)).find((o) => o.code === d.orgaan)?.leden.map((l) => l.u).filter((u): u is number => u != null) ?? []), ...(await federatieAccounts(payload))])]
   if (!ids.length) return []
   const res = await payload.find({ collection: 'users', where: { id: { in: ids } }, select: { name: true, email: true }, depth: 0, limit: ids.length, overrideAccess: true })
   return res.docs.map((u) => ({ id: Number(u.id), naam: String(u.name || String(u.email ?? '').split('@')[0]) })).sort((a, b) => a.naam.localeCompare(b.naam))
@@ -270,7 +270,7 @@ async function lezers(payload: Payload, d: Doc, zicht: Zicht): Promise<number[]>
   const club = relId(d.club)
   const eigen = leesAanwezig(d.aanwezig).map((a) => a.u).filter((u): u is number => u != null)
   if (club != null) {
-    const staf = await clubStaf(payload, club)
+    const staf = await clubStaf(payload, club, 'bestuur')
     if (zicht === 'intern') return [...new Set([...eigen, ...staf])]
     const ploegen = (await payload.find({ collection: 'teams', where: { club: { equals: club } }, select: { name: true }, depth: 0, limit: 200, overrideAccess: true })).docs.map((t) => Number(t.id))
     return [...new Set([...eigen, ...staf, ...(await accountsVanPloegen(payload, ploegen))])]

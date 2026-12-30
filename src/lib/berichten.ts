@@ -79,7 +79,8 @@ const isStaf = (u: unknown) => hasRole(u, 'club-beheerder', 'club-medewerker') &
 // Niet hasRole: een admin erft de rol, maar is daarom nog geen scheidsrechter.
 const fluit = (u: unknown) => Array.isArray((u as U).roles) && ((u as U).roles as string[]).includes('scheidsrechter')
 
-const heeftPlaats = (u: unknown): boolean => u != null && (isFederationLevel(u) || isStaf(u) || leidtIets(u) || fluit(u) || eigenSpelers(u).length > 0)
+/** Is bekend wie hij is (functie, ledenfiche, kind)? Enkel dan kan je hem persoonlijk schrijven. */
+export const heeftPlaats = (u: unknown): boolean => u != null && (isFederationLevel(u) || isStaf(u) || leidtIets(u) || fluit(u) || eigenSpelers(u).length > 0)
 /** Wie enkel de scheidsrechters verdeelt (een losse functie, geen rol), hoort er ook bij. */
 const verdelers = async (payload: Payload): Promise<Set<number>> =>
   new Set((await payload.find({ collection: 'function-grants', where: { functie: { equals: SR_FUNCTIE } }, depth: 0, limit: 200, overrideAccess: true })).docs.map((g) => relId(g.user)).filter((x): x is number => x != null))
@@ -113,24 +114,25 @@ function rol(u: Mens): string {
 }
 
 /** `clubs`: waar hij echt bij hoort, volgens zijn functie of een ledenfiche. De club die iemand zelf koos, telt hier niet. */
-type Mens = U & { kind: boolean; enkelLid: boolean; clubs: Set<number> }
+type Mens = U & { kind: boolean; enkelLid: boolean; clubs: Set<number>; /** Waar hij speelt, leidt of een kind heeft. */ ploegen: Set<number> }
 
 async function mensen(payload: Payload, where: Where, limit = 5000): Promise<Mens[]> {
   const [res, extra] = await Promise.all([payload.find({ collection: 'users', where, select: VELDEN, sort: 'name', depth: 0, limit, pagination: false, overrideAccess: true }), verdelers(payload)])
   const plaats = (u: U) => heeftPlaats(u) || extra.has(Number(u.id))
   const lijst = (res.docs as unknown as U[]).filter((u) => plaats(u) || isLid(u))
   const spelers = [...new Set(lijst.flatMap(eigenSpelers))]
-  const dossiers = spelers.length ? await payload.find({ collection: 'players', where: { id: { in: spelers } }, select: { birthDate: true, team: true }, depth: 0, limit: spelers.length, pagination: false, overrideAccess: true }) : { docs: [] }
+  const dossiers = spelers.length ? await payload.find({ collection: 'players', where: { id: { in: spelers } }, select: { birthDate: true, team: true, soortLid: true }, depth: 0, limit: spelers.length, pagination: false, overrideAccess: true }) : { docs: [] }
   const jaar = new Map(dossiers.docs.map((p) => [Number(p.id), leeftijd(p.birthDate)]))
   const clubVan = new Map((await ploegenMetId(payload, [...new Set(dossiers.docs.map((p) => relId(p.team)).filter((x): x is number => x != null))])).map((t) => [Number(t.id), relId(t.club)]))
   const clubVanSpeler = new Map(dossiers.docs.map((p) => [Number(p.id), clubVan.get(relId(p.team) ?? -1) ?? null]))
+  const ploegVanSpeler = new Map(dossiers.docs.filter((p) => p.soortLid !== 'lid').map((p) => [Number(p.id), relId(p.team)]))
   return lijst.map((u) => {
     const s = relId(u.player)
     const j = s == null ? null : (jaar.get(s) ?? null)
     // Geen geboortedatum gekend: dan rekenen we iemand als kind, tenzij hij duidelijk een volwassen rol heeft.
     const groot = isFederationLevel(u) || isStaf(u) || fluit(u) || kinderIds(u).length > 0
     const clubs = [isStaf(u) || leidtIets(u) ? relId(u.club) : null, ...eigenSpelers(u).map((x) => clubVanSpeler.get(x) ?? null)]
-    return { ...u, id: Number(u.id), kind: s != null && (j == null ? !groot : j < 18), enkelLid: !plaats(u), clubs: new Set(clubs.filter((x): x is number => x != null)) }
+    return { ...u, id: Number(u.id), kind: s != null && (j == null ? !groot : j < 18), enkelLid: !plaats(u), clubs: new Set(clubs.filter((x): x is number => x != null)), ploegen: new Set([...eigenSpelers(u).map((x) => ploegVanSpeler.get(x)), ...[...functieTeamIds(u)].map(Number)].filter((x): x is number => x != null)) }
   })
 }
 const mens = async (payload: Payload, id: number) => (await mensen(payload, { id: { equals: id } }, 1))[0] ?? null
@@ -291,7 +293,7 @@ async function begeleiding(payload: Payload, team: number): Promise<number[]> {
   const res = await payload.find({ collection: 'users', where: { and: [{ functieTeams: { in: [team] } }, { or: [{ clubFuncties: { contains: 'coach' } }, { clubFuncties: { contains: 'trainer' } }] }] }, select: { club: true }, depth: 0, limit: 50, overrideAccess: true })
   if (res.docs.length) return res.docs.map((u) => Number(u.id))
   const t = await payload.findByID({ collection: 'teams', id: team, depth: 0, disableErrors: true, overrideAccess: true })
-  return clubStaf(payload, relId(t?.club))
+  return clubStaf(payload, relId(t?.club), 'wedstrijden')
 }
 
 async function spelersEnOuders(payload: Payload, where: Where): Promise<Where[]> {
@@ -548,26 +550,44 @@ export async function streamVan(payload: Payload, ik: Ik, sleutel: string): Prom
   }
 }
 
-export type Vondst = { mensen: (Persoon & { club: string })[]; ploegen: { id: number; naam: string }[] }
+/** `bij`: waar je iemand van kent. Zo staan je ploeg en je club bovenaan. */
+export type Vondst = { mensen: (Persoon & { club: string; bij: 'ploeg' | 'club' | 'ander' })[]; ploegen: { id: number; naam: string }[] }
 
-/** Zoeken naar iemand of een ploeg. Zonder zoekwoord: wie nu online is. */
-export async function zoek(payload: Payload, user: Ik, q: string): Promise<Vondst> {
+/**
+ * Wie je zonder zoeken te zien krijgt om te schrijven: iedereen van je club (je ploeg eerst), wie online is, en voor de
+ * federatie en de scheidsrechters hun eigen kring.
+ */
+async function bekenden(payload: Payload, ik: Mens, online: Set<number>): Promise<Where> {
+  const clubs = [...ik.clubs]
+  return {
+    or: [
+      idIn([...online]),
+      ...(clubs.length ? [{ and: [{ club: { in: clubs } }, { or: [...STAFROL, ...VINDBAAR.filter((w) => 'clubFuncties' in w)] }] }, ...(await spelersEnOuders(payload, { 'team.club': { in: clubs } }))] : []),
+      ...(isFederationLevel(ik) ? [{ roles: { contains: 'federatie' } }, { roles: { contains: 'club-beheerder' } }] : []),
+      ...(fluit(ik) || isFederationLevel(ik) ? [{ roles: { contains: 'scheidsrechter' } }, idIn(await srVerantwoordelijken(payload))] : []),
+    ],
+  }
+}
+
+/** Zoeken naar iemand of een ploeg. Zonder zoekwoord: wie nu online is, of met `alle` iedereen die je kent. */
+export async function zoek(payload: Payload, user: Ik, q: string, alle = false): Promise<Vondst> {
   const mij = relId(user.id)
   const ik = mij != null ? await mens(payload, mij) : null
   if (!ik || ik.enkelLid) return { mensen: [], ploegen: [] }
   const woord = q.trim().slice(0, 60)
   const online = await wieOnline(payload)
-  const where: Where = woord.length >= 2 ? { and: [await vindbaar(payload), { name: { like: woord } }] } : idIn([...online])
+  const where: Where = woord.length >= 2 ? { and: [await vindbaar(payload), { name: { like: woord } }] } : alle ? await bekenden(payload, ik, online) : idIn([...online])
   const w = woord.length >= 2 ? await wereld(payload, ik) : null
   const [lijst, ploegen] = await Promise.all([
-    mensen(payload, where, 200),
+    mensen(payload, where, alle ? 3000 : 200),
     w?.leidt.length ? payload.find({ collection: 'teams', where: { and: [{ name: { like: woord } }, { analyseOnly: { not_equals: true } }, { id: { not_in: w.leidt.map((t) => t.id) } }] }, select: { name: true, reeks: true }, sort: 'name', depth: 0, limit: 12, overrideAccess: true }).then((r) => r.docs as unknown as Ploeg[]) : [],
   ])
-  const zie = lijst.filter((u) => ziet(ik, u)).slice(0, 30)
+  const bij = (u: Mens) => ([...ik.ploegen].some((t) => u.ploegen.has(t)) ? 'ploeg' : [...ik.clubs].some((c) => u.clubs.has(c)) ? 'club' : 'ander')
+  const zie = lijst.filter((u) => ziet(ik, u)).slice(0, alle ? 1000 : 30)
   const clubs = [...new Set(zie.map((u) => relId(u.club)).filter((x): x is number => x != null))]
   const clubNaam = new Map(clubs.length ? (await payload.find({ collection: 'clubs', where: { id: { in: clubs } }, select: { name: true }, depth: 0, limit: clubs.length, overrideAccess: true })).docs.map((c) => [Number(c.id), String(c.name)]) : [])
   return {
-    mensen: zie.map((u) => ({ id: u.id, naam: naamVan(u), rol: rol(u), online: online.has(u.id), kind: u.kind, club: clubNaam.get(relId(u.club) ?? -1) ?? '' })),
+    mensen: zie.map((u) => ({ id: u.id, naam: naamVan(u), rol: rol(u), online: online.has(u.id), kind: u.kind, bij: bij(u), club: clubNaam.get(relId(u.club) ?? -1) ?? '' })),
     ploegen: ploegen.map((t) => ({ id: Number(t.id), naam: ploegNaam(t) })),
   }
 }
@@ -603,6 +623,16 @@ export async function start(payload: Payload, user: Ik, userIds: number[], naam:
   const doc = await zorgDoc(payload, sleutel, direct ? {} : { naam: naam.trim().slice(0, 60) || null })
   for (const u of [...groep.map((x) => x.id), ...ouders.erbij]) await zetRij(payload, doc.id, u, { lid: true })
   return { ok: true, sleutel }
+}
+
+/** Een lid schrijven vanaf zijn fiche. Is hij minderjarig, dan zijn ouders (en hij, als hij zelf een login heeft). */
+export async function startMetLid(payload: Payload, user: Ik, lid: number): Promise<{ ok: true; sleutel: string } | Fout> {
+  const p = await payload.findByID({ collection: 'players', id: lid, depth: 0, disableErrors: true, overrideAccess: true })
+  if (!p) return fout(404, 'Dit lid bestaat niet.')
+  const [zelf, ouders] = await Promise.all([mensen(payload, { player: { equals: lid } }, 1), mensen(payload, { kinderen: { in: [lid] } }, 5)])
+  const wie = zelf.length ? zelf : (leeftijd(p.birthDate) ?? 0) < 18 ? ouders : []
+  if (!wie.length) return fout(409, `${p.voornaam || p.name} heeft nog geen login.`)
+  return start(payload, user, wie.map((u) => u.id), wie.length > 1 ? `Ouders van ${p.voornaam || p.name}` : '')
 }
 
 /** Een gesprek tussen de begeleiding van mijn ploeg en die van een andere. */

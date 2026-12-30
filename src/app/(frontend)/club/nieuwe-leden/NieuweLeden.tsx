@@ -1,6 +1,7 @@
 'use client'
 
-import { Check, Link2, X } from 'lucide-react'
+import { Check, Link2, UserPlus, X } from 'lucide-react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useSyncExternalStore } from 'react'
 
@@ -17,18 +18,21 @@ import type { Aanvraag } from '@/lib/lid-aanvraag'
 import type { MeegegevenDocument } from '@/lib/medisch-document'
 import { ploegKeuze } from '@/lib/ploegen-verdelen'
 import { post } from '@/lib/post'
-import { Balie } from './Balie'
+import type { Kind } from '../leden/leden-types'
+import { OuderPaneel } from '../leden/OuderPaneel'
+import { type Account, NieuwLid, type Ploeg, type WordtSpeler } from './NieuwLid'
 import { Weg } from './Weg'
 
 type Rij = Aanvraag & { categorie: string }
-export type Ploeg = { id: number; naam: string; cat: AgeCategory; voor: 'm' | 'v' | null }
+type Open = { soort: 'lid'; account?: Account; lid?: WordtSpeler } | { soort: 'ouder'; account?: Account }
 
-export function NieuweLeden({ clubId, open, startJaar, emailVanaf, spelers, ploegen, aanvragen }: { clubId: number; open: boolean; startJaar: number; emailVanaf: number; spelers: NieuweSpeler[]; ploegen: Ploeg[]; aanvragen: Rij[] }) {
+export function NieuweLeden({ clubId, open, startJaar, emailVanaf, spelers, ploegen, koos, kinderen, aanvragen }: { clubId: number; open: boolean; startJaar: number; emailVanaf: number; spelers: NieuweSpeler[]; ploegen: Ploeg[]; /** Kozen zelf jullie club, maar hebben nog geen ledenfiche. */ koos: Account[]; kinderen: Kind[]; aanvragen: Rij[] }) {
   const router = useRouter()
   const basis = useSyncExternalStore(() => () => {}, () => window.location.origin, () => '')
   const link = `${basis}/inschrijven/${clubId}`
   const [keuze, setKeuze] = useState<Record<number, string>>({})
   const [bezig, setBezig] = useState<number | null>(null)
+  const [paneel, setPaneel] = useState<Open | null>(null)
   const [weiger, setWeiger] = useState<number | null>(null)
   /** Net goedgekeurd: zijn medisch document staat klaar om mee te geven. */
   const [nieuw, setNieuw] = useState<{ id: number; naam: string; voornaam: string; document: MeegegevenDocument } | null>(null)
@@ -61,63 +65,81 @@ export function NieuweLeden({ clubId, open, startJaar, emailVanaf, spelers, ploe
   }
 
   return (
-    <div className="lg">
-      <Balie ploegen={ploegen} startJaar={startJaar} emailVanaf={emailVanaf} />
-      {nieuw && (
-        <FedDialoog titel={`${nieuw.voornaam} is lid`} onClose={() => setNieuw(null)}>
-          <div className="nl-klaar">
-            <h3>Nu naar de dokter</h3>
-            <MedischDocument lid={nieuw.id} naam={nieuw.naam} voornaam={nieuw.voornaam} code={nieuw.document.code} gemaild={nieuw.document.gemaild} />
-            <button type="button" onClick={() => setNieuw(null)}>Klaar</button>
-          </div>
-        </FedDialoog>
-      )}
-      {aanvragen.length > 0 && <h2 className="lg-h">Online aangemeld</h2>}
-      <ul className="lg-lijst">
-        {aanvragen.map((a) => {
-          // Wie niet speelt, hoort bij om het even welke ploeg; een speler enkel bij die van zijn leeftijd en geslacht.
-          const { eerst, hoger } = a.soortLid === 'lid' ? { eerst: ploegen, hoger: [] } : ploegKeuze(ploegen, (a.categorie || null) as AgeCategory | null, a.geslacht)
-          const gekozen = keuze[a.id] ?? (eerst.length === 1 || (a.soortLid === 'lid' && eerst.length) ? String(eerst[0]!.id) : '')
-          return (
-            <li key={a.id} className="lg-kaart">
-              <div className="lg-aanvraag">
-                <h2>{a.voornaam} {a.achternaam} <span className="lg-tag">{a.soortLid === 'lid' ? 'speelt niet' : a.categorie}</span></h2>
-                <p>{formatDateBE(a.birthDate)} · {a.geslacht.toUpperCase()} · {a.adres}</p>
-                <p><a href={`tel:${a.telefoon.replace(/[^\d+]/g, '')}`}>{a.telefoon}</a> · <a href={`mailto:${a.ouderEmail || a.email}`}>{a.ouderEmail || a.email}</a></p>
-                {a.ouderNaam && <p>Ouder: {a.ouderNaam} · <a href={`tel:${a.ouderTelefoon.replace(/[^\d+]/g, '')}`}>{a.ouderTelefoon}</a></p>}
-                {(a.helpt.length > 0 || a.opmerking) && <p><Ic>🙋</Ic> {[a.helpt.map((h) => HELPT[h]).join(', '), a.opmerking].filter(Boolean).join(' · ')}</p>}
-              </div>
-              {weiger === a.id ? (
-                <div className="lg-acties">
-                  <button type="button" className="lg-knop nee" disabled={bezig === a.id} onClick={() => beslis(a, null)}>Weiger en wis</button>
-                  <button type="button" className="lg-knop" onClick={() => setWeiger(null)}>Terug</button>
+    <>
+      <div className="lg">
+        <button type="button" className="nl-start" onClick={() => setPaneel({ soort: 'lid' })}><UserPlus size={24} aria-hidden /> Nieuw lid</button>
+        {nieuw && (
+          <FedDialoog titel={`${nieuw.voornaam} is lid`} onClose={() => setNieuw(null)}>
+            <div className="nl-klaar">
+              <h3>Nu naar de dokter</h3>
+              <MedischDocument lid={nieuw.id} naam={nieuw.naam} voornaam={nieuw.voornaam} code={nieuw.document.code} gemaild={nieuw.document.gemaild} />
+              <button type="button" onClick={() => setNieuw(null)}>Klaar</button>
+            </div>
+          </FedDialoog>
+        )}
+        {aanvragen.length > 0 && <h2 className="lg-h">Online aangemeld</h2>}
+        <ul className="lg-lijst">
+          {aanvragen.map((a) => {
+            // Wie niet speelt, hoort bij om het even welke ploeg; een speler enkel bij die van zijn leeftijd en geslacht.
+            const { eerst, hoger } = a.soortLid === 'lid' ? { eerst: ploegen, hoger: [] } : ploegKeuze(ploegen, (a.categorie || null) as AgeCategory | null, a.geslacht)
+            const gekozen = keuze[a.id] ?? (eerst.length === 1 || (a.soortLid === 'lid' && eerst.length) ? String(eerst[0]!.id) : '')
+            return (
+              <li key={a.id} className="lg-kaart">
+                <div className="lg-aanvraag">
+                  <h2>{a.voornaam} {a.achternaam} <span className="lg-tag">{a.soortLid === 'lid' ? 'speelt niet' : a.categorie}</span></h2>
+                  <p>{formatDateBE(a.birthDate)} · {a.geslacht.toUpperCase()} · {a.adres}</p>
+                  <p><a href={`tel:${a.telefoon.replace(/[^\d+]/g, '')}`}>{a.telefoon}</a> · <a href={`mailto:${a.ouderEmail || a.email}`}>{a.ouderEmail || a.email}</a></p>
+                  {a.ouderNaam && <p>Ouder: {a.ouderNaam} · <a href={`tel:${a.ouderTelefoon.replace(/[^\d+]/g, '')}`}>{a.ouderTelefoon}</a></p>}
+                  {(a.helpt.length > 0 || a.opmerking) && <p><Ic>🙋</Ic> {[a.helpt.map((h) => HELPT[h]).join(', '), a.opmerking].filter(Boolean).join(' · ')}</p>}
                 </div>
-              ) : (
-                <div className="lg-acties">
-                  <select aria-label={`Ploeg voor ${a.voornaam}`} value={gekozen} onChange={(e) => setKeuze((k) => ({ ...k, [a.id]: e.target.value }))}>
-                    <option value="">Ploeg…</option>
-                    {[...eerst, ...hoger].map((p) => <option key={p.id} value={p.id}>{p.naam}</option>)}
-                  </select>
-                  <button type="button" className="lg-knop ja" aria-label={`${a.voornaam} goedkeuren`} disabled={!gekozen || bezig === a.id} onClick={() => beslis(a, Number(gekozen))}><Check size={20} strokeWidth={3} aria-hidden /></button>
-                  <button type="button" className="lg-knop nee" aria-label={`${a.voornaam} weigeren`} disabled={bezig === a.id} onClick={() => setWeiger(a.id)}><X size={20} strokeWidth={3} aria-hidden /></button>
-                </div>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-      <Weg spelers={spelers} ploegen={ploegen} />
-      {open ? (
-        <section className="lg-deel">
-          {basis && <QrCode value={link} size={120} />}
-          <div>
-            <code>{link.replace(/^https?:\/\//, '')}</code>
-            <button type="button" className="lg-knop hoofd" onClick={deel}><Link2 size={18} aria-hidden /> Deel link</button>
-          </div>
-        </section>
-      ) : (
-        <p className="lg-let">Online inschrijven staat uit. <a href="/club/lidgeld#instellingen">Zet aan</a></p>
-      )}
-    </div>
+                {weiger === a.id ? (
+                  <div className="lg-acties">
+                    <button type="button" className="lg-knop nee" disabled={bezig === a.id} onClick={() => beslis(a, null)}>Weiger en wis</button>
+                    <button type="button" className="lg-knop" onClick={() => setWeiger(null)}>Terug</button>
+                  </div>
+                ) : (
+                  <div className="lg-acties">
+                    <select aria-label={`Ploeg voor ${a.voornaam}`} value={gekozen} onChange={(e) => setKeuze((k) => ({ ...k, [a.id]: e.target.value }))}>
+                      <option value="">Ploeg…</option>
+                      {[...eerst, ...hoger].map((p) => <option key={p.id} value={p.id}>{p.naam}</option>)}
+                    </select>
+                    <button type="button" className="lg-knop ja" aria-label={`${a.voornaam} goedkeuren`} disabled={!gekozen || bezig === a.id} onClick={() => beslis(a, Number(gekozen))}><Check size={20} strokeWidth={3} aria-hidden /></button>
+                    <button type="button" className="lg-knop nee" aria-label={`${a.voornaam} weigeren`} disabled={bezig === a.id} onClick={() => setWeiger(a.id)}><X size={20} strokeWidth={3} aria-hidden /></button>
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+        {koos.length > 0 && (
+          <>
+            <h2 className="lg-h">Kozen jullie club <span>{koos.length}</span></h2>
+            <ul className="nl-koos">
+              {koos.map((a) => (
+                <li key={a.id}>
+                  <span><strong>{a.naam}</strong><small>{a.email}</small></span>
+                  <button type="button" className="lg-knop" aria-label={`Maak ${a.naam} lid`} onClick={() => setPaneel({ soort: 'lid', account: a })}>Lid</button>
+                  <button type="button" className="lg-knop" aria-label={`${a.naam} is een ouder`} onClick={() => setPaneel({ soort: 'ouder', account: a })}>Ouder</button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <Weg spelers={spelers} ploegen={ploegen} onVul={(lid) => setPaneel({ soort: 'lid', lid })} />
+        {open ? (
+          <section className="lg-deel">
+            {basis && <QrCode value={link} size={120} />}
+            <div>
+              <code>{link.replace(/^https?:\/\//, '')}</code>
+              <button type="button" className="lg-knop hoofd" onClick={deel}><Link2 size={18} aria-hidden /> Deel link</button>
+            </div>
+          </section>
+        ) : (
+          <p className="lg-let">Online inschrijven staat uit. <Link href="/club/lidgeld#instellingen">Zet aan</Link></p>
+        )}
+      </div>
+      {paneel?.soort === 'lid' && <NieuwLid ploegen={ploegen} startJaar={startJaar} emailVanaf={emailVanaf} lid={paneel.lid} account={paneel.account} onOuder={paneel.account ? undefined : () => setPaneel({ soort: 'ouder' })} onSluit={() => setPaneel(null)} />}
+      {paneel?.soort === 'ouder' && <OuderPaneel ouder={null} begin={paneel.account} leden={kinderen} onSoort={(s) => s === 'lid' && setPaneel({ ...paneel, soort: 'lid' })} onSluit={() => setPaneel(null)} onBewaard={() => router.refresh()} />}
+    </>
   )
 }

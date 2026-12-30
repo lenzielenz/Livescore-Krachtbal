@@ -2,7 +2,8 @@ import Link from 'next/link'
 
 import { OngevalDossierKaart } from '@/components/OngevalDossierKaart'
 import { SiteHeader } from '@/components/SiteHeader'
-import { hasRole, isFederationLevel, userClubId } from '@/lib/access'
+import { isFederationLevel, userClubId } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
 import { getAuthUser } from '@/lib/auth-user'
 import { dossiers, STATUS_LABEL, type OngevalStatus } from '@/lib/ongeval-dossier'
 import { getPayloadClient } from '@/lib/payload-client'
@@ -19,7 +20,7 @@ export default async function OngevallenPage({ searchParams }: { searchParams: P
   const me = await getAuthUser()
   const federatie = isFederationLevel(me)
   const club = userClubId(me)
-  const clubStaf = !federatie && club != null && hasRole(me, 'club-beheerder', 'club-medewerker')
+  const clubStaf = !federatie && club != null && magInClub(me, 'leden')
 
   if (!federatie && !clubStaf) {
     return (

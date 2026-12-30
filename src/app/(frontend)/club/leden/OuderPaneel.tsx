@@ -4,21 +4,23 @@ import { useState } from 'react'
 
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { toast } from '@/components/Toaster'
-import type { ClubLid } from './leden-types'
+import '@/components/functie-keuze.css'
+import '@/components/namenlijst.css'
+import type { Kind } from './leden-types'
 import { KinderKiezen, type Ouder } from './OuderKind'
-import { stuur } from './LidPaneel'
+import { stuur } from './stuur'
+import './club-leden.css'
 
-export type Soort = 'speler' | 'lid' | 'ouder'
+export type Soort = 'lid' | 'ouder'
 const SOORTEN: [Soort, string][] = [
-  ['speler', 'Speler'],
-  ['lid', 'Speelt niet'],
+  ['lid', 'Lid'],
   ['ouder', 'Ouder'],
 ]
 
-/** Wie voeg je toe? Elk van de drie vraagt andere dingen. */
+/** Wie voeg je toe? */
 export function SoortKeuze({ soort, onKies }: { soort: Soort; onKies: (s: Soort) => void }) {
   return (
-    <div className="fk-tegels drie" role="group" aria-label="Wie voeg je toe?">
+    <div className="fk-tegels twee" role="group" aria-label="Wie voeg je toe?">
       {SOORTEN.map(([s, label]) => (
         <button key={s} type="button" aria-pressed={soort === s} onClick={() => onKies(s)}>
           {label}
@@ -29,9 +31,9 @@ export function SoortKeuze({ soort, onKies }: { soort: Soort; onKies: (s: Soort)
 }
 
 /** Een ouder: naam, adres en zijn kind(eren). Hij krijgt een login en ziet het dossier van zijn kind. */
-export function OuderPaneel({ ouder, leden, onSoort, onSluit, onBewaard }: { ouder: Ouder | null; leden: ClubLid[]; onSoort: (s: Soort) => void; onSluit: () => void; onBewaard: () => void }) {
-  const [naam, setNaam] = useState(ouder?.naam ?? '')
-  const [email, setEmail] = useState(ouder?.email ?? '')
+export function OuderPaneel({ ouder, begin, leden, onSoort, onSluit, onBewaard }: { ouder: Ouder | null; /** Een account dat jullie club koos: zijn naam en adres staan er al. */ begin?: { naam: string; email: string }; leden: Kind[]; onSoort: (s: Soort) => void; onSluit: () => void; onBewaard: () => void }) {
+  const [naam, setNaam] = useState(ouder?.naam ?? begin?.naam ?? '')
+  const [email, setEmail] = useState(ouder?.email ?? begin?.email ?? '')
   const [kinderen, setKinderen] = useState(ouder?.kinderen ?? [])
   const [bezig, setBezig] = useState(false)
   const klaar = email.trim() !== '' && (ouder ? true : naam.trim() !== '' && kinderen.length > 0)
@@ -41,7 +43,7 @@ export function OuderPaneel({ ouder, leden, onSoort, onSluit, onBewaard }: { oud
     const r = await stuur('/api/club/leden', { actie: 'ouder', naam, email, kinderen })
     setBezig(false)
     if (!r.ok) return toast('error', String(r.data.error ?? 'Bewaren mislukt.'))
-    toast('success', ouder ? 'Bewaard.' : 'Toegevoegd. De ouder krijgt een mail om in te loggen.')
+    toast('success', ouder ? 'Bewaard.' : begin ? `${naam} ziet nu zijn kind.` : 'Toegevoegd. De ouder krijgt een mail om in te loggen.')
     onBewaard()
     onSluit()
   }
@@ -72,7 +74,7 @@ export function OuderPaneel({ ouder, leden, onSoort, onSluit, onBewaard }: { oud
             </label>
             <label>
               <span>E-mailadres</span>
-              <input value={email} type="email" autoComplete="off" disabled={ouder != null} onChange={(e) => setEmail(e.target.value)} />
+              <input value={email} type="email" autoComplete="off" disabled={ouder != null || begin != null} onChange={(e) => setEmail(e.target.value)} />
             </label>
           </div>
         </fieldset>

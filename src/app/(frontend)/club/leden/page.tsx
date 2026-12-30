@@ -2,6 +2,7 @@ import Link from 'next/link'
 
 import { SiteHeader } from '@/components/SiteHeader'
 import { hasRole, userClubId } from '@/lib/access'
+import { leesRechten, magInClub, rechtenVan, rechtenVanClub } from '@/lib/club-rechten'
 import { getAuthUser } from '@/lib/auth-user'
 import { getPayloadClient } from '@/lib/payload-client'
 import { knipjesTekst, vastspelenVoorClub } from '@/lib/competitieregels'
@@ -32,7 +33,7 @@ export default async function ClubLedenPage({ searchParams }: { searchParams: Pr
   const vraag = await searchParams
   const me = await getAuthUser()
   const clubId = userClubId(me)
-  const mag = hasRole(me, 'club-beheerder', 'club-medewerker') && clubId != null
+  const mag = magInClub(me, 'leden') && clubId != null
 
   if (!mag) {
     return (
@@ -113,6 +114,7 @@ export default async function ClubLedenPage({ searchParams }: { searchParams: Pr
       birthDate: dag(p.birthDate),
       geslacht: String(p.geslacht ?? ''),
       soortLid: String(p.soortLid ?? 'speler'),
+      wordtSpeler: p.wordtSpeler === true,
       shirtNumber: Number(p.shirtNumber ?? 0),
       medischeKeuringOp: dag(p.medischeKeuringOp),
       attestUrl: attest?.filename ? `/api/medische-attesten/file/${encodeURIComponent(String(attest.filename))}` : null,
@@ -125,6 +127,7 @@ export default async function ClubLedenPage({ searchParams }: { searchParams: Pr
       login: account ? { id: Number(account.id), email: String(account.email ?? '') } : null,
       functies: account ? clubFunctiesVan(account) : wacht.functies,
       functieTeams: account ? [...functieTeamIds(account)].map(Number) : wacht.teams,
+      rechten: !account ? leesRechten(p.wachtRechten) : hasRole(account, 'club-beheerder', 'federatie') ? null : rechtenVan(account),
       ouderEmail: String(p.ouderEmail ?? ''),
       ouder2Email: String(p.ouder2Email ?? ''),
       ouder: ouderVan.get(Number(p.id)) ?? null,
@@ -161,6 +164,7 @@ export default async function ClubLedenPage({ searchParams }: { searchParams: Pr
             startJaar={startJaar}
             emailVanaf={vanaf}
             beheert={hasRole(me, 'club-beheerder')}
+            kan={rechtenVanClub(me)}
             begin={{ filter: isLedenFilter(vraag.toon) ? vraag.toon : 'alle', lid: Number(vraag.lid) || null }}
           />
         )}

@@ -2,7 +2,8 @@ import Link from 'next/link'
 
 import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
-import { hasRole, userClubId } from '@/lib/access'
+import { userClubId } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
 import { getAuthUser } from '@/lib/auth-user'
 import { boeteLijst, OPEN_STATUSSEN, scheidsrechterskosten } from '@/lib/boetes'
 import { formatDateBE } from '@/lib/datetime'
@@ -21,7 +22,7 @@ const BETALER: Record<string, string> = { federatie: 'de federatie', thuisclub: 
 export default async function ClubBoetesPage() {
   const me = await getAuthUser()
   const clubId = userClubId(me)
-  if (!(hasRole(me, 'club-beheerder', 'club-medewerker') && clubId != null)) {
+  if (!(magInClub(me, 'geld') && clubId != null)) {
     return (
       <>
         <SiteHeader active="clubs" />

@@ -5,11 +5,11 @@ import { useState } from 'react'
 
 import { leeftijd } from '@/lib/registratie'
 import { kaal } from '@/lib/leden-lijst'
-import type { ClubLid } from './leden-types'
+import type { ClubLid, Kind } from './leden-types'
 
 export type Ouder = { email: string; naam: string; kinderen: number[] }
 
-const jong = (l: ClubLid) => {
+const jong = (l: Kind) => {
   const j = leeftijd(l.birthDate || null)
   return j == null || j < 18
 }
@@ -20,7 +20,7 @@ export const kinderenVan = (email: string, leden: ClubLid[]) => {
 }
 
 /** Van wie is dit de ouder? Typ een paar letters en tik het kind aan. */
-export function KinderKiezen({ leden, gekozen, onZet, bezig, behalve }: { leden: ClubLid[]; gekozen: number[]; onZet: (ids: number[]) => void; bezig: boolean; behalve?: number }) {
+export function KinderKiezen({ leden, gekozen, onZet, bezig, behalve }: { leden: Kind[]; gekozen: number[]; onZet: (ids: number[]) => void; bezig: boolean; behalve?: number }) {
   const [q, setQ] = useState('')
   const zoek = kaal(q.trim())
   const kan = leden.filter((l) => l.id !== behalve && jong(l) && !gekozen.includes(l.id))

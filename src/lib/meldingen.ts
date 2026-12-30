@@ -1,5 +1,7 @@
 import type { Payload } from 'payload'
 
+import { hasRole } from './access'
+import { type ClubRecht, magInClub } from './club-rechten'
 import { sendPushToUsers } from './push'
 
 // Meldingen aan personen: een rij in de meldingenbox (🔔, /meldingen) én een push als die aan staat.
@@ -31,8 +33,8 @@ export async function meldEenmalig(payload: Payload, userIds: (number | null | u
   return meld(payload, userIds, m)
 }
 
-/** De accounts die de club beheren (club-beheerder en club-medewerker). */
-export async function clubStaf(payload: Payload, clubId: number | null): Promise<number[]> {
+/** De accounts die een club leiden. Met een recht: enkel wie dat in de club heeft; heeft niemand het, dan de beheerders. */
+export async function clubStaf(payload: Payload, clubId: number | null, recht?: ClubRecht): Promise<number[]> {
   if (clubId == null) return []
   const res = await payload.find({
     collection: 'users',
@@ -41,7 +43,8 @@ export async function clubStaf(payload: Payload, clubId: number | null): Promise
     limit: 100,
     overrideAccess: true,
   })
-  return res.docs.map((u) => Number(u.id))
+  const met = recht ? res.docs.filter((u) => magInClub(u, recht)) : res.docs
+  return (met.length ? met : res.docs.filter((u) => hasRole(u, 'club-beheerder'))).map((u) => Number(u.id))
 }
 
 /** De account(s) bij dit spelersdossier: het lid zelf en, voor een jeugdspeler, zijn ouder(s). */

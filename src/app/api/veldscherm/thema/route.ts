@@ -1,5 +1,6 @@
 import { authUser } from '@/lib/api-auth'
-import { hasRole, isFederationLevel, userClubId } from '@/lib/access'
+import { isFederationLevel, userClubId } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
 import { isFieldScreenTheme } from '@/lib/field-screens'
 import { getPublicFieldScreenState, setFieldScreenTheme } from '@/lib/field-screens-data'
 import { hasFunctionGrant } from '@/lib/function-grants'
@@ -30,10 +31,7 @@ export async function POST(req: Request) {
     if (clubId == null || Number(clubId) !== screen.clubId) {
       return Response.json({ error: 'Dit veldscherm hoort niet bij jouw club.' }, { status: 403 })
     }
-    const medewerkerGrant = hasRole(user, 'club-medewerker')
-      ? await hasFunctionGrant(payload, user.id, 'club/veldscherm', clubId)
-      : false
-    if (!hasRole(user, 'club-beheerder') && !medewerkerGrant) {
+    if (!magInClub(user, 'schermen') && !(await hasFunctionGrant(payload, user.id, 'club/veldscherm', clubId))) {
       return Response.json({ error: 'Geen rechten.' }, { status: 403 })
     }
   }

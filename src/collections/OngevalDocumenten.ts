@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from '../lib/access'
+import { isFederationLevel, userClubId } from '../lib/access'
+import { magInClub } from '../lib/club-rechten'
 import { uploadDirFor } from './Media'
 
 const idVan = (v: unknown) => (v && typeof v === 'object' ? (v as { id?: unknown }).id : v)
@@ -22,7 +23,7 @@ export const OngevalDocumenten: CollectionConfig = {
       if (isFederationLevel(req.user)) return true
       const ors: Where[] = []
       const club = userClubId(req.user)
-      if (club != null && hasRole(req.user, 'club-beheerder', 'club-medewerker')) ors.push({ club: { equals: club } })
+      if (club != null && magInClub(req.user, 'leden')) ors.push({ club: { equals: club } })
       const u = req.user as { player?: unknown; kinderen?: unknown[] } | null
       const eigen = [idVan(u?.player), ...(u?.kinderen ?? []).map(idVan)].filter((x) => x != null)
       if (eigen.length) ors.push({ player: { in: eigen } })

@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from './access'
+import { isFederationLevel, userClubId } from './access'
+import { magInClub } from './club-rechten'
 import { relId } from './meldingen'
 import { isOuderVan } from './ouders'
 
@@ -58,7 +59,7 @@ export async function magFiche(payload: Payload, user: unknown, playerId: number
   if (isFederationLevel(user)) return true
   if (relId((user as { player?: unknown }).player) === playerId || isOuderVan(user, playerId)) return true
   const club = userClubId(user)
-  if (club == null || !hasRole(user, 'club-beheerder', 'club-medewerker')) return false
+  if (club == null || !magInClub(user, 'leden')) return false
   const p = await payload.findByID({ collection: 'players', id: playerId, depth: 1, overrideAccess: true }).catch(() => null)
   if (!p) return false
   const team = p.team && typeof p.team === 'object' ? (p.team as { club?: unknown }) : null

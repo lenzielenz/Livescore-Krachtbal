@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from './access'
+import { isFederationLevel, userClubId } from './access'
+import { magInClub } from './club-rechten'
 import type { AuthedUser } from './api-auth'
 import { dateStrBE, formatDateTimeBE, shiftDateStr, zaterdagVan } from './datetime'
 import { clubStaf, federatieAccounts, meld, relId } from './meldingen'
@@ -177,7 +178,7 @@ export function controleerInschrijving(inv: InschrijvingInvoer): string | null {
 export function magInschrijven(user: AuthedUser | null, clubId: number): boolean {
   if (!user) return false
   if (isFederationLevel(user)) return true
-  return hasRole(user, 'club-beheerder', 'club-medewerker') && Number(userClubId(user)) === clubId
+  return magInClub(user, 'bestuur') && Number(userClubId(user)) === clubId
 }
 
 export async function inschrijvingOpslaan(
@@ -268,7 +269,7 @@ export async function inschrijvingVerwerken(payload: Payload, id: number): Promi
     if (b != null) await payload.update({ collection: 'teams', id: b, data: { koppelMet: a } as never, overrideAccess: true })
   }
   await payload.update({ collection: 'inschrijvingen', id, data: { status: 'verwerkt' } as never, overrideAccess: true })
-  await meld(payload, await clubStaf(payload, clubId), { titel: '✅ Inschrijving verwerkt', tekst: `${rijen.length} ploeg(en) staan klaar voor de kalender.`, url: '/club/inschrijving' })
+  await meld(payload, await clubStaf(payload, clubId, 'bestuur'), { titel: '✅ Inschrijving verwerkt', tekst: `${rijen.length} ploeg(en) staan klaar voor de kalender.`, url: '/club/inschrijving' })
   return { ok: true, id }
 }
 

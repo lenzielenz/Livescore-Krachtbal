@@ -334,7 +334,7 @@ async function meldKeuringNietOk(payload: Payload, matchId: string, nietOk: stri
   const thuis = m.homeTeam && typeof m.homeTeam === 'object' ? (m.homeTeam as { club?: unknown; name?: string }) : null
   const club = thuis?.club && typeof thuis.club === 'object' ? Number((thuis.club as { id: number }).id) : (thuis?.club as number | null) ?? null
   const fed = await payload.find({ collection: 'users', where: { roles: { contains: 'federatie' } }, depth: 0, limit: 25, overrideAccess: true })
-  await meld(payload, [...(await clubStaf(payload, club)), ...fed.docs.map((u) => Number(u.id))], {
+  await meld(payload, [...(await clubStaf(payload, club, 'wedstrijden')), ...fed.docs.map((u) => Number(u.id))], {
     titel: `⚠️ Keuring niet in orde: ${String(m.title ?? '')}`,
     tekst: `Niet in orde volgens de scheidsrechter: ${nietOk.join(', ')}.`,
     url: `/scheidsrechter/${matchId}`,

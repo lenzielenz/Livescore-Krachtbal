@@ -1,5 +1,6 @@
 import { SiteHeader } from '@/components/SiteHeader'
-import { isClubStaff } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
+
 import { getAuthUser } from '@/lib/auth-user'
 import { feedbackVoorLeider } from '@/lib/feedback'
 import { getPayloadClient } from '@/lib/payload-client'
@@ -17,7 +18,7 @@ export default async function FeedbackPage() {
       <SiteHeader active="clubs" />
       <div className="site site-breed">
         <h1 className="page-title">Feedback</h1>
-        {spelers.length ? <FeedbackGeven spelers={spelers} feedback={feedback} staf={isClubStaff(user)} /> : <p className="empty">Je leidt geen ploeg met spelers.</p>}
+        {spelers.length ? <FeedbackGeven spelers={spelers} feedback={feedback} staf={magInClub(user, 'leden')} /> : <p className="empty">Je leidt geen ploeg met spelers.</p>}
       </div>
     </>
   )

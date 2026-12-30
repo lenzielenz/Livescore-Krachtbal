@@ -1,13 +1,14 @@
 import type { Access, Where } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from './access'
+import { isFederationLevel } from './access'
+import { clubMet } from './club-rechten'
 import { relId } from './meldingen'
 
 // Trainingen, metingen en doelen gaan over (vaak minderjarige) spelers. Rechtstreeks in de databank ziet en
 // wijzigt de staf enkel die van haar eigen club; een lid of ouder leest enkel zijn eigen metingen. De schermen en
 // routes onder /beheer/training controleren zelf en werken met overrideAccess.
 
-const stafClub = (user: unknown): number | null => (hasRole(user, 'club-beheerder', 'club-medewerker') ? relId(userClubId(user)) : null)
+const stafClub = (user: unknown) => clubMet(user, 'leden')
 
 /** Records met een eigen clubveld (trainingen). */
 export const vanEigenClub: Access = ({ req }) => {

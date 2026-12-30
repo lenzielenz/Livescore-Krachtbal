@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isClubStaff, isFederationLevel } from './access'
+import { hasRole, isFederationLevel } from './access'
+import { magInClub } from './club-rechten'
 import { refereeMayHandleMatch, type AuthedUser } from './api-auth'
 import { magOpstellingVoor } from './club-functies'
 import { dateStrBE, formatTimeBE } from './datetime'
@@ -62,8 +63,8 @@ export async function aftrapRechten(
   // kwamen hierboven al aan bod en horen hier dus enkel binnen als ze ook bij de club horen).
   const eigen = relId((user as { club?: unknown }).club)
   const vanPloeg = (t: Ploeg | null) =>
-    t != null && eigen != null && relId(t.club) === eigen && (isClubStaff(user) || magOpstellingVoor(user, { id: t.id, club: t.club, category: (t as { category?: string | null }).category }))
-  if (vanPloeg(ploeg(m.homeTeam))) return { wijzigen: true, meeschuiven: isClubStaff(user), rol: 'thuisclub' }
+    t != null && eigen != null && relId(t.club) === eigen && (magInClub(user, 'wedstrijden') || magOpstellingVoor(user, { id: t.id, club: t.club, category: (t as { category?: string | null }).category }))
+  if (vanPloeg(ploeg(m.homeTeam))) return { wijzigen: true, meeschuiven: magInClub(user, 'wedstrijden'), rol: 'thuisclub' }
   if (vanPloeg(ploeg(m.awayTeam))) return { wijzigen: true, meeschuiven: false, rol: 'uitclub' }
   return geen
 }
@@ -95,7 +96,7 @@ export async function volgendeOpTerrein(payload: Payload, m: Wedstrijd): Promise
 /** Iedereen die het moet weten: staf van beide clubs, de scheidsrechter, de spelers van beide ploegen met hun
  *  ouders, en wie van een andere ploeg op de selectie staat. */
 export async function betrokkenen(payload: Payload, m: { id: number; homeTeam?: unknown; awayTeam?: unknown }): Promise<number[]> {
-  const staf = (await Promise.all(clubsVan(m).map((c) => clubStaf(payload, c)))).flat()
+  const staf = (await Promise.all(clubsVan(m).map((c) => clubStaf(payload, c, 'wedstrijden')))).flat()
   const sheet = (await payload.find({ collection: 'matchsheets', where: { match: { equals: m.id } }, depth: 0, limit: 1, overrideAccess: true })).docs[0] as
     | { assignedReferee?: unknown; officials?: unknown }
     | undefined

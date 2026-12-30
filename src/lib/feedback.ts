@@ -1,6 +1,6 @@
 import type { Payload, Where } from 'payload'
+import { magInClub } from './club-rechten'
 
-import { isClubStaff } from './access'
 import { accountsVanSpeler, meld, relId } from './meldingen'
 import { reeksNaam } from './reeksen'
 import { eigenSpelers, ploegenVan, spelersVan, type Uitkomst } from './wie-komt'
@@ -55,7 +55,7 @@ export async function feedbackGeven(payload: Payload, user: { id?: unknown; name
 /** Wissen: wie het schreef, of de clubstaf van die ploeg. */
 export async function feedbackWissen(payload: Payload, user: { id?: unknown }, id: number): Promise<Uitkomst> {
   const f = await payload.findByID({ collection: 'speler-feedback', id, depth: 0, disableErrors: true, overrideAccess: true })
-  const mag = f && ((relId(f.door) != null && relId(f.door) === relId(user.id)) || (isClubStaff(user) && (await leidtSpeler(payload, user, relId(f.player)!))))
+  const mag = f && ((relId(f.door) != null && relId(f.door) === relId(user.id)) || (magInClub(user, 'leden') && (await leidtSpeler(payload, user, relId(f.player)!))))
   if (!mag) return fout(404, 'Niet gevonden.')
   await payload.delete({ collection: 'speler-feedback', id, overrideAccess: true })
   return { ok: true }

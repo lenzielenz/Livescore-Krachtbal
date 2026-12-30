@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from '../lib/access'
+import { isFederationLevel, userClubId } from '../lib/access'
+import { magInClub } from '../lib/club-rechten'
 
 // Een klacht over een ingediend wedstrijdblad (lib/klacht.ts): een van beide clubs dient ze in met
 // een reden; de federatie heropent het blad (terug af te tekenen, opnieuw te ondertekenen) of wijst
@@ -9,7 +10,7 @@ import { hasRole, isFederationLevel, userClubId } from '../lib/access'
 const lezen = ({ req }: { req: { user?: unknown } }): boolean | Where => {
   if (isFederationLevel(req.user)) return true
   const club = userClubId(req.user)
-  return club != null && hasRole(req.user, 'club-beheerder', 'club-medewerker') ? { club: { equals: club } } : false
+  return club != null && magInClub(req.user, 'wedstrijden') ? { club: { equals: club } } : false
 }
 
 export const KLACHT_STATUSSEN = [
