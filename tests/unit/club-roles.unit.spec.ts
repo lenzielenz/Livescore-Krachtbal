@@ -22,7 +22,8 @@ describe('club-rollen — medewerker & lid', () => {
   it('canTraining: clubstaf én clublid mogen bekijken; supporter niet (tenzij trainingAccess)', () => {
     expect(canTraining(u('club-beheerder'))).toBe(true)
     expect(canTraining(u('club-medewerker'))).toBe(true)
-    expect(canTraining(u('club-lid'))).toBe(true)
+    expect(canTraining(u('club-lid'))).toBe(false)
+    expect(canTraining({ roles: ['club-lid'], club: 1, player: 7 })).toBe(true)
     expect(canTraining(u('viewer'))).toBe(false)
     expect(canTraining({ roles: ['viewer'], trainingAccess: true })).toBe(true)
   })

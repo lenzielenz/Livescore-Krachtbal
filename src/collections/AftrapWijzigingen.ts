@@ -1,6 +1,6 @@
 import type { CollectionConfig, Where } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from '../lib/access'
+import { hasRole, isClubStaff, isFederationLevel, kentDeClub, userClubId } from '../lib/access'
 
 // Logboek van verschoven aftrappen op de wedstrijddag (lib/aftrap.ts): vertraging (file, ziekte,
 // vorige wedstrijd loopt uit) of vroeger beginnen omdat een wedstrijd ervoor wegvalt. Elke regel is
@@ -10,7 +10,7 @@ import { hasRole, isFederationLevel, userClubId } from '../lib/access'
 const lezen = ({ req }: { req: { user?: unknown } }): boolean | Where => {
   if (isFederationLevel(req.user) || hasRole(req.user, 'scheidsrechter')) return true
   const club = userClubId(req.user)
-  return club != null && hasRole(req.user, 'club-beheerder', 'club-medewerker', 'club-lid') ? { clubs: { in: [club] } } : false
+  return club != null && (isClubStaff(req.user) || kentDeClub(req.user)) ? { clubs: { in: [club] } } : false
 }
 
 export const AFTRAP_REDENEN = [

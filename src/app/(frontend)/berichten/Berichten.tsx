@@ -34,7 +34,8 @@ function Beeld({ soort, titel, online }: { soort: Soort; titel: string; online?:
   )
 }
 
-export function Berichten({ mij, begin, stilBegin }: { mij: number; begin: Gesprek[]; stilBegin: boolean }) {
+/** `personen`: mag ik ook mensen zoeken en schrijven? Een gewoon lid leest enkel mee. */
+export function Berichten({ mij, begin, stilBegin, personen }: { mij: number; begin: Gesprek[]; stilBegin: boolean; personen: boolean }) {
   const router = useRouter()
   const open = useSearchParams().get('g')
   const [lijst, setLijst] = useState(begin)
@@ -124,18 +125,21 @@ export function Berichten({ mij, begin, stilBegin }: { mij: number; begin: Gespr
     <div className={`bm${open ? ' in' : ''}`}>
       <aside className="bm-lijst" aria-label="Gesprekken">
         <h1>Berichten</h1>
-        <div className="bm-boven">
-          <label className="bm-zoek">
-            <Search size={18} aria-hidden />
-            <input type="search" value={zoek} placeholder="Naam of ploeg" aria-label="Zoek een gesprek, persoon of ploeg" onChange={(e) => setZoek(e.target.value)} />
-          </label>
-          <button type="button" className="bm-groep" aria-label="Nieuwe groep" title="Nieuwe groep" onClick={() => setNieuw(true)}>
-            <UserRoundPlus size={20} aria-hidden />
-          </button>
-        </div>
-        {!q && <Online onKies={(id) => void start({ actie: 'start', wie: [id] })} />}
+        {personen && (
+          <div className="bm-boven">
+            <label className="bm-zoek">
+              <Search size={18} aria-hidden />
+              <input type="search" value={zoek} placeholder="Naam of ploeg" aria-label="Zoek een gesprek, persoon of ploeg" onChange={(e) => setZoek(e.target.value)} />
+            </label>
+            <button type="button" className="bm-groep" aria-label="Nieuwe groep" title="Nieuwe groep" onClick={() => setNieuw(true)}>
+              <UserRoundPlus size={20} aria-hidden />
+            </button>
+          </div>
+        )}
+        {personen && !q && <Online onKies={(id) => void start({ actie: 'start', wie: [id] })} />}
         {actief.length > 0 && <ul>{actief.map(rij)}</ul>}
-        <Tegels lijst={leeg} open={open} uit={Boolean(q)} onKies={ga} />
+        <Tegels titel="Schrijf naar" lijst={leeg.filter((g) => g.schrijven)} open={open} uit={Boolean(q)} onKies={ga} />
+        <Tegels titel="Je leest mee" lijst={leeg.filter((g) => !g.schrijven)} open={open} uit={Boolean(q)} onKies={ga} />
         {(mensen.length > 0 || ploegen.length > 0) && (
           <ul className="bm-mensen kies">
             {ploegen.map((t) => (
@@ -163,7 +167,7 @@ export function Berichten({ mij, begin, stilBegin }: { mij: number; begin: Gespr
           </ul>
         )}
         {q.length >= 2 && !actief.length && !leeg.length && !mensen.length && !ploegen.length && <p className="bm-stil">Niets gevonden</p>}
-        {!q && (
+        {personen && !q && (
           <button type="button" className="bm-zichtbaar" aria-pressed={!stil} onClick={() => void wisselStil()}>
             {stil ? <EyeOff size={17} aria-hidden /> : <Eye size={17} aria-hidden />}
             {stil ? 'Je bent onzichtbaar' : 'Anderen zien dat je online bent'}
@@ -184,7 +188,7 @@ export function Berichten({ mij, begin, stilBegin }: { mij: number; begin: Gespr
 }
 
 /** De groepen waar nog niets in staat, als kleine tegels. Meer dan drie ploegen zitten samen in één tegel. */
-function Tegels({ lijst, open, uit, onKies }: { lijst: Gesprek[]; open: string | null; uit: boolean; onKies: (g: string) => void }) {
+function Tegels({ titel, lijst, open, uit, onKies }: { titel: string; lijst: Gesprek[]; open: string | null; uit: boolean; onKies: (g: string) => void }) {
   const [toon, setToon] = useState(false)
   if (!lijst.length) return null
   const ploegen = lijst.filter((g) => g.soort === 'ploeg').sort((a, b) => a.titel.localeCompare(b.titel, 'nl', { numeric: true }))
@@ -200,8 +204,8 @@ function Tegels({ lijst, open, uit, onKies }: { lijst: Gesprek[]; open: string |
     )
   }
   return (
-    <section className="bm-schrijfnaar" aria-label="Schrijf naar">
-      {!uit && <h2>Schrijf naar</h2>}
+    <section className="bm-schrijfnaar" aria-label={titel}>
+      {!uit && <h2>{titel}</h2>}
       <div className="bm-tegels">
         {los.map((g) => tegel(g))}
         {samen && (

@@ -14,11 +14,11 @@ const alles = { id: 5, roles: ['federatie', 'scheidsrechter'], club: 1, official
 
 describe('Meer-menu van wie ingelogd is', () => {
   it('eerst je status, dan jijzelf', () => {
-    expect(kort(supporter)).toEqual([['jij', 4]])
-    expect(kort(sr)).toEqual([['scheidsrechter', 6], ['jij', 4]])
-    expect(kort(beheerder)).toEqual([['club', 6], ['jij', 4]])
-    expect(kort(alles)).toEqual([['federatie', 4], ['club', 4], ['scheidsrechter', 4], ['jij', 4]])
-    expect(kort(supporter, ['beheer/scheidsrechters'])).toEqual([['taken', 1], ['jij', 4]])
+    expect(kort(supporter)).toEqual([['jij', 3]])
+    expect(kort(sr)).toEqual([['scheidsrechter', 6], ['jij', 3]])
+    expect(kort(beheerder)).toEqual([['club', 6], ['jij', 3]])
+    expect(kort(alles)).toEqual([['federatie', 4], ['club', 4], ['scheidsrechter', 4], ['jij', 3]])
+    expect(kort(supporter, ['beheer/scheidsrechters'])).toEqual([['taken', 1], ['jij', 3]])
   })
 
   it('een speler en ouder vindt zijn ploeg, club en fiches', () => {
@@ -32,6 +32,10 @@ describe('Meer-menu van wie ingelogd is', () => {
       expect(hrefs.filter((h) => !mag.has(h) && !/^\/((ploegen|clubs)\/\d+|pronostiek)$/.test(h))).toEqual([])
       expect(new Set(hrefs).size).toBe(hrefs.length)
     }
+  })
+
+  it('de badges zijn een extra: niet in dit menu', () => {
+    for (const u of [supporter, speler, sr, beheerder, alles]) expect(menu(u).blokken.flatMap((b) => b.items.map((i) => i.key))).not.toContain('badges')
   })
 
   it('naam en rol', () => {

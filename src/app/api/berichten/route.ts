@@ -2,6 +2,7 @@ import { authUser } from '@/lib/api-auth'
 import { enkelLezen, gelezen, herinnerLezers, instellen, meldBericht, openGesprek, overzicht, reageer, start, startTussen, stuur, verlaat, wieLas, wis } from '@/lib/berichten'
 import { MAX_FOTO_BYTES } from '@/lib/bericht-foto'
 import { leesJson, relId } from '@/lib/federatie-api'
+import { zoalsBekeken } from '@/lib/kijkmodus'
 import { getPayloadClient } from '@/lib/payload-client'
 import { leesbareFout } from '@/lib/route-uitkomst'
 
@@ -15,7 +16,7 @@ import { leesbareFout } from '@/lib/route-uitkomst'
 //        { actie: 'start', wie: number[], naam? } · { actie: 'ploeg', ploeg }   → { sleutel }
 export async function GET(req: Request) {
   const payload = await getPayloadClient()
-  const user = await authUser(payload, req)
+  const user = zoalsBekeken(await authUser(payload, req), req)
   if (!user) return Response.json({ error: 'Niet ingelogd.' }, { status: 401 })
   const q = new URL(req.url).searchParams
   const g = q.get('g')

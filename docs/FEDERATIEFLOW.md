@@ -78,7 +78,8 @@ Een coach zonder opstelling voor vandaag of morgen krijgt één herinnering (dag
 `src/lib/ploegen-verdelen.ts` (regels), `ploegen-verdelen-server.ts` en `opstelling.ts`.
 
 **Het Meer-menu** in de sitekop toont wie ingelogd is eerst zijn eigen snelkoppelingen, per status en met wat er
-nog te doen is: federatie, club, scheidsrechter, losse taken, en dan *Voor jou* (ploeg, berichten, fiche). Pas
+nog te doen is: federatie, club, scheidsrechter, losse taken, en dan *Voor jou* (ploeg, berichten, fiche; badges
+staan enkel in de zijbalk en op Start). Pas
 daaronder staat de site. Wat waar staat: `src/lib/kop-menu.ts`; de rechten komen uit dezelfde blokken als hierboven.
 
 **Start is een eigen dashboard** (`/hub`). Met *Aanpassen* kiest iedereen zijn tegels uit alles waar hij recht op
@@ -101,8 +102,15 @@ Wie bij een gesprek hoort, volgt uit de rechten van dat moment. Niemand leest me
 hoort, ook de beheerder niet; een bericht melden stuurt de tekst naar de federatie.
 
 **Kinderen**: een minderjarige zit nooit alleen in een persoonlijk gesprek of eigen groep. Zijn ouder zit er altijd
-bij; heeft hij hier geen ouder, dan kan het enkel via het ploeggesprek. Buiten zijn club vindt niemand hem. Losse
-supporters zonder club, ploeg of functie hebben geen berichten. Regels: `src/lib/berichten.ts`. Live via de gedeelde
+bij; heeft hij hier geen ouder, dan kan het enkel via het ploeggesprek. Buiten zijn club vindt niemand hem; welke club
+dat is, volgt uit de ledenfiche, niet uit de club die iemand op zijn profiel aanduidt.
+
+**Gewoon lid**: wie een club kiest (bij het registreren, op zijn profiel, op Start of in Berichten) is er meteen lid
+van, zonder dat iemand dat moet goedkeuren. De rol `club-lid` volgt uit het veld `club` (`src/lib/clublid.ts`); een
+andere club kiezen of ze weghalen past ze aan, en een functie als coach verhuist niet mee. Een gewoon lid leest mee met
+zijn club en met *Iedereen*. Hij zoekt of schrijft geen personen, is zelf niet te vinden en ziet geen gegevens van
+andere leden: een club kiezen kan immers iedereen. Dat komt erbij zodra de club een ledenfiche aan zijn account hangt.
+Zonder club toont Berichten de clubkeuze. Regels: `src/lib/berichten.ts`. Live via de gedeelde
 SSE-laag (`/api/berichten/stream`): die zegt enkel dát er iets veranderde.
 
 Wie een gesprek leidt (coach, clubstaf, federatie), kan meer:
@@ -531,7 +539,7 @@ Wie het platform krijgt, en wie niet:
 |---|---|
 | Federatie, admin | Ja — op `/federatie`, `/beheer/*`, `/wedstrijdbladen`, `/ongevallen`, `/knipjes`, `/bekerfinale` |
 | Club, coach, scheidsrechter, speler, supporter, uitgelogd | Nee: elke pagina ziet er uit zoals voorheen |
-| Federatie/admin in *Bekijk als supporter* (kijkmodus) | Nee: dan zie je de site zoals een vers lid |
+| Federatie/admin in *Bekijk als supporter* (kijkmodus) | Nee: dan zie je de site zoals een gewoon lid van je club |
 | Clubluiken onder `/beheer` (`club-team`, `spelers`, `training`) | Nee, ook niet voor de federatie: dat zijn tools van een club of coach |
 
 Code: `src/components/fed-shell/` (zijbalk, topbalk, zoekpalet, `FedShellGate` die per layout beslist

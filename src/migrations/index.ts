@@ -183,6 +183,7 @@ import * as migration_20261230_000000_functies_leden from './20261230_000000_fun
 import * as migration_20261230_010000_u12_nieuwe_reeksen from './20261230_010000_u12_nieuwe_reeksen';
 import * as migration_20261230_020000_u12_deel2_kalender from './20261230_020000_u12_deel2_kalender';
 import * as migration_20261230_030000_sr_voorkeur from './20261230_030000_sr_voorkeur';
+import * as migration_20261230_100000_clublid_uit_keuze from './20261230_100000_clublid_uit_keuze';
 
 export const migrations = [
   {
@@ -1104,5 +1105,10 @@ export const migrations = [
     up: migration_20261230_030000_sr_voorkeur.up,
     down: migration_20261230_030000_sr_voorkeur.down,
     name: '20261230_030000_sr_voorkeur',
+  },
+  {
+    up: migration_20261230_100000_clublid_uit_keuze.up,
+    down: migration_20261230_100000_clublid_uit_keuze.down,
+    name: '20261230_100000_clublid_uit_keuze',
   },
 ];

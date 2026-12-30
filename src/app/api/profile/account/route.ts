@@ -2,6 +2,7 @@ import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 
 import { hasRole, isFederationLevel, userClubId } from '@/lib/access'
+import { clubFunctiesVan } from '@/lib/club-functies'
 import { heeftBlijvendeStukken, persoonlijkeBijzakenWissen } from '@/lib/account-opruimen'
 import { getPayloadClient } from '@/lib/payload-client'
 import { LOGO_OFFSET_RANGE, LOGO_ZOOM_MAX, LOGO_ZOOM_MIN } from '@/lib/logo-fit'
@@ -32,9 +33,11 @@ export async function POST(req: Request) {
     data.name = name || null
   }
 
-  // Wie een clubrol draagt, wisselt niet zelf van club (zie Users.club): anders verhuist een
-  // club-beheerder zich naar een andere club en krijgt hij daar de rechten.
-  const clubStaf = hasRole(user, 'club-beheerder', 'club-medewerker') && !isFederationLevel(user)
+  // Wie een clubrol draagt of er een ploeg leidt, wisselt niet zelf van club (zie Users.club): anders verhuist
+  // een club-beheerder zich naar een andere club en krijgt hij daar de rechten. Voor de rest geldt: wie een club
+  // kiest, is er meteen lid van (lib/clublid.ts).
+  const leidt = clubFunctiesVan(user).some((f) => f !== 'speler' && f !== 'lid')
+  const clubStaf = (hasRole(user, 'club-beheerder', 'club-medewerker') || leidt) && !isFederationLevel(user)
   if ('clubId' in body && clubStaf && String(body.clubId ?? '') !== String(userClubId(user) ?? '')) {
     return NextResponse.json({ error: 'Je hebt een functie in je club; een andere club kiezen kan enkel via de federatie.' }, { status: 403 })
   }

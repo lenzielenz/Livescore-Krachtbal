@@ -54,6 +54,8 @@ describe('berichten', () => {
     await user('mama', { roles: ['viewer'], kinderen: [id.sKind] })
     await user('groot', { roles: ['club-lid'], club: id.clubB, player: id.sGroot })
     await user('fan', { roles: ['viewer'] })
+    // Koos zelf een club, zonder ledenfiche: gewoon lid.
+    await user('zelf', { roles: ['viewer'], club: id.clubA })
     await user('verdeler', { roles: ['viewer'] })
     await payload.create({ collection: 'function-grants', data: { user: wie.users.verdeler.id, functie: 'beheer/scheidsrechters' }, overrideAccess: true })
     // Een gewoon lid: hoort bij de club, speelt niet mee in de ploeg.
@@ -264,6 +266,34 @@ describe('berichten', () => {
     for (const n of ['wees', 'groot', 'fed']) expect(await sleutels(n)).not.toContain(g)
     expect((await openGesprek(payload, u('staf'), g))!.leden.map((p) => p.id)).toEqual(expect.arrayContaining([u('mama').id, u('kind').id]))
     expect((await doe('staf', { g, actie: 'stuur', tekst: 'Wie staat zaterdag aan de bar?' })).status).toBe(200)
+  })
+
+  it('wie zelf een club koos, leest mee en bereikt geen personen', async () => {
+    expect((await payload.findByID({ collection: 'users', id: u('zelf').id as number, depth: 0, overrideAccess: true })).roles).toEqual(['club-lid'])
+    expect(new Set(await sleutels('zelf'))).toEqual(new Set(['allen', `club:${id.clubA}`]))
+    const g = `club:${id.clubA}`
+    const voor = await ongelezen(payload, u('zelf'))
+    expect((await doe('staf', { g, actie: 'stuur', tekst: 'Zaterdag eetfestijn' })).status).toBe(200)
+    expect(await ongelezen(payload, u('zelf'))).toBe(voor + 1)
+    const open = (await openGesprek(payload, u('zelf'), g))!
+    expect([open.schrijven, open.leden, open.berichten.at(-1)!.tekst]).toEqual([false, [], 'Zaterdag eetfestijn'])
+    expect((await openGesprek(payload, u('staf'), g))!.leden.find((p) => p.id === u('zelf').id)?.rol).toBe('Lid')
+    expect(await lees('zelf', `ploeg:${id.pA}`)).toBe(404)
+    // Geen personen zoeken of schrijven, en ook zelf niet te vinden: ook niet door een kind of door de coach.
+    expect((await zoek(payload, u('zelf'), String(S))).mensen).toEqual([])
+    for (const n of ['kind', 'coachA', 'mama']) {
+      expect((await doe('zelf', { actie: 'start', wie: [u(n).id] })).status).toBe(403)
+      expect((await doe(n, { actie: 'start', wie: [u('zelf').id] })).status).toBe(404)
+      expect((await zoek(payload, u(n), String(S))).mensen.map((p) => p.id)).not.toContain(u('zelf').id)
+    }
+  })
+
+  it('een ouder die een andere club aanduidt, vindt daar geen kinderen', async () => {
+    // groot hoort volgens zijn fiche bij club B; het veld club kan hij zelf wijzigen.
+    const los = { ...u('groot'), club: id.clubA }
+    await payload.update({ collection: 'users', id: u('groot').id as number, data: { club: id.clubA }, overrideAccess: true })
+    expect((await zoek(payload, los as never, String(S))).mensen.map((p) => p.id)).not.toContain(u('kind').id)
+    await payload.update({ collection: 'users', id: u('groot').id as number, data: { club: id.clubB }, overrideAccess: true })
   })
 
   it('een account weg: zijn berichten ook, het gesprek blijft', async () => {

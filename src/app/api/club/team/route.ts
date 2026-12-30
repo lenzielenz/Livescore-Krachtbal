@@ -197,8 +197,8 @@ export async function POST(req: Request) {
   }
 
   // Branch 3: zet de club-subrol.
-  const role = String(body.role ?? 'none')
-  if (role !== 'none' && !CLUB_SUBROLES.includes(role as ClubSubRole)) {
+  const role = String(body.role ?? '')
+  if (!CLUB_SUBROLES.includes(role as ClubSubRole)) {
     return Response.json({ error: 'Ongeldige rol.' }, { status: 400 })
   }
   try {

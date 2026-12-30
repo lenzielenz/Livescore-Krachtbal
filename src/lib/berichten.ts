@@ -1,6 +1,6 @@
 import type { Payload, Where } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId, userPlayerId } from './access'
+import { hasRole, isFederationLevel, isLid, userClubId, userPlayerId } from './access'
 import { withLock } from './async-mutex'
 import { clubFunctiesVan, functieTeamIds } from './club-functies'
 import { EMOJI } from './bericht-emoji'
@@ -22,7 +22,7 @@ import { eigenSpelers, komende, ploegenVan } from './wie-komt'
 //   federatie         het comité
 //   clubs             het comité en de staf van alle clubs
 //   scheids           alle scheidsrechters en wie hen verdeelt
-//   club:3            iedereen van een club; de staf en de coaches schrijven
+//   club:3            iedereen van een club, ook wie ze zelf koos; de staf en de coaches schrijven
 //   staf:3            de staf, coaches en trainers van een club
 //   ploeg:12          spelers, coaches en de ouders van de minderjarige spelers
 //   tussen:12-40      de begeleiding van twee ploegen
@@ -35,6 +35,10 @@ import { eigenSpelers, komende, ploegenVan } from './wie-komt'
 // Kinderen: een minderjarige staat nooit alleen in een persoonlijk gesprek of eigen groep. Zijn ouder zit er
 // altijd bij; is er geen ouder gekoppeld, dan kan het gesprek niet. Buiten zijn club vindt niemand hem, en hij
 // vindt enkel mensen van zijn eigen club.
+//
+// Een club kiezen kan iedereen. Wie enkel dat deed (geen ledenfiche, geen functie), leest mee met zijn club en met
+// Iedereen, maar zoekt en schrijft niemand persoonlijk, en is zelf ook niet te vinden: we weten niet wie hij is, ook niet
+// of hij minderjarig is.
 
 export type Fout = { ok: false; status: number; error: string }
 const fout = (status: number, error: string): Fout => ({ ok: false, status, error })
@@ -42,7 +46,7 @@ type Ik = { id?: unknown }
 
 export type Soort = 'allen' | 'federatie' | 'clubs' | 'scheids' | 'club' | 'staf' | 'ploeg' | 'tussen' | 'helpt' | 'direct' | 'groep'
 export type Persoon = { id: number; naam: string; rol: string; online: boolean; kind: boolean }
-export type Gesprek = { sleutel: string; soort: Soort; titel: string; laatste: { tekst: string; wie: string; op: string } | null; nieuw: boolean; gedempt: boolean; online: boolean }
+export type Gesprek = { sleutel: string; soort: Soort; titel: string; /** Mag ik hier schrijven, of lees ik mee? */ schrijven: boolean; laatste: { tekst: string; wie: string; op: string } | null; nieuw: boolean; gedempt: boolean; online: boolean }
 export type Bericht = {
   id: number
   wie: number | null
@@ -79,8 +83,10 @@ const heeftPlaats = (u: unknown): boolean => u != null && (isFederationLevel(u) 
 /** Wie enkel de scheidsrechters verdeelt (een losse functie, geen rol), hoort er ook bij. */
 const verdelers = async (payload: Payload): Promise<Set<number>> =>
   new Set((await payload.find({ collection: 'function-grants', where: { functie: { equals: SR_FUNCTIE } }, depth: 0, limit: 200, overrideAccess: true })).docs.map((g) => relId(g.user)).filter((x): x is number => x != null))
-/** Heeft hier een plaats: comité, clubstaf, coach, scheidsrechter en wie hen verdeelt, speler of ouder. Een losse supporter niet. */
-export const hoortErbij = async (payload: Payload, u: unknown): Promise<boolean> => u != null && (heeftPlaats(u) || (await verdelers(payload)).has(relId((u as Ik).id) ?? -1))
+/** Schrijft en zoekt ook personen: comité, clubstaf, coach, scheidsrechter en wie hen verdeelt, speler of ouder. */
+export const schrijftPersonen = async (payload: Payload, u: unknown): Promise<boolean> => u != null && (heeftPlaats(u) || (await verdelers(payload)).has(relId((u as Ik).id) ?? -1))
+/** Heeft hier een plaats: iedereen hierboven, en wie lid is van een club. Een losse supporter niet. */
+export const hoortErbij = async (payload: Payload, u: unknown): Promise<boolean> => u != null && (isLid(u) || (await schrijftPersonen(payload, u)))
 /** Speelt echt bij een ploeg: een gewoon lid hoort bij de club, niet bij het ploeggesprek. */
 const SPEELT: Where[] = [{ actief: { not_equals: false } }, { soortLid: { not_equals: 'lid' } }]
 const VINDBAAR: Where[] = [
@@ -90,8 +96,10 @@ const VINDBAAR: Where[] = [
   { kinderen: { exists: true } },
 ]
 const vindbaar = async (payload: Payload): Promise<Where> => ({ or: [...VINDBAAR, idIn([...(await verdelers(payload))])] })
+const LID: Where = { club: { exists: true } }
 
-function rol(u: unknown): string {
+function rol(u: Mens): string {
+  if (u.enkelLid) return 'Lid'
   if (isFederationLevel(u)) return 'Federatie'
   if (hasRole(u, 'club-beheerder') && userClubId(u) != null) return 'Clubbeheerder'
   if (isStaf(u)) return 'Clubstaf'
@@ -104,20 +112,25 @@ function rol(u: unknown): string {
   return kinderIds(u).length ? 'Ouder' : 'Scheidsrechters'
 }
 
-type Mens = U & { kind: boolean }
+/** `clubs`: waar hij echt bij hoort, volgens zijn functie of een ledenfiche. De club die iemand zelf koos, telt hier niet. */
+type Mens = U & { kind: boolean; enkelLid: boolean; clubs: Set<number> }
 
 async function mensen(payload: Payload, where: Where, limit = 5000): Promise<Mens[]> {
   const [res, extra] = await Promise.all([payload.find({ collection: 'users', where, select: VELDEN, sort: 'name', depth: 0, limit, pagination: false, overrideAccess: true }), verdelers(payload)])
-  const lijst = (res.docs as unknown as U[]).filter((u) => heeftPlaats(u) || extra.has(Number(u.id)))
-  const spelers = [...new Set(lijst.map((u) => relId(u.player)).filter((x): x is number => x != null))]
-  const dossiers = spelers.length ? await payload.find({ collection: 'players', where: { id: { in: spelers } }, select: { birthDate: true }, depth: 0, limit: spelers.length, pagination: false, overrideAccess: true }) : { docs: [] }
+  const plaats = (u: U) => heeftPlaats(u) || extra.has(Number(u.id))
+  const lijst = (res.docs as unknown as U[]).filter((u) => plaats(u) || isLid(u))
+  const spelers = [...new Set(lijst.flatMap(eigenSpelers))]
+  const dossiers = spelers.length ? await payload.find({ collection: 'players', where: { id: { in: spelers } }, select: { birthDate: true, team: true }, depth: 0, limit: spelers.length, pagination: false, overrideAccess: true }) : { docs: [] }
   const jaar = new Map(dossiers.docs.map((p) => [Number(p.id), leeftijd(p.birthDate)]))
+  const clubVan = new Map((await ploegenMetId(payload, [...new Set(dossiers.docs.map((p) => relId(p.team)).filter((x): x is number => x != null))])).map((t) => [Number(t.id), relId(t.club)]))
+  const clubVanSpeler = new Map(dossiers.docs.map((p) => [Number(p.id), clubVan.get(relId(p.team) ?? -1) ?? null]))
   return lijst.map((u) => {
     const s = relId(u.player)
     const j = s == null ? null : (jaar.get(s) ?? null)
     // Geen geboortedatum gekend: dan rekenen we iemand als kind, tenzij hij duidelijk een volwassen rol heeft.
     const groot = isFederationLevel(u) || isStaf(u) || fluit(u) || kinderIds(u).length > 0
-    return { ...u, id: Number(u.id), kind: s != null && (j == null ? !groot : j < 18) }
+    const clubs = [isStaf(u) || leidtIets(u) ? relId(u.club) : null, ...eigenSpelers(u).map((x) => clubVanSpeler.get(x) ?? null)]
+    return { ...u, id: Number(u.id), kind: s != null && (j == null ? !groot : j < 18), enkelLid: !plaats(u), clubs: new Set(clubs.filter((x): x is number => x != null)) }
   })
 }
 const mens = async (payload: Payload, id: number) => (await mensen(payload, { id: { equals: id } }, 1))[0] ?? null
@@ -125,8 +138,8 @@ const naamVan = (u: Pick<U, 'name'> | null | undefined) => String(u?.name || 'Ie
 
 /** Mag ik deze persoon zien en aanschrijven? Een kind enkel binnen de eigen club, en omgekeerd. */
 function ziet(ik: Mens, u: Mens): boolean {
-  if (ik.id === u.id) return false
-  const zelfde = relId(ik.club) != null && relId(ik.club) === relId(u.club)
+  if (ik.id === u.id || ik.enkelLid || u.enkelLid) return false
+  const zelfde = [...ik.clubs].some((c) => u.clubs.has(c))
   const familie = kinderIds(ik).includes(relId(u.player) ?? -1) || kinderIds(u).includes(relId(ik.player) ?? -1)
   if (ik.kind) return zelfde || familie
   return !u.kind || zelfde || familie || isFederationLevel(ik)
@@ -187,7 +200,7 @@ async function wereld(payload: Payload, ik: unknown): Promise<Wereld> {
   const speelt = spelers.filter((p) => p.soortLid !== 'lid').map((p) => relId(p.team)).filter((x): x is number => x != null)
   const vanLeden = await ploegenMetId(payload, [...new Set(spelers.map((p) => relId(p.team)).filter((x): x is number => x != null))])
   const erbij = vanLeden.filter((t) => speelt.includes(Number(t.id)) && !geleid.some((g) => Number(g.id) === Number(t.id)))
-  const clubs = new Set([...(staf || leidtIets(ik) ? [relId(userClubId(ik))] : []), ...vanLeden.map((t) => relId(t.club))].filter((x): x is number => x != null))
+  const clubs = new Set([...(staf || leidtIets(ik) || isLid(ik) ? [relId(userClubId(ik))] : []), ...vanLeden.map((t) => relId(t.club))].filter((x): x is number => x != null))
   const clubNaam = new Map(clubs.size ? (await payload.find({ collection: 'clubs', where: { id: { in: [...clubs] } }, select: { name: true }, depth: 0, limit: clubs.size, overrideAccess: true })).docs.map((c) => [Number(c.id), String(c.name)]) : [])
 
   zet('allen', 'Iedereen', { schrijven: fed, baas: fed })
@@ -256,7 +269,7 @@ async function mijnGesprek(payload: Payload, ik: Ik, sleutel: string): Promise<{
   const soort = soortVan(sleutel)
   const doc = await docVan(payload, sleutel)
   const rij = doc ? ((await rijenVan(payload, { sleutel: { equals: `${doc.id}|${mij}` } }))[0] ?? null) : null
-  if (PERSOONLIJK.has(soort)) return doc && rij?.lid && (await hoortErbij(payload, ik)) ? { kanaal: { titel: doc.naam ?? '', schrijven: true, mee: false, baas: false }, doc, rij } : null
+  if (PERSOONLIJK.has(soort)) return doc && rij?.lid && (await schrijftPersonen(payload, ik)) ? { kanaal: { titel: doc.naam ?? '', schrijven: true, mee: false, baas: false }, doc, rij } : null
   const w = await wereld(payload, ik)
   if (soort === 'tussen') {
     const p = tussenPloegen(sleutel)
@@ -295,7 +308,7 @@ async function leden(payload: Payload, sleutel: string, doc: Doc | null): Promis
   const van = async (where: Where) => ({ mensen: await mensen(payload, where), mee })
   switch (soort) {
     case 'allen':
-      return van(await vindbaar(payload))
+      return van({ or: [await vindbaar(payload), LID] })
     case 'federatie':
       return van({ or: [{ roles: { contains: 'admin' } }, { roles: { contains: 'federatie' } }] })
     case 'clubs':
@@ -305,7 +318,7 @@ async function leden(payload: Payload, sleutel: string, doc: Doc | null): Promis
     case 'staf':
       return van({ and: [{ club: { equals: id } }, { or: [...STAFROL, ...VINDBAAR.filter((w) => 'clubFuncties' in w)] }] })
     case 'club':
-      return van({ or: [{ and: [{ club: { equals: id } }, { or: [...STAFROL, ...VINDBAAR.filter((w) => 'clubFuncties' in w)] }] }, ...(await spelersEnOuders(payload, { 'team.club': { equals: id } }))] })
+      return van({ or: [{ and: [{ club: { equals: id } }, { or: [...STAFROL, ...VINDBAAR.filter((w) => 'clubFuncties' in w), LID] }] }, ...(await spelersEnOuders(payload, { 'team.club': { equals: id } }))] })
     case 'ploeg': {
       const t = await payload.findByID({ collection: 'teams', id, depth: 0, disableErrors: true, overrideAccess: true })
       const [kern, staf] = await Promise.all([
@@ -358,8 +371,8 @@ const kortTekst = (b: { tekst?: string | null; weg?: boolean | null; foto?: stri
 export async function overzicht(payload: Payload, ik: Ik): Promise<Gesprek[]> {
   const mij = relId(ik.id)
   if (mij == null || !(await hoortErbij(payload, ik))) return []
-  const [w, rijen] = await Promise.all([wereld(payload, ik), rijenVan(payload, { user: { equals: mij } })])
-  const eigenIds = rijen.filter((r) => r.lid).map((r) => relId(r.chat)).filter((x): x is number => x != null)
+  const [w, rijen, personen] = await Promise.all([wereld(payload, ik), rijenVan(payload, { user: { equals: mij } }), schrijftPersonen(payload, ik)])
+  const eigenIds = rijen.filter((r) => personen && r.lid).map((r) => relId(r.chat)).filter((x): x is number => x != null)
   const leid = w.leidt.map((t) => Number(t.id))
   const res = await payload.find({
     collection: 'chats',
@@ -386,7 +399,8 @@ export async function overzicht(payload: Payload, ik: Ik): Promise<Gesprek[]> {
   const rijVan = new Map(rijen.map((r) => [relId(r.chat), r]))
   const docVanSleutel = new Map(docs.map((d) => [d.sleutel, d]))
 
-  const maak = (sleutel: string, titel: string, mee: boolean): Gesprek => {
+  const maak = (sleutel: string, titel: string, k: Pick<Kanaal, 'mee' | 'schrijven' | 'baas'>): Gesprek => {
+    const { mee } = k
     const d = docVanSleutel.get(sleutel)
     const b = d?.laatste != null ? bericht.get(d.laatste) : undefined
     const r = d ? rijVan.get(d.id) : undefined
@@ -396,18 +410,19 @@ export async function overzicht(payload: Payload, ik: Ik): Promise<Gesprek[]> {
       sleutel,
       soort: soortVan(sleutel),
       titel,
+      schrijven: k.schrijven && (k.baas || !d?.enkelLezen),
       laatste: b ? { tekst: kortTekst(b), wie: van === mij ? 'Jij' : (namen.get(van ?? -1) ?? 'Vertrokken'), op: String(b.createdAt) } : null,
       nieuw: b != null && van !== mij && !mee && !r?.gedempt && Number(b.id) > (r?.gelezen ?? 0),
       gedempt: Boolean(r?.gedempt),
       online: anderen.some((x) => online.has(x)),
     }
   }
-  const uit = [...w.kanalen.entries()].map(([k, v]) => maak(k, v.titel, v.mee))
+  const uit = [...w.kanalen.entries()].map(([k, v]) => maak(k, v.titel, v))
   for (const d of docs) {
     if (w.kanalen.has(d.sleutel)) continue
     const p = tussenPloegen(d.sleutel)
     const anderen = deelnemers.filter((x) => relId(x.chat) === d.id && relId(x.user) !== mij).map((x) => namen.get(relId(x.user) ?? -1) ?? 'Iemand')
-    uit.push(maak(d.sleutel, p ? p.map((x) => ploeg.get(x) ?? 'Ploeg').join(' ↔ ') : d.naam || anderen.join(', ') || 'Gesprek', false))
+    uit.push(maak(d.sleutel, p ? p.map((x) => ploeg.get(x) ?? 'Ploeg').join(' ↔ ') : d.naam || anderen.join(', ') || 'Gesprek', { mee: false, schrijven: true, baas: false }))
   }
   return uit.sort((a, b) => (b.laatste?.op ?? '').localeCompare(a.laatste?.op ?? ''))
 }
@@ -539,7 +554,7 @@ export type Vondst = { mensen: (Persoon & { club: string })[]; ploegen: { id: nu
 export async function zoek(payload: Payload, user: Ik, q: string): Promise<Vondst> {
   const mij = relId(user.id)
   const ik = mij != null ? await mens(payload, mij) : null
-  if (!ik) return { mensen: [], ploegen: [] }
+  if (!ik || ik.enkelLid) return { mensen: [], ploegen: [] }
   const woord = q.trim().slice(0, 60)
   const online = await wieOnline(payload)
   const where: Where = woord.length >= 2 ? { and: [await vindbaar(payload), { name: { like: woord } }] } : idIn([...online])
@@ -574,7 +589,7 @@ export async function tegenstanders(payload: Payload, ik: Ik): Promise<{ id: num
 export async function start(payload: Payload, user: Ik, userIds: number[], naam: string): Promise<{ ok: true; sleutel: string } | Fout> {
   const mij = relId(user.id)
   const ik = mij != null ? await mens(payload, mij) : null
-  if (!ik) return fout(403, 'Je account is nog niet aan een club, ploeg of functie gekoppeld.')
+  if (!ik || ik.enkelLid) return fout(403, 'Personen schrijven kan zodra je club je ledenfiche aan je account hangt.')
   const ids = [...new Set(userIds)].filter((x) => x !== ik.id)
   if (!ids.length || ids.length > 100) return fout(400, 'Kies wie je wil schrijven.')
   const anderen = (await mensen(payload, { id: { in: ids } }, ids.length)).filter((u) => ziet(ik, u))

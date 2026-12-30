@@ -9,7 +9,7 @@ export type UserRole =
   | 'scheidsrechter' // toegewezen aan een wedstrijd
   | 'club-beheerder' // beheert eigen club: leden + opstelling
   | 'club-medewerker' // operationele clubhelper: aantekenen, opstelling, spelers & training beheren — GEEN accounts/instellingen
-  | 'club-lid' // herkend clublid: leden-content + eigen trainingsluik (bekijken)
+  | 'club-lid' // gewoon lid: volgt vanzelf uit de gekozen club (lib/clublid.ts)
   | 'kapitein' // tekent het blad af
   | 'scorekeeper' // bedient het live-aantekenscherm
   | 'viewer' // supporter — volgt live mee (alleen lezen). Standaardrol bij zelfregistratie.
@@ -76,10 +76,10 @@ export function isClubStaff(user: unknown): boolean {
 }
 
 /** Mag deze gebruiker het trainingsluik (progressie + aanwezigheid) gebruiken? Admin/federatie,
- * clubstaf en clubleden mogen het BEKIJKEN; anderen als de admin hen training-toegang gaf. Wie mag
+ * clubstaf en leden met een ledenfiche mogen het BEKIJKEN; anderen als de admin hen training-toegang gaf. Wie mag
  * INVOEREN wordt apart gecheckt (isFederationLevel || isClubStaff) — een club-lid kijkt enkel. */
 export function canTraining(user: unknown): boolean {
-  if (isFederationLevel(user) || hasRole(user, 'club-beheerder', 'club-medewerker', 'club-lid')) return true
+  if (isFederationLevel(user) || isClubStaff(user) || kentDeClub(user)) return true
   // Wie een ploeg van zijn club leidt, ook als hij verder gewoon supporter is.
   const functies = (user as { clubFuncties?: unknown } | null)?.clubFuncties
   if (userClubId(user) != null && Array.isArray(functies) && functies.some((f) => f === 'coach' || f === 'trainer' || f === 'jeugdverantwoordelijke')) return true
@@ -161,6 +161,16 @@ export function userPlayerId(user: unknown): number | string | null {
   if (p == null) return null
   if (typeof p === 'object') return (p as { id: number | string }).id
   return p as number | string
+}
+
+/** Wie een club koos, is er lid van: genoeg om mee te lezen, niet om gegevens van anderen te zien. */
+export const isLid = (user: unknown): boolean => userClubId(user) != null
+
+/** Een lid dat de club zelf kent: zijn ledenfiche, of die van zijn kind, hangt aan het account. Een club kiezen kan
+ *  iedereen; dit niet. */
+export function kentDeClub(user: unknown): boolean {
+  const kinderen = (user as { kinderen?: unknown } | null)?.kinderen
+  return isLid(user) && (userPlayerId(user) != null || (Array.isArray(kinderen) && kinderen.length > 0))
 }
 
 // ---- Collection-level Access helpers ----
