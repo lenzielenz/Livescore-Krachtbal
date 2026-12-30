@@ -18,7 +18,8 @@ export function doorsturen(host: string | null, pad: string, methode: string, ba
     return null
   }
   const hier = host.toLowerCase().replace(/:\d+$/, '')
-  return OUDE_ADRESSEN.includes(hier) && nieuw.hostname !== hier ? nieuw.origin : null
+  // Enkel naar het nieuwe adres zelf: een andere waarde (een Railway-adres, een test) mag niemand wegsturen.
+  return OUDE_ADRESSEN.includes(hier) && nieuw.hostname === ADRES ? nieuw.origin : null
 }
 
 /**

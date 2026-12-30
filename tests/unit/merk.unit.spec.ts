@@ -14,6 +14,7 @@ describe('doorsturen van het oude adres', () => {
   it('zolang de site nog op het oude adres staat, gebeurt er niets', () => {
     expect(doorsturen('livescore.roodgries.be', '/', 'GET', OUD)).toBeNull()
     expect(doorsturen('livescore.roodgries.be', '/', 'GET', undefined)).toBeNull()
+    expect(doorsturen('livescore.roodgries.be', '/', 'GET', 'https://livescore.up.railway.app')).toBeNull()
     expect(doorsturen('livescore.roodgries.be', '/', 'GET', 'geen adres')).toBeNull()
   })
   it('de API blijft op het oude adres antwoorden: apps, agenda’s en taken kennen dat nog', () => {
