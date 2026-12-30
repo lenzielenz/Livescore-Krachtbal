@@ -31,9 +31,8 @@ export const lidVanGekozenClub: CollectionBeforeChangeHook = ({ data, originalDo
   const vroeger = relId(originalDoc?.club)
   const club = data.club === undefined ? vroeger : relId(data.club)
   data.roles = rollenMetClub((data.roles ?? originalDoc?.roles ?? []) as UserRole[], club != null)
-  // Een functie (coach, trainer …) geldt in de club die ze gaf: ze verhuist niet mee.
-  if (operation === 'update' && club !== vroeger) {
-    for (const veld of ['clubFuncties', 'functieTeams']) if (data[veld] === undefined || zelfde(data[veld], originalDoc?.[veld])) data[veld] = []
-  }
+  // Een functie (coach, trainer …) geldt in de club die ze gaf: ze verhuist niet mee, tenzij de nieuwe club er meteen een geeft.
+  const velden = ['clubFuncties', 'functieTeams']
+  if (operation === 'update' && club !== vroeger && velden.every((v) => data[v] === undefined || zelfde(data[v], originalDoc?.[v]))) for (const v of velden) data[v] = []
   return data
 }

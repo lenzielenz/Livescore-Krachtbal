@@ -32,6 +32,7 @@ describe('wie een club koos, is er lid van', () => {
     // Payload vult bij een wijziging de oude waarden aan.
     expect(haak({ ...coach, club: 4 }, coach)).toMatchObject({ clubFuncties: [], functieTeams: [] })
     expect(haak({ club: 4, clubFuncties: ['trainer'], functieTeams: [20] }, coach)).toMatchObject({ clubFuncties: ['trainer'], functieTeams: [20] })
+    expect(haak({ ...coach, club: 4, functieTeams: [20] }, coach)).toMatchObject({ clubFuncties: ['coach'], functieTeams: [20] })
     expect(haak({ ...coach, name: 'An' }, coach)).toMatchObject({ clubFuncties: ['coach'], functieTeams: [10] })
   })
 
