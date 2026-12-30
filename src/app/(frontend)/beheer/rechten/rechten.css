@@ -1,16 +1,287 @@
-/* Hergebruikt de klassen uit leden.css (led-*, acc-chip/club/search/msg/count/group-head, danger-on)
-   — visueel dezelfde taal als /beheer/leden, geen eigen ontwerp nodig. Deze paar klassen ontbreken
-   daar en horen bij deze pagina specifiek. */
-.acc-page-intro {
-  color: var(--dim);
-  font-size: 0.9rem;
-  margin: 0 0 16px;
-  max-width: 70ch;
-}
+/* Eén persoon: de klassen uit leden.css (led-*, acc-*), en deze ene die daar ontbreekt. */
 .acc-add {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--r-card);
   padding: 14px 16px;
   margin-bottom: 8px;
+}
+
+/* Rechten per club: één regel per club, zes rechten als iconen; de tegels bovenaan zeggen welk icoon wat is. */
+.rc {
+  display: grid;
+  gap: 14px;
+  max-width: 980px;
+}
+.rc :is(button, input) {
+  font: inherit;
+}
+.rc h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.rc-balk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rc-zoek {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--knop-rand);
+  border-radius: var(--r-control);
+  background: var(--panel);
+  color: var(--dim);
+}
+.rc-zoek:focus-within {
+  border-color: var(--accent);
+}
+.rc-zoek input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--txt);
+}
+.rc-balk > button,
+.rc-erbij button,
+.rc-link {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--txt);
+  font-weight: 600;
+  cursor: pointer;
+}
+.rc-balk > button b {
+  margin-left: 4px;
+  color: var(--let-op);
+}
+.rc-balk > button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 18%, var(--panel));
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.rc .hoofd {
+  background: var(--accent);
+  color: var(--knop-txt);
+  font-weight: 700;
+}
+.rc-lijst {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rc-lijst > li {
+  display: grid;
+  gap: 4px 12px;
+  padding: 4px 12px;
+  border-radius: var(--r-card);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.rc-kop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--txt);
+  text-align: left;
+  cursor: pointer;
+}
+.rc-kop > span {
+  flex: 1;
+  min-width: 0;
+}
+.rc-kop :is(b, small) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.rc-kop small {
+  color: var(--dim-strong);
+  font-size: 0.86rem;
+}
+.rc-kop small.mist {
+  color: var(--let-op);
+}
+.rc-kop svg {
+  flex: none;
+  color: var(--dim);
+  transition: rotate var(--dur-2) var(--ease-out);
+}
+.rc-kop[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+/* Smal: één zin per club, de rechten als tegels zodra ze open staat. Breed: alles op één regel. */
+.rc-kop em {
+  color: var(--dim-strong);
+  font-size: 0.88rem;
+  font-style: normal;
+  text-align: right;
+}
+.rc-lijst .alle {
+  background: none;
+}
+.rc-rechten {
+  display: none;
+}
+.rc-rechten button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--dim-strong);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rc-rechten button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 18%, var(--panel));
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--txt);
+}
+.rc-rechten button[aria-pressed='true'] svg {
+  color: var(--accent);
+}
+.rc-rechten button[aria-pressed='false'] svg {
+  opacity: 0.5;
+}
+.rc-binnen {
+  padding-bottom: 10px;
+}
+.rc-mensen {
+  display: grid;
+  gap: 8px;
+  padding-top: 6px;
+}
+.rc-mensen h3 {
+  margin: 8px 0 0;
+  font-size: 0.94rem;
+}
+.rc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rc-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--txt);
+  font-weight: 600;
+  cursor: pointer;
+}
+.rc-erbij {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rc-naam {
+  flex: 1 1 160px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--knop-rand);
+  border-radius: var(--r-control);
+  background: var(--panel);
+  color: var(--txt);
+}
+.rc-gevonden {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rc-gevonden button {
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--txt);
+  text-align: left;
+  cursor: pointer;
+}
+.rc-gevonden small {
+  display: block;
+  color: var(--dim-strong);
+  overflow-wrap: anywhere;
+}
+.rc-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.rc-leden {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.rc-leden > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rc-leden dd {
+  margin: 0;
+  color: var(--dim-strong);
+  text-align: right;
+}
+@media (min-width: 1100px) {
+  .rc-lijst > li {
+    grid-template-columns: minmax(0, 1fr) 552px;
+    align-items: center;
+    padding: 4px 14px;
+  }
+  .rc-lijst .alle {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 4px;
+  }
+  .rc-lijst .alle .rk {
+    padding-bottom: 12px;
+  }
+  .rc-kop {
+    flex-direction: row-reverse;
+  }
+  .rc-kop em,
+  .rc-tegels {
+    display: none;
+  }
+  .rc-rechten {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .rc-binnen {
+    grid-column: 1 / -1;
+    max-width: 560px;
+    padding: 0 0 14px 30px;
+  }
 }

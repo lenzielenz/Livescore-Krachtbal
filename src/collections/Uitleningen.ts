@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from '../lib/access'
+import { isFederationLevel, userClubId } from '../lib/access'
+import { magInClub } from '../lib/club-rechten'
 
 const idVan = (v: unknown) => (v && typeof v === 'object' ? (v as { id?: unknown }).id : v)
 
@@ -28,7 +29,7 @@ export const Uitleningen: CollectionConfig = {
       if (isFederationLevel(req.user)) return true
       const ors: Where[] = []
       const club = userClubId(req.user)
-      if (club != null && hasRole(req.user, 'club-beheerder', 'club-medewerker')) {
+      if (club != null && magInClub(req.user, 'leden')) {
         ors.push({ vanClub: { equals: club } }, { naarClub: { equals: club } })
       }
       const u = req.user as { player?: unknown; kinderen?: unknown[] } | null

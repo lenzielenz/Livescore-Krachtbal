@@ -1,6 +1,7 @@
 import type { Payload, Where } from 'payload'
 
-import { hasRole, isClubStaff, isFederationLevel, userClubId, userRoles } from './access'
+import { hasRole, isFederationLevel, userClubId, userRoles } from './access'
+import { magInClub } from './club-rechten'
 import { AGE_CATEGORIES, type AgeCategory, categorieVoorGeboortedatum } from './age-categories'
 import { withLock } from './async-mutex'
 import { geslachtVanReeks } from './balgewicht'
@@ -19,8 +20,8 @@ const nee = (status: number, error: string) => ({ ok: false as const, status, er
 
 /** Verdelen mag de clubstaf voor elke ploeg, en de jeugdverantwoordelijke tussen de jeugdploegen. Een coach niet. */
 const verdeelt = (user: unknown, p: Ploeg) =>
-  userClubId(user) != null && (isFederationLevel(user) || isClubStaff(user) || (clubFunctiesVan(user).includes('jeugdverantwoordelijke') && Boolean(p.category) && p.category !== 'senioren'))
-/** Coaches kiezen is rollen uitdelen: enkel de clubbeheerder, zoals op Coaches & trainers. */
+  userClubId(user) != null && (isFederationLevel(user) || magInClub(user, 'leden') || (clubFunctiesVan(user).includes('jeugdverantwoordelijke') && Boolean(p.category) && p.category !== 'senioren'))
+/** Coaches kiezen is rollen uitdelen: enkel de clubbeheerder, zoals op Rechten. */
 const magCoachKiezen = (user: unknown) => hasRole(user, 'club-beheerder') && userClubId(user) != null
 
 const vpCat = (p: Ploeg) => (AGE_CATEGORIES.includes(p.category as AgeCategory) ? (p.category as AgeCategory) : 'senioren')

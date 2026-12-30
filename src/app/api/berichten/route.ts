@@ -1,5 +1,5 @@
 import { authUser } from '@/lib/api-auth'
-import { enkelLezen, gelezen, herinnerLezers, instellen, meldBericht, openGesprek, overzicht, reageer, start, startTussen, stuur, verlaat, wieLas, wis } from '@/lib/berichten'
+import { enkelLezen, gelezen, herinnerLezers, instellen, meldBericht, openGesprek, overzicht, reageer, start, startMetLid, startTussen, stuur, verlaat, wieLas, wis } from '@/lib/berichten'
 import { MAX_FOTO_BYTES } from '@/lib/bericht-foto'
 import { leesJson, relId } from '@/lib/federatie-api'
 import { zoalsBekeken } from '@/lib/kijkmodus'
@@ -13,7 +13,7 @@ import { leesbareFout } from '@/lib/route-uitkomst'
 //   POST multipart { g, tekst, foto }
 //   POST { g, actie: 'emoji' | 'stem', bericht, waarde } · 'las' | 'herinner' { bericht } · 'slot' { aan }
 //   POST { g, actie: 'stuur', tekst, belangrijk?, poll? } · 'gelezen' { tot } · 'demp' | 'blok' { aan } · 'verlaat' · 'wis' | 'meld' { bericht }
-//        { actie: 'start', wie: number[], naam? } · { actie: 'ploeg', ploeg }   → { sleutel }
+//        { actie: 'start', wie: number[], naam? } · { actie: 'lid', lid } · { actie: 'ploeg', ploeg }   → { sleutel }
 export async function GET(req: Request) {
   const payload = await getPayloadClient()
   const user = zoalsBekeken(await authUser(payload, req), req)
@@ -75,6 +75,10 @@ export async function POST(req: Request) {
         return id != null ? meldBericht(payload, user, g, id) : null
       case 'start':
         return start(payload, user, (Array.isArray(b.wie) ? b.wie : []).map(relId).filter((x): x is number => x != null), typeof b.naam === 'string' ? b.naam : '')
+      case 'lid': {
+        const lid = relId(b.lid)
+        return lid != null ? startMetLid(payload, user, lid) : null
+      }
       case 'ploeg': {
         const ploeg = relId(b.ploeg)
         return ploeg != null ? startTussen(payload, user, ploeg) : null

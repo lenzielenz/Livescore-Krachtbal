@@ -1,6 +1,7 @@
 import type { Payload, Where } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from './access'
+import { isFederationLevel, userClubId } from './access'
+import { magInClub } from './club-rechten'
 import { betrokkenen } from './aftrap'
 import type { AuthedUser } from './api-auth'
 import { verplaatsingsBedrag, verplaatsingsKost } from './boetes'
@@ -30,7 +31,7 @@ async function wedstrijd(payload: Payload, id: number) {
 
 /** Welke kant is deze clubgebruiker in deze wedstrijd (of null)? */
 function eigenKlub(user: AuthedUser | null, m: Wedstrijd): number | null {
-  if (!user || !hasRole(user, 'club-beheerder', 'club-medewerker')) return null
+  if (!user || !magInClub(user, 'wedstrijden')) return null
   const c = Number(userClubId(user))
   return [relId(ploeg(m.homeTeam)?.club), relId(ploeg(m.awayTeam)?.club)].includes(c) ? c : null
 }
@@ -55,7 +56,7 @@ export async function verplaatsingAanvragen(payload: Payload, user: AuthedUser, 
     data: { match: matchId, aanvrager: club, tegenpartij: tegen, oorspronkelijk: m.date, voorgesteld: d.toISOString(), reden: reden.trim().slice(0, 1000), status: rechtstreeks ? 'wacht_federatie' : 'wacht_tegenpartij', aangevraagdDoor: Number(user.id) },
     overrideAccess: true,
   })
-  await meld(payload, await clubStaf(payload, tegen), {
+  await meld(payload, await clubStaf(payload, tegen, 'wedstrijden'), {
     titel: `🔁 Voorstel: ${titel(m)}`,
     tekst: `Naar ${formatDateTimeBE(d.toISOString())}. ${rechtstreeks ? 'Past dat niet? Laat het weten.' : 'Akkoord?'}`,
     url: '/club/verplaatsen',
@@ -78,7 +79,7 @@ export async function verplaatsingBeantwoorden(
   const opm = opmerking?.trim().slice(0, 1000) || null
   const nu = new Date().toISOString()
   const club = Number(userClubId(user))
-  const isClub = (c: unknown) => hasRole(user, 'club-beheerder', 'club-medewerker') && relId(c) === club
+  const isClub = (c: unknown) => magInClub(user, 'wedstrijden') && relId(c) === club
   const fed = isFederationLevel(user)
 
   if (actie === 'bezwaar') {
@@ -86,14 +87,14 @@ export async function verplaatsingBeantwoorden(
     if (a.status !== 'wacht_federatie') return { ok: false, status: 409, error: 'Deze aanvraag is al behandeld.' }
     if (!opm) return { ok: false, status: 400, error: 'Zeg kort waarom.' }
     await payload.update({ collection: 'verplaatsingsaanvragen', id, data: { tegenpartijOpmerking: opm }, overrideAccess: true })
-    await meld(payload, [...(await federatieAccounts(payload)), ...(await clubStaf(payload, relId(a.aanvrager)))], { titel: `✋ Past niet voor de tegenpartij: ${titel(m)}`, tekst: opm, url: `/match/${m.id}` })
+    await meld(payload, [...(await federatieAccounts(payload)), ...(await clubStaf(payload, relId(a.aanvrager), 'wedstrijden'))], { titel: `✋ Past niet voor de tegenpartij: ${titel(m)}`, tekst: opm, url: `/match/${m.id}` })
     return { ok: true }
   }
   if (actie === 'akkoord' || actie === 'weigeren') {
     if (!isClub(a.tegenpartij) && !fed) return { ok: false, status: 403, error: 'Enkel de tegenpartij antwoordt.' }
     if (a.status !== 'wacht_tegenpartij') return { ok: false, status: 409, error: 'Deze aanvraag wacht niet (meer) op de tegenpartij.' }
     await payload.update({ collection: 'verplaatsingsaanvragen', id, data: { status: actie === 'akkoord' ? 'wacht_federatie' : 'geweigerd', tegenpartijOpmerking: opm, ...(actie === 'weigeren' ? { behandeldOp: nu } : {}) }, overrideAccess: true })
-    await meld(payload, await clubStaf(payload, relId(a.aanvrager)), {
+    await meld(payload, await clubStaf(payload, relId(a.aanvrager), 'wedstrijden'), {
       titel: actie === 'akkoord' ? `👍 Tegenpartij akkoord: ${titel(m)}` : `✋ Tegenpartij weigert: ${titel(m)}`,
       tekst: actie === 'akkoord' ? `De federatie beslist nu.${opm ? ` ${opm}` : ''}` : opm ?? 'De wedstrijd blijft op de geplande datum.',
       url: '/club/verplaatsen',
@@ -107,14 +108,14 @@ export async function verplaatsingBeantwoorden(
     if (!isClub(a.aanvrager) && !fed) return { ok: false, status: 403, error: 'Enkel de aanvrager trekt in.' }
     if (a.status !== 'wacht_tegenpartij' && a.status !== 'wacht_federatie') return { ok: false, status: 409, error: 'Deze aanvraag is al behandeld.' }
     await payload.update({ collection: 'verplaatsingsaanvragen', id, data: { status: 'ingetrokken', behandeldOp: nu }, overrideAccess: true })
-    await meld(payload, await clubStaf(payload, relId(a.tegenpartij)), { titel: `Verplaatsing ingetrokken: ${titel(m)}`, tekst: 'De wedstrijd blijft op de geplande datum.', url: `/match/${m.id}` })
+    await meld(payload, await clubStaf(payload, relId(a.tegenpartij), 'wedstrijden'), { titel: `Verplaatsing ingetrokken: ${titel(m)}`, tekst: 'De wedstrijd blijft op de geplande datum.', url: `/match/${m.id}` })
     return { ok: true }
   }
   if (!fed) return { ok: false, status: 403, error: 'Enkel de federatie beslist.' }
   if (a.status !== 'wacht_federatie' && a.status !== 'wacht_tegenpartij') return { ok: false, status: 409, error: 'Deze aanvraag is al behandeld.' }
   if (actie === 'afwijzen') {
     await payload.update({ collection: 'verplaatsingsaanvragen', id, data: { status: 'afgewezen', federatieOpmerking: opm, behandeldOp: nu }, overrideAccess: true })
-    const staf = [...(await clubStaf(payload, relId(a.aanvrager))), ...(await clubStaf(payload, relId(a.tegenpartij)))]
+    const staf = [...(await clubStaf(payload, relId(a.aanvrager), 'wedstrijden')), ...(await clubStaf(payload, relId(a.tegenpartij), 'wedstrijden'))]
     await meld(payload, staf, { titel: `❌ Verplaatsing afgewezen: ${titel(m)}`, tekst: opm ?? 'De wedstrijd blijft op de geplande datum.', url: '/club/verplaatsen' })
     return { ok: true }
   }
@@ -126,7 +127,7 @@ export async function verplaatsingBeantwoorden(
   await payload.update({ collection: 'verplaatsingsaanvragen', id, data: { status: 'goedgekeurd', federatieOpmerking: opm, behandeldOp: nu }, overrideAccess: true })
   // Administratieve kosten voor de aanvragende club (RCVK item 33), als voorstel op het bord.
   await verplaatsingsKost(payload, id).catch(() => 0)
-  const aanvragers = await clubStaf(payload, relId(a.aanvrager))
+  const aanvragers = await clubStaf(payload, relId(a.aanvrager), 'wedstrijden')
   await meld(payload, aanvragers, { titel: `✅ Goedgekeurd: ${titel(m)}`, tekst: `Nieuw tijdstip: ${formatDateTimeBE(String(a.voorgesteld))}.${opm ? ` ${opm}` : ''}`, url: '/club/verplaatsen' })
   await meld(payload, (await betrokkenen(payload, m)).filter((u) => u !== Number(user.id) && !aanvragers.includes(u)), {
     titel: `🔁 Verplaatst: ${titel(m)}`,

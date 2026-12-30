@@ -1,6 +1,6 @@
 import { authUser } from '@/lib/api-auth'
+import { clubMet } from '@/lib/club-rechten'
 import { leesJson, relId } from '@/lib/federatie-api'
-import { stafClub } from '@/lib/lidgeld-server'
 import { getPayloadClient } from '@/lib/payload-client'
 import { leesbareFout } from '@/lib/route-uitkomst'
 import { antwoorden, opvragen, stoppen, vraagOpen } from '@/lib/verlengen'
@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   if (!user) return Response.json({ error: 'Niet ingelogd.' }, { status: 401 })
   const b = (await leesJson(req)) ?? {}
   const playerId = relId(b.playerId)
-  const club = stafClub(user)
+  const club = clubMet(user, 'leden')
   if (b.actie && club == null) return Response.json({ error: 'Enkel de staf van de club.' }, { status: 403 })
   const doe = async () => {
     if (playerId != null && !b.actie) return antwoorden(payload, user, playerId, b)

@@ -1,5 +1,6 @@
 import { authUser } from '@/lib/api-auth'
-import { hasRole, isFederationLevel, userClubId } from '@/lib/access'
+import { isFederationLevel, userClubId } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
 import { MAX_VELDEN, MIN_VELDEN } from '@/lib/field-screens'
 import { syncVeldenCount } from '@/lib/field-screens-data'
 import { hasFunctionGrant } from '@/lib/function-grants'
@@ -22,10 +23,7 @@ export async function POST(req: Request) {
   const user = await authUser(payload, req)
   if (!user) return Response.json({ error: 'Niet ingelogd.' }, { status: 401 })
   const clubId = userClubId(user)
-  const medewerkerGrant = hasRole(user, 'club-medewerker')
-    ? await hasFunctionGrant(payload, user.id, 'club/veldscherm', clubId)
-    : false
-  if (!isFederationLevel(user) && !hasRole(user, 'club-beheerder') && !medewerkerGrant) {
+  if (!isFederationLevel(user) && !magInClub(user, 'schermen') && !(await hasFunctionGrant(payload, user.id, 'club/veldscherm', clubId))) {
     return Response.json({ error: 'Geen rechten.' }, { status: 403 })
   }
   if (clubId == null) return Response.json({ error: 'Je account is niet aan een club gekoppeld.' }, { status: 400 })

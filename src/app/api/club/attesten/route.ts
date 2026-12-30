@@ -1,7 +1,7 @@
 import { authUser } from '@/lib/api-auth'
 import { blancoAfhandelen, type BlancoActie } from '@/lib/attest-club'
+import { clubMet } from '@/lib/club-rechten'
 import { leesJson, relId } from '@/lib/federatie-api'
-import { stafClub } from '@/lib/lidgeld-server'
 import { getPayloadClient } from '@/lib/payload-client'
 import { leesbareFout } from '@/lib/route-uitkomst'
 
@@ -11,7 +11,7 @@ import { leesbareFout } from '@/lib/route-uitkomst'
 //   POST { id, actie: 'wissen' }              → mislukte of dubbele foto
 export async function POST(req: Request) {
   const payload = await getPayloadClient()
-  const club = stafClub(await authUser(payload, req))
+  const club = clubMet(await authUser(payload, req), 'leden')
   if (club == null) return Response.json({ error: 'Enkel de staf van de club.' }, { status: 403 })
   const b = await leesJson(req)
   const id = relId(b?.id)

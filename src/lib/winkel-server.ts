@@ -56,7 +56,7 @@ export async function alleBestellingen(payload: Payload, enkel?: number): Promis
 export async function mijnBestellingen(payload: Payload, user: { id?: unknown } | null): Promise<BestelRij[]> {
   const mij = relId(user?.id)
   if (mij == null) return []
-  const club = redactieVan(user)?.club ?? null
+  const club = redactieVan(user, 'geld')?.club ?? null
   const res = await payload.find({ collection: 'bestellingen', where: { or: [{ user: { equals: mij } }, ...(club != null ? [{ club: { equals: club } }] : [])] }, sort: '-createdAt', depth: 1, limit: 30, overrideAccess: true })
   return res.docs.map((d) => rijVan(d as unknown as Record<string, unknown>))
 }
@@ -79,7 +79,7 @@ export async function bestel(payload: Payload, user: { id?: unknown } | null, b:
   const levering: Levering = b.levering === 'verzenden' ? 'verzenden' : 'afhalen'
   const adres = tekst(b.adres, 200)
   if (levering === 'verzenden' && adres.length < 8) return nee('Vul het adres in.')
-  const club = b.voorClub === true ? (redactieVan(user)?.club ?? null) : null
+  const club = b.voorClub === true ? (redactieVan(user, 'geld')?.club ?? null) : null
   const d = await payload.create({
     collection: 'bestellingen',
     data: { user: relId(user?.id), club, naam, email, telefoon: tekst(b.telefoon, 30), levering, adres: levering === 'verzenden' ? adres : '', opmerking: tekst(b.opmerking, 300), lijnen, verzendPrijs: levering === 'verzenden' ? verzending : 0, status: 'nieuw' },

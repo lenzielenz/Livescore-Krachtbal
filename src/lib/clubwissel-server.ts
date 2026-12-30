@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from './access'
+import { isFederationLevel, userClubId } from './access'
+import { magInClub } from './club-rechten'
 import type { AuthedUser } from './api-auth'
 import { briefBezwaar, HERINNER_NA_DAGEN, ingangVan, WISSEL_LOPEND, WISSEL_SOORT_LABEL, type WisselSoort, type WisselStatus } from './clubwissel'
 import { dateStrBE, formatDateBE } from './datetime'
@@ -18,7 +19,7 @@ const fout = (status: number, error: string): Fout => ({ ok: false, status, erro
 const DAG = 86_400_000
 const CLUBROLLEN = new Set(['club-beheerder', 'club-medewerker'])
 const naam = (v: unknown) => (v && typeof v === 'object' ? String((v as { name?: unknown }).name ?? '') : '')
-const isStaf = (u: unknown, club: number | null) => club != null && Number(userClubId(u)) === club && hasRole(u, 'club-beheerder', 'club-medewerker')
+const isStaf = (u: unknown, club: number | null) => club != null && Number(userClubId(u)) === club && magInClub(u, 'leden')
 
 export type Gevonden = { id: number; naam: string; club: string; clubId: number | null; eigen: boolean; lopend: boolean }
 
@@ -64,7 +65,7 @@ export async function wisselAanvragen(payload: Payload, user: AuthedUser, v: Rec
     })
     const naar = naam(ploeg.club)
     if (p.clubId != null) {
-      await meld(payload, await clubStaf(payload, p.clubId), {
+      await meld(payload, await clubStaf(payload, p.clubId, 'leden'), {
         titel: status === 'wacht_club' ? `🔀 ${p.naam} wil naar ${naar}` : `🔀 ${p.naam} zegt op`,
         tekst: status === 'wacht_club' ? 'Laat weten of jullie de speler vrijgeven.' : `Opgezegd met een aangetekende brief van ${formatDateBE(brief ?? nu)}. De federatie bevestigt.`,
         url: '/club/wissels',
@@ -82,7 +83,7 @@ const naarFederatie = async (payload: Payload, id: number, speler: string, van: 
 
 const laad = (payload: Payload, id: number) => payload.findByID({ collection: 'clubwissels', id, depth: 1, disableErrors: true, overrideAccess: true })
 type Doc = NonNullable<Awaited<ReturnType<typeof laad>>>
-const betrokken = async (payload: Payload, w: Doc) => [...new Set([...(await clubStaf(payload, relId(w.vanClub))), ...(await clubStaf(payload, relId(w.naarClub))), ...(await accountsVanSpeler(payload, relId(w.speler)!))])]
+const betrokken = async (payload: Payload, w: Doc) => [...new Set([...(await clubStaf(payload, relId(w.vanClub), 'leden')), ...(await clubStaf(payload, relId(w.naarClub), 'leden')), ...(await accountsVanSpeler(payload, relId(w.speler)!))])]
 
 export type WisselActie = 'vrijgeven' | 'weigeren' | 'goedkeuren' | 'afwijzen' | 'intrekken'
 
@@ -104,7 +105,7 @@ export async function wisselBehandelen(payload: Payload, user: AuthedUser, id: n
       if (actie === 'weigeren' && t.length < 3) return fout(400, 'Zeg waarom niet.')
       await zet({ status: actie === 'vrijgeven' ? 'wacht_federatie' : 'geweigerd', clubDoor: Number(user.id), clubOp: nu.toISOString(), toelichting: t || null })
       if (actie === 'vrijgeven') await naarFederatie(payload, id, w.spelerNaam, naam(w.vanClub), naam(w.naarClub))
-      await meld(payload, [...(await clubStaf(payload, relId(w.naarClub))), ...(await accountsVanSpeler(payload, relId(w.speler)!))], {
+      await meld(payload, [...(await clubStaf(payload, relId(w.naarClub), 'leden')), ...(await accountsVanSpeler(payload, relId(w.speler)!))], {
         titel: actie === 'vrijgeven' ? `✅ ${w.spelerNaam} is vrijgegeven` : `✗ ${w.spelerNaam} is niet vrijgegeven`,
         tekst: actie === 'vrijgeven' ? 'Nu bevestigt de federatie.' : t,
         url: '/club/wissels',
@@ -176,7 +177,7 @@ export async function wisselRonde(payload: Payload, nu: Date = new Date()): Prom
   }
   const wacht = await payload.find({ collection: 'clubwissels', where: { and: [{ status: { equals: 'wacht_club' } }, { createdAt: { less_than: new Date(nu.getTime() - HERINNER_NA_DAGEN * DAG).toISOString() } }] }, depth: 1, limit: 200, overrideAccess: true })
   for (const w of wacht.docs) {
-    if (await meldEenmalig(payload, await clubStaf(payload, relId(w.vanClub)), { sleutel: `clubwissel:${w.id}`, titel: `⏰ ${w.spelerNaam} wacht op jullie antwoord`, tekst: `Clubwissel naar ${naam(w.naarClub)}.`, url: '/club/wissels' })) n++
+    if (await meldEenmalig(payload, await clubStaf(payload, relId(w.vanClub), 'leden'), { sleutel: `clubwissel:${w.id}`, titel: `⏰ ${w.spelerNaam} wacht op jullie antwoord`, tekst: `Clubwissel naar ${naam(w.naarClub)}.`, url: '/club/wissels' })) n++
   }
   return n
 }

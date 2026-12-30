@@ -1,8 +1,9 @@
 import Link from 'next/link'
 
 import { SiteHeader } from '@/components/SiteHeader'
-import { hasRole, isFederationLevel, userClubId, userFollowedClubIds } from '@/lib/access'
+import { isFederationLevel, userClubId, userFollowedClubIds } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
+import { magInClub } from '@/lib/club-rechten'
 import { ensureClubDemoScreens, getClubDemoScreens, getClubFieldScreens } from '@/lib/field-screens-data'
 import { hasFunctionGrant } from '@/lib/function-grants'
 import { getPayloadClient } from '@/lib/payload-client'
@@ -13,7 +14,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Veldscherm — Krachtbal Live' }
 
 // Twee weergaven op dezelfde pagina:
-//  • clubstaf (club-beheerder, of club-medewerker/iemand anders met een toekenning voor
+//  • wie in zijn club het recht Schermen heeft (lib/club-rechten.ts), of iemand met een toekenning voor
 //    'club/veldscherm' op /beheer/rechten — zie lib/function-grants.ts) beheert de velden: aantal,
 //    thema, ontkoppelen;
 //  • elke ingelogde supporter ziet de veldschermen van zijn club en zet er één op een tv (link, QR,
@@ -24,7 +25,7 @@ export default async function VeldschermBeheerPage() {
   const myClub = userClubId(me)
   const payload = await getPayloadClient()
   const granted = await hasFunctionGrant(payload, (me as { id?: number } | null)?.id, 'club/veldscherm', myClub)
-  const beheer = isFederationLevel(me) || hasRole(me, 'club-beheerder') || granted
+  const beheer = isFederationLevel(me) || magInClub(me, 'schermen') || granted
 
   if (!me) {
     return (

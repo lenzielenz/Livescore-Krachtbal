@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from './access'
+import { isFederationLevel, userClubId } from './access'
+import { magInClub } from './club-rechten'
 import { categorieVoorGeboortedatum, type AgeCategory } from './age-categories'
 import type { AuthedUser } from './api-auth'
 import { accountsVanSpeler, clubStaf, federatieAccounts, meld } from './meldingen'
@@ -75,7 +76,7 @@ export async function huidigSeizoen(payload: Payload, nu: Date = new Date()): Pr
 }
 
 const isStafVan = (user: unknown, club: number | null) =>
-  club != null && String(userClubId(user)) === String(club) && hasRole(user, 'club-beheerder', 'club-medewerker')
+  club != null && String(userClubId(user)) === String(club) && magInClub(user, 'leden')
 
 export type OpstelInvoer = { spelerId?: unknown; naarPloegId?: unknown; adres?: unknown; naam?: unknown }
 
@@ -132,7 +133,7 @@ export async function uitleningOpstellen(payload: Payload, user: AuthedUser, inv
     },
     overrideAccess: true,
   })
-  await meld(payload, await clubStaf(payload, naarClub), {
+  await meld(payload, await clubStaf(payload, naarClub, 'leden'), {
     titel: `🤝 Uitlening te ondertekenen: ${String(speler.name ?? 'speler')}`,
     tekst: `Een andere club leent ${String(speler.name ?? 'een jeugdspeler')} uit aan ${String(ploeg.name ?? 'uw ploeg')} (${seizoen.label}). Lees en teken de overeenkomst${clubNaam(ploeg.club) ? ` namens ${clubNaam(ploeg.club)}` : ''}.`,
     url: '/club/uitleningen',
@@ -161,7 +162,7 @@ export async function uitleningTekenen(payload: Payload, user: AuthedUser, id: n
     tekst: `${tekst}. Ondertekend door beide clubs.`,
     url: `/federatie/aanvragen?dossier=uitlening:${id}`,
   }).catch(() => 0)
-  await meld(payload, await clubStaf(payload, relId(u.vanClub)), {
+  await meld(payload, await clubStaf(payload, relId(u.vanClub), 'leden'), {
     titel: `🤝 Uitlening ondertekend door de ontvangende club`,
     tekst: `${tekst}. Nu ligt ze bij de federatie.`,
     url: '/club/uitleningen',
@@ -172,8 +173,8 @@ export async function uitleningTekenen(payload: Payload, user: AuthedUser, id: n
 async function iedereen(payload: Payload, u: { vanClub: unknown; naarClub: unknown; speler: unknown }): Promise<number[]> {
   const spelerId = relId(u.speler)
   return [
-    ...(await clubStaf(payload, relId(u.vanClub))),
-    ...(await clubStaf(payload, relId(u.naarClub))),
+    ...(await clubStaf(payload, relId(u.vanClub), 'leden')),
+    ...(await clubStaf(payload, relId(u.naarClub), 'leden')),
     ...(spelerId != null ? await accountsVanSpeler(payload, spelerId) : []),
   ]
 }

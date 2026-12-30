@@ -1,6 +1,7 @@
 import type { CollectionConfig, PayloadRequest, Where } from 'payload'
 
 import { hasRole, isFederationLevel, userClubId, userOfficialId } from '../lib/access'
+import { magInClub } from '../lib/club-rechten'
 import { formatDateBE } from '@/lib/datetime'
 
 /**
@@ -38,7 +39,7 @@ export const Accidents: CollectionConfig = {
       if (isFederationLevel(req.user)) return true
       const ors: Where[] = await vanScheidsrechter(req)
       const club = userClubId(req.user)
-      if (club != null && hasRole(req.user, 'club-beheerder', 'club-medewerker')) ors.push({ club: { equals: club } })
+      if (club != null && magInClub(req.user, 'leden')) ors.push({ club: { equals: club } })
       const u = req.user as { player?: unknown; kinderen?: unknown[] } | null
       const idVan = (v: unknown) => (v && typeof v === 'object' ? (v as { id?: unknown }).id : v)
       const eigen = [idVan(u?.player), ...(u?.kinderen ?? []).map(idVan)].filter((x) => x != null)
@@ -51,7 +52,7 @@ export const Accidents: CollectionConfig = {
       if (isFederationLevel(req.user)) return true
       const ors: Where[] = await vanScheidsrechter(req)
       const club = userClubId(req.user)
-      if (club != null && hasRole(req.user, 'club-beheerder')) ors.push({ club: { equals: club } })
+      if (club != null && hasRole(req.user, 'club-beheerder') && magInClub(req.user, 'leden')) ors.push({ club: { equals: club } })
       return ors.length ? { or: ors } : false
     },
     delete: ({ req }) => isFederationLevel(req.user),

@@ -108,14 +108,17 @@ export function platformBlokken(user: unknown, functies: string[] = []): Platfor
   const fedGroepen = fed ? navVoor({ isAdmin: hasRole(user, 'admin') }) : []
   const inFed = new Set(fedGroepen.flatMap((g) => g.items.map((i) => i.href)))
   // De federatie met een eigen club mag daar alles, zoals voorheen via "Mijn club".
-  const rechten: ClubRechten | null = fed ? (userClubId(user) != null ? { beheerder: true, staf: true, training: true, federatie: !hasRole(user, 'club-beheerder', 'club-medewerker') } : null) : clubRechtenVan(user)
+  const eigen = clubRechtenVan(user)
+  const rechten: ClubRechten | null = fed && eigen ? { ...eigen, beheerder: true, federatie: !hasRole(user, 'club-beheerder', 'club-medewerker') } : eigen
+  /** Enkel coach, trainer …: dan heet het blok naar zijn ploeg. */
+  const ploeg = rechten != null && !rechten.beheerder && !rechten.rechten.length
   if (rechten) {
     // Eigen sleutels (club-…): sommige luiken bestaan ook bij de federatie. Hetzelfde scherm staat er
     // maar één keer in.
     const groepen = clubNavVoor(rechten)
       .map((g) => ({ ...g, key: `club-${g.key}`, items: g.items.filter((i) => !inFed.has(i.href)).map((i) => ({ ...i, key: `club-${i.key}` })) }))
       .filter((g) => g.items.length > 0)
-    uit.push(rechten.functies ? { key: 'club', titel: ploegTitel(rechten.functies), href: groepen[0]?.items[0]?.href ?? '/club', groepen } : { key: 'club', titel: 'Mijn club', href: '/club', groepen })
+    uit.push(ploeg ? { key: 'club', titel: ploegTitel(rechten.functies), href: groepen[0]?.items[0]?.href ?? '/club', groepen } : { key: 'club', titel: 'Mijn club', href: '/club', groepen })
   }
 
   if (!fed && functies.length) {

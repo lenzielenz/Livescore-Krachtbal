@@ -1,4 +1,5 @@
-import { authUser, hasRole, userClubId } from '@/lib/api-auth'
+import { authUser, userClubId } from '@/lib/api-auth'
+import { magInClub } from '@/lib/club-rechten'
 import { getPayloadClient } from '@/lib/payload-client'
 import { clubMagBewerken } from '@/lib/registratie'
 import { attestOpslaan, clubPloegen } from '@/lib/registratie-server'
@@ -14,7 +15,7 @@ export async function POST(req: Request) {
   const payload = await getPayloadClient()
   const user = await authUser(payload, req)
   if (!user) return Response.json({ error: 'Niet ingelogd.' }, { status: 401 })
-  if (!hasRole(user, 'club-beheerder', 'club-medewerker')) {
+  if (!magInClub(user, 'leden')) {
     return Response.json({ error: 'Enkel de staf van een club laadt attesten op.' }, { status: 403 })
   }
   const clubId = userClubId(user)

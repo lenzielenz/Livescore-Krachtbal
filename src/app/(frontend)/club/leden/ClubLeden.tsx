@@ -6,15 +6,18 @@ import { useMemo, useState } from 'react'
 
 import { toast } from '@/components/Toaster'
 import { ledenCsv } from '@/lib/club-overzicht'
+import { type ClubRecht, rechtenZin } from '@/lib/club-rechten'
 import { dateStrBE } from '@/lib/datetime'
 import { functieZin, FUNCTIES } from '@/lib/functie-zin'
 import { filterLeden, kaal, LEDEN_FILTERS, type LedenFilter, ledenStand, type LijstLid, telLeden } from '@/lib/leden-lijst'
 import { keuringDagen, keuringStand } from '@/lib/leden-register'
 import { clubMagBewerken, ontbreektVoorIndienen, registratieIcoon } from '@/lib/registratie'
+import { NieuwLid } from '../nieuwe-leden/NieuwLid'
 import { type ClubLid, type LidPloeg, registratieVan } from './leden-types'
-import { LidPaneel, stuur } from './LidPaneel'
+import { LidPaneel } from './LidPaneel'
 import type { Ouder } from './OuderKind'
-import { OuderPaneel, type Soort } from './OuderPaneel'
+import { OuderPaneel } from './OuderPaneel'
+import { stuur } from './stuur'
 
 type Rij = LijstLid & { lid: ClubLid; doet: string; mist: number; rechts: { tekst: string; toon: string } }
 
@@ -23,11 +26,13 @@ const OPEN_TOT = 40
 /** De leden die niet spelen staan samen, niet bij een ploeg. */
 const SPEELT_NIET = -1
 const OUDERS = -2
+const WORDT_SPELER = -3
 const LEIDT = FUNCTIES.filter((f) => f.value !== 'speler' && f.value !== 'lid')
 
 function rechts(l: ClubLid, stand: Rij['stand'], mist: number, keuring: boolean): Rij['rechts'] {
   if (stand === 'inactief') return { tekst: 'Niet actief', toon: 'stil' }
   if (l.registratieStatus === 'afgekeurd') return { tekst: 'Afgekeurd', toon: 'fout' }
+  if (l.wordtSpeler) return { tekst: 'Aanvullen', toon: 'let-op' }
   if (stand === 'todo') return { tekst: `${mist} ontbreekt`, toon: 'let-op' }
   if (stand === 'klaar') return { tekst: 'Klaar', toon: 'accent' }
   if (stand === 'wacht') return { tekst: 'Bij federatie', toon: 'stil' }
@@ -38,14 +43,14 @@ function rechts(l: ClubLid, stand: Rij['stand'], mist: number, keuring: boolean)
   return stand === 'ok' ? { tekst: 'Mag spelen', toon: 'goed' } : { tekst: 'Speelt niet', toon: 'stil' }
 }
 
-export function ClubLeden({ teams, leden, ouders, emailVanaf, startJaar, beheert, begin }: { teams: LidPloeg[]; leden: ClubLid[]; ouders: Ouder[]; emailVanaf: number; startJaar: number; beheert: boolean; begin: { filter: LedenFilter; lid: number | null } }) {
+export function ClubLeden({ teams, leden, ouders, emailVanaf, startJaar, beheert, kan, begin }: { teams: LidPloeg[]; leden: ClubLid[]; ouders: Ouder[]; emailVanaf: number; startJaar: number; beheert: boolean; kan: ClubRecht[]; begin: { filter: LedenFilter; lid: number | null } }) {
   const router = useRouter()
   const [zoek, setZoek] = useState('')
   const [filter, setFilter] = useState<LedenFilter>(begin.filter)
   const [functie, setFunctie] = useState<string | null>(null)
-  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set(leden.length <= OPEN_TOT ? [...teams.map((t) => t.id), SPEELT_NIET] : []))
+  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set(leden.length <= OPEN_TOT ? [...teams.map((t) => t.id), SPEELT_NIET, WORDT_SPELER] : [WORDT_SPELER]))
   // De lijst waaruit een lid geopend werd, blijft staan terwijl je bewaart en doorgaat naar het volgende.
-  const [paneel, setPaneel] = useState<{ ids: number[]; i: number } | { ouder: Ouder | null } | { nieuw: Soort } | null>(begin.lid != null && leden.some((l) => l.id === begin.lid) ? { ids: [begin.lid], i: 0 } : null)
+  const [paneel, setPaneel] = useState<{ ids: number[]; i: number } | { ouder: Ouder | null } | 'nieuw' | null>(begin.lid != null && leden.some((l) => l.id === begin.lid) ? { ids: [begin.lid], i: 0 } : null)
   const [bezig, setBezig] = useState(false)
 
   const rijen = useMemo<Rij[]>(() => {
@@ -59,7 +64,7 @@ export function ClubLeden({ teams, leden, ouders, emailVanaf, startJaar, beheert
         const k = keuringStand({ soortLid: l.soortLid, actief: l.actief, medischeKeuringOp: l.medischeKeuringOp || null })
         const keuring = stand === 'ok' && (k === 'verloopt' || k === 'verlopen')
         const leidt = l.functies.filter((f) => f !== 'speler' && f !== 'lid')
-        const doet = functieZin(leidt, l.functieTeams, teams).tekst
+        const doet = [functieZin(leidt, l.functieTeams, teams).tekst, l.login && l.rechten == null ? 'Beheerder' : rechtenZin(l.rechten ?? [])].filter(Boolean).join(' · ')
         return {
           id: l.id,
           naam: l.naam,
@@ -67,7 +72,7 @@ export function ClubLeden({ teams, leden, ouders, emailVanaf, startJaar, beheert
           stand,
           keuring,
           functies: leidt,
-          zoek: kaal(`${l.naam} ${l.soortLid === 'lid' ? 'speelt niet' : (ploeg.get(l.teamId) ?? '')} ${leidt.join(' ')} ${l.email}`),
+          zoek: kaal(`${l.naam} ${l.wordtSpeler ? 'wordt speler' : l.soortLid === 'lid' ? 'speelt niet' : (ploeg.get(l.teamId) ?? '')} ${leidt.join(' ')} ${l.email}`),
           lid: { ...l, kanIndienen: clubMagBewerken(l.registratieStatus) && mist === 0 && toon !== 'ok' },
           doet,
           mist,
@@ -82,8 +87,9 @@ export function ClubLeden({ teams, leden, ouders, emailVanaf, startJaar, beheert
   const toon = useMemo(() => filterLeden(rijen, { zoek, filter, functie }), [rijen, zoek, filter, functie])
   const gefilterd = Boolean(zoek.trim()) || filter !== 'alle' || functie != null
   const groepen = [
+    { team: { id: WORDT_SPELER, naam: 'Wordt speler' }, rijen: toon.filter((r) => r.lid.wordtSpeler) },
     ...teams.map((t) => ({ team: { id: t.id, naam: t.naam }, rijen: toon.filter((r) => r.lid.soortLid !== 'lid' && r.lid.teamId === t.id) })),
-    { team: { id: SPEELT_NIET, naam: 'Speelt niet' }, rijen: toon.filter((r) => r.lid.soortLid === 'lid') },
+    { team: { id: SPEELT_NIET, naam: 'Speelt niet' }, rijen: toon.filter((r) => r.lid.soortLid === 'lid' && !r.lid.wordtSpeler) },
   ].filter((g) => g.rijen.length)
   const naamVan = new Map(leden.map((l) => [l.id, l.naam]))
   const kindNamen = (o: Ouder) => o.kinderen.map((k) => naamVan.get(k)).filter(Boolean).join(', ')
@@ -91,14 +97,14 @@ export function ClubLeden({ teams, leden, ouders, emailVanaf, startJaar, beheert
   const toonOuders = filter !== 'alle' || functie != null ? [] : ouders.filter((o) => !zoekt || kaal(`${o.naam} ${o.email} ${kindNamen(o)}`).includes(zoekt))
   const volgorde = groepen.flatMap((g) => g.rijen.map((r) => r.id))
 
-  const huidig = paneel && 'ids' in paneel ? rijen.find((r) => r.id === paneel.ids[paneel.i])?.lid : null
+  const huidig = paneel && paneel !== 'nieuw' && 'ids' in paneel ? rijen.find((r) => r.id === paneel.ids[paneel.i])?.lid : null
   const wissel = (id: number) =>
     setOpen((o) => {
       const n = new Set(o)
       if (!n.delete(id)) n.add(id)
       return n
     })
-  const ga = (stap: 1 | -1) => setPaneel((p) => (p && 'ids' in p ? { ...p, i: Math.min(Math.max(p.i + stap, 0), p.ids.length - 1) } : p))
+  const ga = (stap: 1 | -1) => setPaneel((p) => (p && p !== 'nieuw' && 'ids' in p ? { ...p, i: Math.min(Math.max(p.i + stap, 0), p.ids.length - 1) } : p))
 
   const dienAllesIn = async () => {
     const ids = toon.filter((r) => r.lid.kanIndienen).map((r) => r.id)
@@ -157,8 +163,8 @@ export function ClubLeden({ teams, leden, ouders, emailVanaf, startJaar, beheert
           <Search size={18} aria-hidden />
           <input type="search" value={zoek} onChange={(e) => setZoek(e.target.value)} placeholder="Zoek naam, ploeg of functie" aria-label="Zoek een lid op naam, ploeg of functie" />
         </label>
-        <button type="button" className="ll-nieuw" onClick={() => setPaneel({ nieuw: 'speler' })}>
-          <Plus size={19} aria-hidden /> <span>Lid toevoegen</span>
+        <button type="button" className="ll-nieuw" onClick={() => setPaneel('nieuw')}>
+          <Plus size={19} aria-hidden /> <span>Nieuw lid</span>
         </button>
       </div>
 
@@ -190,7 +196,7 @@ export function ClubLeden({ teams, leden, ouders, emailVanaf, startJaar, beheert
       <div className="ll-ploegen">
         {groepen.map(({ team, rijen: lijst }) => {
           const isOpen = gefilterd || open.has(team.id)
-          const werk = lijst.filter((r) => r.stand === 'todo').length
+          const werk = team.id === WORDT_SPELER ? 0 : lijst.filter((r) => r.stand === 'todo').length
           return (
             <section key={team.id}>
               <h2>
@@ -265,22 +271,22 @@ export function ClubLeden({ teams, leden, ouders, emailVanaf, startJaar, beheert
         </button>
       )}
 
-      {paneel && 'ouder' in paneel && (
-        <OuderPaneel key={paneel.ouder?.email ?? 'nieuw'} ouder={paneel.ouder} leden={leden} onSoort={(s) => setPaneel(s === 'ouder' ? { ouder: null } : { nieuw: s })} onSluit={() => setPaneel(null)} onBewaard={() => router.refresh()} />
+      {paneel === 'nieuw' && <NieuwLid ploegen={teams} startJaar={startJaar} emailVanaf={emailVanaf} onOuder={() => setPaneel({ ouder: null })} onSluit={() => setPaneel(null)} />}
+      {paneel && paneel !== 'nieuw' && 'ouder' in paneel && (
+        <OuderPaneel key={paneel.ouder?.email ?? 'nieuw'} ouder={paneel.ouder} leden={leden} onSoort={(s) => s === 'lid' && setPaneel('nieuw')} onSluit={() => setPaneel(null)} onBewaard={() => router.refresh()} />
       )}
-      {((paneel && 'nieuw' in paneel) || huidig) && (
+      {huidig && (
         <LidPaneel
-          key={huidig?.id ?? 'nieuw'}
-          lid={huidig ?? null}
-          plaats={paneel && 'ids' in paneel ? { nr: paneel.i + 1, van: paneel.ids.length } : null}
-          soort={paneel && 'nieuw' in paneel ? paneel.nieuw : undefined}
-          onSoort={() => setPaneel({ ouder: null })}
+          key={huidig.id}
+          lid={huidig}
+          plaats={paneel && paneel !== 'nieuw' && 'ids' in paneel ? { nr: paneel.i + 1, van: paneel.ids.length } : null}
           teams={teams}
           leden={leden}
           ouders={ouders}
           startJaar={startJaar}
           emailVanaf={emailVanaf}
           beheert={beheert}
+          kan={kan}
           onSluit={() => setPaneel(null)}
           onBewaard={() => router.refresh()}
           onGa={ga}

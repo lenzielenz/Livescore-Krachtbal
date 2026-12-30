@@ -15,7 +15,7 @@ import { GET as hetStream } from '@/app/api/berichten/stream/route'
 import { GET, POST } from '@/app/api/berichten/route'
 import { persoonlijkeBijzakenWissen } from '@/lib/account-opruimen'
 import { fotoLezen } from '@/lib/bericht-foto'
-import { belangrijkVoorMij, leef, ongelezen, openGesprek, overzicht, stuur, wieLas, zoek } from '@/lib/berichten'
+import { belangrijkVoorMij, leef, ongelezen, openGesprek, overzicht, startMetLid, stuur, wieLas, zoek } from '@/lib/berichten'
 import config from '@/payload.config'
 
 let payload: Payload
@@ -286,6 +286,30 @@ describe('berichten', () => {
       expect((await doe(n, { actie: 'start', wie: [u('zelf').id] })).status).toBe(404)
       expect((await zoek(payload, u(n), String(S))).mensen.map((p) => p.id)).not.toContain(u('zelf').id)
     }
+  })
+
+  it('zonder zoeken: iedereen van je ploeg en je club, niemand van een andere', async () => {
+    const zie = async (n: string) => new Map((await zoek(payload, u(n), '', true)).mensen.map((p) => [p.id, p.bij]))
+    const kind = await zie('kind')
+    expect(kind.get(u('coachA').id)).toBe('ploeg')
+    expect(kind.get(u('mama').id)).toBe('ploeg')
+    expect(kind.get(u('staf').id)).toBe('club')
+    for (const n of ['groot', 'coachB', 'zelf', 'fan']) expect(kind.has(u(n).id), n).toBe(false)
+    // Een gewoon lid hangt aan een ploeg, maar speelt er niet: hij hoort bij de club.
+    expect(kind.get(u('gewoon').id)).toBe('club')
+    expect((await zie('zelf')).size).toBe(0)
+    expect([...(await zie('groot')).keys()]).not.toContain(u('kind').id)
+    // Zonder "alles" blijft het enkel wie online is.
+    expect((await zoek(payload, u('kind'), '')).mensen.map((p) => p.id)).not.toContain(u('staf').id)
+  })
+
+  it('vanaf een ledenfiche: het kind met zijn ouder, en zonder login een duidelijke zin', async () => {
+    const r = await startMetLid(payload, u('coachA'), id.sKind)
+    if (!r.ok) throw new Error(r.error)
+    expect((await openGesprek(payload, u('mama'), r.sleutel))?.leden.map((p) => p.id).sort()).toEqual([u('coachA').id, u('kind').id, u('mama').id].sort())
+    expect(await startMetLid(payload, u('coachB'), id.sKind)).toMatchObject({ ok: false, status: 404 })
+    const los = Number((await payload.create({ collection: 'players', data: { name: `los ${S}`, team: id.pA, birthDate: '1990-01-01', shirtNumber: 77 } as never, overrideAccess: true })).id)
+    expect(await startMetLid(payload, u('coachA'), los)).toMatchObject({ ok: false, error: expect.stringContaining('geen login') })
   })
 
   it('een ouder die een andere club aanduidt, vindt daar geen kinderen', async () => {

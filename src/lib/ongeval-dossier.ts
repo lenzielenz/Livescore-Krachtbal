@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from './access'
+import { isFederationLevel, userClubId } from './access'
+import { magInClub } from './club-rechten'
 import { zonderVoorvoegsel } from './blessure'
 import { accountsVanSpeler, clubStaf, meld, relId } from './meldingen'
 import { kinderIds } from './ouders'
@@ -37,7 +38,7 @@ export function ongevalRol(user: unknown, a: Aangifte): OngevalRol | null {
   const speler = relId(a.player)
   if (speler != null && (relId((user as { player?: unknown }).player) === speler || kinderIds(user).includes(speler))) return 'speler'
   const club = relId(a.club)
-  if (club != null && hasRole(user, 'club-beheerder', 'club-medewerker') && String(userClubId(user)) === String(club)) return 'club'
+  if (club != null && magInClub(user, 'leden') && String(userClubId(user)) === String(club)) return 'club'
   return null
 }
 
@@ -92,7 +93,7 @@ export async function ongevalIndienen(payload: Payload, user: { id: number | str
     overrideAccess: true,
   })
   const naam = String(a.slachtofferNaam ?? '')
-  await meld(payload, [...(await federatieAccounts(payload)), ...(rol === 'speler' ? await clubStaf(payload, relId(a.club)) : [])], {
+  await meld(payload, [...(await federatieAccounts(payload)), ...(rol === 'speler' ? await clubStaf(payload, relId(a.club), 'leden') : [])], {
     titel: `🚑 Ongevalsdossier ingediend: ${naam}`,
     tekst: 'Aangifte en geneeskundig getuigschrift zijn opgeladen.',
     url: '/ongevallen',
@@ -122,7 +123,7 @@ export async function ongevalBeoordelen(
   })
   const speler = relId(a.player)
   const naam = String(a.slachtofferNaam ?? '')
-  await meld(payload, [...(speler != null ? await accountsVanSpeler(payload, speler) : []), ...(await clubStaf(payload, relId(a.club)))], {
+  await meld(payload, [...(speler != null ? await accountsVanSpeler(payload, speler) : []), ...(await clubStaf(payload, relId(a.club), 'leden'))], {
     titel: besluit === 'afhandelen' ? `✅ Ongevalsdossier afgehandeld: ${naam}` : `↩️ Ongevalsdossier aan te vullen: ${naam}`,
     tekst: tekst || 'De federatie stuurde het dossier door naar de verzekering.',
     url: '/profiel#ongevallen',

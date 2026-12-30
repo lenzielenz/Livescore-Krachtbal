@@ -1,7 +1,8 @@
 import type { Payload } from 'payload'
 
 import { categorieVoorGeboortedatum } from './age-categories'
-import { hasRole, isFederationLevel, userClubId } from './access'
+import { isFederationLevel, userClubId } from './access'
+import { magInClub } from './club-rechten'
 import { formatDateBE } from './datetime'
 import { kaartCode, kaartQrs } from './medische-kaart-code'
 import { type ScanUitkomst, splitsAttesten } from './medische-kaart-scan'
@@ -34,7 +35,7 @@ export async function kaartRol(payload: Payload, user: unknown, speler: Speler |
   const playerId = Number(speler.id)
   if (relId((user as { player?: unknown }).player) === playerId || isOuderVan(user, playerId)) return 'lid'
   const club = userClubId(user)
-  if (club != null && hasRole(user, 'club-beheerder', 'club-medewerker')) {
+  if (club != null && magInClub(user, 'leden')) {
     if (relId(speler.club) != null && String(relId(speler.club)) === String(club)) return 'club'
     const team = relId(speler.team)
     if (team != null && (await clubPloegen(payload, club)).has(team)) return 'club'
@@ -109,7 +110,7 @@ export async function kaartenOpladen(
   const uit: OpgeladenKaart[] = []
   const gemeld = new Map<number, { naam: string; club: number | null; rol: Rol }>()
   const bijClub = new Map<number, number>()
-  const eigenClub = hasRole(user, 'club-beheerder', 'club-medewerker') ? Number(userClubId(user)) || null : null
+  const eigenClub = magInClub(user, 'leden') ? Number(userClubId(user)) || null : null
   // Elk bestand klaarmaken (iPhone-foto, te groot, verkeerd type) en een stapel in één PDF per blad uit elkaar halen.
   const bestanden: { b: File; scan: ScanUitkomst }[] = []
   for (const f of invoer) {
@@ -177,7 +178,7 @@ export async function kaartenOpladen(
   // Eén melding per lid; de club krijgt bij een stapel van een lid/ouder er telkens één per lid.
   for (const [, g] of gemeld) {
     if (g.rol === 'lid') {
-      await meld(payload, await clubStaf(payload, g.club), {
+      await meld(payload, await clubStaf(payload, g.club, 'leden'), {
         titel: `🩺 Nieuw medisch attest voor ${g.naam}`,
         tekst: 'Het lid of een ouder laadde het ingevulde attest op.',
         url: '/club/leden',

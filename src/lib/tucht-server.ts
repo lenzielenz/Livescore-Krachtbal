@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from './access'
+import { isFederationLevel, userClubId } from './access'
+import { magInClub } from './club-rechten'
 import type { AuthedUser } from './api-auth'
 import { BEKER_REEKS } from './beker'
 import { boeteBehandelen, boeteManueel } from './boetes'
@@ -29,7 +30,7 @@ type Doc = NonNullable<Awaited<ReturnType<typeof laad>>>
 /** Iedereen die het moet weten: de speler, zijn ouders en de staf van zijn club. */
 const partijen = async (payload: Payload, z: { speler?: unknown; club?: unknown }) => {
   const s = relId(z.speler)
-  return [...new Set([...(s != null ? await accountsVanSpeler(payload, s) : []), ...(await clubStaf(payload, relId(z.club)))])]
+  return [...new Set([...(s != null ? await accountsVanSpeler(payload, s) : []), ...(await clubStaf(payload, relId(z.club), 'leden'))])]
 }
 
 /** Na het indienen van een blad: elke uitsluiting wordt een zaak, één keer. */
@@ -228,7 +229,7 @@ export function magZien(user: unknown, z: { speler?: unknown; club?: unknown }):
   const s = relId(z.speler)
   if (s != null && eigenSpelers(user as never).includes(s)) return 'zelf'
   const club = relId(z.club)
-  if (club != null && Number(userClubId(user)) === club && hasRole(user as never, 'club-beheerder', 'club-medewerker')) return isFederationLevel(user) ? 'fed' : 'club'
+  if (club != null && Number(userClubId(user)) === club && magInClub(user as never, 'leden')) return isFederationLevel(user) ? 'fed' : 'club'
   return isFederationLevel(user) ? 'fed' : null
 }
 
@@ -345,7 +346,7 @@ export type ZaakRij = { id: number; naam: string; club: string; feiten: string; 
 /** De zaken voor de lijst: alle (federatie), of enkel de eigen (speler, ouder, clubstaf). */
 export async function zakenLijst(payload: Payload, user: AuthedUser, alles: boolean, nu: Date = new Date()): Promise<ZaakRij[]> {
   const eigen = eigenSpelers(user as never)
-  const club = hasRole(user, 'club-beheerder', 'club-medewerker') ? Number(userClubId(user)) || null : null
+  const club = magInClub(user, 'leden') ? Number(userClubId(user)) || null : null
   if (alles && !isFederationLevel(user)) return []
   if (!alles && !eigen.length && club == null) return []
   const res = await payload.find({

@@ -5,6 +5,7 @@ import { fieldIsFederation, ROLE_OPTIONS, hasRole, isAdmin, isFederationLevel } 
 
 /** Rollen die rechten binnen één club geven — wie ze draagt, wisselt niet zelf van club. */
 const CLUBROLLEN = new Set(['club-beheerder', 'club-medewerker'])
+import { leesClubUit } from '../lib/club-rechten-server'
 import { lidVanGekozenClub } from '../lib/clublid'
 import { neemWachtendeFuncties } from '../lib/lid-functies'
 import { POSITION_OPTIONS } from '../lib/positions'
@@ -265,6 +266,11 @@ export const Users: CollectionConfig = {
       hasMany: true,
       access: { update: fieldIsFederation, create: fieldIsFederation },
     },
+    // Wat deze medewerker in zijn club mag ("leden,geld"); leeg = alles van de club (lib/club-rechten.ts). Enkel de
+    // clubbeheerder (/api/club/team) of de federatie zet dit.
+    { name: 'clubRechten', type: 'text', access: { update: fieldIsFederation, create: fieldIsFederation }, admin: { hidden: true } },
+    // Niet bewaard: wat de federatie bij zijn club uitzette, telkens gelezen bij de club zelf.
+    { name: 'clubUit', type: 'text', virtual: true, access: { update: () => false, create: () => false }, hooks: { afterRead: [leesClubUit] }, admin: { hidden: true } },
     {
       // Voor een supporter zonder eigen club (bv. "gewoon fan" of nog geen lid ergens): welke
       // club(s) hij toch wil volgen. Zo toont "Mijn club" op de hub en elders alsnog iets zinvols

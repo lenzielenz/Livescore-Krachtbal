@@ -110,7 +110,7 @@ function item(d: Doc, inn: InDoc[], user: unknown, r: Redactie | null, vandaag: 
 
 /** Alles vanaf vandaag; wie beheert, ziet ook de voorbije 60 dagen (om de lijst nog te kunnen nakijken). */
 export async function laadAgenda(payload: Payload, user: unknown, vandaag = dateStrBE()): Promise<AgendaItem[]> {
-  const r = user ? redactieVan(user) : null
+  const r = user ? redactieVan(user, 'bestuur') : null
   const res = await payload.find({ collection: 'activiteiten', where: { dag: { greater_than_equal: r ? shiftDateStr(vandaag, -60) : vandaag }, weg: { not_equals: true } }, sort: ['dag', 'uur'], depth: 1, limit: 400, pagination: false, overrideAccess: true })
   const docs = (res.docs as unknown as Doc[]).filter((d) => d.dag >= vandaag || magA(r, relId(d.club)))
   const inn = docs.length ? await inschrijvingen(payload, { activiteit: { in: docs.map((d) => d.id) } }) : []
@@ -137,14 +137,14 @@ async function accounts(payload: Payload, lijst: InDoc[]): Promise<number[]> {
   const uit: number[] = []
   for (const i of lijst) {
     if (relId(i.user) != null) uit.push(relId(i.user)!)
-    else uit.push(...(await clubStaf(payload, relId(i.club))))
+    else uit.push(...(await clubStaf(payload, relId(i.club), 'bestuur')))
   }
   return [...new Set(uit)]
 }
 
 /** Alles wat je met de agenda doet. `null` = ongeldige aanvraag. */
 export async function agendaDoen(payload: Payload, user: { id: unknown; name?: unknown; email?: unknown }, b: Record<string, unknown>, vandaag = dateStrBE()): Promise<Uitkomst | null> {
-  const r = redactieVan(user)
+  const r = redactieVan(user, 'bestuur')
   if (b.actie === 'bewaar' && !b.id) {
     const club = b.van === 'club' || !r?.fed ? (r?.club ?? null) : null
     if (!magA(r, club)) return { ok: false, status: 403, error: 'Dit mag je niet.' }

@@ -12,7 +12,7 @@ import { formatDateBE } from '@/lib/datetime'
 
 type Ploeg = { id: number; naam: string; club: string }
 type Persoon = { voornaam: string; achternaam: string; geboren: string }
-/** De balie (nieuwe speler) geeft hier door wie al lid bleek bij een andere club; nooit via het adres. */
+/** De balie (nieuw lid) geeft hier door wie al lid bleek bij een andere club; nooit via het adres. */
 export const WISSEL_SLEUTEL = 'clubwissel-persoon'
 
 async function stuur<T>(body: Record<string, unknown>): Promise<T> {

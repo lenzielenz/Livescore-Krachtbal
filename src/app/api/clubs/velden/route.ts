@@ -1,6 +1,6 @@
 import { isFederationLevel } from '@/lib/access'
+import { clubMet } from '@/lib/club-rechten'
 import { relId } from '@/lib/federatie-api'
-import { stafClub } from '@/lib/lidgeld-server'
 import { postRoute } from '@/lib/route-uitkomst'
 import { magScheidsrechtersVerdelen } from '@/lib/sr-toegang'
 import { MAX_VELDEN } from '@/lib/velden'
@@ -11,7 +11,7 @@ export const POST = postRoute(async ({ payload, user, b }) => {
   const clubId = relId(b.clubId)
   const velden = Number(b.velden)
   if (clubId == null || !Number.isInteger(velden) || velden < 1 || velden > MAX_VELDEN) return null
-  if (stafClub(user) !== clubId && !isFederationLevel(user) && !(await magScheidsrechtersVerdelen(payload, user))) return { ok: false, status: 403, error: 'Enkel voor je eigen club.' }
+  if (clubMet(user, 'wedstrijden') !== clubId && !isFederationLevel(user) && !(await magScheidsrechtersVerdelen(payload, user))) return { ok: false, status: 403, error: 'Enkel voor je eigen club.' }
   const club = await payload.findByID({ collection: 'clubs', id: clubId, depth: 0, disableErrors: true, overrideAccess: true })
   if (!club) return { ok: false, status: 404, error: 'Club niet gevonden.' }
   await payload.update({ collection: 'clubs', id: clubId, data: { velden }, overrideAccess: true })

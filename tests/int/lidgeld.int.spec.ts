@@ -4,7 +4,8 @@ import { getPayload, type Payload } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { aanvraagBehandelen, aanvraagIndienen, aanvragenVan } from '@/lib/lid-aanvraag'
-import { bankInlezen, betalingBoeken, betalingSchrappen, clubLidgelden, instellingenBewaren, kwijtschelden, lidgeldHerinneringen, lidgeldMaken, mijnLidgeld, stafClub } from '@/lib/lidgeld-server'
+import { bankInlezen, betalingBoeken, betalingSchrappen, clubLidgelden, instellingenBewaren, kwijtschelden, lidgeldHerinneringen, lidgeldMaken, mijnLidgeld } from '@/lib/lidgeld-server'
+import { clubMet } from '@/lib/club-rechten'
 import { huidigSeizoen } from '@/lib/uitlening'
 import config from '@/payload.config'
 
@@ -103,8 +104,8 @@ describe('inschrijven en lidgeld', () => {
   })
 
   it('enkel de staf, en niemand rechtstreeks via de API', async () => {
-    expect(stafClub({ roles: ['club-lid'], club: id.club, clubFuncties: ['coach'] })).toBeNull()
-    expect(stafClub({ roles: ['club-beheerder'], club: id.club })).toBe(id.club)
+    expect(clubMet({ roles: ['club-lid'], club: id.club, clubFuncties: ['coach'] }, 'geld')).toBeNull()
+    expect(clubMet({ roles: ['club-beheerder'], club: id.club }, 'geld')).toBe(id.club)
     const user = await payload.findByID({ collection: 'users', id: id.staf, overrideAccess: true })
     for (const c of ['lidgelden', 'lidgeld-betalingen', 'lid-aanvragen', 'club-lidgeld'] as const) {
       await expect(payload.find({ collection: c, overrideAccess: false, user: { ...user, collection: 'users' } as never })).rejects.toThrow()

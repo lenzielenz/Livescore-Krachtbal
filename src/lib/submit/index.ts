@@ -305,8 +305,8 @@ export async function submitMatchSheet(
   // tekende of verantwoordelijk is het meteen: de staf van beide clubs, de federatie, de
   // scheidsrechter(s), beide kapiteins (en hun ouders bij de jeugd) en de coaches van beide ploegen.
   const ontvangers = [
-    ...(await clubStaf(payload, clubIdVan(match?.homeTeam))),
-    ...(await clubStaf(payload, clubIdVan(match?.awayTeam))),
+    ...(await clubStaf(payload, clubIdVan(match?.homeTeam), 'wedstrijden')),
+    ...(await clubStaf(payload, clubIdVan(match?.awayTeam), 'wedstrijden')),
     ...(await federatieAccounts(payload)),
     ...(await bladOntvangers(payload, sheet as unknown as Record<string, unknown>, match as unknown as Record<string, unknown> | null)),
   ]

@@ -1,4 +1,5 @@
-import { authUser, hasRole, isFederationLevel, userClubId } from '@/lib/api-auth'
+import { authUser, isFederationLevel, userClubId } from '@/lib/api-auth'
+import { magInClub } from '@/lib/club-rechten'
 import { getPayloadClient } from '@/lib/payload-client'
 
 // Meerdere spelers in één keer toevoegen aan een ploeg.
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
     const payload = await getPayloadClient()
     const user = await authUser(payload, req)
     if (!user) return Response.json({ error: 'Niet ingelogd.' }, { status: 401 })
-    if (!isFederationLevel(user) && !hasRole(user, 'club-beheerder', 'club-medewerker')) {
+    if (!isFederationLevel(user) && !magInClub(user, 'leden')) {
       return Response.json({ error: 'Enkel club-beheerder/federatie.' }, { status: 403 })
     }
     // Een club-beheerder mag enkel spelers toevoegen aan een ploeg van de eigen club.

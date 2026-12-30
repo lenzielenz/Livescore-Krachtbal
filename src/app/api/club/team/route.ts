@@ -1,6 +1,7 @@
 import { hasRole, userClubId, type UserRole } from '@/lib/access'
 import { authUser } from '@/lib/api-auth'
-import { leesKeuze, zetWachtend } from '@/lib/lid-functies'
+import { clubHeeft, type ClubRecht, isClubRecht, schrijfRechten } from '@/lib/club-rechten'
+import { leesKeuze, rollenMetRechten, zetWachtend, zetWachtendeRechten } from '@/lib/lid-functies'
 import { getPayloadClient } from '@/lib/payload-client'
 
 // Clubteam-beheer door een CLUB-BEHEERDER: ken de club-subrollen (club-medewerker / club-lid) toe
@@ -9,7 +10,12 @@ import { getPayloadClient } from '@/lib/payload-client'
 //  - enkel een club-beheerder (admins gebruiken /beheer/accounts);
 //  - enkel accounts in/van de EIGEN club — nooit een account met een hogere rol (admin/federatie/
 //    club-beheerder) of een account dat al bij een andere club zit;
-//  - enkel de twee club-subrollen; de overige rollen van het account blijven ongemoeid.
+//  - enkel de twee club-subrollen; de overige rollen van het account blijven ongemoeid;
+//  - rechten (lib/club-rechten.ts) enkel uit wat de federatie zijn club gaf. Eén recht of meer = club-medewerker, geen = lid.
+//
+//   POST { userId | lidId, rechten: ['leden', 'geld'] }                       → { ok, wacht? }
+//   POST { userId | lidId, clubFuncties, functieTeams }                       → { ok, wacht? }
+//   POST { email, role: 'club-lid' } · { userId, playerId } · { userId, remove: true }
 const CLUB_SUBROLES = ['club-medewerker', 'club-lid'] as const
 type ClubSubRole = (typeof CLUB_SUBROLES)[number]
 // Een scheidsrechter mag ook clublid zijn: de club zet dan enkel zijn club-subrol, zijn scheidsrechterrol blijft.
@@ -87,8 +93,16 @@ export async function POST(req: Request) {
     return Response.json({ ok: true })
   }
 
-  // ── Een lid uit de ledenlijst (op lidId): zijn account krijgt de functie, of zijn fiche zolang hij er geen heeft ──
-  if (body.lidId != null && 'clubFuncties' in body) {
+  let rechten: ClubRecht[] | null = null
+  if ('rechten' in body) {
+    const ruw = Array.isArray(body.rechten) ? body.rechten : null
+    if (!ruw || !ruw.every(isClubRecht)) return Response.json({ error: 'Kies uit de rechten van de lijst.' }, { status: 400 })
+    if (!ruw.every((r) => clubHeeft(user, r))) return Response.json({ error: 'Je club heeft dat recht zelf niet. Vraag het aan de federatie.' }, { status: 403 })
+    rechten = ruw
+  }
+
+  // ── Een lid uit de ledenlijst (op lidId): zijn account krijgt de functie of het recht, of zijn fiche zolang hij er geen heeft ──
+  if (body.lidId != null && ('clubFuncties' in body || rechten)) {
     const lidId = Number(body.lidId)
     if (!Number.isInteger(lidId)) return Response.json({ error: 'Ongeldig lid.' }, { status: 400 })
     const eigen = await payload.find({
@@ -100,6 +114,10 @@ export async function POST(req: Request) {
     })
     if (!eigen.docs[0]) return Response.json({ error: 'Dit lid hoort niet bij jouw club.' }, { status: 403 })
     const account = (await payload.find({ collection: 'users', where: { player: { equals: lidId } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+    if (!account && rechten) {
+      await zetWachtendeRechten(payload, lidId, rechten)
+      return Response.json({ ok: true, wacht: true })
+    }
     if (!account) {
       const k = await leesKeuze(payload, myClub, body)
       if (!k.ok) return Response.json({ error: k.error }, { status: k.status })
@@ -147,6 +165,16 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Dit account beheer je niet hier (hogere rol — vraag de federatie).' }, { status: 403 })
   }
 
+  // Branch: wat dit lid in de club mag.
+  if (rechten) {
+    try {
+      await payload.update({ collection: 'users', id: userId, data: { roles: rollenMetRechten(current as UserRole[], rechten), clubRechten: schrijfRechten(rechten) || null }, overrideAccess: true })
+    } catch {
+      return Response.json({ error: 'Bijwerken mislukt.' }, { status: 500 })
+    }
+    return Response.json({ ok: true })
+  }
+
   // Branch: lid uit de club halen — ontkoppelt club + clubrol + speler. Overige rollen (bv. supporter)
   // blijven; het account zelf blijft uiteraard bestaan.
   if (body.remove === true) {
@@ -154,7 +182,7 @@ export async function POST(req: Request) {
       await payload.update({
         collection: 'users',
         id: userId,
-        data: { club: null, player: null, roles: withClubRole(current, 'none'), clubFuncties: [], functieTeams: [] },
+        data: { club: null, player: null, roles: withClubRole(current, 'none'), clubFuncties: [], functieTeams: [], clubRechten: null },
         overrideAccess: true,
       })
     } catch {

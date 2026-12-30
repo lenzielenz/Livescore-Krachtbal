@@ -13,6 +13,7 @@ import { TeamLogo } from '@/components/TeamLogo'
 import { VeldschermKoppelen } from '@/components/VeldschermKoppelen'
 import { Verloop3DKnop } from '@/components/Verloop3DKnop'
 import { hasRole, isFederationLevel } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
 import { competitionWhere } from '@/lib/analyse-access'
 import { getAuthUser } from '@/lib/auth-user'
 import { mayScoreMatch, type AuthedUser } from '@/lib/api-auth'
@@ -163,7 +164,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
       ? await aftrapRechten(payload, me as never, matchDoc as never)
       : { wijzigen: false, meeschuiven: false, rol: '' }
   // Verplaatsingsaanvraag (lib/verplaatsing.ts): de staf van beide clubs en de federatie.
-  const mijnClub = me && hasRole(me, 'club-beheerder', 'club-medewerker') ? Number(userClubId(me)) : null
+  const mijnClub = me && magInClub(me, 'wedstrijden') ? Number(userClubId(me)) : null
   const clubVanPloeg = (t: unknown) => {
     const c = t && typeof t === 'object' ? (t as { club?: unknown }).club : null
     return Number(c && typeof c === 'object' ? (c as { id?: unknown }).id : c)

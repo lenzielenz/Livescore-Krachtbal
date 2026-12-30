@@ -1,10 +1,17 @@
 /* Berichten: gesprekken links, het gesprek rechts; op een gsm één van de twee. */
 .bm { --aan: #2fd18b; display: grid; grid-template-columns: 364px minmax(0, 1fr); height: calc(100dvh - 56px); }
 .bm-lijst { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px 12px; overflow-y: auto; overscroll-behavior: contain; border-right: 1px solid var(--line); background: var(--panel); }
-.bm-lijst h1 { margin: 0 0 6px; font-size: 1.3rem; }
+.bm-lijst h1 { margin: 0; font-size: 1.3rem; }
+.bm-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.bm-wordlid { justify-content: center; margin: 0 0 8px; }
+p.bm-wordlid { display: flex; align-items: center; gap: 8px; min-height: 44px; color: light-dark(#0e7249, #2fd18b); font-weight: 700; }
 .bm h2 { margin: 12px 4px 8px; font-size: 1rem; }
-.bm-boven { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; margin-bottom: 6px; }
-.bm-groep { display: grid; place-items: center; min-height: 48px; border: 0; border-radius: var(--r-control); background: var(--knop-2); color: var(--txt); cursor: pointer; }
+.bm-boven { display: flex; gap: 8px; margin-bottom: 6px; }
+.bm-boven .bm-zoek { flex: 1; min-width: 0; }
+.bm-groep { display: inline-flex; align-items: center; gap: 7px; min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--r-control); background: var(--knop-2); color: var(--txt); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+.bm-groep[aria-pressed='true'], .bm-mensen button[aria-pressed='true'] { background: color-mix(in srgb, var(--accent) 18%, var(--panel)) !important; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.bm-deel h3 { margin: 16px 4px 0; color: var(--dim-strong); font-size: 0.88rem; }
+.bm-deel .bm-mensen { margin-top: 4px; }
 .bm-tegels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .bm-tegels.ploegen { grid-template-columns: repeat(auto-fill, minmax(7.6rem, 1fr)); margin-top: 6px; }
 .bm-tegels button { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 50px; padding: 6px 10px; border: 0; border-radius: var(--r-control); background: var(--knop-2); color: var(--txt); font: inherit; font-size: 0.92rem; font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer; }

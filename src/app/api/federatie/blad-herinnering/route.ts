@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     const naam = (tm: unknown) => (tm && typeof tm === 'object' ? String((tm as { name?: unknown }).name ?? '') : '')
     const ref = relId(sheet.assignedReferee)
     const refAccounts = ref == null ? [] : (await t.payload.find({ collection: 'users', where: { official: { equals: ref } }, depth: 0, limit: 5, overrideAccess: true })).docs.map((u) => Number(u.id))
-    const n = await meld(t.payload, [...(await clubStaf(t.payload, club(match.homeTeam))), ...(await clubStaf(t.payload, club(match.awayTeam))), ...refAccounts], {
+    const n = await meld(t.payload, [...(await clubStaf(t.payload, club(match.homeTeam), 'wedstrijden')), ...(await clubStaf(t.payload, club(match.awayTeam), 'wedstrijden')), ...refAccounts], {
       titel: `✍️ Wedstrijdblad nog af te tekenen: ${naam(match.homeTeam)} – ${naam(match.awayTeam)}`,
       tekst: 'Herinnering van de federatie: beide kapiteins en de scheidsrechter tekenen af. Na de laatste handtekening gaat het blad vanzelf naar de federatie en de clubs.',
       url: `/aftekenen/${matchId}`,

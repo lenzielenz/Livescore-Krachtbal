@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from '../lib/access'
+import { isFederationLevel, userClubId } from '../lib/access'
+import { magInClub } from '../lib/club-rechten'
 
 // Boetes aan clubs (lib/boetes.ts). Het reglement in dit project bevat de bedragen niet: de
 // federatie zet zelf de boetelijst op (BoeteSoorten — bedrag, en of het systeem ze voorstelt bij een
@@ -95,7 +96,7 @@ const lezen = ({ req }: { req: { user?: unknown } }): boolean | Where => {
   if (isFederationLevel(req.user)) return true
   const club = userClubId(req.user)
   // De club ziet haar opgelegde boetes — nooit de voorstellen (die zijn nog geen beslissing).
-  return club != null && hasRole(req.user, 'club-beheerder', 'club-medewerker')
+  return club != null && magInClub(req.user, 'geld')
     ? { and: [{ club: { equals: club } }, { status: { not_equals: 'voorstel' } }] }
     : false
 }

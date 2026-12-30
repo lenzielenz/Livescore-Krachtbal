@@ -7,6 +7,7 @@
 import type { Payload } from 'payload'
 
 import { canAnalyse, hasRole, isFederationLevel, userClubId, userOfficialId, type UserRole } from './access'
+import { magInClub } from './club-rechten'
 import { analyseEditOwners } from './analyse-access'
 import { isSupportersMode } from './score-mode'
 import { mayClaim, sanitizeTrust } from './score-trust'
@@ -94,7 +95,7 @@ export async function mayScoreMatch(
     if (ownerId != null && analyseEditOwners(user).some((x) => String(x) === String(ownerId))) return true
   }
   if (hasRole(user, 'scheidsrechter')) return refereeMayHandleMatch(payload, user, matchId)
-  if (hasRole(user, 'club-beheerder', 'club-medewerker')) {
+  if (magInClub(user, 'wedstrijden')) {
     const clubId = userClubId(user)
     if (clubId == null) return false
     const clubs = await matchClubIds(payload, matchId)
@@ -128,7 +129,7 @@ export async function mayCorrectMatch(
     // was. Twee vragen die hetzelfde blad lezen horen hetzelfde antwoord te geven.
     return refereeMayHandleMatch(payload, user, matchId)
   }
-  if (hasRole(user, 'club-beheerder', 'club-medewerker')) {
+  if (magInClub(user, 'wedstrijden')) {
     const clubId = userClubId(user)
     if (clubId == null) return false
     const clubs = await matchClubIds(payload, matchId)

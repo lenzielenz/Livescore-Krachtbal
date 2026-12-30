@@ -146,7 +146,7 @@ function Blanco({ a, leden }: { a: BlancoRij; leden: LidKeuze[] }) {
             )}
             {(zoek.trim().length > 2 || a.naam) && !treffers.length && (
               <p className="ac-geen">
-                Niet gevonden. <Link href="/club/nieuwe-leden">Schrijf in als nieuwe speler</Link>
+                Niet gevonden. <Link href="/club/nieuwe-leden">Maak een nieuw lid</Link>
               </p>
             )}
           </>

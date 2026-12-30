@@ -145,6 +145,7 @@ export const FED_NAV: FedNavGroup[] = [
     titel: 'Clubs & leden',
     items: [
       { key: 'clubs', label: 'Clubs & logins', hint: 'Club aanmaken, clubbeheerder uitnodigen', href: '/beheer/clubs', icon: 'clubs', zoek: ['uitnodigen', 'beheerder'] },
+      { key: 'rechten', label: 'Rechten', hint: 'Wat elke club mag en wie ze beheert; losse functies voor één persoon', href: '/beheer/rechten', icon: 'rechten', zoek: ['rollen', 'functies', 'functies toekennen', 'beheerder', 'club', 'toegang'] },
       { key: 'ledenbestand', label: 'Ledenbestand inlezen', hint: 'Alle leden in één keer uit Excel of csv', href: '/beheer/ledenbestand', icon: 'ledenbestand', zoek: ['excel', 'csv', 'import', 'leden', 'bestand', 'opladen'] },
       { key: 'attesten', label: 'Medische attesten', hint: 'Attesten opladen, nakijken en aan een lid toekennen', href: '/beheer/attesten', icon: 'attest', zoek: ['medische kaart', 'attest', 'medisch', 'keuring', 'blanco', 'arts', 'dokter', 'opladen', 'toekennen', 'scan'], ook: ['/medische-kaart/opladen'] },
       { key: 'verzekerden', label: 'Verzekerden', hint: 'Wie per seizoen aangesloten en verzekerd is; lijst voor de verzekeraar', href: '/beheer/verzekerden', icon: 'leden', zoek: ['verzekering', 'verzekeraar', 'aansluiting', 'lidmaatschap', 'ethias', 'arena'] },
@@ -182,7 +183,6 @@ export const FED_NAV: FedNavGroup[] = [
     titel: 'Systeem',
     items: [
       { key: 'accounts', label: 'Accounts', hint: 'Gebruikersaccounts beheren', href: '/beheer/accounts', icon: 'accounts', adminOnly: true, zoek: ['gebruikers', 'wachtwoord'] },
-      { key: 'rechten', label: 'Functies toekennen', hint: 'Wie welke functie heeft', href: '/beheer/rechten', icon: 'rechten', zoek: ['rollen', 'functies'] },
       { key: 'export', label: 'Alles downloaden', hint: 'Alle gegevens van de federatie als Excel-bestanden', href: '/beheer/export', icon: 'import', zoek: ['export', 'back-up', 'csv', 'excel', 'zip', 'gegevens'] },
       { key: 'admin', label: 'Beheerpaneel', hint: 'Het volledige databeheer (admin)', href: '/admin', icon: 'admin', adminOnly: true, zoek: ['payload', 'database'] },
     ],

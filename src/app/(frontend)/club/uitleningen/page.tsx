@@ -3,7 +3,8 @@ import type { Where } from 'payload'
 
 import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
-import { hasRole, userClubId } from '@/lib/access'
+import { userClubId } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
 import { getAuthUser } from '@/lib/auth-user'
 import { getPayloadClient } from '@/lib/payload-client'
 import { huidigSeizoen, jeugdCategorie, UITLEEN_STATUS_LABEL, type UitleenStatus } from '@/lib/uitlening'
@@ -26,7 +27,7 @@ const naam = (v: unknown) => (v && typeof v === 'object' ? String((v as { name?:
 export default async function UitleningenPage() {
   const me = await getAuthUser()
   const clubId = userClubId(me)
-  const staf = hasRole(me, 'club-beheerder', 'club-medewerker') && clubId != null
+  const staf = magInClub(me, 'leden') && clubId != null
   const u = me as { player?: unknown; kinderen?: unknown[] } | null
   const eigenSpelers = [relId(u?.player), ...(u?.kinderen ?? []).map(relId)].filter((x): x is number => x != null)
 

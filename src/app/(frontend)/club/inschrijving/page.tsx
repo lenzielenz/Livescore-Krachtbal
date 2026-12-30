@@ -2,7 +2,8 @@ import Link from 'next/link'
 
 import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
-import { hasRole, userClubId } from '@/lib/access'
+import { userClubId } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
 import { getAuthUser } from '@/lib/auth-user'
 import { formatDateBE, formatDateTimeBE } from '@/lib/datetime'
 import { inschrijvingVanClub, laatsteRonde, rondeOpen } from '@/lib/inschrijving'
@@ -17,7 +18,7 @@ export const dynamic = 'force-dynamic'
 export default async function InschrijvingPage() {
   const me = await getAuthUser()
   const clubId = userClubId(me)
-  if (!(hasRole(me, 'club-beheerder', 'club-medewerker') && clubId != null)) {
+  if (!(magInClub(me, 'bestuur') && clubId != null)) {
     return (
       <>
         <SiteHeader active="clubs" />

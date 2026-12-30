@@ -26,9 +26,9 @@ describe('club-nav: de indeling van het clubplatform', () => {
     expect(TEGELS.map((t) => t.href).filter((h) => !inNav.has(h))).toEqual([])
   })
 
-  it('een tegel die enkel voor de staf is, is ook in de zijbalk enkel voor de staf', () => {
+  it('een tegel waar een recht voor nodig is, ziet een coach ook niet in de zijbalk', () => {
     const coachZiet = new Set(clubNavVoor(clubShellRechten(coach)!).flatMap((g) => g.items.map((i) => i.href)))
-    for (const t of TEGELS.filter((x) => x.staf || x.beheerder)) expect(coachZiet.has(t.href), t.href).toBe(false)
+    for (const t of TEGELS.filter((x) => (x.recht && x.recht !== 'wedstrijden' && x.href !== '/club/ploegen') || x.beheerder)) expect(coachZiet.has(t.href), t.href).toBe(false)
   })
 
   it('geeft elk item een tooltip en een icoon', () => {
@@ -69,7 +69,7 @@ describe('club-nav: wie krijgt het platform', () => {
 })
 
 describe('club-nav: wie wat ziet', () => {
-  it('de clubbeheerder ziet alles, ook coaches & trainers aanstellen', () => {
+  it('de clubbeheerder ziet alles, ook rechten uitdelen', () => {
     expect(sleutels(clubShellRechten(beheerder)!)).toEqual(alleItems.map((i) => i.key))
   })
 
@@ -93,6 +93,16 @@ describe('club-nav: wie wat ziet', () => {
     expect(k).toContain('wie-komt')
   })
 
+  it('een medewerker met enkele rechten ziet enkel die delen; wat de club niet heeft, ziet ook de beheerder niet', () => {
+    const geld = sleutels(clubShellRechten({ ...medewerker, clubRechten: 'geld' })!)
+    expect(geld).toContain('facturen')
+    expect(geld).not.toContain('leden')
+    expect(geld).not.toContain('staf')
+    const beperkt = sleutels(clubShellRechten({ ...beheerder, clubUit: ['geld'] })!)
+    expect(beperkt).not.toContain('facturen')
+    expect(beperkt).toContain('staf')
+  })
+
   it('een clubmedewerker die ook coacht, houdt het volledige clubmenu', () => {
     expect(sleutels(clubShellRechten({ ...medewerker, clubFuncties: ['coach'] })!)).toEqual(sleutels(clubShellRechten(medewerker)!))
   })
@@ -103,7 +113,7 @@ describe('club-nav: wie wat ziet', () => {
 
   it('de vlaggen lekken niet naar de zijbalk (die krijgt gewone menu-items)', () => {
     for (const i of clubNavVoor(clubShellRechten(beheerder)!).flatMap((g) => g.items)) {
-      expect(Object.keys(i)).not.toContain('staf')
+      expect(Object.keys(i)).not.toContain('recht')
       expect(Object.keys(i)).not.toContain('beheerder')
     }
   })
@@ -155,8 +165,9 @@ describe('club-nav: tellers en zoeken', () => {
     expect(t).toEqual({ leden: 3, facturen: 1 })
   })
 
-  it('Ctrl+K vindt "coach" bij Coaches & trainers en "qr" bij Facturen', () => {
-    expect(zoekItems(groepen, 'coach')[0]?.item.key).toBe('staf')
+  it('Ctrl+K vindt "coach" bij Rechten en "qr" bij Facturen', () => {
+    expect(zoekItems(groepen, 'coach').map((x) => x.item.key)).toContain('staf')
+    expect(zoekItems(groepen, 'recht')[0]?.item.key).toBe('staf')
     expect(zoekItems(groepen, 'qr').map((x) => x.item.key)).toContain('facturen')
   })
 })

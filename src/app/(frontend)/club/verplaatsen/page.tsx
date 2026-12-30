@@ -1,6 +1,6 @@
 import { SiteHeader } from '@/components/SiteHeader'
 import { getAuthUser } from '@/lib/auth-user'
-import { stafClub } from '@/lib/lidgeld-server'
+import { clubMet } from '@/lib/club-rechten'
 import { relId } from '@/lib/meldingen'
 import { getPayloadClient } from '@/lib/payload-client'
 import { reeksNaam } from '@/lib/reeksen'
@@ -14,7 +14,7 @@ export const metadata = { title: 'Wedstrijd verplaatsen — Krachtbal Live' }
 // De club tikt een wedstrijd aan, kiest een nieuw moment en ziet hier wat de federatie beslist. De regels
 // staan in lib/verplaatsing.ts.
 export default async function VerplaatsenPage({ searchParams }: { searchParams: Promise<{ match?: string }> }) {
-  const club = stafClub(await getAuthUser())
+  const club = clubMet(await getAuthUser(), 'wedstrijden')
   const payload = await getPayloadClient()
   if (club == null) {
     return (

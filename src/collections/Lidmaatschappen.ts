@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from '../lib/access'
+import { isFederationLevel, userClubId } from '../lib/access'
+import { magInClub } from '../lib/club-rechten'
 
 // Lidmaatschap per seizoen (lib/lidmaatschap.ts): wie in welk seizoen bij welke club aangesloten (en dus
 // verzekerd) was, van wanneer tot wanneer. Een vaststelling die bewaard blijft, ook als het lid later stopt of van
@@ -9,7 +10,7 @@ import { hasRole, isFederationLevel, userClubId } from '../lib/access'
 const lezen = ({ req }: { req: { user?: unknown } }): boolean | Where => {
   if (isFederationLevel(req.user)) return true
   const club = userClubId(req.user)
-  return club != null && hasRole(req.user, 'club-beheerder', 'club-medewerker') ? { club: { equals: club } } : false
+  return club != null && magInClub(req.user, 'leden') ? { club: { equals: club } } : false
 }
 
 export const Lidmaatschappen: CollectionConfig = {

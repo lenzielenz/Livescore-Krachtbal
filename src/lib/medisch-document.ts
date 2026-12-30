@@ -9,7 +9,7 @@ import { generateMedischeKaartPdf } from './submit/pdf-medische-kaart'
 export type MeegegevenDocument = { code: string; /** De adressen waar het naartoe gemaild is. */ gemaild: string | null }
 
 /**
- * Een nieuwe speler krijgt meteen zijn medisch document mee, met zijn eigen QR-code: gemaild naar de ouder (of naar
+ * Een lid dat speler wordt, krijgt meteen zijn medisch document mee, met zijn eigen QR-code: gemaild naar de ouder (of naar
  * hemzelf) als mail ingesteld is, en een melding bij wie al een login heeft. De club ziet het op het scherm, om door te
  * sturen of af te drukken. Gaat het mailen mis, dan is hij gewoon ingeschreven. Null: wie niet speelt, heeft er geen nodig.
  */

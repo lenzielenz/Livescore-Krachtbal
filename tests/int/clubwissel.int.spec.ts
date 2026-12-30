@@ -55,7 +55,7 @@ describe('clubwissel', () => {
   }, 120_000)
 
   it('maakt aan de balie geen tweede dossier van iemand die al lid is', async () => {
-    const r = await post(intakeRoute, { voornaam: persoon.voornaam, achternaam: persoon.achternaam, birthDate: persoon.geboren, geslacht: 'm', teamId: ids.tB, email: 'x@test.be' }, 'b')
+    const r = await post(intakeRoute, { stap: 'lid', voornaam: persoon.voornaam, achternaam: persoon.achternaam, birthDate: persoon.geboren }, 'b')
     expect(r).toMatchObject({ status: 409, j: { code: 'clubwissel' } })
     expect(r.j.error).toContain(`CW A ${S}`)
   })

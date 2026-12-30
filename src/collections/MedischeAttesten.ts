@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from '../lib/access'
+import { isFederationLevel, userClubId } from '../lib/access'
+import { magInClub } from '../lib/club-rechten'
 import { ATTEST_STATUS_OPTIONS } from '../lib/attest'
 import { uploadDirFor } from './Media'
 
@@ -24,7 +25,7 @@ export const MedischeAttesten: CollectionConfig = {
       if (isFederationLevel(req.user)) return true
       const ors: Record<string, unknown>[] = []
       const club = userClubId(req.user)
-      if (club != null && hasRole(req.user, 'club-beheerder', 'club-medewerker')) ors.push({ club: { equals: club } })
+      if (club != null && magInClub(req.user, 'leden')) ors.push({ club: { equals: club } })
       // Het lid zelf en de ouder(s) zien het attest dat ze (of de club) voor hen oplaadden.
       const u = req.user as { player?: unknown; kinderen?: unknown[] } | null
       const eigen = [idVan(u?.player), ...(u?.kinderen ?? []).map(idVan)].filter((x) => x != null)

@@ -1,4 +1,5 @@
-import { authUser, hasRole, isFederationLevel } from '@/lib/api-auth'
+import { authUser, isFederationLevel } from '@/lib/api-auth'
+import { magInClub } from '@/lib/club-rechten'
 import { magTrainingVoor } from '@/lib/club-functies'
 import { getPayloadClient } from '@/lib/payload-client'
 import { TRAINING_METRICS } from '@/lib/training-metrics'
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
       const team = speler && typeof speler.team === 'object' ? speler.team : null
       if (!team || !magTrainingVoor(user, { id: team.id, club: team.club, category: team.category })) {
         return Response.json(
-          { error: hasRole(user, 'club-beheerder', 'club-medewerker') ? 'Deze speler hoort niet bij jouw club.' : 'Geen rechten om training in te geven voor deze speler.' },
+          { error: magInClub(user, 'leden') ? 'Deze speler hoort niet bij jouw club.' : 'Geen rechten om training in te geven voor deze speler.' },
           { status: 403 },
         )
       }

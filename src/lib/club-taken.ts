@@ -3,6 +3,7 @@ import type { Payload } from 'payload'
 import { competitionWhere } from './analyse-access'
 import { blancoBijClub } from './attest-club'
 import type { LidToon } from './club-overzicht'
+import type { ClubRecht } from './club-rechten'
 import { facturenLijst } from './facturatie-server'
 import { registratieIcoon } from './registratie'
 import { emailVanaf } from './registratie-server'
@@ -11,7 +12,7 @@ import { emailVanaf } from './registratie-server'
 // tellers in de zijbalk. Alles afgeleid uit de leden, blessures, boetes en facturen zoals ze nu zijn;
 // niets wordt opgeslagen. Dezelfde ledentoestand als het clubdashboard (ledenToonPerPloeg).
 
-export type ClubTaak = { sleutel: string; href: string; aantal: number; dringend: 'rood' | 'oranje' | 'groen' }
+export type ClubTaak = { sleutel: string; recht: ClubRecht; href: string; aantal: number; dringend: 'rood' | 'oranje' | 'groen' }
 
 type Speler = Record<string, unknown> & { team?: unknown }
 
@@ -32,6 +33,7 @@ export async function ledenToonPerPloeg(payload: Payload, teamIds: (number | str
         birthDate: p.birthDate ? String(p.birthDate).slice(0, 10) : '',
         geslacht: String(p.geslacht ?? ''),
         soortLid: String(p.soortLid ?? 'speler'),
+        wordtSpeler: p.wordtSpeler === true,
         medischeKeuringOp: p.medischeKeuringOp ? String(p.medischeKeuringOp).slice(0, 10) : '',
         email: String(p.email ?? ''),
         heeftAttest: Boolean(p.medischAttestBestand),
@@ -71,13 +73,13 @@ export async function clubTaken(payload: Payload, clubId: number | string): Prom
   const leden = [...toon.values()].flat().filter(aanTeVullen).length
 
   const taken: ClubTaak[] = [
-    { sleutel: 'leden', href: '/club/leden', aantal: leden, dringend: 'oranje' },
-    { sleutel: 'verplaatsen', href: '/club/verplaatsen', aantal: voorstellen.totalDocs, dringend: 'rood' },
-    { sleutel: 'nieuwe-leden', href: '/club/nieuwe-leden', aantal: aanvragen.totalDocs, dringend: 'oranje' },
-    { sleutel: 'attesten', href: '/club/attesten', aantal: attesten, dringend: 'oranje' },
-    { sleutel: 'blessures', href: '/ongevallen', aantal: blessures.totalDocs, dringend: 'oranje' },
-    { sleutel: 'boetes', href: '/club/boetes', aantal: boetes.totalDocs, dringend: 'rood' },
-    { sleutel: 'facturen', href: '/club/facturen', aantal: open.length, dringend: vervallen ? 'rood' : 'oranje' },
+    { sleutel: 'leden', recht: 'leden', href: '/club/leden', aantal: leden, dringend: 'oranje' },
+    { sleutel: 'verplaatsen', recht: 'wedstrijden', href: '/club/verplaatsen', aantal: voorstellen.totalDocs, dringend: 'rood' },
+    { sleutel: 'nieuwe-leden', recht: 'leden', href: '/club/nieuwe-leden', aantal: aanvragen.totalDocs, dringend: 'oranje' },
+    { sleutel: 'attesten', recht: 'leden', href: '/club/attesten', aantal: attesten, dringend: 'oranje' },
+    { sleutel: 'blessures', recht: 'leden', href: '/ongevallen', aantal: blessures.totalDocs, dringend: 'oranje' },
+    { sleutel: 'boetes', recht: 'geld', href: '/club/boetes', aantal: boetes.totalDocs, dringend: 'rood' },
+    { sleutel: 'facturen', recht: 'geld', href: '/club/facturen', aantal: open.length, dringend: vervallen ? 'rood' : 'oranje' },
   ]
   return taken.filter((t) => t.aantal > 0)
 }

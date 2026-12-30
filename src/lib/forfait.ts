@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
-import { isClubStaff, isFederationLevel, userClubId } from './access'
+import { isFederationLevel, userClubId } from './access'
+import { magInClub } from './club-rechten'
 import { betrokkenen } from './aftrap'
 import type { AuthedUser } from './api-auth'
 import { volgBladStatus } from './blad-status'
@@ -93,7 +94,7 @@ export function magForfaitMelden(user: unknown, team: { id: number; club: number
   if (isFederationLevel(user)) return true
   const eigen = userClubId(user)
   if (eigen == null || team.club == null || String(eigen) !== String(team.club)) return false
-  return isClubStaff(user) || magOpstellingVoor(user, team)
+  return magInClub(user, 'wedstrijden') || magOpstellingVoor(user, team)
 }
 
 /** De club (of de federatie) meldt vooraf dat een ploeg forfait geeft. */

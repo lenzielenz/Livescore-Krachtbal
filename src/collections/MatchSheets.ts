@@ -9,6 +9,7 @@ import {
   nextStatus,
 } from '../lib/matchsheet-workflow'
 import { SYSTEEM_STATUS } from '../lib/blad-status'
+import { magInClub } from '../lib/club-rechten'
 import { BLAD_HEROPENEN } from '../lib/klacht'
 import { VOORBEHOUD_ONDERWERPEN } from '../lib/voorbehoud-onderwerpen'
 
@@ -93,16 +94,16 @@ export const MatchSheets: CollectionConfig = {
     // opstellingen en de officials erop.
     read: ({ req }) => {
       if (isFederationLevel(req.user) || hasRole(req.user, 'scheidsrechter')) return true
-      if (!hasRole(req.user, 'club-beheerder', 'club-medewerker', 'kapitein')) return false
+      if (!magInClub(req.user, 'wedstrijden') && !hasRole(req.user, 'kapitein')) return false
       return eigenClubBladen(req.user)
     },
     create: ({ req }) =>
-      isFederationLevel(req.user) || hasRole(req.user, 'scheidsrechter', 'club-beheerder', 'club-medewerker'),
+      isFederationLevel(req.user) || hasRole(req.user, 'scheidsrechter') || magInClub(req.user, 'wedstrijden'),
     // Zelfde afbakening bij bewerken: een club kon anders de opstelling van een andere club
     // aanpassen via de REST-API of de admin.
     update: ({ req }) => {
       if (isFederationLevel(req.user) || hasRole(req.user, 'scheidsrechter')) return true
-      if (!hasRole(req.user, 'club-beheerder', 'club-medewerker')) return false
+      if (!magInClub(req.user, 'wedstrijden')) return false
       return eigenClubBladen(req.user)
     },
     delete: ({ req }) => isFederationLevel(req.user),

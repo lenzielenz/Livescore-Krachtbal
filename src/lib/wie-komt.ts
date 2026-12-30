@@ -191,7 +191,7 @@ async function leidersVan(payload: Payload, t: Ploeg): Promise<number[]> {
   if (club == null) return []
   const res = await payload.find({ collection: 'users', where: { and: [{ club: { equals: club } }, { clubFuncties: { contains: 'coach' } }] }, depth: 0, limit: 100, overrideAccess: true })
   const coaches = res.docs.filter((u) => clubFunctiesVan(u).includes('coach') && functieTeamIds(u).has(String(t.id))).map((u) => Number(u.id))
-  return coaches.length ? coaches : clubStaf(payload, club)
+  return coaches.length ? coaches : clubStaf(payload, club, 'wedstrijden')
 }
 
 /** De coach herinnert wie nog niet antwoordde. Geeft het aantal verwittigde spelers, of null als het niet mag. */

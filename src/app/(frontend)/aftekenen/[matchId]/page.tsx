@@ -7,6 +7,7 @@ import { MatchDayNav } from '@/components/MatchDayNav'
 import { SiteHeader } from '@/components/SiteHeader'
 import { BlessureMelden } from '@/components/BlessureMelden'
 import type { AuthedUser } from '@/lib/api-auth'
+import { magInClub } from '@/lib/club-rechten'
 import { getAuthUser } from '@/lib/auth-user'
 import { blessureKanten } from '@/lib/blessure'
 import { DEFAULT_AWAY_COLOR, DEFAULT_HOME_COLOR } from '@/lib/club-colors'
@@ -21,7 +22,7 @@ import { AftekenenPanel, type SignatureData, type Vooraf } from './AftekenenPane
 import { SpeeldeWijzigen } from './VoorafBladen'
 import { KlachtIndienen, type KlachtInfo } from './KlachtIndienen'
 import { TestVerloop } from '../../scorekeeper/[id]/TestVerloop'
-import { hasRole, isFederationLevel, userClubId } from '@/lib/access'
+import { isFederationLevel, userClubId } from '@/lib/access'
 import { klachtWeigering } from '@/lib/klacht'
 import { TeamLogo } from '@/components/TeamLogo'
 import { deelnameRijen, deelnameVoorstel, wieSpeelde } from '@/lib/deelname'
@@ -123,7 +124,7 @@ export default async function AftekenenPage({ params }: { params: Promise<{ matc
   const awayClubId = match.awayTeam && typeof match.awayTeam === 'object' ? relIdK((match.awayTeam as { club?: unknown }).club) : null
   const klachtenRes = await payload.find({ collection: 'klachten', where: { match: { equals: Number(matchId) } }, depth: 1, sort: '-createdAt', limit: 20, overrideAccess: true }).catch(() => ({ docs: [] }))
   const eigenClub = userClubId(user)
-  const zietKlachten = isFederationLevel(user) || (hasRole(user, 'club-beheerder', 'club-medewerker') && [homeClubId, awayClubId].some((c) => c != null && String(c) === String(eigenClub)))
+  const zietKlachten = isFederationLevel(user) || (magInClub(user, 'wedstrijden') && [homeClubId, awayClubId].some((c) => c != null && String(c) === String(eigenClub)))
   const klachtLijst: KlachtInfo[] = zietKlachten
     ? klachtenRes.docs.map((k) => ({
         id: Number(k.id),
@@ -136,7 +137,7 @@ export default async function AftekenenPage({ params }: { params: Promise<{ matc
         bekrachtigTegen: k.bekrachtigTegen ? String(k.bekrachtigTegen) : null,
         relaas: k.relaas ? String(k.relaas) : null,
         // De club van die ploeg beantwoordt een voorbehoud (de federatie kan het ook in haar naam).
-        magBeantwoorden: isFederationLevel(user) || (hasRole(user, 'club-beheerder', 'club-medewerker') && relIdK(k.club) === Number(eigenClub)),
+        magBeantwoorden: isFederationLevel(user) || (magInClub(user, 'wedstrijden') && relIdK(k.club) === Number(eigenClub)),
       }))
     : []
   const klachtReden = klachtWeigering(user, {

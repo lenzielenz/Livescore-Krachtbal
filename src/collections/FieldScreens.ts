@@ -1,6 +1,7 @@
 import type { Access, CollectionConfig } from 'payload'
 
-import { isClubStaff, isFederationLevel, userClubId } from '../lib/access'
+import { isFederationLevel, userClubId } from '../lib/access'
+import { magInClub } from '../lib/club-rechten'
 
 // Eén record per fysiek veld/scherm bij een club (bv. "Veld 1", "Veld 2"). De koppeling met een
 // lopende wedstrijd gebeurt NIET hier in de admin, maar via de koppelcode op het scherm zelf: een
@@ -14,7 +15,7 @@ import { isClubStaff, isFederationLevel, userClubId } from '../lib/access'
 // de app zelf neemt.
 const ownClubRead: Access = ({ req }) => {
   if (isFederationLevel(req.user)) return true
-  if (!isClubStaff(req.user)) return false
+  if (!magInClub(req.user, 'schermen')) return false
   const clubId = userClubId(req.user)
   return clubId == null ? false : { club: { equals: clubId } }
 }

@@ -2,7 +2,8 @@ import Link from 'next/link'
 
 import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
-import { canTraining, isFederationLevel, isClubStaff, userClubId } from '@/lib/access'
+import { canTraining, isFederationLevel, userClubId } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
 import { getAuthUser } from '@/lib/auth-user'
 import { getPayloadClient } from '@/lib/payload-client'
 import { DRILLS } from '@/lib/training-plan'
@@ -100,7 +101,7 @@ export default async function OefeningenPage({
   const rawClubId = userClubId(me)
   const myClubId = rawClubId != null && Number.isFinite(Number(rawClubId)) ? Number(rawClubId) : null
   const clubScoped = myClubId != null && !isFederationLevel(me)
-  const canWrite = isFederationLevel(me) || isClubStaff(me)
+  const canWrite = isFederationLevel(me) || magInClub(me, 'leden')
 
   // Ingebouwde systeemdrills uit training-plan.ts.
   const sysDrills: DrillCard[] = (

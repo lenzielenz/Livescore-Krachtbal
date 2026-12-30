@@ -4,8 +4,8 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.4rem), 1fr));
   gap: 6px;
 }
-.fk-tegels.drie {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.fk-tegels.twee {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .fk-tegels button {
   min-height: 46px;
@@ -14,6 +14,7 @@
   border-radius: var(--r-control);
   background: var(--knop-2);
   color: var(--txt);
+  font-family: inherit;
   font-size: 0.88rem;
   font-weight: 600;
   line-height: 1.2;

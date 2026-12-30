@@ -73,7 +73,7 @@ export async function dagelijkseTermijnen(payload: Payload, nu: Date = new Date(
   for (const k of vb.docs) {
     if (!k.bekrachtigTegen || dateStrBE(new Date(String(k.bekrachtigTegen))) !== vandaag) continue
     const m = (k.match ?? {}) as { homeTeam?: unknown; awayTeam?: unknown; id?: unknown }
-    const n = await meldEenmalig(payload, await clubStaf(payload, relId(k.club)), {
+    const n = await meldEenmalig(payload, await clubStaf(payload, relId(k.club), 'wedstrijden'), {
       sleutel: `herinnering:voorbehoud:${k.id}`,
       titel: `⏰ Vandaag de laatste dag: voorbehoud ${ploegNaam(m.homeTeam)} – ${ploegNaam(m.awayTeam)}`,
       tekst: 'Bekrachtig het voorbehoud vandaag met een uitgebreid relaas, of zie ervan af. Anders volgen 75 euro administratieve kosten (RCVK item 25).',
@@ -91,7 +91,7 @@ export async function dagelijkseTermijnen(payload: Payload, nu: Date = new Date(
     if (dagen < ONGEVAL_TERMIJN_DAGEN - 2 || dagen >= ONGEVAL_TERMIJN_DAGEN) continue
     const speler = relId(a.player)
     const tegen = formatDateBE(new Date(op.getTime() + ONGEVAL_TERMIJN_DAGEN * DAG).toISOString(), { weekday: 'long', day: 'numeric', month: 'long' })
-    const n = await meldEenmalig(payload, [...(speler != null ? await accountsVanSpeler(payload, speler) : []), ...(await clubStaf(payload, relId(a.club)))], {
+    const n = await meldEenmalig(payload, [...(speler != null ? await accountsVanSpeler(payload, speler) : []), ...(await clubStaf(payload, relId(a.club), 'leden'))], {
       sleutel: `herinnering:ongeval:${String(a.id)}`,
       titel: '⏰ Ongevalsaangifte: nog twee dagen',
       tekst: `De aangifte en het geneeskundig getuigschrift moeten tegen ${tegen} bij de federatie zijn (RCVK item 41). Zonder die documenten komt de verzekering niet tussen.`,
@@ -148,7 +148,7 @@ export async function dagelijkseTermijnen(payload: Payload, nu: Date = new Date(
     overrideAccess: true,
   })
   for (const u of uitl.docs) {
-    const n = await meldEenmalig(payload, await clubStaf(payload, relId(u.naarClub)), {
+    const n = await meldEenmalig(payload, await clubStaf(payload, relId(u.naarClub), 'leden'), {
       sleutel: `herinnering:uitlening:${u.id}`,
       titel: `⏰ Uitlening wacht op uw handtekening: ${String(u.spelerNaam)}`,
       tekst: `De overeenkomst voor ${String(u.competitie ?? u.seizoen)} is ondertekend door de uitlenende club. Pas als u tekent, kan de federatie ze bevestigen.`,
@@ -205,7 +205,7 @@ async function keuringHerinneringen(payload: Payload, nu: Date): Promise<number>
   }
   const week = weekVan(nu)
   for (const [club, regels] of perClub) {
-    const k = await meldEenmalig(payload, await clubStaf(payload, club), {
+    const k = await meldEenmalig(payload, await clubStaf(payload, club, 'leden'), {
       sleutel: `herinnering:keuring-club:${club}:${week}`,
       titel: `🩺 ${regels.length} medische keuring${regels.length === 1 ? '' : 'en'} (bijna) verlopen`,
       tekst: [...regels.slice(0, 40), ...(regels.length > 40 ? [`… en nog ${regels.length - 40}`] : [])].join('\n'),
@@ -225,7 +225,7 @@ async function factuurHerinneringen(payload: Payload, nu: Date): Promise<number>
   let n = 0
   for (const [club, lijst] of perClub) {
     const open = lijst.reduce((t, f) => t + f.beeld.open, 0)
-    const k = await meldEenmalig(payload, await clubStaf(payload, club), {
+    const k = await meldEenmalig(payload, await clubStaf(payload, club, 'geld'), {
       sleutel: `herinnering:facturen:${club}:${week}`,
       titel: `🧾 ${lijst.length === 1 ? 'Een factuur is' : `${lijst.length} facturen zijn`} vervallen`,
       tekst: `Nog te betalen: ${formatEuro(open)} (${lijst.map((f) => `${f.nummer}, mededeling ${f.ogm}`).join('; ')}).`,

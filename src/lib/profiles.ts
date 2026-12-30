@@ -73,7 +73,7 @@ export const PROFILES: Profile[] = [
       { href: '/ongevallen', label: '🚑 Blessures & ongevallen' },
       { href: '/beheer/aantekenaars', label: '✏️ Aantekenaars' },
       { href: '/beheer/planning', label: '📅 Seizoensplanning' },
-      { href: '/beheer/rechten', label: '🔑 Functies toekennen' },
+      { href: '/beheer/rechten', label: '🔑 Rechten' },
       { href: '/reglement', label: '📖 Reglement' },
       { href: '/knipjes', label: '✂️ Knipjes' },
       { href: '/bekerfinale', label: '🏆 Bekerfinale' },

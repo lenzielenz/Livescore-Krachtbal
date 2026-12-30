@@ -99,4 +99,12 @@ describe('spelersregistratie', () => {
     expect(s.level).toBe('block')
     expect(s.reasons).toContain('Gewoon lid — geen speler.')
   })
+
+  it('een lid dat speler wordt: eerst zijn gegevens, de keuring komt later', () => {
+    const kind = { soortLid: 'lid', wordtSpeler: true, voornaam: 'Noor', achternaam: 'Peeters', birthDate: '2016-05-01' }
+    expect(ontbreektVoorIndienen(kind, new Date('2026-09-01'))).toEqual(['geslacht', 'e-mailadres ouder', 'ploeg'])
+    expect(ontbreektVoorIndienen({ ...kind, geslacht: 'v', ouderEmail: 'mama@x.be' }, new Date('2026-09-01'))).toEqual(['ploeg'])
+    expect(registratieIcoon(kind)).toMatchObject({ label: 'Wordt speler', toon: 'todo' })
+    expect(registratieIcoon({ ...kind, wordtSpeler: false }).toon).toBe('lid')
+  })
 })

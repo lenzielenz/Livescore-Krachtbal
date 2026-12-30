@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 
-import { hasRole, isFederationLevel, userClubId } from '../lib/access'
+import { isFederationLevel, userClubId } from '../lib/access'
+import { magInClub } from '../lib/club-rechten'
 
 // Een club vraagt een wedstrijd te verplaatsen (lib/verplaatsing.ts): de tegenpartij gaat akkoord
 // (of niet), daarna beslist de federatie. Bij goedkeuring krijgt de wedstrijd de nieuwe datum en
@@ -8,7 +9,7 @@ import { hasRole, isFederationLevel, userClubId } from '../lib/access'
 const lezen = ({ req }: { req: { user?: unknown } }): boolean | Where => {
   if (isFederationLevel(req.user)) return true
   const club = userClubId(req.user)
-  return club != null && hasRole(req.user, 'club-beheerder', 'club-medewerker') ? { or: [{ aanvrager: { equals: club } }, { tegenpartij: { equals: club } }] } : false
+  return club != null && magInClub(req.user, 'wedstrijden') ? { or: [{ aanvrager: { equals: club } }, { tegenpartij: { equals: club } }] } : false
 }
 
 export const VERPLAATSING_STATUSSEN = [

@@ -133,15 +133,18 @@ describe('een blanco attest gaat langs de club', () => {
   })
 })
 
-describe('een nieuw lid krijgt meteen zijn medisch document', () => {
+describe('een lid dat speler wordt, krijgt meteen zijn medisch document', () => {
   afterAll(() => {
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
   })
   const schrijfIn = async (voornaam: string) => {
     const body = { voornaam, achternaam: `Nieuw${S}`, birthDate: `${new Date().getFullYear() - 14}-05-01`, geslacht: 'v', email: `${voornaam}-${S}@nieuw.be`, ouderEmail: `mama-${voornaam}-${S}@nieuw.be`, teamId: id['ploeg-a'] }
-    const r = await intakeRoute(new Request('http://localhost/api/club/intake', { method: 'POST', headers: { authorization: 'JWT a', 'content-type': 'application/json' }, body: JSON.stringify(body) }))
-    return (await r.json()) as { ok: true; id: number; document: { code: string; gemaild: string | null } }
+    const stap = async (b: object) => (await intakeRoute(new Request('http://localhost/api/club/intake', { method: 'POST', headers: { authorization: 'JWT a', 'content-type': 'application/json' }, body: JSON.stringify(b) }))).json()
+    // Eerst lid, zonder document; met zijn gegevens erbij is het speler en komt het document mee.
+    const lid = (await stap({ stap: 'lid', ...body })) as { id: number; document?: unknown }
+    expect(lid.document).toBeUndefined()
+    return (await stap({ stap: 'speler', id: lid.id, ...body })) as { ok: true; id: number; document: { code: string; gemaild: string | null } }
   }
   it('met zijn eigen code; zonder mail toont de club het op het scherm, en de ouder krijgt een melding', async () => {
     vi.stubEnv('RESEND_API_KEY', '')

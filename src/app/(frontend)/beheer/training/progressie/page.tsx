@@ -3,6 +3,7 @@ import type { Where } from 'payload'
 
 import { SiteHeader } from '@/components/SiteHeader'
 import { canTraining, hasRole, isFederationLevel, userClubId, userPlayerId } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
 import { getAuthUser } from '@/lib/auth-user'
 import { getPayloadClient } from '@/lib/payload-client'
 import { reeksNaam } from '@/lib/reeksen'
@@ -17,7 +18,7 @@ export const dynamic = 'force-dynamic'
 export default async function TrainingProgressiePage() {
   const me = await getAuthUser()
   const fed = isFederationLevel(me)
-  const isClubBeheerder = hasRole(me, 'club-beheerder', 'club-medewerker')
+  const isClubBeheerder = magInClub(me, 'leden')
   // Bekijken mag iedereen met training-toegang (federatie/club-beheerder of toegekend); invoeren enkel federatie/club.
   const canView = canTraining(me)
   const canWrite = fed || isClubBeheerder

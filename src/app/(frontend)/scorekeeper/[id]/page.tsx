@@ -5,6 +5,7 @@ import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { POSITION_OPTIONS } from '@/collections/Players'
 import { hasRole } from '@/lib/access'
+import { magInClub } from '@/lib/club-rechten'
 import { canViewAnalyseMatch } from '@/lib/analyse-access'
 import { getAuthUser } from '@/lib/auth-user'
 import { buildMatchState } from '@/lib/match-engine'
@@ -202,7 +203,7 @@ export default async function ScorekeeperPage({
   const exitHref =
     isDemo || supportersMode
       ? '/scorekeeper'
-      : hasRole(user, 'club-beheerder', 'club-medewerker')
+      : magInClub(user, 'wedstrijden')
         ? '/club'
         : hasRole(user, 'scheidsrechter')
           ? `/scheidsrechter/${matchId}`

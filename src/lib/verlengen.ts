@@ -1,9 +1,10 @@
 import type { Payload } from 'payload'
+import { clubMet } from './club-rechten'
 
 import { dateStrBE, formatDateBE, shiftDateStr } from './datetime'
 import { leesHelpt, leesNota, type Helpt } from './helpen'
 import { ficheUit } from './ledenfiche'
-import { stafClub, type Fout } from './lidgeld-server'
+import { type Fout } from './lidgeld-server'
 import { accountsVanSpeler, meld, meldEenmalig, relId } from './meldingen'
 import { leeftijd } from './registratie'
 import { isDag } from './sr-beschikbaarheid'
@@ -132,7 +133,7 @@ export async function mijnVerlengingen(payload: Payload, user: unknown): Promise
 export async function antwoorden(payload: Payload, user: unknown, playerId: number, v: Record<string, unknown>): Promise<{ ok: true } | Fout> {
   const p = (await payload.findByID({ collection: 'players', id: playerId, depth: 1, disableErrors: true, overrideAccess: true })) as unknown as (Lid & { actief?: boolean }) | null
   const club = p?.team && typeof p.team === 'object' ? relId((p.team as { club?: unknown }).club) : null
-  const staf = club != null && stafClub(user) === club
+  const staf = club != null && clubMet(user, 'leden') === club
   // Bestaat niet en mag niet zijn van buiten hetzelfde.
   if (!p || club == null || (!staf && !eigenSpelers(user).includes(playerId))) return fout(404, 'Lid niet gevonden.')
   const vraag = await vraagVan(payload, club)

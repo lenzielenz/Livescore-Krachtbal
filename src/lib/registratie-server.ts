@@ -22,7 +22,7 @@ import { zoekLid } from './lid-zoeken'
 // veranderen. Gedeeld door de routes en de integratietest. Alles schrijft met overrideAccess: de
 // velden zelf zijn federatie-only (collections/Players.ts), precies zodat ze enkel langs hier wijzigen.
 
-export type Uitkomst = { ok: true; id: number } | { ok: false; status: number; error: string; code?: 'clubwissel' }
+export type Uitkomst = { ok: true; id: number; /** Net van lid speler geworden. */ speler?: boolean } | { ok: false; status: number; error: string; code?: 'clubwissel' }
 
 type SpelerDoc = Record<string, unknown> & { id: number }
 
@@ -51,7 +51,9 @@ export function registratieInput(p: Record<string, unknown>): RegistratieInput {
     birthDate: p.birthDate as string | null,
     geslacht: p.geslacht as string | null,
     email: p.email as string | null,
+    ouderEmail: p.ouderEmail as string | null,
     soortLid: p.soortLid as string | null,
+    wordtSpeler: p.wordtSpeler === true,
     medischeKeuringOp: p.medischeKeuringOp as string | null,
     heeftAttest: relId(p.medischAttestBestand) != null,
     registratieStatus: p.registratieStatus as string | null,
@@ -80,6 +82,8 @@ export type LidGegevens = {
   ouderEmail?: string | null
   ouder2Email?: string | null
   soortLid: string
+  /** Een lid dat wil spelen: het wordt vanzelf speler zodra zijn gegevens er allemaal zijn. */
+  wordtSpeler?: boolean
   shirtNumber?: number | null
   medischeKeuringOp?: string | null
 }
@@ -93,29 +97,36 @@ const isDatum = (s: string) => isDag(s.slice(0, 10)) && !Number.isNaN(new Date(s
  * Een lid toevoegen of bijwerken door de club. Enkel in een ploeg van de eigen club. Terwijl de
  * federatie beslist (status 'ingediend') ligt het lid vast. Na goedkeuring liggen naam,
  * geboortedatum en geslacht vast — die bepalen de vergunning; een nieuwe keuring kan wel.
+ *
+ * Iedereen begint als lid: naam en geboortedatum volstaan. Wie wil spelen (`wordtSpeler`), wordt hier speler op het
+ * moment dat ook geslacht, ploeg en e-mailadres er zijn.
  */
 export async function lidOpslaan(payload: Payload, clubId: number | string, g: LidGegevens): Promise<Uitkomst> {
   const voornaam = g.voornaam.replace(/\s+/g, ' ').trim()
   const achternaam = g.achternaam.replace(/\s+/g, ' ').trim()
   if (!voornaam || !achternaam) return { ok: false, status: 400, error: 'Voornaam en naam zijn verplicht.' }
   if (!isDatum(g.birthDate)) return { ok: false, status: 400, error: 'Geef een geldige geboortedatum.' }
-  if (!GESLACHTEN.has(g.geslacht)) return { ok: false, status: 400, error: 'Kies het geslacht.' }
   if (!SOORTEN.has(g.soortLid)) return { ok: false, status: 400, error: 'Kies speler of gewoon lid.' }
+  const begint = g.soortLid === 'lid' && g.wordtSpeler === true
+  if (!GESLACHTEN.has(g.geslacht) && !(begint && !g.geslacht)) return { ok: false, status: 400, error: 'Kies het geslacht.' }
   const email = (g.email ?? '').trim().toLowerCase()
   if (email && !geldigEmail(email)) return { ok: false, status: 400, error: 'Dat e-mailadres klopt niet.' }
   const ouderEmail = (g.ouderEmail ?? '').trim().toLowerCase()
   if (ouderEmail && !geldigEmail(ouderEmail)) return { ok: false, status: 400, error: 'Het e-mailadres van de ouder klopt niet.' }
   const ouder2Email = (g.ouder2Email ?? '').trim().toLowerCase()
   if (ouder2Email && !geldigEmail(ouder2Email)) return { ok: false, status: 400, error: 'Het e-mailadres van de tweede ouder klopt niet.' }
-  if (!email && emailVerplicht(g.birthDate, await emailVanaf(payload))) {
-    return { ok: false, status: 400, error: `Een e-mailadres is verplicht vanaf ${await emailVanaf(payload)} jaar.` }
+  const vanaf = await emailVanaf(payload)
+  if (!email && !begint && emailVerplicht(g.birthDate, vanaf)) {
+    return { ok: false, status: 400, error: `Een e-mailadres is verplicht vanaf ${vanaf} jaar.` }
   }
   if (g.medischeKeuringOp && !isDatum(g.medischeKeuringOp)) {
     return { ok: false, status: 400, error: 'Geef een geldige keuringsdatum.' }
   }
 
   const ploegen = await clubPloegen(payload, clubId)
-  const speelt = g.soortLid !== 'lid'
+  // Alles is er behalve hoogstens de ploeg, en die is nu gekozen: het lid is speler.
+  const wordtNu = begint && Boolean(g.teamId) && ontbreektVoorIndienen({ ...g, email, ouderEmail, voornaam, achternaam }, undefined, vanaf).every((m) => m === 'ploeg')
+  const speelt = g.soortLid !== 'lid' || wordtNu
   if (speelt && !g.teamId) return { ok: false, status: 400, error: 'Kies een ploeg.' }
   if (g.teamId && !ploegen.has(Number(g.teamId))) return { ok: false, status: 403, error: 'Deze ploeg hoort niet bij jouw club.' }
 
@@ -175,11 +186,12 @@ export async function lidOpslaan(payload: Payload, clubId: number | string, g: L
     voornaam,
     achternaam,
     birthDate: g.birthDate,
-    geslacht: g.geslacht as 'm' | 'v',
+    geslacht: (g.geslacht || null) as 'm' | 'v' | null,
     email: email || null,
     ouderEmail: ouderEmail || null,
     ouder2Email: ouder2Email || null,
-    soortLid: g.soortLid as 'speler' | 'lid',
+    soortLid: speelt ? ('speler' as const) : ('lid' as const),
+    wordtSpeler: begint && !wordtNu,
     shirtNumber,
     medischeKeuringOp: g.medischeKeuringOp || null,
   }
@@ -198,7 +210,7 @@ export async function lidOpslaan(payload: Payload, clubId: number | string, g: L
   // De ouder krijgt meteen toegang (niet pas na goedkeuring): hij voert vaak zelf de keuring in, en
   // die is nodig om in te dienen. Een gewijzigd adres haalt de vorige ouder eraf.
   if (ouderEmail || ouder2Email || String(bestaand?.ouderEmail ?? '') || String(bestaand?.ouder2Email ?? '')) await zorgVoorOuderLogin(payload, id)
-  return { ok: true, id }
+  return { ok: true, id, speler: wordtNu }
 }
 
 /**
@@ -352,20 +364,20 @@ export async function registratiesBeoordelen(
     const naam = String(p.name ?? '')
     if (b.besluit === 'goedkeuren') {
       const login = await zorgVoorLogin(payload, p.id).catch(() => null)
-      await meld(payload, await clubStaf(payload, club), {
+      await meld(payload, await clubStaf(payload, club, 'leden'), {
         titel: `✅ ${naam} goedgekeurd`,
         tekst: login?.status === 'aangemaakt' ? (login.gemaild ? 'Het lid kreeg een uitnodiging om in te loggen.' : 'Er is een login klaar; geef de link door vanuit Leden & registratie.') : 'Het lid mag spelen.',
         url: '/club/leden',
       })
       await meld(payload, await accountsVanSpeler(payload, p.id), { titel: `✅ Registratie van ${naam} goedgekeurd`, tekst: speler ? 'Mag spelen.' : 'Lid van de club.', url: '/profiel' })
     } else {
-      await meld(payload, await clubStaf(payload, club), { titel: `✗ ${naam} afgekeurd`, tekst: reden, url: '/club/leden' })
+      await meld(payload, await clubStaf(payload, club, 'leden'), { titel: `✗ ${naam} afgekeurd`, tekst: reden, url: '/club/leden' })
     }
   }
   return { verwerkt, overgeslagen }
 }
 
-export type LoginStatus = { status: 'aangemaakt' | 'gekoppeld' | 'bestond' | 'geen-email' | 'conflict'; userId?: number; gemaild?: boolean }
+export type LoginStatus = { status: 'aangemaakt' | 'gekoppeld' | 'bestond' | 'geen-email' | 'conflict'; userId?: number; gemaild?: boolean; /** Om zelf door te geven als er geen mail vertrok. Enkel tonen aan wie de club beheert. */ link?: string }
 
 /** Een uitnodiging blijft 7 dagen geldig (langer dan een gewone herstellink van 24 uur). */
 const UITNODIGING_GELDIG_MS = 7 * 24 * 60 * 60 * 1000
@@ -375,7 +387,8 @@ const UITNODIGING_GELDIG_MS = 7 * 24 * 60 * 60 * 1000
  * spelersdossier). Bestaat er al een account met dat adres, dan wordt het enkel gekoppeld — als het
  * van dezelfde club is (of geen club heeft) en nog aan geen andere speler hangt; een account met een
  * hogere rol of van een andere club wordt nooit aangepast. Is mail ingesteld, dan krijgt het nieuwe
- * lid meteen een uitnodiging; zo niet, dan geeft de club de link door (/club/leden).
+ * lid meteen een uitnodiging; zo niet, dan geeft de club de link door (/club/leden). De clubbeheerder kan het ook vroeger
+ * doen, bv. voor een penningmeester die niet speelt.
  */
 export async function zorgVoorLogin(payload: Payload, playerId: number): Promise<LoginStatus> {
   const p = (await payload.findByID({ collection: 'players', id: playerId, depth: 1, overrideAccess: true })) as unknown as SpelerDoc
@@ -408,13 +421,15 @@ export async function zorgVoorLogin(payload: Payload, playerId: number): Promise
     overrideAccess: true,
   })
   let gemaild = false
+  let link: string | undefined
   const token = await payload.forgotPassword({ collection: 'users', data: { email }, disableEmail: true, expiration: UITNODIGING_GELDIG_MS }).catch(() => null)
   if (token) {
     const basis = process.env.PUBLIC_SERVER_URL || process.env.NEXT_PUBLIC_SERVER_URL || ''
     const clubNaam = p.club && typeof p.club === 'object' ? String((p.club as { name?: unknown }).name ?? 'je club') : 'je club'
-    gemaild = (await stuurMail({ aan: email, onderwerp: 'Je login voor Krachtbal Live', html: uitnodigingHtml(String(p.name ?? ''), clubNaam, herstelLink(token, basis)) })).verstuurd
+    link = herstelLink(token, basis)
+    gemaild = (await stuurMail({ aan: email, onderwerp: 'Je login voor Krachtbal Live', html: uitnodigingHtml(String(p.name ?? ''), clubNaam, link) })).verstuurd
   }
-  return { status: 'aangemaakt', userId: Number(user.id), gemaild }
+  return { status: 'aangemaakt', userId: Number(user.id), gemaild, link }
 }
 
 // Het attest zelf (opslaan, beoordelen, lezen) woont in lib/attest-server.ts; hier opnieuw uitgevoerd voor de

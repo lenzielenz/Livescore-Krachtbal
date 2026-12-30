@@ -99,7 +99,7 @@ export async function wachtendAttestZetten(payload: Payload, sp: Speler, attestI
 export async function clubVoorBlanco(payload: Payload, clubId: number | null | undefined): Promise<{ id: number; naam: string } | null> {
   if (clubId == null) return null
   const club = await payload.findByID({ collection: 'clubs', id: clubId, depth: 0, disableErrors: true, overrideAccess: true }).catch(() => null)
-  return club && (await clubStaf(payload, clubId)).length ? { id: clubId, naam: String(club.name ?? '') } : null
+  return club && (await clubStaf(payload, clubId, 'leden')).length ? { id: clubId, naam: String(club.name ?? '') } : null
 }
 
 /** De verantwoordelijken van de club laten weten dat er een blanco attest ligt. Wie het zelf oplaadde, weet het al. */
@@ -108,7 +108,7 @@ export async function meldBlanco(payload: Payload, clubId: number, aantal: numbe
   // Eén open melding is genoeg: wie ze nog niet las, ziet op het scherm toch alles wat er ligt.
   const open = await payload.find({ collection: 'meldingen', where: { and: [{ sleutel: { equals: sleutel } }, { gelezen: { not_equals: true } }] }, depth: 0, limit: 200, overrideAccess: true })
   const weetHet = new Set(open.docs.map((m) => relId(m.user)))
-  const staf = (await clubStaf(payload, clubId)).filter((u) => u !== behalve && !weetHet.has(u))
+  const staf = (await clubStaf(payload, clubId, 'leden')).filter((u) => u !== behalve && !weetHet.has(u))
   await meld(payload, staf, { titel: aantal === 1 ? '🩺 Blanco attest ingescand' : `🩺 ${aantal} blanco attesten ingescand`, tekst: 'Van wie is het? Voeg het bij het juiste lid.', url: '/club/attesten', sleutel })
 }
 
@@ -176,7 +176,7 @@ async function meldUitkomst(payload: Payload, playerId: number, titel: string, t
   const sp = await payload.findByID({ collection: 'players', id: playerId, depth: 0, overrideAccess: true }).catch(() => null)
   if (!sp) return
   const club = await clubVanSpeler(payload, sp as unknown as Speler)
-  await meld(payload, [...(await accountsVanSpeler(payload, playerId)), ...(await clubStaf(payload, club))], { titel, tekst, url: '/profiel' })
+  await meld(payload, [...(await accountsVanSpeler(payload, playerId)), ...(await clubStaf(payload, club, 'leden'))], { titel, tekst, url: '/profiel' })
 }
 
 export type Besluit =

@@ -1,6 +1,6 @@
 import { SiteHeader } from '@/components/SiteHeader'
 import { getAuthUser } from '@/lib/auth-user'
-import { stafClub } from '@/lib/lidgeld-server'
+import { clubMet } from '@/lib/club-rechten'
 import { getPayloadClient } from '@/lib/payload-client'
 import { reeksNaam } from '@/lib/reeksen'
 import { clubBeeld, seizoenen } from '@/lib/verlengen'
@@ -13,7 +13,7 @@ export const metadata = { title: 'Wie blijft? — Krachtbal Live' }
 
 // Bestaande leden bevestigen dat ze blijven (lib/verlengen.ts), en wie wil de club helpen?
 export default async function VerlengenPage() {
-  const club = stafClub(await getAuthUser())
+  const club = clubMet(await getAuthUser(), 'leden')
   const payload = await getPayloadClient()
   if (club == null) {
     return (

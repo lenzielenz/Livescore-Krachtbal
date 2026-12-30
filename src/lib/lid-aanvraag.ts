@@ -85,7 +85,7 @@ export async function aanvraagIndienen(payload: Payload, club: number, v: Record
   if (al.totalDocs) return { ok: true }
   if (wachtend.totalDocs >= 300) return fout(429, 'Er wachten te veel aanvragen. Neem contact op met de club.')
   await payload.create({ collection: 'lid-aanvragen', data: { club, ...r.data }, overrideAccess: true })
-  await meldEenmalig(payload, await clubStaf(payload, club), { titel: '🙋 Nieuwe inschrijving', tekst: 'Kies een ploeg en keur goed.', url: '/club/nieuwe-leden', sleutel: `lid-aanvraag|${club}|${dateStrBE()}` }).catch(() => 0)
+  await meldEenmalig(payload, await clubStaf(payload, club, 'leden'), { titel: '🙋 Nieuwe inschrijving', tekst: 'Kies een ploeg en keur goed.', url: '/club/nieuwe-leden', sleutel: `lid-aanvraag|${club}|${dateStrBE()}` }).catch(() => 0)
   return { ok: true }
 }
 

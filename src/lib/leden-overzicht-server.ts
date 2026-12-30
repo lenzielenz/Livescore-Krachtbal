@@ -43,6 +43,7 @@ export async function alleLeden(payload: Payload, clubId?: number): Promise<Over
         birthDate: dag(p.birthDate),
         geslacht: String(p.geslacht ?? ''),
         soortLid: String(p.soortLid ?? 'speler'),
+        wordtSpeler: p.wordtSpeler === true,
         medischeKeuringOp: dag(p.medischeKeuringOp),
         email: String(p.email ?? ''),
         heeftAttest: Boolean(p.medischAttestBestand),
@@ -71,7 +72,7 @@ export type Ontvanger = { id: number; naam: string; rol: string }
 
 /** Wie de herinnering van deze club krijgt: de club-beheerders en club-medewerkers. */
 export async function ontvangersVan(payload: Payload, clubId: number): Promise<Ontvanger[]> {
-  const ids = await clubStaf(payload, clubId)
+  const ids = await clubStaf(payload, clubId, 'leden')
   if (!ids.length) return []
   const res = await payload.find({ collection: 'users', where: { id: { in: ids } }, depth: 0, limit: 100, pagination: false, overrideAccess: true })
   return res.docs.map((u) => ({

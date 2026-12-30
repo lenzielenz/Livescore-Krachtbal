@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, ArrowLeftRight, Ban, Bell, BellOff, BellRing, Building2, ChartBarBig, Check, CheckCheck, ChevronDown, CircleAlert, Eye, EyeOff, Flag, HandHelping, Image as Foto, Info, Lock, LockOpen, LogOut, Megaphone, Plus, Search, SendHorizontal, Shield, Shirt, Trash2, UserRound, UserRoundPlus, Users, Volleyball, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, Ban, Bell, BellOff, BellRing, Building2, ChartBarBig, Check, CheckCheck, ChevronDown, CircleAlert, Eye, EyeOff, Flag, HandHelping, Image as Foto, Info, Lock, LockOpen, LogOut, Megaphone, Plus, Search, SendHorizontal, Shield, Shirt, SquarePen, Trash2, UserRound, Users, Volleyball, X, type LucideIcon } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { type CSSProperties, type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
@@ -10,6 +10,7 @@ import { toast } from '@/components/Toaster'
 import { EMOJI } from '@/lib/bericht-emoji'
 import type { Bericht, Gesprek, GesprekOpen, Persoon, Soort, Vondst } from '@/lib/berichten'
 import { dateStrBE, formatDateBE, formatTimeBE } from '@/lib/datetime'
+import { kaal } from '@/lib/leden-lijst'
 import { post } from '@/lib/post'
 
 const ICOON: Record<Soort, LucideIcon> = { allen: Megaphone, federatie: Building2, clubs: Building2, scheids: Volleyball, club: Shield, staf: Shield, ploeg: Shirt, tussen: ArrowLeftRight, helpt: HandHelping, direct: UserRound, groep: Users }
@@ -34,10 +35,11 @@ function Beeld({ soort, titel, online }: { soort: Soort; titel: string; online?:
   )
 }
 
-/** `personen`: mag ik ook mensen zoeken en schrijven? Een gewoon lid leest enkel mee. */
+/** `personen`: mag ik ook mensen zoeken en schrijven? Wie enkel een club koos, leest mee en kan vragen om lid te worden. */
 export function Berichten({ mij, begin, stilBegin, personen }: { mij: number; begin: Gesprek[]; stilBegin: boolean; personen: boolean }) {
   const router = useRouter()
-  const open = useSearchParams().get('g')
+  const vraag = useSearchParams()
+  const open = vraag.get('g')
   const [lijst, setLijst] = useState(begin)
   const [stil, setStil] = useState(stilBegin)
   const [nieuw, setNieuw] = useState(false)
@@ -63,6 +65,20 @@ export function Berichten({ mij, begin, stilBegin, personen }: { mij: number; be
     ga(g)
     ververs()
   }
+  // Vanaf een ledenfiche (?met=12) of een account (?aan=5): meteen in het gesprek.
+  const met = vraag.get('met')
+  const aan = vraag.get('aan')
+  const gevraagd = useRef('')
+  useEffect(() => {
+    if ((!met && !aan) || gevraagd.current === `${met}|${aan}`) return
+    gevraagd.current = `${met}|${aan}`
+    post<{ sleutel: string }>(URL, met ? { actie: 'lid', lid: Number(met) } : { actie: 'start', wie: [Number(aan)] })
+      .then((d) => router.replace(`/berichten?g=${encodeURIComponent(d.sleutel)}`, { scroll: false }))
+      .catch((err: Error) => {
+        toast('error', err.message)
+        router.replace('/berichten', { scroll: false })
+      })
+  }, [met, aan, router])
   const wisselStil = async () => {
     const s = !stil
     setStil(s)
@@ -124,16 +140,21 @@ export function Berichten({ mij, begin, stilBegin, personen }: { mij: number; be
   return (
     <div className={`bm${open ? ' in' : ''}`}>
       <aside className="bm-lijst" aria-label="Gesprekken">
-        <h1>Berichten</h1>
+        <header className="bm-top">
+          <h1>Berichten</h1>
+          {personen && (
+            <button type="button" className="bm-nieuw" onClick={() => setNieuw(true)}>
+              <SquarePen size={18} aria-hidden /> Nieuw bericht
+            </button>
+          )}
+        </header>
+        {!personen && <WordLid />}
         {personen && (
           <div className="bm-boven">
             <label className="bm-zoek">
               <Search size={18} aria-hidden />
               <input type="search" value={zoek} placeholder="Naam of ploeg" aria-label="Zoek een gesprek, persoon of ploeg" onChange={(e) => setZoek(e.target.value)} />
             </label>
-            <button type="button" className="bm-groep" aria-label="Nieuwe groep" title="Nieuwe groep" onClick={() => setNieuw(true)}>
-              <UserRoundPlus size={20} aria-hidden />
-            </button>
           </div>
         )}
         {personen && !q && <Online onKies={(id) => void start({ actie: 'start', wie: [id] })} />}
@@ -686,21 +707,28 @@ function Lezers({ sleutel, bericht }: { sleutel: string; bericht: Bericht }) {
 /** Iemand zoeken, meerdere mensen voor een groep, of de begeleiding van een andere ploeg. */
 function Nieuw({ onSluit, onKlaar }: { onSluit: () => void; onKlaar: (sleutel: string) => void }) {
   const [q, setQ] = useState('')
-  const [vondst, setVondst] = useState<Vondst>({ mensen: [], ploegen: [] })
+  const [bekend, setBekend] = useState<Vondst | null>(null)
+  const [gevonden, setGevonden] = useState<{ q: string; v: Vondst } | null>(null)
+  const [groep, setGroep] = useState(false)
   const [gekozen, setGekozen] = useState<Persoon[]>([])
   const [naam, setNaam] = useState('')
   const [bezig, setBezig] = useState(false)
+  const zoek = kaal(q.trim())
   useEffect(() => {
+    haal<Vondst>(`${URL}/zoek?alle=1`)
+      .then(setBekend)
+      .catch(() => setBekend({ mensen: [], ploegen: [] }))
+  }, [])
+  // Wie je kent, staat er meteen; de server zoekt er de rest bij.
+  useEffect(() => {
+    if (zoek.length < 2) return
     let weg = false
-    const t = setTimeout(
-      () => haal<Vondst>(`${URL}/zoek?q=${encodeURIComponent(q)}`).then((d) => !weg && setVondst(d)).catch(() => {}),
-      q ? 250 : 0,
-    )
+    const t = setTimeout(() => haal<Vondst>(`${URL}/zoek?q=${encodeURIComponent(q.trim())}`).then((v) => !weg && setGevonden({ q: zoek, v })).catch(() => {}), 250)
     return () => {
       weg = true
       clearTimeout(t)
     }
-  }, [q])
+  }, [q, zoek])
   const begin = async (body: object) => {
     setBezig(true)
     try {
@@ -711,52 +739,106 @@ function Nieuw({ onSluit, onKlaar }: { onSluit: () => void; onKlaar: (sleutel: s
     }
   }
   const erin = (p: Persoon) => gekozen.some((x) => x.id === p.id)
-  const lijst = vondst.mensen.filter((p) => !erin(p))
+  const kies = (p: Persoon) => (groep ? setGekozen(erin(p) ? gekozen.filter((x) => x.id !== p.id) : [...gekozen, p]) : void begin({ actie: 'start', wie: [p.id] }))
+  const hier = (bekend?.mensen ?? []).filter((p) => !zoek || kaal(`${p.naam} ${p.rol} ${p.club}`).includes(zoek))
+  const erbij = zoek.length >= 2 && gevonden?.q === zoek ? gevonden.v : { mensen: [], ploegen: [] }
+  const mensen = [...hier, ...erbij.mensen.filter((p) => !hier.some((x) => x.id === p.id))].sort((a, b) => Number(b.online) - Number(a.online) || a.naam.localeCompare(b.naam, 'nl'))
+  const ploegen = zoek ? erbij.ploegen : (bekend?.ploegen ?? [])
+  const delen = ([['ploeg', 'Mijn ploeg'], ['club', 'Mijn club'], ['ander', 'Anderen']] as const).map(([bij, titel]) => ({ titel, lijst: mensen.filter((p) => p.bij === bij) })).filter((d) => d.lijst.length)
   return (
-    <FedDialoog titel="Nieuwe groep" onClose={onSluit}>
-      <div className="bm-zoek">
-        <Search size={18} aria-hidden />
-        <input type="search" value={q} placeholder="Naam of ploeg" aria-label="Zoek een persoon of ploeg" onChange={(e) => setQ(e.target.value)} />
+    <FedDialoog titel={groep ? 'Nieuwe groep' : 'Nieuw bericht'} onClose={onSluit}>
+      <div className="bm-boven">
+        <label className="bm-zoek">
+          <Search size={18} aria-hidden />
+          <input type="search" value={q} placeholder="Zoek een naam" aria-label="Zoek een persoon of ploeg" onChange={(e) => setQ(e.target.value)} />
+        </label>
+        <button
+          type="button"
+          className="bm-groep"
+          aria-pressed={groep}
+          onClick={() => {
+            setGroep(!groep)
+            setGekozen([])
+          }}
+        >
+          <Users size={18} aria-hidden /> Groep
+        </button>
       </div>
       {gekozen.length > 0 && (
         <div className="bm-gekozen">
           {gekozen.map((p) => (
-            <button key={p.id} type="button" aria-label={`${p.naam} weghalen`} onClick={() => setGekozen(gekozen.filter((x) => x.id !== p.id))}>
+            <button key={p.id} type="button" aria-label={`${p.naam} weghalen`} onClick={() => kies(p)}>
               {p.naam} <X size={14} aria-hidden />
             </button>
           ))}
-          {gekozen.some((p) => p.kind) && <p>Bij een minderjarige zit altijd een ouder mee in het gesprek.</p>}
           {gekozen.length > 1 && <input value={naam} maxLength={60} placeholder="Naam van de groep" aria-label="Naam van de groep" onChange={(e) => setNaam(e.target.value)} />}
           <button type="button" className="bm-start" disabled={bezig} onClick={() => void begin({ actie: 'start', wie: gekozen.map((p) => p.id), naam })}>
             {gekozen.length > 1 ? `Maak groep (${gekozen.length})` : 'Schrijf'}
           </button>
         </div>
       )}
-      <ul className="bm-mensen kies">
-        {vondst.ploegen.map((t) => (
-          <li key={`p${t.id}`}>
-            <button type="button" disabled={bezig} onClick={() => void begin({ actie: 'ploeg', ploeg: t.id })}>
-              <Beeld soort="tussen" titel={t.naam} />
-              <span>
-                <strong>{t.naam}</strong>
-                <small>{q ? 'Begeleiding van de ploeg' : 'Volgende tegenstander'}</small>
-              </span>
-            </button>
-          </li>
-        ))}
-        {lijst.map((p) => (
-          <li key={p.id}>
-            <button type="button" onClick={() => setGekozen([...gekozen, p])}>
-              <Beeld soort="direct" titel={p.naam} online={p.online} />
-              <span>
-                <strong>{p.naam}</strong>
-                <small>{[p.rol, p.club].filter(Boolean).join(' · ')}</small>
-              </span>
-            </button>
-          </li>
-        ))}
-        {q.trim().length >= 2 && !lijst.length && !vondst.ploegen.length && <li className="bm-stil">Niemand gevonden</li>}
-      </ul>
+      {!bekend && <p className="bm-stil" role="status">Even…</p>}
+      {delen.map((d) => (
+        <section key={d.titel} className="bm-deel" aria-label={d.titel}>
+          <h3>{d.titel}</h3>
+          <ul className="bm-mensen kies">
+            {d.lijst.map((p) => (
+              <li key={p.id}>
+                <button type="button" disabled={bezig} aria-pressed={groep ? erin(p) : undefined} onClick={() => kies(p)}>
+                  <Beeld soort="direct" titel={p.naam} online={p.online} />
+                  <span>
+                    <strong>{p.naam}</strong>
+                    <small>{[p.rol, d.titel === 'Anderen' ? p.club : '', p.kind ? 'een ouder leest mee' : ''].filter(Boolean).join(' · ')}</small>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {!groep && ploegen.length > 0 && (
+        <section className="bm-deel" aria-label="Andere ploegen">
+          <h3>{zoek ? 'Andere ploegen' : 'Volgende tegenstander'}</h3>
+          <ul className="bm-mensen kies">
+            {ploegen.map((t) => (
+              <li key={t.id}>
+                <button type="button" disabled={bezig} onClick={() => void begin({ actie: 'ploeg', ploeg: t.id })}>
+                  <Beeld soort="tussen" titel={t.naam} />
+                  <span>
+                    <strong>{t.naam}</strong>
+                    <small>Begeleiding van de ploeg</small>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {bekend && !mensen.length && !ploegen.length && <p className="bm-stil">{zoek ? 'Niemand gevonden' : 'Typ een naam om iemand te zoeken.'}</p>}
     </FedDialoog>
+  )
+}
+
+/** Wie enkel een club koos, kan nog niemand schrijven: zijn club maakt hem eerst lid. Eén tik en ze weet het. */
+function WordLid() {
+  const [staat, setStaat] = useState<'vraag' | 'bezig' | 'gevraagd'>('vraag')
+  if (staat === 'gevraagd') return <p className="bm-wordlid" role="status"><Check size={18} aria-hidden /> Gevraagd aan je club</p>
+  return (
+    <button
+      type="button"
+      className="bm-nieuw bm-wordlid"
+      disabled={staat === 'bezig'}
+      onClick={() => {
+        setStaat('bezig')
+        post('/api/club/lid-vragen', {})
+          .then(() => setStaat('gevraagd'))
+          .catch((err: Error) => {
+            toast('error', err.message)
+            setStaat('vraag')
+          })
+      }}
+    >
+      Word lid om te schrijven
+    </button>
   )
 }

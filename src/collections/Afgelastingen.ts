@@ -1,6 +1,7 @@
 import type { CollectionConfig, Where } from 'payload'
 
-import { hasRole, isClubStaff, isFederationLevel, kentDeClub, userClubId } from '../lib/access'
+import { hasRole, isFederationLevel, kentDeClub, userClubId } from '../lib/access'
+import { magInClub } from '../lib/club-rechten'
 import { uploadDirFor } from './Media'
 
 // Afgelasting van een wedstrijd door de scheidsrechter (slecht terrein, weer, ...), met foto's als
@@ -10,7 +11,7 @@ import { uploadDirFor } from './Media'
 const lezen = ({ req }: { req: { user?: unknown } }): boolean | Where => {
   if (isFederationLevel(req.user) || hasRole(req.user, 'scheidsrechter')) return true
   const club = userClubId(req.user)
-  return club != null && (isClubStaff(req.user) || kentDeClub(req.user)) ? { clubs: { in: [club] } } : false
+  return club != null && (magInClub(req.user, 'wedstrijden') || kentDeClub(req.user)) ? { clubs: { in: [club] } } : false
 }
 
 export const AFGELASTING_REDENEN = [
