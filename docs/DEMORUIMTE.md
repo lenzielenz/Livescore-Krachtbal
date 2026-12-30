@@ -7,7 +7,7 @@ scheidsrechter, speler, ouder, supporter).
 
 | | Live | Demoruimte |
 |---|---|---|
-| Adres | livescore.roodgries.be | bv. demo.livescore.roodgries.be |
+| Adres | krachtbal.live | bv. demo.krachtbal.live |
 | Databank | Postgres (productie) | **eigen** Postgres — niets gedeeld |
 | Aantekenmodus | uit de settings (nu: supporters) | **altijd federatie** |
 | Zoekmachines | geïndexeerd | `noindex` |
@@ -51,10 +51,10 @@ klaarzetten, toegang), `src/app/(frontend)/demoruimte/`, `src/app/api/demoruimte
   goedgekeurd is, wie wacht en wie niet in orde is, bekijkt de **herinnering** vooraf (tekst en
   ontvangers) en verstuurt ze. Ze gaat naar de clubbeheerders en -medewerkers (🔔 meldingen + push);
   clubs zonder beheerder met een account krijgen niets — dat staat er ook bij.
-- Een open **referendum** (RHA/RDA, minimum 3 wedstrijden): 16 spelers stemden al, de demo-speler
-  (Jens Aerts) mag nog stemmen. De federatie ziet de tussenstand, sluit en maakt bekend (erelijst).
-  **↻ Referendum resetten** (in dat hoofdstuk van het draaiboek) wist enkel de stemmen en de uitslag
-  van dit seizoen en zet de ronde opnieuw open — de rest van de demo blijft staan.
+- Een **referendum** dat op de namen wacht: elke club gaf haar spelers al door, behalve de club van de demo. Geeft die
+  haar vier namen door, dan start de federatie het stemmen; een deel van de spelers stemt dan meteen, de demo-speler
+  (Jens Aerts) nog niet. **↻ Referendum resetten** (in dat hoofdstuk van het draaiboek) begint enkel dit onderdeel
+  opnieuw — de rest van de demo blijft staan.
 - **Wedstrijdbladen en klachten**: na de laatste handtekening gaat een blad vanzelf naar de federatie
   en beide clubs (melding met link) en staat het in `/wedstrijdbladen` met de PDF. Baasrode diende al
   een **klacht** in over een rugworp die als nekworp genoteerd staat; de federatie heropent het blad
@@ -145,11 +145,11 @@ stappen één voor één verspringen terwijl op het grote scherm de site meekijk
    | `PAYLOAD_SECRET` | een **nieuw** geheim (min. 32 tekens, niet dat van live) |
    | `DEMO_TOEGANGSCODE` | een code die je bij een presentatie ingeeft (aangeraden) |
    | `DEMO_BEHEERCODE` | als proefomgeving: enkel wie deze code kent, wist alles (zie hierboven) |
-   | `LIVE_URL` | `https://livescore.roodgries.be` |
+   | `LIVE_URL` | `https://krachtbal.live` |
 
    Laat `CRON_SECRET`, `SEED_SECRET`, `CV_BRIDGE_TOKEN`, `RESEND_API_KEY` en de VAPID-sleutels weg:
    een demo stuurt geen echte mails of pushberichten.
-4. **Settings → Networking**: genereer een domein of koppel `demo.livescore.roodgries.be`.
+4. **Settings → Networking**: genereer een domein of koppel `demo.krachtbal.live`.
    Railway bouwt en draait de migraties (`payload migrate`), zoals op live.
 5. Optioneel op **live**: `DEMO_URL` = het adres van de demo. Dan verwijst `/demoruimte` op live
    door naar de echte demoruimte.

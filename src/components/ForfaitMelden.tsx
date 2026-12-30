@@ -16,9 +16,9 @@ type Kant = 'thuis' | 'uit'
  * ook telefonisch melden aan de secretaris van het NSC). Wordt de wedstrijd nadien verplaatst, dan
  * vervalt het forfait.
  */
-export function ForfaitMelden({ matchId, kanten, grens }: { matchId: number; kanten: { kant: Kant; naam: string }[]; grens: string | null }) {
+export function ForfaitMelden({ matchId, kanten, grens, direct = false }: { matchId: number; kanten: { kant: Kant; naam: string }[]; grens: string | null; /** Meteen het formulier, zonder kop. */ direct?: boolean }) {
   const router = useRouter()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(direct)
   const [kant, setKant] = useState<Kant>(kanten[0]?.kant ?? 'thuis')
   const [reden, setReden] = useState('')
   const [bezig, setBezig] = useState(false)
@@ -39,7 +39,7 @@ export function ForfaitMelden({ matchId, kanten, grens }: { matchId: number; kan
       const d = (await res.json().catch(() => ({}))) as { error?: string; moment?: string }
       if (!res.ok) return toast('error', d.error ?? 'Melden mislukt.')
       toast('success', d.moment === 'laat' ? 'Forfait gemeld (laat). Bel ook de secretaris van het NSC.' : 'Forfait gemeld. Iedereen is verwittigd.')
-      setOpen(false)
+      setOpen(direct)
       router.refresh()
     } finally {
       setBezig(false)
@@ -48,7 +48,7 @@ export function ForfaitMelden({ matchId, kanten, grens }: { matchId: number; kan
 
   return (
     <section className="wb-card" style={{ marginTop: 12 }}>
-      <h3 style={{ margin: '0 0 6px' }}><Ic>🚫</Ic> Forfait melden</h3>
+      {!direct && <h3 style={{ margin: '0 0 6px' }}><Ic>🚫</Ic> Forfait melden</h3>}
       <p className="wb-sub">
         {grens
           ? laat
@@ -76,9 +76,9 @@ export function ForfaitMelden({ matchId, kanten, grens }: { matchId: number; kan
             <input className="wb-input" value={reden} onChange={(e) => setReden(e.target.value)} placeholder="bv. te weinig spelers door griep" />
           </label>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" className="wb-btn" onClick={() => setOpen(false)} disabled={bezig}>
+            {!direct && <button type="button" className="wb-btn" onClick={() => setOpen(false)} disabled={bezig}>
               Annuleren
-            </button>
+            </button>}
             <button type="button" className="wb-btn wb-btn-primary" onClick={() => void meld()} disabled={bezig || reden.trim().length < 5}>
               {bezig ? 'Bezig…' : 'Forfait melden'}
             </button>

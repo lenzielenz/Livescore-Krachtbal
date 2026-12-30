@@ -41,7 +41,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       startIso: date,
       location,
       url,
-      description: `Krachtbal Live — ${reeks ?? 'wedstrijd'} · ${formatDateTimeBE(date)}. Volg live: ${url}`,
+      description: `krachtbal.live — ${reeks ?? 'wedstrijd'} · ${formatDateTimeBE(date)}. Volg live: ${url}`,
     })
 
     return new Response(ics, {

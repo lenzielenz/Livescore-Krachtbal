@@ -1,58 +1,58 @@
 import { authUser } from '@/lib/api-auth'
+import { dateStrBE } from '@/lib/datetime'
+import { leesJson } from '@/lib/federatie-api'
 import { getPayloadClient } from '@/lib/payload-client'
-import { kiesbaarVoor, PUNTEN, stemFouten, type StemRegel } from '@/lib/referendum'
-import { bestaandeStem, openRonde, stemmerVoor } from '@/lib/referendum-server'
+import { isBelofte, kiesbaarVoor, PRIJZEN, PUNTEN, stemmenLoopt, type StemRegel } from '@/lib/referendum'
+import { dagVoluit, dienStemIn, geopend, kandidaten, lopendeRonde, stemmerVoor } from '@/lib/referendum-server'
+import { clientIp, rateLimit } from '@/lib/sse-hub'
 
-// Stemmen voor speler/speelster van het jaar (zie lib/referendum.ts).
-//   GET  → { ronde, magStemmen, reden?, kiesbaar, mijnStem }
-//   POST { regels: [{ speler, punten }] } → { ok }
-// Zolang de ronde open is, kan je je stem aanpassen; de laatste telt.
-export async function GET(req: Request) {
-  const payload = await getPayloadClient()
-  const user = await authUser(payload, req)
-  const ronde = await openRonde(payload)
-  if (!ronde) return Response.json({ ronde: null, magStemmen: false, reden: 'Er loopt nu geen stemronde.' })
-  if (!user) return Response.json({ ronde: { seizoen: ronde.seizoen }, magStemmen: false, reden: 'Log in om te stemmen.' })
-  const { stemmer, reden, kandidaten } = await stemmerVoor(payload, user, ronde)
-  if (!stemmer) return Response.json({ ronde: { seizoen: ronde.seizoen }, magStemmen: false, reden })
-  const stem = await bestaandeStem(payload, ronde.id, stemmer.speler.id)
-  return Response.json({
-    ronde: { seizoen: ronde.seizoen },
-    magStemmen: true,
-    competitie: stemmer.competitie,
-    ik: { naam: stemmer.speler.naam, clubNaam: stemmer.speler.clubNaam },
-    kiesbaar: kiesbaarVoor({ id: stemmer.speler.id, clubId: stemmer.speler.clubId }, kandidaten).map((k) => ({ id: k.id, naam: k.naam, clubNaam: k.clubNaam })),
-    mijnStem: stem
-      ? (stem.regels ?? []).map((r) => ({ speler: typeof r.speler === 'object' ? r.speler.id : r.speler, punten: r.punten }))
-      : null,
-  })
-}
+// Stemmen voor speler/speelster van het jaar (zie lib/referendum.ts), met de persoonlijke link of met een login.
+//   POST { actie: 'open', token? }            → wat deze speler ziet; tekent aan dat hij het bericht opende
+//   POST { actie: 'indienen', token?, regels } → { op } — één keer, daarna ligt de stem vast
+// De token reist in de aanvraag zelf, nooit in een adres dat in een logboek belandt.
+export type StemStaat =
+  | { stand: 'geen' | 'straks' | 'inloggen' | 'niet' | 'voorbij'; seizoen?: string }
+  | { stand: 'gestemd'; seizoen: string; prijs: string; naam: string; op: string }
+  | { stand: 'stemmen'; seizoen: string; prijs: string; naam: string; tot: string; clubs: { id: number; naam: string; spelers: { id: number; naam: string; belofte: boolean }[] }[] }
 
 export async function POST(req: Request) {
+  if (!rateLimit(`referendum:${clientIp(req)}`, 60, 60_000)) return Response.json({ error: 'Even geduld.' }, { status: 429 })
   const payload = await getPayloadClient()
-  const user = await authUser(payload, req)
-  if (!user) return Response.json({ error: 'Log in om te stemmen.' }, { status: 401 })
-  const ronde = await openRonde(payload)
-  if (!ronde) return Response.json({ error: 'Er loopt nu geen stemronde.' }, { status: 409 })
+  const body = await leesJson(req)
+  if (!body) return Response.json({ error: 'Ongeldige aanvraag.' }, { status: 400 })
+  const token = typeof body.token === 'string' && /^[\w-]{20,60}$/.test(body.token) ? body.token : null
+  const user = token ? null : await authUser(payload, req)
+  const ronde = await lopendeRonde(payload)
+  const staat = (s: StemStaat) => Response.json(s)
 
-  let body: { regels?: unknown }
-  try {
-    body = await req.json()
-  } catch {
-    return Response.json({ error: 'Ongeldige aanvraag.' }, { status: 400 })
+  if (body.actie === 'open') {
+    if (!ronde) return staat({ stand: token ? 'voorbij' : 'geen' })
+    if (ronde.status === 'doorgeven') return staat({ stand: 'straks', seizoen: ronde.seizoen })
+    const d = token || user ? await stemmerVoor(payload, ronde, { token, user }) : null
+    if (!d) return staat({ stand: token || user ? 'niet' : 'inloggen', seizoen: ronde.seizoen })
+    const kop = { seizoen: ronde.seizoen, prijs: PRIJZEN[d.competitie].jaar, naam: d.naam }
+    if (d.gestemdOp) return staat({ stand: 'gestemd', ...kop, op: d.gestemdOp })
+    if (!stemmenLoopt(ronde, dateStrBE())) return staat({ stand: 'voorbij', seizoen: ronde.seizoen })
+    await geopend(payload, d)
+    const clubs = new Map<number, { id: number; naam: string; spelers: { id: number; naam: string; belofte: boolean }[] }>()
+    for (const k of kiesbaarVoor(d, await kandidaten(payload, ronde, d.competitie))) {
+      const club = clubs.get(k.clubId ?? 0) ?? { id: k.clubId ?? 0, naam: k.clubNaam, spelers: [] }
+      club.spelers.push({ id: k.id, naam: k.naam, belofte: isBelofte(k, ronde.peildatum, ronde.maxLeeftijdBelofte) })
+      clubs.set(club.id, club)
+    }
+    return staat({ stand: 'stemmen', ...kop, tot: ronde.stemmenTot ? dagVoluit(ronde.stemmenTot) : '', clubs: [...clubs.values()].sort((a, b) => a.naam.localeCompare(b.naam)) })
   }
-  const regels: StemRegel[] = (Array.isArray(body.regels) ? body.regels : [])
-    .slice(0, PUNTEN.length + 1)
-    .map((r) => ({ speler: Number((r as { speler?: unknown }).speler), punten: Number((r as { punten?: unknown }).punten) }))
 
-  const { stemmer, reden, kandidaten } = await stemmerVoor(payload, user, ronde)
-  if (!stemmer) return Response.json({ error: reden ?? 'Je mag niet stemmen.' }, { status: 403 })
-  const fouten = stemFouten(regels, { id: stemmer.speler.id, clubId: stemmer.speler.clubId }, kandidaten)
-  if (fouten.length) return Response.json({ error: fouten.join(' ') }, { status: 400 })
-
-  const data = { ronde: ronde.id, stemmer: stemmer.speler.id, competitie: stemmer.competitie, regels }
-  const bestaand = await bestaandeStem(payload, ronde.id, stemmer.speler.id)
-  if (bestaand) await payload.update({ collection: 'referendum-stemmen', id: bestaand.id, data, overrideAccess: true })
-  else await payload.create({ collection: 'referendum-stemmen', data, overrideAccess: true })
-  return Response.json({ ok: true })
+  if (body.actie === 'indienen') {
+    if (!ronde || !stemmenLoopt(ronde, dateStrBE())) return Response.json({ error: 'Stemmen is voorbij.' }, { status: 409 })
+    if (!token && !user) return Response.json({ error: 'Log in om te stemmen.' }, { status: 401 })
+    const d = await stemmerVoor(payload, ronde, { token, user })
+    if (!d) return Response.json({ error: 'Je staat niet op de lijst.' }, { status: 403 })
+    const regels: StemRegel[] = (Array.isArray(body.regels) ? body.regels : [])
+      .slice(0, PUNTEN.length + 1)
+      .map((r) => ({ speler: Number((r as { speler?: unknown })?.speler), punten: Number((r as { punten?: unknown })?.punten) }))
+    const r = await dienStemIn(payload, ronde, d, regels)
+    return 'fout' in r ? Response.json({ error: r.fout }, { status: r.status }) : Response.json({ ok: true, op: r.op })
+  }
+  return Response.json({ error: 'Onbekende actie.' }, { status: 400 })
 }

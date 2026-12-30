@@ -186,7 +186,7 @@ export default async function UitlegPage() {
         <div className="tut-hero">
           <span className="tut-hero-eyebrow"><Ic>📘</Ic> Zo werkt het</span>
           <h1 className="tut-hero-title">
-            Krachtbal Live, <span className="brand">van A tot Z</span>
+            krachtbal.live, <span className="brand">van A tot Z</span>
           </h1>
           <p className="tut-hero-sub">Van account tot afgetekend blad.</p>
         </div>

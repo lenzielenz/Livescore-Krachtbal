@@ -1,6 +1,6 @@
 // ── Live, federatie-testomgeving of demoruimte ───────────────────────────────────────────────
 // Het platform draait op meerdere plaatsen met dezelfde code:
-//  • live: livescore.roodgries.be, met de aantekenmodus uit de settings (nu: supporters);
+//  • live: krachtbal.live, met de aantekenmodus uit de settings (nu: supporters);
 //  • federatie-test: een aparte Railway-omgeving met een EIGEN databank, waar het platform vast in
 //    federatiemodus staat. Daar test en toon je de volledige federatieflow (opstelling,
 //    scheidsrechtersakkoord, aftekenen, wedstrijdblad, vergoedingen) zonder ook maar iets aan de

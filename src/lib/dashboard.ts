@@ -27,7 +27,6 @@ const ALGEMEEN: [string, string, FedIcon, string][] = [
   ['kantine', 'Kantinescherm', 'tv', '/kantine'],
   ['pronostiek', 'Pronostiek', 'pronostiek', '/pronostiek'],
   ['fans', 'Supporters', 'accounts', '/fans'],
-  ['paspoort', 'Paspoort', 'referendum', '/profiel/paspoort'],
   ['scorecard', 'Scorecard', 'progressie', '/profiel/scorecard'],
   ['wrapped', 'Wrapped', 'pronostiek', '/wrapped'],
   ['weekendplan', 'Weekendplan', 'weekend', '/weekendplan'],
@@ -80,7 +79,7 @@ export function catalogus(blokken: PlatformBlok[], w: Wie): TegelKeuze[] {
     for (const g of b.groepen) for (const i of g.items) knop(i, b.titel, b.key === 'jij' && (i.key === 'profiel' || i.key === 'badges'))
   }
   for (const [key, label, icon, href] of ALGEMEEN) {
-    if (key === 'paspoort' || key === 'scorecard' ? w.ingelogd : true) knop({ key: `a-${key}`, label, icon, href }, 'Krachtbal', ALGEMEEN_START.has(key))
+    if (key === 'scorecard' ? w.ingelogd : true) knop({ key: `a-${key}`, label, icon, href }, 'Krachtbal', ALGEMEEN_START.has(key))
   }
   live(true, 'nieuws', 'Laatste nieuws', 'bladen')
   live(true, 'app', 'Aantekenapp', 'aantekenaars', 'l', w.clubstaf || heeft('federatie') || heeft('taken'))

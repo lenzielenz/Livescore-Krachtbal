@@ -143,7 +143,7 @@ export function PronostiekWidget({
       <div className="pn-line">
         <span className="pn-line-ic"><Ic>🔮</Ic></span>
         <span>
-          Pronostiek opent {openVanafTekst ? <>op <b>{openVanafTekst}</b></> : 'in de week van de wedstrijd'} — telkens vanaf zondagmiddernacht na het vorige speelweekend.
+          Pronostiek opent {openVanafTekst ? <b>{openVanafTekst}</b> : 'in de week van de wedstrijd'}
         </span>
       </div>
     )

@@ -6,8 +6,8 @@ import { getAuthUser } from '@/lib/auth-user'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Account verwijderen — Krachtbal Live',
-  description: 'Hoe je je Krachtbal Live-account definitief verwijdert, en wat er met je gegevens gebeurt.',
+  title: 'Account verwijderen — krachtbal.live',
+  description: 'Hoe je je krachtbal.live-account definitief verwijdert, en wat er met je gegevens gebeurt.',
 }
 
 // Publieke uitlegpagina bij het verwijderen van een account. Verplicht voor de Google Play Store:
@@ -31,7 +31,7 @@ export default async function AccountVerwijderenPage({
         {gedaan ? (
           <section className="wb-card" style={{ maxWidth: 620 }}>
             <p className="wb-sub">
-              Je account is verwijderd. Bedankt om Krachtbal Live te gebruiken — je bent altijd
+              Je account is verwijderd. Bedankt om krachtbal.live te gebruiken — je bent altijd
               welkom om later opnieuw te beginnen.
             </p>
             <Link href="/" className="wb-btn wb-btn-primary">Naar het live-bord</Link>

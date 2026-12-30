@@ -1,24 +1,22 @@
 import type { Payload } from 'payload'
 
-import { kandidaten, rondeVan } from '@/lib/referendum-server'
-import { kiesbaarVoor, PUNTEN, type Competitie } from '@/lib/referendum'
+import { kiesbaarVoor, PUNTEN } from '@/lib/referendum'
+import { clubsVoor, COMPETITIES, deelnemers, geefDoor, namenKeuze, type Ronde, rondeVan } from '@/lib/referendum-server'
+import { brusselsNoonUtc, dateStrBE, shiftDateStr } from '@/lib/datetime'
 import { demoEmail } from './rollen'
 
-// Het referendum in de demoruimte: een open stemronde voor de reeksen van de demowereld (RHA/RDA),
-// met de demo-speler die mag stemmen en al een deel stemmen van andere spelers, zodat de federatie
-// meteen een tussenstand en een uitslag kan tonen. "Referendum resetten" zet precies deze toestand
-// terug — los van de rest van de demo, om het na een stem of een bekendmaking opnieuw te tonen.
+// Het referendum in de demoruimte, voor de reeksen van de demowereld (RHA/RDA). Alle clubs gaven hun namen al door,
+// behalve de club van de demo-clubbeheerder: die doet het in het verhaal zelf. Dan start de federatie het stemmen, en
+// stemmen een pak spelers vanzelf (demoStemmenErbij), zodat er meteen iets te volgen is. "Referendum resetten" zet precies
+// deze toestand terug, los van de rest van de demo.
 //
-// Enkel aanroepen in de demo-omgeving (de route controleert dat): het wist de stemmen en de
-// bekendgemaakte prijzen van dit seizoen.
+// Enkel aanroepen in de demo-omgeving (de route controleert dat): het wist de stemmen en de bekendgemaakte prijzen van
+// dit seizoen. De demo-adressen bestaan niet, dus krijgen de namen hier geen e-mail mee.
 
 const relId = (v: unknown): number | null => {
   const id = v && typeof v === 'object' ? (v as { id?: unknown }).id : v
   return id == null || !Number.isFinite(Number(id)) ? null : Number(id)
 }
-
-/** Hoeveel andere spelers per competitie al gestemd hebben: genoeg voor een echte tussenstand. */
-const ANDERE_STEMMERS = 8
 
 export async function demoReferendumKlaarzetten(payload: Payload): Promise<string> {
   const wedstrijd = (await payload.find({ collection: 'matches', where: { reeks: { equals: 'RHA' } }, sort: '-date', limit: 1, depth: 0, overrideAccess: true })).docs[0]
@@ -26,11 +24,13 @@ export async function demoReferendumKlaarzetten(payload: Payload): Promise<strin
   if (!seizoen) throw new Error('Geen demoseizoen gevonden — zet de demo eerst klaar.')
 
   // Opruimen: de ronde van dit seizoen, haar stemmen en de prijzen die eruit bekendgemaakt werden.
-  const oud = await payload.find({ collection: 'referendum-rondes', where: { seizoen: { equals: seizoen } }, depth: 0, limit: 10, overrideAccess: true })
+  const oud = await payload.find({ collection: 'referendum-rondes', where: { or: [{ seizoen: { equals: seizoen } }, { status: { in: ['doorgeven', 'open'] } }] }, depth: 0, limit: 10, overrideAccess: true })
   for (const r of oud.docs) {
     await payload.delete({ collection: 'referendum-stemmen', where: { ronde: { equals: r.id } }, overrideAccess: true })
+    await payload.delete({ collection: 'referendum-deelnemers', where: { ronde: { equals: r.id } }, overrideAccess: true })
     await payload.delete({ collection: 'referendum-rondes', id: r.id, overrideAccess: true })
   }
+  await payload.delete({ collection: 'meldingen', where: { sleutel: { like: 'referendum' } }, overrideAccess: true })
   const prijzen = await payload.find({ collection: 'referendum-awards', depth: 0, limit: 50, pagination: false, overrideAccess: true })
   for (const p of prijzen.docs) {
     const rest = (p.winnaars ?? []).filter((w) => w.jaar !== seizoen).map((w) => ({ jaar: w.jaar, naam: w.naam, club: w.club }))
@@ -38,41 +38,55 @@ export async function demoReferendumKlaarzetten(payload: Payload): Promise<strin
     if (rest.length) await payload.update({ collection: 'referendum-awards', id: p.id, data: { winnaars: rest }, overrideAccess: true })
     else await payload.delete({ collection: 'referendum-awards', id: p.id, overrideAccess: true })
   }
-  // Andere rondes die nog open staan sluiten: er mag er maar één open zijn.
-  await payload.update({ collection: 'referendum-rondes', where: { status: { equals: 'open' } }, data: { status: 'gesloten' }, overrideAccess: true })
 
-  // Het minimum aantal wedstrijden volgt de demowereld (een half seizoen): zo ver dat de demo-speler
-  // net meedoet, maximaal 3 — zodat ook te zien is dat niet iedereen mag stemmen.
-  const doc = await payload.create({
-    collection: 'referendum-rondes',
-    data: { seizoen, status: 'open', reeksHeren: 'RHA', reeksDames: 'RDA', minWedstrijden: 1, maxLeeftijdBelofte: 21 } as never,
-    overrideAccess: true,
-  })
+  const ronde = rondeVan(
+    await payload.create({
+      collection: 'referendum-rondes',
+      data: { seizoen, status: 'doorgeven', reeksHeren: 'RHA', reeksDames: 'RDA', aantalNamen: 4, maxLeeftijdBelofte: 21, doorgevenTot: brusselsNoonUtc(shiftDateStr(dateStrBE(), 7)).toISOString() },
+      overrideAccess: true,
+    }),
+  )
+  const beheerder = (await payload.find({ collection: 'users', where: { email: { equals: demoEmail('clubbeheer') } }, depth: 0, limit: 1, overrideAccess: true })).docs[0]
+  const eigen = relId(beheerder?.club)
+  let klaar = 0
+  for (const club of await clubsVoor(payload, ronde)) {
+    if (club.id === eigen) continue
+    for (const competitie of club.competities) {
+      const keuze = (await namenKeuze(payload, ronde, club.id, competitie)).slice(0, ronde.aantalNamen)
+      if (keuze.length) await geefDoor(payload, ronde, club.id, competitie, keuze.map((n) => ({ id: n.id, email: '' })))
+    }
+    klaar++
+  }
+  return `Referendum ${seizoen}: ${klaar} clubs gaven hun namen al door, de demo-club nog niet`
+}
+
+/** Na de start: de meeste spelers stemmen meteen, een paar openden enkel het bericht. De demo-speler stemt zelf. */
+export async function demoStemmenErbij(payload: Payload, ronde: Ronde): Promise<void> {
   const speler = (await payload.find({ collection: 'users', where: { email: { equals: demoEmail('speler') } }, depth: 0, limit: 1, overrideAccess: true })).docs[0]
-  const spelerId = relId(speler?.player)
-  const heren = await kandidaten(payload, rondeVan(doc as never), 'heren')
-  const ik = heren.find((k) => k.id === spelerId)
-  const min = Math.max(1, Math.min(3, ik?.gespeeld ?? 3))
-  const ronde = rondeVan((await payload.update({ collection: 'referendum-rondes', id: doc.id, data: { minWedstrijden: min }, overrideAccess: true })) as never)
-
-  // Andere spelers stemmen al: elk geeft 5–1 punt aan vijf kiesbare spelers. Vast patroon (geen
-  // toeval), zodat de tussenstand bij elke demo hetzelfde verhaal vertelt.
-  let gestemd = 0
-  for (const competitie of ['heren', 'dames'] as Competitie[]) {
-    const lijst = await kandidaten(payload, ronde, competitie)
-    const stemmers = lijst.filter((k) => k.id !== spelerId).slice(0, ANDERE_STEMMERS)
-    for (const [i, s] of stemmers.entries()) {
-      const kiesbaar = kiesbaarVoor({ id: s.id, clubId: s.clubId }, lijst)
-      if (kiesbaar.length < PUNTEN.length) continue
-      const gekozen = Array.from({ length: PUNTEN.length }, (_, j) => kiesbaar[(j * 2 + i) % kiesbaar.length])
-      if (new Set(gekozen.map((k) => k.id)).size < PUNTEN.length) continue
-      await payload.create({
-        collection: 'referendum-stemmen',
-        data: { ronde: ronde.id, stemmer: s.id, competitie, regels: gekozen.map((k, j) => ({ speler: k.id, punten: PUNTEN[j] })) } as never,
+  const ik = relId(speler?.player)
+  const alle = await deelnemers(payload, ronde.id)
+  for (const competitie of COMPETITIES) {
+    const lijst = alle.filter((d) => d.competitie === competitie)
+    const namen = lijst.filter((d) => d.kandidaat)
+    for (const [i, d] of lijst.filter((x) => x.id !== ik).entries()) {
+      const op = new Date(Date.now() - (i + 1) * 60_000).toISOString()
+      const kiesbaar = kiesbaarVoor(d, namen)
+      // Vast patroon (geen toeval), zodat elke demo hetzelfde verhaal vertelt.
+      const gekozen = [...new Set(Array.from({ length: kiesbaar.length }, (_, j) => kiesbaar[(j * 2 + i) % kiesbaar.length]!))].slice(0, PUNTEN.length)
+      const stemt = i % 3 !== 2 && gekozen.length === PUNTEN.length
+      if (stemt) {
+        await payload.create({
+          collection: 'referendum-stemmen',
+          data: { ronde: ronde.id, stemmer: d.id, sleutel: `${ronde.id}:${d.id}`, competitie, regels: gekozen.map((k, j) => ({ speler: k.id, punten: PUNTEN[j]! })) },
+          overrideAccess: true,
+        })
+      }
+      await payload.update({
+        collection: 'referendum-deelnemers',
+        id: d.deelnemer,
+        data: { verstuurdOp: op, toegekomenOp: op, ...(stemt || i % 2 ? { geopendOp: op } : {}), ...(stemt ? { gestemdOp: op } : {}) },
         overrideAccess: true,
       })
-      gestemd++
     }
   }
-  return `Referendum ${seizoen} open: min. ${min} wedstrijden, ${gestemd} spelers stemden al — de demo-speler mag nog stemmen`
 }

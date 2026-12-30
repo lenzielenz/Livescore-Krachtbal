@@ -1,3 +1,4 @@
+import { Merk } from '@/components/Merk'
 import { regelReeks } from '@/lib/beker'
 import Link from 'next/link'
 
@@ -58,7 +59,7 @@ export default async function VeldSchermPage() {
     >
       <div>
         <div style={{ fontSize: '7vmin', fontWeight: 800 }}>
-          Krachtbal <span style={{ color: '#ffd873' }}>Live</span>
+          <Merk />
         </div>
         <p style={{ fontSize: '3vmin', opacity: 0.8, margin: '2vmin 0 0' }}>
           Nog geen wedstrijd gekozen voor het veldscherm.

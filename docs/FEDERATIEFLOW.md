@@ -602,19 +602,28 @@ header-layout en springt de zijbalk er pas in als de pagina klaar is. Een test b
 
 ## 7. Referendum — speler, speelster en belofte van het jaar
 
-`/federatie/referendum`: ronde aanmaken, openen, sluiten, uitslag bekendmaken (komt in de Erelijst).
-Spelers stemmen op `/referendum`.
+`/federatie/referendum` toont altijd maar één stap: de clubs vragen, wachten op hun namen, het stemmen volgen,
+sluiten, bekendmaken (komt in de Erelijst).
 
-- Stemmen en gekozen worden: spelers uit 1NAH (heren) en 1NAD (dames) met minstens 5 gespeelde
-  wedstrijden dit seizoen (instelbaar per ronde).
-- Elke stemmer geeft 5, 4, 3, 2 en 1 punt aan vijf spelers van de eigen competitie, niet aan
-  zichzelf en niet aan de eigen club. Zolang de ronde open is, kan je je stem aanpassen.
+1. **Clubs geven hun spelers door.** De federatie vraagt het met één tik; elke club met een ploeg in 1ste nationale
+   krijgt een melding en een taak (`/club/referendum`). Vier namen bij de heren, vier bij de dames, hoeveel ploegen
+   de club er ook heeft. Een club zonder account vult de federatie zelf in.
+2. **Stemmen kan pas starten als elke club doorgaf.** Wie stemt, kiest de federatie per ronde: de doorgegeven spelers
+   (standaard) of iedereen uit 1ste nationale. Elke stemmer krijgt een persoonlijke link per mail, en een melding als
+   hij een account heeft.
+3. **Volgen per speler:** verstuurd, toegekomen, geopend, gestemd, of teruggekomen. Opnieuw sturen, het mailadres
+   aanpassen of de link zelf doorgeven kan per speler. Op wie iemand stemde, ziet niemand, ook de federatie niet.
+4. **De stem:** 5, 4, 3, 2 en 1 punt voor vijf spelers van de eigen competitie, niet voor zichzelf en niet voor de
+   eigen club. Kiezen, nakijken, indienen. **Ingediend is definitief**: de keuze verdwijnt van het scherm en komt
+   nooit terug, ook niet met dezelfde link.
+
 - Gelijke stand: meer keer 5 punten wint, dan 4, enz.
-- Belofte: de beste jonger dan 21 op de peildatum. Het reglement legt die leeftijd niet vast; de
-  federatie stelt ze per ronde in.
+- Belofte: de beste jonger dan 21 op de peildatum. Nergens staat welke leeftijd geldt; de federatie stelt ze per
+  ronde in.
+- Bij het bekendmaken worden de mailadressen en de persoonlijke links gewist.
 
-Regels: `src/lib/referendum.ts`. "Gespeeld" = bevestigd door de scheidsrechter; voor wedstrijden
-zonder bevestiging telt een wedstrijd waarin de speler een worp had.
+Regels: `src/lib/referendum.ts` (met de bron per regel), server: `src/lib/referendum-server.ts`. "Toegekomen" komt van
+Resend; zonder `RESEND_API_KEY` vertrekt er geen mail en blijft de persoonlijke link over.
 
 ## 8. Reglement en regels — federatie
 

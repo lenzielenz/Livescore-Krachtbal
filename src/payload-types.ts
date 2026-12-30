@@ -122,6 +122,7 @@ export interface Config {
     bekerwinnaars: Bekerwinnaar;
     'referendum-awards': ReferendumAward;
     'referendum-rondes': ReferendumRonde;
+    'referendum-deelnemers': ReferendumDeelnemer;
     'referendum-stemmen': ReferendumStemman;
     reglementen: Reglementen;
     'reglement-verslagen': ReglementVerslagen;
@@ -231,6 +232,7 @@ export interface Config {
     bekerwinnaars: BekerwinnaarsSelect<false> | BekerwinnaarsSelect<true>;
     'referendum-awards': ReferendumAwardsSelect<false> | ReferendumAwardsSelect<true>;
     'referendum-rondes': ReferendumRondesSelect<false> | ReferendumRondesSelect<true>;
+    'referendum-deelnemers': ReferendumDeelnemersSelect<false> | ReferendumDeelnemersSelect<true>;
     'referendum-stemmen': ReferendumStemmenSelect<false> | ReferendumStemmenSelect<true>;
     reglementen: ReglementenSelect<false> | ReglementenSelect<true>;
     'reglement-verslagen': ReglementVerslagenSelect<false> | ReglementVerslagenSelect<true>;
@@ -569,7 +571,7 @@ export interface User {
     | boolean
     | null;
   /**
-   * Eigen check-ins ("ik ben erbij"). De gebruiker beheert dit zelf.
+   * Vroegere check-ins ("ik ben erbij"). Er komen er geen meer bij.
    */
   checkins?:
     | {
@@ -2700,16 +2702,43 @@ export interface ReferendumRonde {
    * Bv. 2026-2027.
    */
   seizoen: string;
-  status: 'voorbereiding' | 'open' | 'gesloten' | 'gepubliceerd';
+  status: 'voorbereiding' | 'doorgeven' | 'open' | 'gesloten' | 'gepubliceerd';
   reeksHeren?: string | null;
   reeksDames?: string | null;
-  minWedstrijden?: number | null;
+  aantalNamen?: number | null;
+  stemmers?: ('doorgegeven' | 'reeks') | null;
   maxLeeftijdBelofte?: number | null;
   /**
    * Leeg = de dag dat de ronde sluit.
    */
   peildatum?: string | null;
+  doorgevenTot?: string | null;
+  stemmenTot?: string | null;
+  gevraagdOp?: string | null;
   gepubliceerdOp?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "referendum-deelnemers".
+ */
+export interface ReferendumDeelnemer {
+  id: number;
+  ronde: number | ReferendumRonde;
+  speler: number | Player;
+  club?: (number | null) | Club;
+  competitie: 'heren' | 'dames';
+  kandidaat?: boolean | null;
+  sleutel: string;
+  token?: string | null;
+  email?: string | null;
+  mailId?: string | null;
+  mailFout?: string | null;
+  verstuurdOp?: string | null;
+  toegekomenOp?: string | null;
+  geopendOp?: string | null;
+  gestemdOp?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2721,6 +2750,7 @@ export interface ReferendumStemman {
   id: number;
   ronde: number | ReferendumRonde;
   stemmer: number | Player;
+  sleutel?: string | null;
   competitie: 'heren' | 'dames';
   regels: {
     speler: number | Player;
@@ -5370,10 +5400,36 @@ export interface ReferendumRondesSelect<T extends boolean = true> {
   status?: T;
   reeksHeren?: T;
   reeksDames?: T;
-  minWedstrijden?: T;
+  aantalNamen?: T;
+  stemmers?: T;
   maxLeeftijdBelofte?: T;
   peildatum?: T;
+  doorgevenTot?: T;
+  stemmenTot?: T;
+  gevraagdOp?: T;
   gepubliceerdOp?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "referendum-deelnemers_select".
+ */
+export interface ReferendumDeelnemersSelect<T extends boolean = true> {
+  ronde?: T;
+  speler?: T;
+  club?: T;
+  competitie?: T;
+  kandidaat?: T;
+  sleutel?: T;
+  token?: T;
+  email?: T;
+  mailId?: T;
+  mailFout?: T;
+  verstuurdOp?: T;
+  toegekomenOp?: T;
+  geopendOp?: T;
+  gestemdOp?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -5384,6 +5440,7 @@ export interface ReferendumRondesSelect<T extends boolean = true> {
 export interface ReferendumStemmenSelect<T extends boolean = true> {
   ronde?: T;
   stemmer?: T;
+  sleutel?: T;
   competitie?: T;
   regels?:
     | T

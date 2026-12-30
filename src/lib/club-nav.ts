@@ -100,7 +100,7 @@ export const CLUB_NAV: ClubNavGroup[] = [
       { key: 'cast', label: 'Naar tv sturen', hint: 'Het scorebord naar een Chromecast sturen', href: '/cast', icon: 'tv', recht: 'schermen', zoek: ['chromecast', 'cast', 'tv'] },
       { key: 'pronostiek', label: 'Pronostiek', hint: 'Een voorspellingswedstrijd voor de supporters van de club', href: '/club/voorspel', icon: 'pronostiek', recht: 'nieuws', zoek: ['voorspellen', 'pool', 'supporters'] },
       { key: 'instagram', label: 'Weekend op Instagram', hint: 'Het weekendplan van de club als Instagram-story', href: '/club?tab=meer', icon: 'instagram', recht: 'nieuws', zoek: ['story', 'sociale media', 'weekendplan'] },
-      { key: 'referendum', label: 'Speler van het jaar', hint: 'Het referendum: stemmen en uitslag', href: '/referendum', icon: 'referendum', zoek: ['referendum', 'stemmen'] },
+      { key: 'referendum', label: 'Speler van het jaar', hint: 'Het referendum: je spelers doorgeven en stemmen', href: '/club/referendum', icon: 'referendum', zoek: ['referendum', 'stemmen', 'namen', 'doorgeven'] },
     ],
   },
 ]

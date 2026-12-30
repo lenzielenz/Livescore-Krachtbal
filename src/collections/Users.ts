@@ -399,12 +399,12 @@ export const Users: CollectionConfig = {
       },
     },
     {
-      // "Ik ben erbij": wedstrijden die deze supporter bijwoonde — voedt het seizoenspaspoort.
-      // Vorm: [{ m: matchId, d: ISO-datum }]. De gebruiker beheert dit zelf via de wedstrijdpagina.
+      // "Ik ben erbij": wedstrijden die deze supporter bijwoonde. Vorm: [{ m: matchId, d: ISO-datum }].
+      // De knop is weg (30/12/2026); wat er staat blijft tellen voor badges en het supportersklassement.
       name: 'checkins',
       label: 'Bijgewoonde wedstrijden',
       type: 'json',
-      admin: { description: 'Eigen check-ins ("ik ben erbij"). De gebruiker beheert dit zelf.' },
+      admin: { description: 'Vroegere check-ins ("ik ben erbij"). Er komen er geen meer bij.' },
     },
     {
       // Bonusrad-booster: de top 3 van het weekend winnen een persoonlijke vermenigvuldiger die ze

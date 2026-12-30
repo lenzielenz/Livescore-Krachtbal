@@ -66,6 +66,6 @@ describe('de service worker hanteert dezelfde lijst', () => {
 
   it('heeft een opgehoogde cache-versie zodat oude kopieën verdwijnen', () => {
     // Zonder ophoging houdt een tv die al draaide zijn oude worker én zijn oude beslissing.
-    expect(bron).toMatch(/const CACHE = 'kb-cache-v5'/)
+    expect(bron).toMatch(/const CACHE = 'kb-cache-v6'/)
   })
 })

@@ -14,7 +14,7 @@ import { InschrijfFormulier } from './InschrijfFormulier'
 import './inschrijven.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Lid worden — Krachtbal Live' }
+export const metadata = { title: 'Lid worden — krachtbal.live' }
 
 // Publiek: lid worden van een club. De link en de QR deelt de club vanuit /club/nieuwe-leden.
 export default async function InschrijvenPage({ params }: { params: Promise<{ club: string }> }) {

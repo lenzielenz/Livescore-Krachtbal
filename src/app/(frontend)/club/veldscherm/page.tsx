@@ -11,7 +11,7 @@ import { VeldschermManager } from './VeldschermManager'
 import './veldscherm-beheer.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Veldscherm — Krachtbal Live' }
+export const metadata = { title: 'Veldscherm — krachtbal.live' }
 
 // Twee weergaven op dezelfde pagina:
 //  • wie in zijn club het recht Schermen heeft (lib/club-rechten.ts), of iemand met een toekenning voor

@@ -10,7 +10,7 @@ import './ideeen.css'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = { title: 'Mijn ideeën — Krachtbal Live' }
+export const metadata = { title: 'Mijn ideeën — krachtbal.live' }
 
 const CATEGORIE_LABEL: Record<string, string> = {
   idea: '✨ Nieuw idee',

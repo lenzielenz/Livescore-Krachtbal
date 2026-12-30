@@ -9,7 +9,7 @@ import '@/components/vlak.css'
 import './seizoen.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Seizoen afsluiten — Krachtbal Live' }
+export const metadata = { title: 'Seizoen afsluiten — krachtbal.live' }
 
 /** Kampioenen, stijgers en dalers: eindstand vastleggen en het nieuwe seizoen starten (lib/seizoen-server.ts). */
 export default async function SeizoenPage({ searchParams }: { searchParams: Promise<{ seizoen?: string }> }) {

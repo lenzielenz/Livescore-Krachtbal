@@ -88,7 +88,7 @@ export function IdeasForm() {
       <section className="ideas-thanks" role="status">
         <span aria-hidden><Ic>✓</Ic></span>
         <h2>Bedankt voor je idee!</h2>
-        <p>Je inzending staat bij de beheerder. Zo bouwen we Krachtbal Live samen verder.</p>
+        <p>Je inzending staat bij de beheerder. Zo bouwen we krachtbal.live samen verder.</p>
         <button type="button" className="btn btn-ghost" onClick={() => setDone(false)}>Nog iets doorgeven</button>
       </section>
     )

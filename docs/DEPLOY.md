@@ -4,6 +4,24 @@
 
 GitHub → Railway auto-deploy via **Railpack** (geen Dockerfile). Elke push naar `main` triggert een nieuwe build.
 
+## Het adres: krachtbal.live
+
+De site draait op één adres, `PUBLIC_SERVER_URL`. Het logo, de titels en de affiches halen de naam uit `src/lib/merk.ts`.
+
+Overstappen van het oude adres (`livescore.roodgries.be`), in deze volgorde:
+
+1. **DNS bij de domeinbeheerder (one.com):** laat `krachtbal.live` naar Railway wijzen (Railway → service → Settings →
+   Networking toont de waarde). Kan er op het hoofddomein geen CNAME, zet de naamservers dan bij Cloudflare.
+2. Wacht tot `https://krachtbal.live` de site toont. Beide adressen werken dan naast elkaar.
+3. **Inloggen met Google, Microsoft, Apple:** voeg de nieuwe terugkeer-URL's toe (`INLOGGEN.md`), laat de oude nog staan.
+4. **Railway:** zet `PUBLIC_SERVER_URL=https://krachtbal.live`. Vanaf dan sturen pagina's op het oude adres door naar
+   dezelfde pagina op het nieuwe (`src/middleware.ts`); oude links en geprinte QR-codes blijven werken. De API blijft op
+   het oude adres antwoorden voor de Android-apps, agenda-abonnementen en taken. Iedereen logt één keer opnieuw in, en
+   zet meldingen op zijn toestel opnieuw aan.
+5. **GitHub → Settings → Secrets and variables → Actions → Variables:** `SITE_URL=https://krachtbal.live`.
+
+Laat het oude adres daarna gewoon aan Railway hangen.
+
 ## Database: Postgres (productie) of SQLite (lokaal)
 
 De app kiest de adapter automatisch op basis van `DATABASE_URL`:

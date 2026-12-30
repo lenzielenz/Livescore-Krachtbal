@@ -1,3 +1,4 @@
+import { Merk } from '@/components/Merk'
 import { formatTimeBE } from '@/lib/datetime'
 import type { DagWedstrijd, FieldScreenTheme } from '@/lib/field-screens'
 import { reeksNaam } from '@/lib/reeksen'
@@ -25,7 +26,7 @@ export function VeldWachtscherm({
   return (
     <div className={`vc${theme === 'light' ? ' vc-light' : ''}`}>
       <div className="vc-head">
-        <div className="vc-brand">Krachtbal <span className="vc-brand-accent">Live</span></div>
+        <div className="vc-brand"><Merk /></div>
         <div className="vc-veld">{clubName} — {veldNaam}</div>
       </div>
 

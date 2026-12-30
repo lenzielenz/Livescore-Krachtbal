@@ -806,7 +806,7 @@ export function Verloop3D({
     g.textAlign = 'left'
     g.fillStyle = GEEL
     g.font = `900 18px ${FONT}`
-    g.fillText('KRACHTBAL LIVE', x0, 1052)
+    g.fillText('krachtbal.live', x0, 1052)
     g.textAlign = 'right'
     g.fillStyle = 'rgba(255,255,255,.55)'
     g.font = `700 17px ${FONT}`

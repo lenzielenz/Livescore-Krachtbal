@@ -15,7 +15,7 @@ import '../../../documenten/documenten.css'
 import '../../redactie.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Nieuwsbrief maken — Krachtbal Live' }
+export const metadata = { title: 'Nieuwsbrief maken — krachtbal.live' }
 
 export default async function BriefPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

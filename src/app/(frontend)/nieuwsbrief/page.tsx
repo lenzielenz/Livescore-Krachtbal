@@ -13,7 +13,7 @@ import '../redactie/redactie.css'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Nieuwsbrief — Krachtbal Live',
+  title: 'Nieuwsbrief — krachtbal.live',
   description: 'Krachtbalnieuws, uitslagen en wedstrijden in je mailbox. Gratis, en uitschrijven kan altijd.',
   alternates: { canonical: '/nieuwsbrief' },
 }

@@ -174,7 +174,7 @@ export function LidPaneel({
   }
   const deelLink = async () => {
     try {
-      if (navigator.share) await navigator.share({ title: 'Je login voor Krachtbal Live', url: link! })
+      if (navigator.share) await navigator.share({ title: 'Je login voor krachtbal.live', url: link! })
       else {
         await navigator.clipboard.writeText(link!)
         toast('success', 'Link gekopieerd')

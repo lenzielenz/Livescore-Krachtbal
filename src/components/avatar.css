@@ -1,24 +1,24 @@
 /* Kleine profielavatar — foto of initialen. Zelfde "glazen munt"-taal als elders in de app
    (TeamLogo, de medaillekleuren op rangschikking/pronostiek): een subtiele ring + zachte
    binnenschaduw geven zelfs een kale letter-avatar een verzorgd, premium gevoel. */
-.av {
-  --av-bg: #5b6472;
+.pf {
+  --pf-bg: #5b6472;
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
   overflow: hidden;
-  background: var(--av-bg);
+  background: var(--pf-bg);
   box-shadow:
     inset 0 -2px 3px light-dark(#10182817, rgba(0, 0, 0, 0.28)), 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
-.av img {
+.pf img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.av-init {
+.pf-init {
   /* Altijd wit: de kleur van het rondje is in beide thema's dezelfde. */
   color: white;
   font-weight: 800;

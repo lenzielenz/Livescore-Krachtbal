@@ -1,19 +1,27 @@
 // Referendum: speler, speelster en belofte van het jaar. Pure regels — geen DB.
 //
-// Wie in de hoogste reeks (standaard 1NAH voor de heren, 1NAD voor de dames) minstens
-// `minWedstrijden` (standaard 5) wedstrijden speelde, mag stemmen én kan gekozen worden. Elke
-// stemmer geeft 5, 4, 3, 2 en 1 punt aan vijf verschillende spelers van de eigen competitie —
-// nooit aan zichzelf, nooit aan iemand van de eigen club. De punten worden opgeteld; de hoogste
-// totaal is speler (heren) of speelster (dames) van het jaar. De belofte is de beste jonger dan
-// `maxLeeftijdBelofte` (standaard 21) op de peildatum. Het reglement legt die leeftijd niet vast:
-// de federatie stelt ze per ronde in.
+// Het verloop: de federatie vraagt de clubs hun namen (`doorgeven`), de clubs geven ze door, pas dan start de
+// federatie het stemmen (`open`). Daarna sluit ze (`gesloten`) en maakt ze de uitslag bekend (`gepubliceerd`).
+//
+// Bron van de namen: jaarverslag 2025-2026 van het Nationaal Sportcomité. Bij dames en heren 4 namen per club, hoeveel
+// ploegen die club ook in 1ste nationale heeft; de beloftevolle jongeren zitten in die 4. De voorwaarde van 5 gespeelde
+// wedstrijden is vervallen (jaarverslagen 2023-2024 en 2024-2025). Het RCVK zelf zegt niets over het referendum, en
+// nergens staat wie stemt of hoe oud een belofte is: dat kiest de federatie per ronde.
+//
+// Elke stemmer geeft 5, 4, 3, 2 en 1 punt aan vijf doorgegeven spelers van zijn competitie, nooit aan zichzelf en nooit
+// aan iemand van de eigen club. Eén keer: ingediend is definitief. De punten worden opgeteld; de hoogste is speler
+// (heren) of speelster (dames) van het jaar, de beste jonger dan `maxLeeftijdBelofte` op de peildatum is de belofte.
 
 export const PUNTEN = [5, 4, 3, 2, 1] as const
-export const MIN_WEDSTRIJDEN = 5
+export const NAMEN_PER_CLUB = 4
 export const MAX_LEEFTIJD_BELOFTE = 21
 
+export type RondeStatus = 'voorbereiding' | 'doorgeven' | 'open' | 'gesloten' | 'gepubliceerd'
+/** Wie stemt: enkel wie zijn club doorgaf, of iedereen die in de reeks speelt. Kiezen kan altijd enkel uit de namen. */
+export type WieStemt = 'doorgegeven' | 'reeks'
+
 export type Competitie = 'heren' | 'dames'
-export type Kandidaat = { id: number; naam: string; clubId: number | null; clubNaam: string; geboortedatum?: string | null; gespeeld: number }
+export type Kandidaat = { id: number; naam: string; clubId: number | null; clubNaam: string; geboortedatum?: string | null }
 export type StemRegel = { speler: number; punten: number }
 export type Stem = { stemmer: number; regels: StemRegel[] }
 
@@ -22,9 +30,32 @@ export const PRIJZEN: Record<Competitie, { jaar: string; belofte: string }> = {
   dames: { jaar: 'Speelster van het jaar', belofte: 'Belofte van het jaar (meisjes)' },
 }
 
-/** Mag deze speler meedoen (stemmen en gekozen worden)? */
-export function stemgerechtigd(gespeeld: number, min: number = MIN_WEDSTRIJDEN): boolean {
-  return gespeeld >= min
+/** Kan er vandaag gestemd worden? De laatste dag telt mee. Datums als JJJJ-MM-DD. */
+export const stemmenLoopt = (r: { status: RondeStatus; stemmenTot: string | null }, vandaag: string): boolean =>
+  r.status === 'open' && (!r.stemmenTot || vandaag <= r.stemmenTot)
+
+/** Wat is er mis met de namen van een club? Null = goed. Minder dan gevraagd mag: niet elke club heeft er zoveel. */
+export function namenBezwaar(keuze: number[], toegelaten: ReadonlySet<number>, aantal: number): string | null {
+  if (!keuze.length) return 'Kies eerst je spelers.'
+  if (new Set(keuze).size !== keuze.length) return 'Elke speler maar één keer.'
+  if (keuze.length > aantal) return `Hoogstens ${aantal} namen.`
+  if (keuze.some((id) => !toegelaten.has(id))) return 'Een gekozen speler is niet van deze club.'
+  return null
+}
+
+/** Clubs waarvan de stemmers geen vijf keuzes hebben: te weinig namen van andere clubs. Leeg = starten kan. */
+export function teWeinigKeuze(kandidaten: Pick<Kandidaat, 'clubId'>[], stemmersPerClub: Iterable<number | null>): (number | null)[] {
+  return [...new Set(stemmersPerClub)].filter((club) => kandidaten.filter((k) => k.clubId !== club).length < PUNTEN.length)
+}
+
+export type Bezorging = 'gestemd' | 'geopend' | 'toegekomen' | 'verstuurd' | 'terug' | 'niet'
+/** Hoe ver staat het bericht bij deze speler? Altijd de verste stap: wie stemde, kreeg het ook. */
+export function bezorging(d: { verstuurdOp: string | null; toegekomenOp: string | null; geopendOp: string | null; gestemdOp: string | null; mailFout: string | null }): Bezorging {
+  if (d.gestemdOp) return 'gestemd'
+  if (d.geopendOp) return 'geopend'
+  if (d.toegekomenOp) return 'toegekomen'
+  if (d.mailFout) return 'terug'
+  return d.verstuurdOp ? 'verstuurd' : 'niet'
 }
 
 /** Leeftijd (in hele jaren) op de peildatum. */

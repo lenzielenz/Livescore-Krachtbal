@@ -1,5 +1,6 @@
+import { isFederationLevel } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
-import { addShoutout, editShoutout } from '@/lib/match-channel'
+import { addShoutout, editShoutout, removeShoutout } from '@/lib/match-channel'
 import { getPayloadClient } from '@/lib/payload-client'
 import { rateLimit } from '@/lib/sse-hub'
 
@@ -101,4 +102,17 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const shout = editShoutout(matchId, Number(user.id), shoutId, text)
   if (!shout) return Response.json({ error: 'Bewerken mislukt — is dit wel je eigen bericht?' }, { status: 403 })
   return Response.json({ ok: true, shout })
+}
+
+// Een bericht weghalen: je eigen, of als federatie dat van iemand anders.
+export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const matchId = Number(id)
+  const user = await getAuthUser()
+  if (!user) return Response.json({ error: 'Log in om je bericht te verwijderen.' }, { status: 401 })
+  const body = (await req.json().catch(() => ({}))) as { id?: number }
+  const shoutId = Number(body.id)
+  if (!Number.isFinite(matchId) || !Number.isFinite(shoutId)) return Response.json({ error: 'Ongeldig bericht.' }, { status: 400 })
+  if (!removeShoutout(matchId, Number(user.id), shoutId, isFederationLevel(user))) return Response.json({ error: 'Dat is niet jouw bericht.' }, { status: 403 })
+  return Response.json({ ok: true })
 }

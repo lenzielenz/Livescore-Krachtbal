@@ -18,7 +18,7 @@ export function sneeuwActief(datumBE: string, temperatuur: number | null): boole
   return temperatuur != null && temperatuur < 0
 }
 
-/** Pagina's zonder sneeuw: het aantekenscherm (focus) en de cast-ontvanger (tv-prestaties). */
+/** Pagina's zonder sneeuw of vuurwerk: het aantekenscherm en het stemmen (focus) en de cast-ontvanger (tv-prestaties). */
 export function sneeuwOpPad(pad: string): boolean {
-  return !/^\/(scorekeeper|cast-tv|aftekenen|scheidsrechter|opstelling)(\/|$)/.test(pad)
+  return !/^\/(scorekeeper|cast-tv|aftekenen|scheidsrechter|opstelling|referendum)(\/|$)/.test(pad)
 }

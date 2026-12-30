@@ -65,7 +65,7 @@ zaterdag en zondag plus maandagochtend voor late correcties — zonder dat ieman
 inloggen:
 
 ```bash
-curl -H "Authorization: Bearer $CRON_SECRET" https://livescore.roodgries.be/api/cron/uitslagen
+curl -H "Authorization: Bearer $CRON_SECRET" https://krachtbal.live/api/cron/uitslagen
 ```
 
 Daarvoor moet **hetzelfde geheim** op twee plekken staan:

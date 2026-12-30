@@ -88,7 +88,7 @@ export async function bestel(payload: Payload, user: { id?: unknown } | null, b:
   })
   const r = rijVan(d as unknown as Record<string, unknown>)
   const wat = lijnen.map((l) => `${l.aantal} x ${l.naam.replace('Krachtbal ', '')}`).join(', ')
-  await meld(payload, await federatieAccounts(payload), { titel: `🏐 Bestelling: ${r.club ?? naam}`, tekst: `${wat} · ${euroNl(r.totaal)}`, url: '/beheer/bestellingen' }).catch(() => 0)
+  await meld(payload, await federatieAccounts(payload), { titel: `Bestelling: ${r.club ?? naam}`, tekst: `${wat} · ${euroNl(r.totaal)}`, url: '/beheer/bestellingen' }).catch(() => 0)
   const betaal = club == null ? await betaalinfo(payload, r) : null
   if (mailKlaar()) await stuurMail({ aan: email, onderwerp: `Je bestelling ${r.id}`, html: bevestiging(r, betaal) })
   return { ok: true, nummer: r.id, betaal }
@@ -142,10 +142,10 @@ export async function winkelBeheer(payload: Payload, user: { id: unknown }, b: R
     if (status === r.status) return { ok: true }
     await payload.update({ collection: 'bestellingen', id: d.id, data: { status }, overrideAccess: true })
     if (status === 'klaar' || status === 'geannuleerd') {
-      const titel = `🏐 Bestelling ${r.id}: ${statusNaam(status, r.levering).toLowerCase()}`
+      const titel = `Bestelling ${r.id}: ${statusNaam(status, r.levering).toLowerCase()}`
       const account = relId(d.user)
       if (account != null) await meld(payload, [account], { titel, url: '/bestellen' }).catch(() => 0)
-      if (mailKlaar()) await stuurMail({ aan: r.email, onderwerp: titel.replace('🏐 ', ''), html: `<p>Dag ${esc(r.naam)},</p><p>Je bestelling ${r.id}: <b>${statusNaam(status, r.levering).toLowerCase()}</b>.</p>` })
+      if (mailKlaar()) await stuurMail({ aan: r.email, onderwerp: titel, html: `<p>Dag ${esc(r.naam)},</p><p>Je bestelling ${r.id}: <b>${statusNaam(status, r.levering).toLowerCase()}</b>.</p>` })
     }
     return { ok: true }
   }

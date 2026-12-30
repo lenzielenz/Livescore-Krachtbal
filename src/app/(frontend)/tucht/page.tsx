@@ -7,7 +7,7 @@ import { zakenLijst } from '@/lib/tucht-server'
 import { Zaken } from '../beheer/tucht/Zaken'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Tucht — Krachtbal Live' }
+export const metadata = { title: 'Tucht — krachtbal.live' }
 
 /** De tuchtzaken van jezelf, je kind of je club. Niemand anders ziet ze. */
 export default async function MijnTuchtPage() {

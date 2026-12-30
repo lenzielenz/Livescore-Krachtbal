@@ -9,6 +9,7 @@ import {
   naTik,
   type OefenStand,
 } from '@/lib/aantekenen-oefening'
+import { Merk } from '@/components/Merk'
 import { AANTEKEN_STAPPEN, UITLEG_PDF_PAD, type UitlegStap } from '@/lib/aantekenen-uitleg'
 import Ic from '@/components/Ic'
 import './uitleg.css'
@@ -150,7 +151,7 @@ function Namaak({
   if (scherm === 'inloggen') {
     return (
       <div className="nm nm-login">
-        <div className="nm-titel">Krachtbal <span>Live</span></div>
+        <div className="nm-titel"><Merk /></div>
         <div className="nm-veld">e-mailadres</div>
         <div className="nm-veld">wachtwoord</div>
         <button type="button" className={wijs('inloggen', 'nm-blauw')} onClick={() => onTik('inloggen')}>

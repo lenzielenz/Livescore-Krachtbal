@@ -1,20 +1,26 @@
-import Ic from '@/components/Ic'
+import { redirect } from 'next/navigation'
+
 import { SiteHeader } from '@/components/SiteHeader'
+import { getAuthUser } from '@/lib/auth-user'
+import { clubMet } from '@/lib/club-rechten'
+import { getPayloadClient } from '@/lib/payload-client'
+import { lopendeRonde } from '@/lib/referendum-server'
 import { Stemmen } from './Stemmen'
 import './referendum.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Referendum — Krachtbal Live' }
+export const metadata = { title: 'Speler van het jaar — krachtbal.live' }
 
-// Stemmen voor speler/speelster van het jaar. Wat je ziet (en of je mag stemmen) komt van
-// /api/referendum/stem: daar gelden de regels (minimum wedstrijden, niet de eigen club, niet jezelf).
-export default function ReferendumPage() {
+// Stemmen voor speler/speelster van het jaar (lib/referendum.ts). Vraagt de federatie op dit moment namen, dan hoort wie
+// de leden van zijn club beheert bij het scherm om ze door te geven.
+export default async function ReferendumPage() {
+  const [user, ronde] = await Promise.all([getAuthUser(), lopendeRonde(await getPayloadClient())])
+  if (ronde?.status === 'doorgeven' && clubMet(user, 'leden') != null) redirect('/club/referendum')
   return (
     <>
       <SiteHeader />
       <div className="site">
-        <h1 className="page-title"><Ic>🏅</Ic> Referendum</h1>
-        <p className="acc-page-intro">Geef 5, 4, 3, 2 en 1 punt aan vijf spelers uit je competitie, niet van je eigen club.</p>
+        <h1 className="page-title">Speler van het jaar {ronde && <span className="brand">{ronde.seizoen}</span>}</h1>
         <Stemmen />
       </div>
     </>

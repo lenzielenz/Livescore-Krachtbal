@@ -98,7 +98,7 @@ export async function GET(req: Request) {
       return new Response('Geen wedstrijden gevonden voor deze combinatie.', { status: 404 })
     }
 
-    const calName = name ?? (reeks && teamIds.length === 0 && matchIds.length === 0 ? reeksNaam(reeks as Reeks) : 'Krachtbal Live')
+    const calName = name ?? (reeks && teamIds.length === 0 && matchIds.length === 0 ? reeksNaam(reeks as Reeks) : 'krachtbal.live')
     const ics = buildMultiMatchIcs(calName, events)
 
     return new Response(ics, {

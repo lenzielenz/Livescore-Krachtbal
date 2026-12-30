@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 
 import { zoekErelijst } from '@/lib/erelijst'
 import type { KampioenenSeizoenInput, BekerwinnaarsSeizoenInput, ReferendumPrijsInput, ClubTrofee, Laureaat } from '@/lib/erelijst'
@@ -28,6 +28,7 @@ export function ErelijstBrowser({
   clubTrofeeen,
   laureaten,
   clubLogos,
+  children,
 }: {
   kampioenenSeizoenen: KampioenenSeizoenInput[]
   bekerwinnaarsSeizoenen: BekerwinnaarsSeizoenInput[]
@@ -35,12 +36,14 @@ export function ErelijstBrowser({
   clubTrofeeen: ClubTrofee[]
   laureaten: Laureaat[]
   clubLogos: Record<string, ClubLogoMeta>
+  /** De tijdreis: staat bovenaan zolang je niet zoekt. */
+  children?: ReactNode
 }) {
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState<Tab>('kampioenen')
   const [toonAlles, setToonAlles] = useState<Record<Tab, boolean>>({ kampioenen: false, bekerwinnaars: false, referendum: false })
-  // De twee leaderboards bovenaan tonen standaard enkel de top 10 — mooi compact, maar wie ook
-  // een prijs pakte (net buiten de top 10) moet zichzelf wel ergens kunnen terugvinden.
+  // De twee klassementen tonen standaard enkel de top 5 — mooi compact, maar wie ook
+  // een prijs pakte (net erbuiten) moet zichzelf wel ergens kunnen terugvinden.
   const [boardsAlles, setBoardsAlles] = useState<{ clubs: boolean; spelers: boolean }>({ clubs: false, spelers: false })
 
   const zoekresultaten = useMemo(
@@ -48,7 +51,7 @@ export function ErelijstBrowser({
     [query, kampioenenSeizoenen, bekerwinnaarsSeizoenen, referendumPrijzen],
   )
 
-  const BOARD_AANTAL = 10
+  const BOARD_AANTAL = 5
   const topClubs = boardsAlles.clubs ? clubTrofeeen : clubTrofeeen.slice(0, BOARD_AANTAL)
   const topLaureaten = boardsAlles.spelers ? laureaten : laureaten.slice(0, BOARD_AANTAL)
   const zoekt = query.trim().length > 0
@@ -60,7 +63,7 @@ export function ErelijstBrowser({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Zoek een club of speler… (bv. “KBC Male” of “Jason De Vooght”)"
+          placeholder="Zoek een club of speler"
           className="erl-zoek-input"
           aria-label="Zoek in de erelijst"
         />
@@ -111,10 +114,10 @@ export function ErelijstBrowser({
         </section>
       ) : (
         <>
+          {children}
           <section className="erl-boards">
             <div className="erl-board">
               <h2 className="erl-section-title"><Ic>🏛️</Ic> Clubs met de meeste prijzen</h2>
-              <p className="erl-board-sub">Titels, bekers en referendumprijzen samen.</p>
               <ol className="erl-board-lijst">
                 {topClubs.map((c, i) => (
                   <li
@@ -142,13 +145,12 @@ export function ErelijstBrowser({
               </ol>
               {!boardsAlles.clubs && clubTrofeeen.length > BOARD_AANTAL && (
                 <button type="button" className="erl-meer" onClick={() => setBoardsAlles((s) => ({ ...s, clubs: true }))}>
-                  Toon alle {clubTrofeeen.length} clubs ↓
+                  Toon alle {clubTrofeeen.length} clubs
                 </button>
               )}
             </div>
             <div className="erl-board">
               <h2 className="erl-section-title"><Ic>⭐</Ic> Meest bekroonde spelers</h2>
-              <p className="erl-board-sub">Referendumprijzen (speler/speelster/belofte van het jaar) door de jaren heen.</p>
               <ol className="erl-board-lijst">
                 {topLaureaten.map((l, i) => (
                   <li
@@ -170,12 +172,15 @@ export function ErelijstBrowser({
               </ol>
               {!boardsAlles.spelers && laureaten.length > BOARD_AANTAL && (
                 <button type="button" className="erl-meer" onClick={() => setBoardsAlles((s) => ({ ...s, spelers: true }))}>
-                  Toon alle {laureaten.length} spelers ↓
+                  Toon alle {laureaten.length} spelers
                 </button>
               )}
             </div>
           </section>
 
+          {/* Bladeren gaat in de tijdreis; wie een heel archief wil nalezen, klapt het hier open. */}
+          <details className="erl-archief">
+            <summary>Alles per seizoen</summary>
           <div className="erl-tabs" role="tablist">
             {TABS.map((t) => (
               <button
@@ -208,7 +213,7 @@ export function ErelijstBrowser({
               ))}
               {!toonAlles.kampioenen && kampioenenSeizoenen.length > TOON_AANTAL && (
                 <button type="button" className="erl-meer" onClick={() => setToonAlles((s) => ({ ...s, kampioenen: true }))}>
-                  Toon alle {kampioenenSeizoenen.length} seizoenen ↓
+                  Toon alle {kampioenenSeizoenen.length} seizoenen
                 </button>
               )}
             </div>
@@ -231,7 +236,7 @@ export function ErelijstBrowser({
               ))}
               {!toonAlles.bekerwinnaars && bekerwinnaarsSeizoenen.length > TOON_AANTAL && (
                 <button type="button" className="erl-meer" onClick={() => setToonAlles((s) => ({ ...s, bekerwinnaars: true }))}>
-                  Toon alle {bekerwinnaarsSeizoenen.length} seizoenen ↓
+                  Toon alle {bekerwinnaarsSeizoenen.length} seizoenen
                 </button>
               )}
             </div>
@@ -256,11 +261,12 @@ export function ErelijstBrowser({
               ))}
               {!toonAlles.referendum && referendumPrijzen.some((p) => p.winnaars.length > TOON_AANTAL) && (
                 <button type="button" className="erl-meer" onClick={() => setToonAlles((s) => ({ ...s, referendum: true }))}>
-                  Toon de volledige geschiedenis ↓
+                  Toon de volledige geschiedenis
                 </button>
               )}
             </div>
           )}
+          </details>
         </>
       )}
     </>

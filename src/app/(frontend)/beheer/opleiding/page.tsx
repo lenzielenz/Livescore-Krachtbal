@@ -7,7 +7,7 @@ import { FederatieAlleen } from '../FederatieAlleen'
 import { Opleiding } from './Opleiding'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Opleiding scheidsrechters — Krachtbal Live' }
+export const metadata = { title: 'Opleiding scheidsrechters — krachtbal.live' }
 
 export default async function OpleidingPage({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
   const me = await getAuthUser()

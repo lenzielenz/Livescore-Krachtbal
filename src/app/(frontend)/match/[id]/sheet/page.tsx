@@ -225,7 +225,7 @@ export default async function SheetPage({ params }: { params: Promise<{ id: stri
         </section>
 
         <footer className="sheet-foot">
-          Gegenereerd door Krachtbal Live · wedstrijd #{sheet.match.id}
+          Gegenereerd door krachtbal.live · wedstrijd #{sheet.match.id}
         </footer>
       </article>
     </div>

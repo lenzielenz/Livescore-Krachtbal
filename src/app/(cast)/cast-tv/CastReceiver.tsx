@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+import { Merk } from '@/components/Merk'
 import { CAST_NAMESPACE } from '@/lib/cast'
 
 const RECEIVER_SDK = 'https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js'
@@ -67,7 +68,7 @@ export function CastReceiver() {
         >
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: '7vmin', fontWeight: 800 }}>
-              Krachtbal <span style={{ color: '#ffd873' }}>Live</span>
+              <Merk />
             </div>
             <p style={{ fontSize: '3vmin', opacity: 0.75, marginTop: '1.5vmin' }}>Verbonden — wacht op scherm…</p>
           </div>

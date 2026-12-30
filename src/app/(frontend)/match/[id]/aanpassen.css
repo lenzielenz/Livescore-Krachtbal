@@ -1,0 +1,24 @@
+/* Een wedstrijd aanpassen: één rij knoppen, en daaronder enkel wat je koos. */
+.ap { margin: 0 0 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
+.ap-rij { display: flex; }
+.ap-rij > :is(button, a) { display: grid; justify-items: center; align-content: center; gap: 4px; flex: 1 1 0; min-width: 0; min-height: 58px; padding: 6px 4px; border: 0; background: none; color: var(--txt); font: inherit; font-size: 0.82rem; font-weight: 600; line-height: 1.15; text-align: center; text-decoration: none; cursor: pointer; }
+.ap-rij > * + * { border-left: 1px solid var(--line); }
+.ap-rij svg { color: var(--dim-strong); }
+.ap-rij [aria-expanded='true'] { color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+.ap-rij [aria-expanded='true'] svg { color: var(--accent); }
+.ap-rij .wacht svg { color: var(--let-op); }
+.ap-rij > :focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: var(--r-control); }
+.ap-vak { padding: 14px; border-top: 1px solid var(--line); }
+.ap-vak > * { margin: 0; }
+.ap-vak :is(.av, .wb-card) { padding: 0; border: 0; background: none; box-shadow: none; }
+.ap-vorm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ap-vorm > * { grid-column: 1 / -1; }
+.ap-vorm > .half { grid-column: auto; }
+.ap-vorm label:not(.ap-vink) { display: grid; gap: 5px; min-width: 0; font-size: 0.84rem; color: var(--dim-strong); }
+.ap-vorm :is(input:not([type='checkbox']), select) { width: 100%; min-width: 0; min-height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--bg-2); color: var(--txt); font: inherit; font-size: 1rem; }
+.ap-vink { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.ap-vink input { flex: none; width: 21px; height: 21px; accent-color: var(--accent); }
+.ap-keuze { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.ap-keuze button { min-height: 46px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--bg-2); color: var(--txt); font: inherit; font-weight: 600; cursor: pointer; }
+.ap-keuze [aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--panel)); }
+.ap-vorm .vk-knop { min-height: 48px; }

@@ -11,7 +11,7 @@ import { Berichten } from './Berichten'
 import './berichten.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Berichten — Krachtbal Live' }
+export const metadata = { title: 'Berichten — krachtbal.live' }
 
 // Berichten: links je gesprekken en wie online is, rechts het gesprek. Op een gsm één van de twee. Wie nog geen club
 // koos, kiest die hier: dan leest hij meteen mee.

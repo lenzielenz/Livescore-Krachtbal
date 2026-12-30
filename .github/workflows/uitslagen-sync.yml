@@ -38,7 +38,7 @@ jobs:
           fi
           curl --fail-with-body -sS \
             -H "Authorization: Bearer $CRON_SECRET" \
-            https://livescore.roodgries.be/api/cron/uitslagen
+            ${{ vars.SITE_URL || 'https://livescore.roodgries.be' }}/api/cron/uitslagen
       - name: Bekerloting bijwerken
         if: always()
         env:
@@ -47,4 +47,4 @@ jobs:
           # Nieuwe rondes, verplaatste bekerwedstrijden en forfaits — zie lib/beker-toepassen.ts.
           curl --fail-with-body -sS \
             -H "Authorization: Bearer $CRON_SECRET" \
-            https://livescore.roodgries.be/api/cron/beker
+            ${{ vars.SITE_URL || 'https://livescore.roodgries.be' }}/api/cron/beker

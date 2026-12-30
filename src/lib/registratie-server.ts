@@ -431,7 +431,7 @@ export async function zorgVoorLogin(payload: Payload, playerId: number): Promise
     const basis = process.env.PUBLIC_SERVER_URL || process.env.NEXT_PUBLIC_SERVER_URL || ''
     const clubNaam = p.club && typeof p.club === 'object' ? String((p.club as { name?: unknown }).name ?? 'je club') : 'je club'
     link = herstelLink(token, basis)
-    gemaild = (await stuurMail({ aan: email, onderwerp: 'Je login voor Krachtbal Live', html: uitnodigingHtml(String(p.name ?? ''), clubNaam, link) })).verstuurd
+    gemaild = (await stuurMail({ aan: email, onderwerp: 'Je login voor krachtbal.live', html: uitnodigingHtml(String(p.name ?? ''), clubNaam, link) })).verstuurd
   }
   return { status: 'aangemaakt', userId: Number(user.id), gemaild, link }
 }

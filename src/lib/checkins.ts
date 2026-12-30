@@ -1,6 +1,6 @@
 // ── Supporter check-ins ("ik ben erbij") ─────────────────────────────────────────────────────
-// Welke wedstrijden een supporter bijwoonde, bewaard als lijst op het useraccount. Pure helpers
-// (saneren, togglen, opzoeken) → los testbaar; de UI/opslag zit in de route en het paspoort.
+// Welke wedstrijden een supporter bijwoonde, bewaard als lijst op het useraccount. De knop zelf is weg
+// (30/12/2026): wat er staat telt nog mee voor badges, het supportersklassement en oude weekoverzichten.
 
 export interface Checkin { m: number; d: string }
 
@@ -17,15 +17,6 @@ export function sanitizeCheckins(raw: unknown): Checkin[] {
     out.push({ m, d: d || new Date().toISOString() })
   }
   return out.slice(-1000)
-}
-
-export function isCheckedIn(list: Checkin[], matchId: number): boolean {
-  return list.some((c) => c.m === matchId)
-}
-
-/** Zet de check-in voor een wedstrijd aan/uit (toggle) en geeft de nieuwe lijst terug. */
-export function toggleCheckin(list: Checkin[], matchId: number, dateISO: string = new Date().toISOString()): Checkin[] {
-  return isCheckedIn(list, matchId) ? list.filter((c) => c.m !== matchId) : [...list, { m: matchId, d: dateISO }]
 }
 
 /** Aantal unieke accounts dat bij minstens één van deze wedstrijden "ik ben erbij" aanduidde. */

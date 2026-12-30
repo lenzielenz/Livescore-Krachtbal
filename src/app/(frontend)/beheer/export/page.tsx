@@ -7,7 +7,7 @@ import { FederatieAlleen } from '../FederatieAlleen'
 import { Download } from './Download'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Alles downloaden — Krachtbal Live' }
+export const metadata = { title: 'Alles downloaden — krachtbal.live' }
 
 /** Alles van de federatie in één zip: haar gegevens zijn van haar. */
 export default async function ExportPage() {

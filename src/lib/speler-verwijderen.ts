@@ -38,6 +38,8 @@ const BLOKKEERT: Blokkade[] = [
   { collection: 'uitleningen', where: (id: number | string) => ({ speler: { equals: id } }), wat: 'uitleenovereenkomst', meervoud: 'uitleenovereenkomsten' },
   { collection: 'clubwissels', where: (id: number | string) => ({ speler: { equals: id } }), wat: 'clubwissel', meervoud: 'clubwissels' },
   { collection: 'tuchtzaken', where: (id: number | string) => ({ speler: { equals: id } }), wat: 'tuchtzaak', meervoud: 'tuchtzaken' },
+  // Wie stemde of namen kreeg in het referendum hoort bij de uitslag; op wie er gestemd is, blijft geheim.
+  { collection: 'referendum-deelnemers', where: (id: number | string) => ({ speler: { equals: id } }), wat: 'referendum', meervoud: 'referendums' },
 ]
 
 /** Wat enkel van deze speler is en met hem mee verdwijnt. */

@@ -12,7 +12,7 @@ import './documenten.css'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Documenten — Krachtbal Live',
+  title: 'Documenten — krachtbal.live',
   description: 'Verslagen, formulieren, reglementen en folders van de krachtbalfederatie.',
   alternates: { canonical: '/documenten' },
 }

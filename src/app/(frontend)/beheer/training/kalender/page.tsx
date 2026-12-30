@@ -18,7 +18,7 @@ import { formatDateBE, formatTimeBE } from '@/lib/datetime'
 // grotere plaatje. Alles afgeleid — leest gewoon uit Trainingen + Matches; slaat niets apart op.
 export const dynamic = 'force-dynamic'
 
-export const metadata = { title: 'Trainingskalender — Krachtbal Live' }
+export const metadata = { title: 'Trainingskalender — krachtbal.live' }
 
 const MONTHS_NL = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec']
 const teamName = (v: unknown): string => (v && typeof v === 'object' ? String((v as { name?: unknown }).name ?? '—') : '—')

@@ -9,7 +9,7 @@ import '../../hub/hub.css'
 import '../../info/info.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Comités — Krachtbal Live' }
+export const metadata = { title: 'Comités — krachtbal.live' }
 
 export default async function ComitesPage() {
   if (!isFederationLevel(await getAuthUser())) return <FederatieAlleen titel="Comités" />

@@ -21,15 +21,20 @@ describe('computeBadges', () => {
     expect(earnedCount(b)).toBe(1)
     expect(b.find((x) => x.key === 'welcome')?.earned).toBe(true)
   })
-  it('check-ins ontgrendelen de juiste tiers', () => {
+  it('aanwezigheid is afgesloten: wat je had blijft, de rest staat er niet meer', () => {
     const b = computeBadges({ ...base, checkins: 6 })
     expect(b.find((x) => x.key === 'checkin1')?.earned).toBe(true)
     expect(b.find((x) => x.key === 'checkin5')?.earned).toBe(true)
-    expect(b.find((x) => x.key === 'checkin15')?.earned).toBe(false)
+    expect(b.some((x) => x.key === 'checkin15')).toBe(false)
+    expect(computeBadges(base).some((x) => ['Aanwezigheid', 'Op verplaatsing', 'Trouw'].includes(x.group))).toBe(false)
   })
   it('voortgang wordt geklemd op de drempel', () => {
-    const b = computeBadges({ ...base, checkins: 40 })
-    expect(b.find((x) => x.key === 'checkin30')?.progress).toEqual({ have: 30, need: 30 })
+    const b = computeBadges({ ...base, photos: 40 })
+    expect(b.find((x) => x.key === 'photo25')?.progress).toEqual({ have: 25, need: 25 })
+  })
+  it('zonder aanwezigheid is elke badge nog te halen', () => {
+    const b = computeBadges({ checkins: 0, photos: 75, predictions: 75, predictionPoints: 600, mvpVotes: 30, fanScore: 1000, profileComplete: true, boosterWon: true, scoredMatches: 50, trustedScorer: true, exactPredictions: 15, predictionRank: 1 })
+    expect(b.filter((x) => !x.earned).map((x) => x.key)).toEqual([])
   })
   it('profiel + booster + foto’s', () => {
     const b = computeBadges({ ...base, photos: 12, profileComplete: true, boosterWon: true })
@@ -69,7 +74,8 @@ describe('zwaardere badges', () => {
   it('uitwedstrijden, terreinen, weken op rij, exacte voorspellingen en het podium', () => {
     const b = computeBadges({ ...base, awayCheckins: 10, grounds: 5, weekStreak: 8, exactPredictions: 5, predictionRank: 2 })
     for (const k of ['away3', 'away10', 'grounds5', 'streak4', 'streak8', 'exact1', 'exact5', 'podium']) expect(b.find((x) => x.key === k)?.earned).toBe(true)
-    for (const k of ['away25', 'grounds10', 'streak15', 'exact15', 'koning']) expect(b.find((x) => x.key === k)?.earned).toBe(false)
+    for (const k of ['exact15', 'koning']) expect(b.find((x) => x.key === k)?.earned).toBe(false)
+    for (const k of ['away25', 'grounds10', 'streak15']) expect(b.some((x) => x.key === k)).toBe(false)
   })
   it('Hall of Fame vraagt álle andere badges', () => {
     const alles: BadgeStats = { checkins: 100, photos: 75, predictions: 75, predictionPoints: 600, mvpVotes: 30, fanScore: 1000, profileComplete: true, boosterWon: true, scoredMatches: 50, trustedScorer: true, awayCheckins: 25, grounds: 20, weekStreak: 15, exactPredictions: 15, predictionRank: 1 }

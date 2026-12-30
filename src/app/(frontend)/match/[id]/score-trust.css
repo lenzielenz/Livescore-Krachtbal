@@ -1,6 +1,6 @@
 /* Vertrouwenslaag op een supporters-score: wie tekent aan, klopt de stand? */
 .trust-panel {
-  --trust-c: #e8c34a;
+  --trust-c: light-dark(#7b6009, #e8c34a);
   margin: 16px 0;
   border-radius: var(--r-card);
   padding: 14px 16px;
@@ -11,7 +11,7 @@
 }
 .trust-panel.confirmed,
 .trust-panel.official { --trust-c: var(--pop); }
-.trust-panel.disputed { --trust-c: #e4573d; }
+.trust-panel.disputed { --trust-c: light-dark(#bb2f15, #e4573d); }
 
 .trust-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .trust-label { font-size: 1rem; font-weight: 900; color: var(--trust-c); }

@@ -45,7 +45,7 @@ async function loadPlayer(id: number): Promise<PlayerDoc | null> {
 export async function generateMetadata({ params }: Params) {
   const { id } = await params
   const player = await loadPlayer(Number(id))
-  return { title: player?.name ? `${player.name} — Krachtbal Live` : 'Speler — Krachtbal Live' }
+  return { title: player?.name ? `${player.name} — krachtbal.live` : 'Speler — krachtbal.live' }
 }
 
 export default async function SpelerProfiel({ params }: Params) {

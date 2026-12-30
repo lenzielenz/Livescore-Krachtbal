@@ -5,13 +5,14 @@ import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { TeamLogo } from '@/components/TeamLogo'
 import { getPayloadClient } from '@/lib/payload-client'
-import { isPlaceholder, telPrijzenPerJaar, telPerGroep, canoniekeClubNaam, canoniekeReeksNaam } from '@/lib/erelijst'
+import { isPlaceholder, telPerGroep, canoniekeClubNaam, canoniekeReeksNaam } from '@/lib/erelijst'
+import { bladen } from '@/lib/tijdreis'
 import { fetchErelijstData } from '@/lib/erelijst-data'
 import { naamSleutel } from '@/lib/season-import'
 import { kiesBesteClubMatch } from '@/lib/club-logo-lookup'
 import { normalizeLogoFit, hasLogoAdjustment } from '@/lib/logo-fit'
 import { SpelerNaam } from '../../EntityLinks'
-import { PrijzenPerJaarChart } from '../../PrijzenPerJaarChart'
+import { Tijdreis } from '../../Tijdreis'
 import { ReeksTotaalKaart } from '../../ReeksTotaalKaart'
 import '../../erelijst.css'
 
@@ -37,7 +38,7 @@ function groepeerPerSeizoen<T extends { seizoen: string }>(items: T[], naam: (it
 export async function generateMetadata({ params }: { params: Promise<{ naam: string }> }) {
   const { naam: naamParam } = await params
   const naam = canoniekeClubNaam(decodeURIComponent(naamParam))
-  return { title: `${naam} — Erelijst — Krachtbal Live` }
+  return { title: `${naam} — Erelijst — krachtbal.live` }
 }
 
 // Gedetailleerd overzicht van wat één club (zoals letterlijk genoteerd in het archief) al bereikt
@@ -69,7 +70,7 @@ export default async function ErelijstClubPage({ params }: { params: Promise<{ n
 
   const titelGroepen = groepeerPerSeizoen(titels, (t) => t.reeksNaam)
   const bekerGroepen = groepeerPerSeizoen(bekers, (b) => b.categorie)
-  const prijzenPerJaar = telPrijzenPerJaar(titels, bekers, referendumLaureaten)
+  const jaren = bladen(kampioenenSeizoenen, bekerwinnaarsSeizoenen, referendumPrijzen, naam)
   const titelsPerReeks = telPerGroep(titels.map((t) => canoniekeReeksNaam(t.reeksNaam)))
   const bekersPerCategorie = telPerGroep(bekers.map((b) => canoniekeReeksNaam(b.categorie)))
 
@@ -90,7 +91,6 @@ export default async function ErelijstClubPage({ params }: { params: Promise<{ n
   const logoFitRaw = match ? normalizeLogoFit({ zoom: match.logoZoom as number, offsetX: match.logoOffsetX as number, offsetY: match.logoOffsetY as number }) : null
   const logoFit = logoFitRaw && hasLogoAdjustment(logoFitRaw) ? logoFitRaw : null
 
-  const totaal = titels.length + bekers.length
   const style = primary ? ({ ['--club' as string]: primary } as React.CSSProperties) : undefined
 
   return (
@@ -103,25 +103,18 @@ export default async function ErelijstClubPage({ params }: { params: Promise<{ n
           <TeamLogo name={naam} logoUrl={logoUrl} logoFit={logoFit} side="home" size="92px" ringColor={primary} />
           <div className="erl-club-hero-id">
             <h1 className="page-title">{naam}</h1>
-            <p className="page-sub">
-              {totaal > 0 && <>{titels.length}× 🥇 kampioen · {bekers.length}× <Ic>🏆</Ic> beker</>}
-              {referendumLaureaten.length > 0 && <> · {referendumLaureaten.length}× <Ic>⭐</Ic> referendumprijs</>}
-            </p>
             {Boolean(match) && !(match as { analyseOnly?: boolean }).analyseOnly && (
               <Link href={`/clubs/${(match as { id: number }).id}`} className="erl-club-hero-link">
-                Bekijk clubpagina
+                Naar de clubpagina
               </Link>
             )}
           </div>
         </header>
 
-        {prijzenPerJaar.length > 1 && (
-          <section className="erl-club-sec">
-            <h2 className="erl-section-title"><Ic>📈</Ic> Prijzen per jaar</h2>
-            <PrijzenPerJaarChart data={prijzenPerJaar} />
-          </section>
-        )}
+        <Tijdreis bladen={jaren} club />
 
+        <details className="erl-archief">
+          <summary>Alles op een rij</summary>
         {titels.length > 0 && (
           <section className="erl-club-sec">
             <h2 className="erl-section-title">🥇 Kampioenschappen ({titels.length})</h2>
@@ -179,6 +172,7 @@ export default async function ErelijstClubPage({ params }: { params: Promise<{ n
             </ul>
           </section>
         )}
+        </details>
       </div>
     </>
   )

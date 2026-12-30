@@ -22,7 +22,7 @@ const iconen = localFont({ src: '../../fonts/iconen.woff2', variable: '--font-ic
 
 export const metadata: Metadata = {
   description: 'Live-score en wedstrijdstatistieken voor krachtbal.',
-  title: 'Krachtbal Live',
+  title: 'krachtbal.live',
   manifest: '/manifest.webmanifest',
   // iOS: open als app vanaf het beginscherm (standalone, geen browserbalk).
   appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'Krachtbal' },
@@ -30,8 +30,8 @@ export const metadata: Metadata = {
   // uit het manifest. De SVG blijft het scherpe favicon in de browser.
   icons: { icon: '/icon.svg', apple: '/apple-icon-180.png' },
   // De federatie-testomgeving hoort niet in zoekmachines (zie omgeving.ts).
-  ...(isTestOmgeving() ? { title: 'Krachtbal Live · TEST', robots: { index: false, follow: false } } : {}),
-  ...(isDemoOmgeving() ? { title: 'Krachtbal Live · DEMO', robots: { index: false, follow: false } } : {}),
+  ...(isTestOmgeving() ? { title: 'krachtbal.live · TEST', robots: { index: false, follow: false } } : {}),
+  ...(isDemoOmgeving() ? { title: 'krachtbal.live · DEMO', robots: { index: false, follow: false } } : {}),
 }
 
 export const viewport: Viewport = {

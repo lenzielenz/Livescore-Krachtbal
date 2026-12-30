@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 
+import { doorsturen } from './lib/merk'
 import { normaliseerPad } from './lib/pad-normaliseren'
 import { isGeweerdeRobot } from './lib/robots-weren'
 import { PRIVE_HEADER, heeftSessie, isSchermPagina } from './lib/prive-pagina'
@@ -38,6 +39,9 @@ export function middleware(req: NextRequest) {
   if (pad !== '/robots.txt' && isGeweerdeRobot(req.headers.get('user-agent'))) {
     return new NextResponse(null, { status: 403 })
   }
+  // Het oude adres stuurt door naar het nieuwe, met hetzelfde pad: links, bladwijzers en geprinte QR-codes blijven werken.
+  const naar = doorsturen(req.headers.get('x-forwarded-host') ?? req.headers.get('host'), pad, req.method, process.env.PUBLIC_SERVER_URL)
+  if (naar) return NextResponse.redirect(`${naar}${req.nextUrl.pathname}${req.nextUrl.search}`, 308)
   const dicht = DICHT[pad]
   // Elke methode, niet enkel POST: een endpoint dat hier niet hoort te bestaan, bestaat ook niet
   // voor GET of PUT.

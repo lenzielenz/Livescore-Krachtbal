@@ -5,7 +5,7 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { competitionWhere } from '@/lib/analyse-access'
 import { getAuthUser } from '@/lib/auth-user'
 import { sanitizeCheckins } from '@/lib/checkins'
-import { buildClubFanRanking, buildFanLeaderboard, FAN_POINTS, type FanInput } from '@/lib/fan-score'
+import { buildClubFanRanking, buildFanLeaderboard, type FanInput } from '@/lib/fan-score'
 import { buildMatchState } from '@/lib/match-engine'
 import { seasonMvpAwards, type MvpVoteRow } from '@/lib/mvp-vote'
 import { getPayloadClient } from '@/lib/payload-client'
@@ -15,7 +15,7 @@ import './fans.css'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = { title: 'Supportersklassement — Krachtbal Live' }
+export const metadata = { title: 'Supportersklassement — krachtbal.live' }
 
 const idOf = (v: unknown): number | null => {
   if (v == null) return null
@@ -101,10 +101,10 @@ export default async function FansPage() {
       <SiteHeader />
       <div className="site">
         <h1 className="page-title"><Ic>📣</Ic> <span className="brand">Supportersklassement</span></h1>
-        <p className="fan-intro">Seizoen {seizoen} · punten voor <b><Ic>🙋</Ic> ik ben erbij</b> en juiste voorspellingen · <Link href="/hub" style={{ color: 'var(--accent)', fontWeight: 700 }}>Mijn Krachtbal</Link></p>
+        <p className="fan-intro">Seizoen {seizoen} · punten voor juiste voorspellingen · <Link href="/hub" style={{ color: 'var(--accent)', fontWeight: 700 }}>Mijn Krachtbal</Link></p>
 
         {leaderboard.length === 0 ? (
-          <section className="fan-card"><p className="fan-empty">Nog geen supporterspunten dit seizoen. <Link href="/">Woon een wedstrijd bij of voorspel een uitslag</Link></p></section>
+          <section className="fan-card"><p className="fan-empty">Nog geen supporterspunten dit seizoen. <Link href="/">Voorspel een uitslag</Link></p></section>
         ) : (
           <>
             {/* Fanbase-rivaliteit */}
@@ -134,7 +134,7 @@ export default async function FansPage() {
                     <span className="fan-ava" aria-hidden>{initials(r.name)}</span>
                     <span className="fan-id">
                       <span className="fan-name">{r.name}{r.userId === myUserId ? ' (jij)' : ''}</span>
-                      <span className="fan-sub">{r.clubName ?? 'Geen club'} · {r.checkins}× erbij{r.predictionPoints > 0 ? ` · ${r.predictionPoints} pronostiek` : ''}</span>
+                      <span className="fan-sub">{r.clubName ?? 'Geen club'}{r.checkins > 0 ? ` · ${r.checkins}× erbij` : ''}{r.predictionPoints > 0 ? ` · ${r.predictionPoints} pronostiek` : ''}</span>
                     </span>
                     <span className="fan-score">{r.score}</span>
                   </li>
@@ -144,7 +144,7 @@ export default async function FansPage() {
                 <div className="fan-myrank">
                   <span className="fan-rank">{myRank + 1}</span>
                   <span className="fan-ava" aria-hidden>{initials(leaderboard[myRank].name)}</span>
-                  <span className="fan-id"><span className="fan-name">{leaderboard[myRank].name} (jij)</span><span className="fan-sub">{leaderboard[myRank].clubName ?? 'Geen club'} · {leaderboard[myRank].checkins}× erbij</span></span>
+                  <span className="fan-id"><span className="fan-name">{leaderboard[myRank].name} (jij)</span><span className="fan-sub">{leaderboard[myRank].clubName ?? 'Geen club'}</span></span>
                   <span className="fan-score">{leaderboard[myRank].score}</span>
                 </div>
               )}
@@ -175,7 +175,6 @@ export default async function FansPage() {
         <details className="fan-rules">
           <summary>Hoe verdien je punten?</summary>
           <ul>
-            <li><b>{FAN_POINTS.checkin} punten</b> per wedstrijd die je bijwoont (<Ic>🙋</Ic> ik ben erbij op de wedstrijdpagina)</li>
             <li><b>Je pronostiekpunten</b> tellen mee — voorspel uitslagen op een livewedstrijd</li>
             <li>De fanbase-stand telt alle supporterscores van een club samen</li>
           </ul>

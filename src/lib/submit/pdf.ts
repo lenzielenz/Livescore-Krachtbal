@@ -111,7 +111,7 @@ const mmss = (sec: number) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:
 export async function generateMatchSheetPdf(data: MatchSheetPdfData): Promise<Uint8Array> {
   const doc = await PDFDocument.create()
   doc.setTitle(safe(`Wedstrijdblad ${data.titel}`))
-  doc.setAuthor('KVKBF - Krachtbal Live')
+  doc.setAuthor('KVKBF - krachtbal.live')
   const font = await doc.embedFont(StandardFonts.Helvetica)
   const bold = await doc.embedFont(StandardFonts.HelveticaBold)
 

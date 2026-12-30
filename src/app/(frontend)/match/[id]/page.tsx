@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import Ic from '@/components/Ic'
-import { CheckInButton } from '@/components/CheckInButton'
 import { MatchStats } from '@/components/MatchStats'
 import { MatchWeather } from '@/components/MatchWeather'
 import { Scoreboard } from '@/components/Scoreboard'
@@ -18,14 +17,12 @@ import { competitionWhere } from '@/lib/analyse-access'
 import { getAuthUser } from '@/lib/auth-user'
 import { mayScoreMatch, type AuthedUser } from '@/lib/api-auth'
 import { mayEditMatchVideo } from '@/lib/video-access'
-import { isCheckedIn, sanitizeCheckins } from '@/lib/checkins'
 import { dateStrBE, formatDateTimeBE, formatTimeBE } from '@/lib/datetime'
 import { buildExpectedScore } from '@/lib/expected-score'
 import { googleCalendarUrl } from '@/lib/google-calendar'
 import { matchTitel } from '@/lib/match-ics'
 import { isVeldschermPreMatchLead } from '@/lib/field-screens'
-import { buildMatchSheet, buildMatchState, buildMatchStats, buildTimeline, type SheetGoal } from '@/lib/match-engine'
-import { buildMatchReport } from '@/lib/match-report'
+import { buildMatchSheet, buildMatchState, buildMatchStats, buildTimeline } from '@/lib/match-engine'
 import { getPayloadClient } from '@/lib/payload-client'
 import { activeTokens, type RadToken } from '@/lib/pronostiek-rad'
 import { countUserWeekendPredictions, LIVE_PRONOSTIEK_MAX_PER_WEEKEND, pronostiekOpen, pronostiekOpenVanaf } from '@/lib/pronostiek-weekend'
@@ -35,12 +32,10 @@ import { isSupportersMode } from '@/lib/score-mode'
 import { mayClaim, mayVote, sanitizeTrust, voteWindowOpen } from '@/lib/score-trust'
 import { MATCH_ASSUMED_DONE_MS } from '@/lib/simple-score'
 import { fotoVensterOpen } from '@/lib/tribune'
-import { buildWinfieDesign } from '@/lib/winfie'
 import { BASE_RATE_PER_MIN } from '@/lib/win-probability'
 import { MatchRecap } from '../../analyse/[id]/MatchRecap'
 import { LiveStream } from './LiveStream'
 import { MatchScorers } from './MatchScorers'
-import { MatchActivitySummary } from './MatchActivitySummary'
 import { PronostiekWidget } from './PronostiekWidget'
 import { AftrapVerschuiven } from '@/components/AftrapVerschuiven'
 import { Verplaatsing } from '@/components/Verplaatsing'
@@ -52,9 +47,10 @@ import { aftrapGeschiedenis, aftrapRechten, volgendeOpTerrein } from '@/lib/aftr
 import { PapierenUitslag } from './PapierenUitslag'
 import { ReportResult } from './ReportResult'
 import { ScoreTrust } from './ScoreTrust'
+import type { Beeld } from '@/lib/supporters'
 import { ToekomstigeWedstrijd } from './ToekomstigeWedstrijd'
-import { WedstrijdBeheer } from './WedstrijdBeheer'
-import { WinfieCard } from './WinfieCard'
+import { Aanpassen, type Onderdeel } from './Aanpassen'
+import { DagUur, Forfait, Ploegen } from './WedstrijdBeheer'
 import { clubsOpId, type BeheerClub } from '@/lib/ploeg-rechtzetten'
 import type { BeheerPloeg } from '@/components/PloegVelden'
 import '../../analyse/analyse.css'
@@ -66,22 +62,22 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
   const matchId = Number(id)
-  if (!Number.isFinite(matchId)) return { title: 'Krachtbal Live' }
+  if (!Number.isFinite(matchId)) return { title: 'krachtbal.live' }
   const payload = await getPayloadClient()
   const [state, matchDoc] = await Promise.all([
     buildMatchState(payload, matchId).catch(() => null),
     payload.findByID({ collection: 'matches', id: matchId, depth: 0 }).catch(() => null),
   ])
-  if (!state) return { title: 'Krachtbal Live' }
+  if (!state) return { title: 'krachtbal.live' }
   // Analysewedstrijden zijn privé — lek geen ploegnamen/score in de OG-tags.
-  if (matchDoc?.analyseOnly) return { title: 'Krachtbal Live' }
+  if (matchDoc?.analyseOnly) return { title: 'krachtbal.live' }
   const home = state.teams.home.name
   const away = state.teams.away.name
   const played = state.match.status !== 'scheduled'
   const reeks = matchDoc?.testVoor ? testLabel(matchDoc.testVoor) : matchDoc && isBekerMatch(matchDoc) ? `🏆 ${bekerLabel(matchDoc)}` : matchDoc?.reeks ? reeksNaam(matchDoc.reeks) : 'Krachtbal'
   const scoreBit = played ? ` ${state.score.home}–${state.score.away} ` : ' – '
   const statusBit = state.match.status === 'live' ? 'LIVE · ' : state.match.status === 'finished' ? 'Eindstand · ' : ''
-  const title = `${home}${scoreBit}${away} · Krachtbal Live`
+  const title = `${home}${scoreBit}${away} · krachtbal.live`
   const description = `${statusBit}${reeks} — volg de wedstrijd live met score, tijdlijn en statistieken.`
   return {
     title,
@@ -230,6 +226,43 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
     Boolean(matchDatum) &&
     !isMatchDag &&
     new Date(matchDatum as string).getTime() > Date.now()
+  // Wat deze gebruiker aan de wedstrijd mag wijzigen, elk één tik (Aanpassen.tsx). Een andere dag of een ander uur zet de
+  // federatie zelf en vraagt een club aan; later of vroeger beginnen (lib/aftrap.ts) is voor de wedstrijddag.
+  const gepland = state.match.status === 'scheduled'
+  const wachtOpAntwoord = Boolean(verplaatsingAanvraag && ['wacht_tegenpartij', 'wacht_federatie'].includes(verplaatsingAanvraag.status))
+  const aanpassingen: Onderdeel[] = []
+  if (verplaatsingRolEcht && verplaatsingAanvraag && (wachtOpAntwoord || (verplaatsingRolEcht !== 'federatie' && verplaatsingAanvraag.status !== 'ingetrokken'))) {
+    aanpassingen.push({ key: 'verplaats', label: wachtOpAntwoord ? 'Aanvraag' : 'Verplaats', wacht: wachtOpAntwoord, inhoud: <Verplaatsing matchId={matchId} aanvraag={verplaatsingAanvraag} rol={verplaatsingRolEcht} /> })
+  } else if (verplaatsingRolEcht && verplaatsingRolEcht !== 'federatie') {
+    aanpassingen.push({ key: 'verplaats', label: 'Verplaats', href: `/club/verplaatsen?match=${matchId}` })
+  }
+  if (magBeheren) aanpassingen.push({ key: 'dag', label: 'Dag en uur', inhoud: <DagUur key={matchDatum} matchId={matchId} datumIso={matchDatum} gepland={gepland} /> })
+  if (aftrapRecht.wijzigen && matchDatum && !toekomstig) {
+    aanpassingen.push({
+      key: 'later',
+      label: 'Later starten',
+      inhoud: (
+        <AftrapVerschuiven
+          direct
+          matchId={matchId}
+          aftrap={matchDatum}
+          magMeeschuiven={aftrapRecht.meeschuiven}
+          volgende={aftrapVolgende.map((v) => ({
+            id: v.id,
+            titel: `${(v.homeTeam as { name?: string } | null)?.name ?? '?'} – ${(v.awayTeam as { name?: string } | null)?.name ?? '?'}`,
+            aftrap: String(v.date),
+          }))}
+          geschiedenis={aftrapLog}
+        />
+      ),
+    })
+  }
+  if (magBeheren) {
+    aanpassingen.push({ key: 'forfait', label: 'Forfait', inhoud: <Forfait key={forfaitUitslag} matchId={matchId} thuisNaam={beheerThuis?.naam ?? ''} uitNaam={beheerUit?.naam ?? ''} huidig={forfaitUitslag} gepland={gepland} /> })
+    if (beheerThuis && beheerUit) aanpassingen.push({ key: 'ploegen', label: 'Ploegen', inhoud: <Ploegen matchId={matchId} thuis={beheerThuis} uit={beheerUit} clubs={clubKeuze} /> })
+  } else if (forfaitKanten.length && matchDatum) {
+    aanpassingen.push({ key: 'forfait', label: 'Forfait', inhoud: <ForfaitMelden direct matchId={matchId} kanten={forfaitKanten} grens={forfaitGrens(new Date(matchDatum)).toISOString()} /> })
+  }
   // Agenda-link voor die aankondiging: zelfde titel, terrein en omschrijving als in /zoeken en in
   // het .ics-bestand, zodat een wedstrijd er in je agenda hetzelfde uitziet langs welke weg ook.
   let googleAgenda = ''
@@ -275,8 +308,6 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
     shots: Awaited<ReturnType<typeof buildMatchStats>>['shots']
     goals: { side: 'home' | 'away'; points: number; half: number; gameClock: number }[]
     timeouts: { side: 'home' | 'away'; half: number; gameClock: number }[]
-    /** Doelpunten mét scorer — voedt het automatische matchverslag. */
-    sheetGoals: SheetGoal[]
   } | null = null
   if (state.match.status === 'finished') {
     try {
@@ -300,7 +331,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           gameClock: Number((e as { gameClock?: unknown }).gameClock ?? 0),
         }
       })
-      share = { reeks: reeks ?? 'Krachtbal', datum, stats: statsRes.stats, shots: statsRes.shots, goals, timeouts, sheetGoals }
+      share = { reeks: reeks ?? 'Krachtbal', datum, stats: statsRes.stats, shots: statsRes.shots, goals, timeouts }
     } catch {
       share = null
     }
@@ -320,7 +351,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
     date: (matchDoc?.date as string | undefined) ?? null,
   })
   const canPostInstant = Boolean(me) && photoButtonOpen
-  let initialInstants: { id: number; url: string; authorName: string; at: number; kind?: 'photo' | 'video' }[] = []
+  let initialInstants: Beeld[] = []
   if (adultMatch) {
     const res = await payload
       .find({
@@ -340,66 +371,10 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         authorName: (d as { authorName?: string | null }).authorName || 'Supporter',
         at: d.createdAt ? new Date(d.createdAt as string).getTime() : Date.now(),
         kind: (d as { kind?: 'photo' | 'video' }).kind ?? 'photo',
+        mijn: me != null && Number((d as { author?: unknown }).author) === Number((me as { id: number }).id),
       }
     })
   }
-
-  // Winfie: de deelbare Story, rechtstreeks als SVG in de pagina i.p.v. via een aparte
-  // server-gerenderde PNG. Logo's/foto laadt de browser gewoon als gewone afbeelding — er is dus
-  // geen eigen beeldbewerking meer die traag kan zijn of kan mislukken. Enkel na afloop, en de
-  // eigen tribunefoto (indien die er is) is de enige extra, kleine opzoeking.
-  let winfieDesign = null
-  if (state.match.status === 'finished') {
-    let myPhoto: { href: string; id: number } | null = null
-    if (me) {
-      const mine = await payload
-        .find({
-          collection: 'match-instants',
-          where: { and: [{ match: { equals: matchId } }, { author: { equals: (me as { id: number }).id } }] },
-          sort: '-createdAt',
-          depth: 0,
-          limit: 1,
-        })
-        .catch(() => null)
-      const doc = mine?.docs?.[0] as { id: number; filename?: string | null; url?: string | null } | undefined
-      if (doc) {
-        myPhoto = {
-          id: doc.id,
-          href: doc.filename ? `/api/match-instants/file/${encodeURIComponent(doc.filename)}` : (doc.url ?? ''),
-        }
-      }
-    }
-    const shoutCount = Array.isArray(matchDoc?.liveShoutouts) ? matchDoc.liveShoutouts.length : 0
-    winfieDesign = buildWinfieDesign(state, timeline, {
-      photoHref: myPhoto?.href || undefined,
-      photoId: myPhoto?.id,
-      iWasThere: me ? isCheckedIn(sanitizeCheckins((me as { checkins?: unknown }).checkins), matchId) : false,
-      reactions: (matchDoc?.liveReactions as Record<string, number> | null) ?? undefined,
-      momentsExtra: shoutCount + initialInstants.length,
-    })
-  }
-
-  // Automatisch matchverslag (krantstijl) na afloop: volledig afgeleid uit de doelpunten-events
-  // en de kruisjes. Geen opgeslagen tekst — het verslag wordt telkens opgebouwd.
-  const report =
-    share && state.match.status === 'finished'
-      ? buildMatchReport({
-          home: state.teams.home.name,
-          away: state.teams.away.name,
-          score: state.score,
-          crosses: state.crosses,
-          goals: share.sheetGoals.map((g) => ({
-            half: g.half,
-            gameClock: g.gameClock,
-            side: g.side,
-            points: g.points,
-            playerName: g.playerName,
-            shirtNumber: g.shirtNumber,
-          })),
-          reeks,
-          datum,
-        })
-      : null
 
   // Vertrouwenslaag: enkel zinvol bij een vrije supporters-score. Wie zelf meetekende, mag niet
   // bevestigen (geen onafhankelijke controle); wie niets claimde, kan het aantekenen overnemen.
@@ -590,6 +565,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
             }}
             googleUrl={googleAgenda}
           />
+          <Aanpassen onderdelen={aanpassingen} />
         </>
       )}
       {/* Alles wat "live" is — bord, tijdlijn, tribune, vertrouwenslaag, stream — slaan we over
@@ -606,6 +582,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         myUserId={me ? Number((me as { id?: number }).id) : null}
         initialReactions={(matchDoc?.liveReactions as Record<string, number> | null) ?? undefined}
         initialShouts={Array.isArray(matchDoc?.liveShoutouts) ? (matchDoc.liveShoutouts as { id: number; name: string; text: string; at: number; photoUrl?: string | null }[]) : undefined}
+        beheer={isFederationLevel(me)}
         canPostInstant={canPostInstant}
         photoButtonOpen={photoButtonOpen}
         initialInstants={initialInstants}
@@ -616,13 +593,6 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           <Verloop3DKnop matchId={matchId} klein />
         }
       />
-      {me && state.match.status === 'finished' && (
-        <MatchActivitySummary
-          reactions={(matchDoc?.liveReactions as Record<string, number> | null) ?? {}}
-          shouts={Array.isArray(matchDoc?.liveShoutouts) ? (matchDoc.liveShoutouts as { id: number; name: string; text: string; at: number; photoUrl?: string | null }[]) : []}
-          photos={initialInstants}
-        />
-      )}
       {/* Vertrouwenslaag onder het scorebord: wie tekent aan, en klopt deze stand? Alleen bij een
           vrije supporters-score — in de federatieflow is de uitslag per definitie officieel. */}
       {trust.label !== 'official' && state.match.status !== 'scheduled' && (
@@ -660,88 +630,12 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         pronostiekOpen={Boolean(matchDatum) && pronostiekOpen(matchDatum as string)}
         openVanafTekst={matchDatum ? formatDateTimeBE(pronostiekOpenVanaf(matchDatum), { dateStyle: 'full' }) : null}
       />
-      {/* Planning voor wie mag — aftrap verschuiven (lib/aftrap.ts), verplaatsing aanvragen of
-          beantwoorden (lib/verplaatsing.ts). Onderaan en ingeklapt: de wedstrijd zelf staat eerst.
-          Wacht er een aanvraag op een antwoord, dan staat het blok open. */}
-      {(verplaatsingRolEcht || (aftrapRecht.wijzigen && matchDoc?.date)) && (
-        <details
-          className="match-fold"
-          open={Boolean(verplaatsingAanvraag && ['wacht_tegenpartij', 'wacht_federatie'].includes(verplaatsingAanvraag.status))}
-        >
-          <summary className="match-fold-kop">
-            <Ic>🗓️</Ic> Planning
-            <span className="match-fold-sub">aftrap verschuiven of verplaatsing aanvragen</span>
-          </summary>
-        {forfaitKanten.length > 0 && matchDoc?.date && (
-          <ForfaitMelden matchId={matchId} kanten={forfaitKanten} grens={forfaitGrens(new Date(String(matchDoc.date))).toISOString()} />
-        )}
-        {verplaatsingRolEcht && (
-          <Verplaatsing
-            matchId={matchId}
-            aanvraag={verplaatsingAanvraag && !['ingetrokken'].includes(verplaatsingAanvraag.status) ? verplaatsingAanvraag : null}
-            rol={verplaatsingRolEcht}
-          />
-        )}
-        {aftrapRecht.wijzigen && matchDoc?.date && (
-          <AftrapVerschuiven
-            matchId={matchId}
-            aftrap={String(matchDoc.date)}
-            magMeeschuiven={aftrapRecht.meeschuiven}
-            volgende={aftrapVolgende.map((v) => ({
-              id: v.id,
-              titel: `${(v.homeTeam as { name?: string } | null)?.name ?? '?'} – ${(v.awayTeam as { name?: string } | null)?.name ?? '?'}`,
-              aftrap: String(v.date),
-            }))}
-            geschiedenis={aftrapLog}
-          />
-        )}
-        </details>
-      )}
-
-      {/* "Ik ben erbij" — supporters bouwen zo hun seizoenspaspoort op. Pas op de dag zelf: je
-          bent er niet bij op een wedstrijd die nog drie weken weg is. Een opvallend, kleurrijk
-          blok i.p.v. een kale knop: de badge-ladder maakt meteen duidelijk waarom aanklikken
-          loont, en dit is exact het cijfer dat later in het weekoverzicht pronkt. */}
-      {me && !toekomstig && (() => {
-        const checkedIn = isCheckedIn(sanitizeCheckins((me as { checkins?: unknown }).checkins), matchId)
-        return (
-          <section className={`match-checkin ${checkedIn ? 'is-on' : ''}`} aria-label="Ik ben erbij">
-            <div className="match-checkin-row">
-              <CheckInButton matchId={matchId} initial={checkedIn} />
-              <Link href="/profiel/paspoort" className="match-checkin-link">Mijn paspoort</Link>
-            </div>
-            <p className="match-checkin-hint">
-              {checkedIn
-                ? 'Dit telt mee in het weekoverzicht en voor je badges.'
-                : 'Duid aan dat je erbij bent: het telt mee voor je badges en verschijnt in het weekoverzicht.'}
-              <span className="match-checkin-badges" aria-hidden><Ic>🎟️</Ic> <Ic>🔥</Ic> <Ic>🏟️</Ic> <Ic>👑</Ic> 🦁</span>
-            </p>
-          </section>
-        )
-      })()}
-
       {/* Wie de wedstrijd start en mag aantekenen, koppelt ze hier meteen aan het veldscherm bij
           het veld — geen aparte stap in het aantekenscherm nodig. */}
       {magKoppelen && <VeldschermKoppelen matchId={matchId} />}
 
       {/* Na afloop, publiek: samenvatting (speler van de wedstrijd) + de doelpuntenmakers.
           Het scoreverloop staat vlak onder het scorebord, in de Scoreboard zelf. */}
-      {/* Automatisch wedstrijdverslag: het napraatmoment in woorden, meteen deelbaar. */}
-      {report && (
-        <section className="match-report" aria-label="Wedstrijdverslag">
-          <h2 className="match-report-headline">{report.headline}</h2>
-          <p className="match-report-lead">{report.lead}</p>
-          {report.paragraphs.map((p, i) => (
-            <p key={i} className="match-report-p">
-              {p}
-            </p>
-          ))}
-          <p className="match-report-note">Automatisch samengesteld uit de geregistreerde wedstrijddata.</p>
-        </section>
-      )}
-
-      {winfieDesign && <WinfieCard design={winfieDesign} />}
-
       {share && (
         <>
           <MatchRecap
@@ -771,15 +665,14 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
 
       {/* Niet ingelogd? Toon dan wat je hier mist — concreet, niet als reclame. Wie enkel de
           score komt halen, heeft alles al gezien; wie meedoet, krijgt er een wedstrijd bij. Staat
-          ná het verslag en de statistieken: eerst spreekt de wedstrijd zelf. */}
-      {!me && (
+          ná de statistieken: eerst spreekt de wedstrijd zelf. */}
+      {!me && toekomstig && (
         <section className="match-meedoen">
           <h2 className="match-meedoen-titel">Meedoen kan ook</h2>
           <ul className="match-meedoen-lijst">
             <li><span aria-hidden><Ic>💬</Ic></span> Moedig aan in de tribune — je bericht verschijnt live op het scorebord</li>
             <li><span aria-hidden><Ic>🔮</Ic></span> Voorspel de uitslag en klim in de pronostiekstand</li>
             <li><span aria-hidden><Ic>⭐</Ic></span> Stem op de held van de match</li>
-            <li><span aria-hidden><Ic>🎫</Ic></span> Duid aan dat je erbij was — dat vult je supporterspaspoort en levert badges op</li>
           </ul>
           <div className="match-meedoen-knoppen">
             <Link href="/registreren" className="match-meedoen-btn">Gratis account</Link>
@@ -788,21 +681,8 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         </section>
       )}
 
-      {/* Rechtzetten van wat de import fout had: het aanvangsuur en de ploegnaam/club. Enkel voor
-          de federatie, en enkel op een competitiewedstrijd (analysewedstrijden hebben hun eigen
-          beheer). Staat onderaan: het is gereedschap, geen deel van de wedstrijd zelf. */}
-      {magBeheren && beheerThuis && beheerUit && (
-        <WedstrijdBeheer
-          matchId={matchId}
-          datumIso={matchDatum}
-          thuis={beheerThuis}
-          uit={beheerUit}
-          clubs={clubKeuze}
-          thuisNaam={beheerThuis.naam}
-          uitNaam={beheerUit.naam}
-          initialForfaitUitslag={forfaitUitslag}
-        />
-      )}
+      {/* Wijzigen voor wie mag: gereedschap, dus onderaan. Bij een wedstrijd die nog moet komen staat het hoger. */}
+      {!toekomstig && <Aanpassen onderdelen={aanpassingen} />}
       </div>
     </>
   )

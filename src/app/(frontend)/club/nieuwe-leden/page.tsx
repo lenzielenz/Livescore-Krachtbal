@@ -14,7 +14,7 @@ import { NieuweLeden } from './NieuweLeden'
 import '../lidgeld/lidgeld.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Nieuw lid — Krachtbal Live' }
+export const metadata = { title: 'Nieuw lid — krachtbal.live' }
 
 // Alles voor een nieuw lid op één scherm: lid maken en speler laten worden, wie jullie club koos of zich online aanmeldde,
 // het doktersdocument meegeven, het attest opladen en zien waar iedereen zit (lib/intake.ts).

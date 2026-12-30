@@ -29,15 +29,18 @@ export function AftrapVerschuiven({
   volgende,
   magMeeschuiven,
   geschiedenis,
+  direct = false,
 }: {
   matchId: number
   aftrap: string
   volgende: { id: number; titel: string; aftrap: string }[]
   magMeeschuiven: boolean
   geschiedenis: AftrapGeschiedenisRij[]
+  /** Meteen het formulier, zonder kop: het scherm errond zegt al wat dit is. */
+  direct?: boolean
 }) {
   const router = useRouter()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(direct)
   const [reden, setReden] = useState<string | null>(null)
   const [deltaMin, setDeltaMin] = useState(0)
   const [toelichting, setToelichting] = useState('')
@@ -76,7 +79,7 @@ export function AftrapVerschuiven({
       if (!res.ok) throw new Error(j.error ?? 'Verschuiven lukte niet.')
       const n = j.verschoven?.length ?? 1
       setMsg({ ok: true, t: `Verschoven${n > 1 ? ` (${n} wedstrijden)` : ''} — iedereen is verwittigd.` })
-      setOpen(false)
+      setOpen(direct)
       setReden(null)
       setDeltaMin(0)
       setToelichting('')
@@ -90,7 +93,7 @@ export function AftrapVerschuiven({
 
   return (
     <section className="av" aria-label="Aftrap verschuiven">
-      <div className="av-kop">
+      {!direct && <div className="av-kop">
         <div>
           <h2 className="av-h"><Ic>⏱️</Ic> Aftrap {formatTimeBE(aftrap)}</h2>
           <p className="av-sub">Later beginnen (file, ziekte, uitloop) of vroeger als een wedstrijd ervoor wegvalt.</p>
@@ -100,7 +103,7 @@ export function AftrapVerschuiven({
             Verschuiven
           </button>
         )}
-      </div>
+      </div>}
 
       {open && (
         <div className="av-form">
@@ -171,9 +174,9 @@ export function AftrapVerschuiven({
                 <button type="button" className="av-knop" disabled={busy || deltaMin === 0} onClick={() => void verstuur()}>
                   {busy ? 'Bezig…' : 'Verschuiven en iedereen verwittigen'}
                 </button>
-                <button type="button" className="av-zacht" onClick={() => setOpen(false)}>
+                {!direct && <button type="button" className="av-zacht" onClick={() => setOpen(false)}>
                   Annuleren
-                </button>
+                </button>}
               </div>
             </>
           )}

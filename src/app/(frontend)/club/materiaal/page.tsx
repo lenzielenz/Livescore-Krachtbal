@@ -6,7 +6,7 @@ import { MateriaalLijst } from './MateriaalLijst'
 import './materiaal.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Materiaal — Krachtbal Live' }
+export const metadata = { title: 'Materiaal — krachtbal.live' }
 
 export default async function MateriaalPage() {
   const payload = await getPayloadClient()

@@ -44,7 +44,7 @@ export function NieuwjaarBalk({ nu: start }: { nu: number }) {
         {[...cijfers].map((c, i) =>
           c === '0' ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={i} src="/nieuwjaar/gouden-krachtbal.webp" alt="" width={28} height={28} />
+            <img key={i} src="/ballen/geel.webp" alt="" width={28} height={28} />
           ) : (
             <span key={i}>{c}</span>
           ),

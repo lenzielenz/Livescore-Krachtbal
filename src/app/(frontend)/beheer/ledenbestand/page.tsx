@@ -7,7 +7,7 @@ import '@/components/vlak.css'
 import './ledenbestand.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Ledenbestand inlezen — Krachtbal Live' }
+export const metadata = { title: 'Ledenbestand inlezen — krachtbal.live' }
 
 /** Alle leden van de federatie in één keer uit een Excel- of csv-bestand (lib/ledenbestand-server.ts). */
 export default async function LedenbestandPage() {

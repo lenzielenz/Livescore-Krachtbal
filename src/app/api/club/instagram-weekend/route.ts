@@ -184,7 +184,7 @@ async function fallbackSvg(): Promise<Response> {
     <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#06140d"/><stop offset="1" stop-color="#123a2a"/></linearGradient></defs>
     <rect width="1080" height="1920" fill="url(#b)"/>
     <rect x="0" width="18" height="1920" fill="#4cc9f0"/>
-    <text x="72" y="140" fill="#ffffff" font-size="34" font-family="sans-serif" font-weight="800">KRACHTBAL LIVE</text>
+    <text x="72" y="140" fill="#ffffff" font-size="34" font-family="sans-serif" font-weight="800">krachtbal.live</text>
     <text x="72" y="430" fill="#4cc9f0" font-size="76" font-family="sans-serif" font-weight="900">WEEKENDPLAN</text>
     <text x="72" y="520" fill="#ffffff" font-size="35" font-family="sans-serif" font-weight="700">De voorvertoning wordt opnieuw opgebouwd.</text>
     <text x="72" y="580" fill="#ffffff" fill-opacity=".65" font-size="27" font-family="sans-serif">Probeer het zo meteen opnieuw.</text>

@@ -18,6 +18,9 @@
   transition: background-color 0.12s, border-color 0.12s;
 }
 
+/* Deze staat op meer pagina's dan haar eigen stijlblad: de maat dus ook hier. */
+.va-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 16px; font-size: 0.92rem; }
+
 .btn-primary, .vk-knop.vol, .wb-btn-primary, .trn-btn.primary, .sk-btn.primary, .va-btn.primary, .ssk-btn.primary,
 .pb-knop.vol, .fs-knop-primair, .lg-knop.hoofd, .cl-btn-primary, .srp-knop.primair, .lb-empty-btn.primary,
 .cast-btn:not(.ghost):not(.stop), .rf-knop:not(.rf-sec), .appa-knop.vol, .vb-btn:not(.ghost):not(.danger), .tut-btn.primary,

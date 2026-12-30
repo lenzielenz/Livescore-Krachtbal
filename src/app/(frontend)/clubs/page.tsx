@@ -13,7 +13,7 @@ import './clubs.css'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Clubs — Krachtbal Live',
+  title: 'Clubs — krachtbal.live',
   description: 'Alle krachtbalclubs, met hun ploegen en waar ze spelen.',
   alternates: { canonical: '/clubs' },
 }

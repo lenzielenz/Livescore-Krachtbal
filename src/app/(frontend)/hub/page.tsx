@@ -9,7 +9,7 @@ import './hub.css'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = { title: 'Mijn Krachtbal — Krachtbal Live' }
+export const metadata = { title: 'Mijn Krachtbal — krachtbal.live' }
 
 // Start: het eigen dashboard. Wat erop kan en wat de standaard is, staat in lib/dashboard.ts; wat elke
 // levende tegel toont in tegels.tsx. Ook zonder account te openen, dan met de standaard.

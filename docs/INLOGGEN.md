@@ -7,9 +7,9 @@ sleutels blijft alles zoals het was.
 Terugkeer-URL ("redirect URI") bij elke dienst, voor live:
 
 ```
-https://livescore.roodgries.be/api/auth/oauth/google/callback
-https://livescore.roodgries.be/api/auth/oauth/microsoft/callback
-https://livescore.roodgries.be/api/auth/oauth/apple/callback
+https://krachtbal.live/api/auth/oauth/google/callback
+https://krachtbal.live/api/auth/oauth/microsoft/callback
+https://krachtbal.live/api/auth/oauth/apple/callback
 ```
 
 Voor de demo en de federatie-testomgeving: hetzelfde pad op hun eigen domein (voeg ze toe aan dezelfde
@@ -40,7 +40,7 @@ Vraagt een betaald Apple Developer-account.
 
 1. [Apple Developer](https://developer.apple.com/account/) → *Identifiers* → een *App ID* met *Sign in with Apple*.
 2. *Identifiers* → *Services IDs* → nieuw (bv. `be.krachtbal.livescore.web`) → *Sign in with Apple* →
-   *Configure*: domein `livescore.roodgries.be`, *Return URL* de terugkeer-URL.
+   *Configure*: domein `krachtbal.live`, *Return URL* de terugkeer-URL.
 3. *Keys* → nieuwe sleutel met *Sign in with Apple* → download het `.p8`-bestand (dat kan maar één keer).
 4. Zet `APPLE_CLIENT_ID` (de Services ID), `APPLE_TEAM_ID`, `APPLE_KEY_ID` en `APPLE_PRIVATE_KEY` (de inhoud
    van het .p8-bestand; regeleinden als `\n` mag).

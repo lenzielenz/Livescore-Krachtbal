@@ -10,7 +10,7 @@ import '../../info/info.css'
 import './ploegen.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Ploegen — Krachtbal Live' }
+export const metadata = { title: 'Ploegen — krachtbal.live' }
 
 /** De club verdeelt haar spelers over de ploegen en hun coach; een coach ziet hier zijn eigen ploeg. */
 export default async function PloegenPage() {

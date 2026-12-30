@@ -9,7 +9,7 @@ import '../info/info.css'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Contact — Krachtbal Live',
+  title: 'Contact — krachtbal.live',
   description: 'Adres, telefoon en e-mail van het secretariaat van de krachtbalfederatie.',
   alternates: { canonical: '/contact' },
 }

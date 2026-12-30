@@ -5,7 +5,7 @@ en verbeterd wordt, terwijl de live site in **supportersmodus** blijft draaien.
 
 | | Live | Federatie-test |
 |---|---|---|
-| Adres | livescore.roodgries.be | bv. test.livescore.roodgries.be |
+| Adres | krachtbal.live | bv. test.krachtbal.live |
 | Databank | Postgres (productie) | **eigen** Postgres — niets gedeeld |
 | Aantekenmodus | uit de settings (nu: supporters) | **altijd federatie** (vast in de code) |
 | Zoekmachines | geïndexeerd | `noindex` |
@@ -24,7 +24,7 @@ bepaalt, staat in [`src/lib/omgeving.ts`](../src/lib/omgeving.ts).
 | `NEXT_PUBLIC_PLATFORM_OMGEVING` | `federatie-test` |
 | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` — de Postgres **van de testomgeving** |
 | `PAYLOAD_SECRET` | een **nieuw** geheim (niet dat van live) |
-| `LIVE_URL` | `https://livescore.roodgries.be` (knop "Terug naar live") |
+| `LIVE_URL` | `https://krachtbal.live` (knop "Terug naar live") |
 
 Laat `CRON_SECRET`, `SEED_SECRET` en `CV_BRIDGE_TOKEN` weg tenzij je die functies daar
 expliciet wil testen; dan krijgen ze een eigen waarde.
@@ -42,7 +42,7 @@ live niets.
    is ook leeg.
 3. Zet op de app-service de variabelen hierboven. Railway bouwt en draait de migraties
    (`payload migrate`), zoals op live.
-4. **Settings → Networking**: genereer een domein of koppel `test.livescore.roodgries.be`.
+4. **Settings → Networking**: genereer een domein of koppel `test.krachtbal.live`.
 5. Zet op **live** `FEDERATIE_TEST_URL`.
 
 ## Gegevens erin

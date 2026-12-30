@@ -81,7 +81,7 @@ export async function generateAttestLidmaatschapPdf(d: AttestLidmaatschapData): 
   tekst('Naam, functie, handtekening en stempel van de club', 20, y, { size: 8.5, kleur: GRIJS })
   p.drawRectangle({ x: 20 * MM, y: (297 - y - 42) * MM, width: 120 * MM, height: 38 * MM, borderColor: LIJN, borderWidth: 0.8 })
 
-  tekst(`Opgemaakt op ${d.datum} via Krachtbal Live.`, 20, 275, { size: 8, kleur: GRIJS })
+  tekst(`Opgemaakt op ${d.datum} via krachtbal.live.`, 20, 275, { size: 8, kleur: GRIJS })
   tekst('Voor de mutualiteit: kleef hier je klevertje of voeg het formulier van je ziekenfonds toe.', 20, 280, { size: 8, kleur: GRIJS })
   return doc.save()
 }

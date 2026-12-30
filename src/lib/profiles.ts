@@ -32,7 +32,7 @@ export const PROFILES: Profile[] = [
       { href: '/club/veldscherm', label: '🏟️ Veldscherm' },
       { href: '/club/leden', label: '🪪 Leden & registratie' },
       { href: '/ongevallen', label: '🚑 Blessures & ongevallen' },
-      { href: '/referendum', label: '🏅 Referendum' },
+      { href: '/club/referendum', label: '🏅 Speler van het jaar' },
       { href: '/beheer/spelers', label: '➕ Spelers toevoegen' },
     ],
   },

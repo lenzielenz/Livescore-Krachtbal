@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
+import { Merk } from '@/components/Merk'
 import { ThemaKeuze } from '@/components/ThemaKeuze'
 import { actiefItem, type FedNavGroup, groepVan, tellersPerItem } from '@/lib/federatie-nav'
 import type { BlokSleutel } from '@/lib/platform-nav'
@@ -176,7 +177,7 @@ function ShellBinnen({ groepen, blokken, naam, rolLabel, takenUrls, children }: 
         <div className="fs-side-kop">
           <Link href="/hub" className="fs-merk" aria-label="Mijn Krachtbal — naar je startpagina">
             <span className="fs-merk-naam">
-              Krachtbal <span className="brand">Live</span>
+              <Merk />
             </span>
             <span className="fs-merk-sub">Mijn Krachtbal</span>
           </Link>

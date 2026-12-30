@@ -3,7 +3,7 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { MeldingenLijst } from './MeldingenLijst'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Meldingen — Krachtbal Live' }
+export const metadata = { title: 'Meldingen — krachtbal.live' }
 
 export default function MeldingenPage() {
   return (

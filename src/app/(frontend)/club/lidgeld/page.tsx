@@ -8,7 +8,7 @@ import { Lidgeld } from './Lidgeld'
 import './lidgeld.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Lidgeld — Krachtbal Live' }
+export const metadata = { title: 'Lidgeld — krachtbal.live' }
 
 export default async function LidgeldPage() {
   const club = clubMet(await getAuthUser(), 'geld')

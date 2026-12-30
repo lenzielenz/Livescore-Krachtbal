@@ -65,6 +65,23 @@ export function readableOnDark(hex: string | null | undefined, panelLum = 0.02):
   return rgbToHex(r, g, b)
 }
 
+/** Dezelfde clubkleur, maar donker genoeg om op een wit vlak leesbaar te zijn (een geel of wit logo). */
+export function readableOnLight(hex: string | null | undefined): string {
+  const h = normalizeHex(hex ?? '')
+  if (!h) return '#0a7254'
+  let [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+  let guard = 0
+  while (1.05 / (relativeLuminance(rgbToHex(r, g, b)) + 0.05) < 3.2 && guard++ < 24) {
+    r = Math.round(r * 0.9)
+    g = Math.round(g * 0.9)
+    b = Math.round(b * 0.9)
+  }
+  return rgbToHex(r, g, b)
+}
+
+/** De clubkleur in het gekozen thema: enkel voor CSS (een stijl of een variabele), niet voor canvas of een pdf. */
+export const clubkleurInThema = (hex: string | null | undefined): string => `light-dark(${readableOnLight(hex)}, ${readableOnDark(hex)})`
+
 // Kies leesbare INKT (tekstkleur) op een gevulde clubkleur-achtergrond (bv. doelpunt-pil):
 // donkere inkt op een lichte achtergrond, witte inkt op een donkere.
 export function inkOn(hex: string | null | undefined): string {

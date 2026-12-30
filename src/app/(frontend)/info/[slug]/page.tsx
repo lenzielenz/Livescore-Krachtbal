@@ -18,7 +18,7 @@ const zoek = cache(async (slug: string) => (await laadPaginas(await getPayloadCl
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const p = await zoek((await params).slug)
-  return p ? { title: `${p.titel} — Krachtbal Live`, description: p.kort || undefined, alternates: { canonical: `/info/${p.slug}` } } : {}
+  return p ? { title: `${p.titel} — krachtbal.live`, description: p.kort || undefined, alternates: { canonical: `/info/${p.slug}` } } : {}
 }
 
 export default async function InfoPagina({ params }: Args) {
