@@ -1,22 +1,24 @@
+import { LoaderPinwheel, Target } from 'lucide-react'
 import Link from 'next/link'
 
-import { isFederationLevel } from '@/lib/access'
 import { SiteHeader } from '@/components/SiteHeader'
+import { isFederationLevel } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
 import { getAuthUser } from '@/lib/auth-user'
+import { formatDateBE } from '@/lib/datetime'
 import { buildMatchState } from '@/lib/match-engine'
 import { getPayloadClient } from '@/lib/payload-client'
-import { buildPredictionLeaderboard, MAX_POINTS_PER_MATCH, PRED_POINTS, type PredEntry } from '@/lib/prediction-score'
-import { activeTokens, RAD_SEGMENTS, radWinnerCount, SPINS_PER_WEEK, TOKEN_WEEKS_VALID, type RadToken } from '@/lib/pronostiek-rad'
+import { buildPredictionLeaderboard, MAX_POINTS_PER_MATCH, PRED_POINTS, rankLeaderboard, type PredEntry } from '@/lib/prediction-score'
+import { activeTokens, RAD_SEGMENTS, SPINS_PER_WEEK, TOKEN_WEEKS_VALID, type RadToken } from '@/lib/pronostiek-rad'
 import { loadRadState } from '@/lib/pronostiek-rad-server'
-import { LIVE_PRONOSTIEK_MAX_PER_WEEKEND } from '@/lib/pronostiek-weekend'
+import { countUserWeekendPredictions, LIVE_PRONOSTIEK_MAX_PER_WEEKEND, pronostiekOpen, pronostiekOpenVanaf } from '@/lib/pronostiek-weekend'
 import { seasonFromDate } from '@/lib/seasons'
-import { PronostiekBoard } from './PronostiekBoard'
-import { RadTeaser } from './RadTeaser'
-import '../club/voorspel/voorspel.css'
-import './pronostiek.css'
+import { PronostiekStand } from './PronostiekStand'
 
 export const dynamic = 'force-dynamic'
+
+const KEREN = RAD_SEGMENTS.map((s) => s.mult)
+const maal = (n: number) => `×${n.toLocaleString('nl-BE')}`
 
 // Globale pronostiekstand van de livescore: iedereen die op de matchpagina's de uitslag voorspelt,
 // samen in één klassement over het seizoen. (Apart van de club-pronostiek onder "Mijn club".)
@@ -54,97 +56,119 @@ export default async function PronostiekStandPage() {
   )
 
   const leaderboard = buildPredictionLeaderboard(scored)
-  const totalPlayers = leaderboard.length
 
   // Profielfoto's voor de avatars in de stand — wie er geen heeft, valt terug op initialen (zie
   // components/Avatar.tsx). Eén bulk-find i.p.v. één query per rij.
   const userIds = leaderboard.map((r) => r.userId)
-  const photosRes = userIds.length
-    ? await payload
-        .find({ collection: 'users', where: { id: { in: userIds } }, depth: 1, limit: userIds.length })
-        .catch(() => ({ docs: [] as Record<string, unknown>[] }))
-    : { docs: [] as Record<string, unknown>[] }
-  const photoByUserId: Record<number, string | null> = {}
+  const nu = new Date()
+  const [photosRes, radState, volgende, gebruikt] = await Promise.all([
+    userIds.length
+      ? payload.find({ collection: 'users', where: { id: { in: userIds } }, depth: 1, limit: userIds.length }).catch(() => ({ docs: [] as Record<string, unknown>[] }))
+      : { docs: [] as Record<string, unknown>[] },
+    loadRadState(payload),
+    // De eerstvolgende wedstrijd: kan je die al voorspellen, of vanaf wanneer?
+    payload
+      .find({ collection: 'matches', where: { and: [{ status: { equals: 'scheduled' } }, { date: { greater_than: nu.toISOString() } }, competitionWhere()] }, sort: 'date', depth: 0, limit: 1, select: { date: true } })
+      .then((r) => (r.docs[0]?.date ? String(r.docs[0].date) : null))
+      .catch(() => null),
+    myUserId != null ? countUserWeekendPredictions(payload, myUserId, nu.toISOString()) : 0,
+  ])
+  const fotos: Record<number, string | null> = {}
   for (const u of photosRes.docs) {
     const photo = (u as { photo?: unknown }).photo
     const url = photo && typeof photo === 'object' ? (photo as { url?: unknown }).url : null
-    photoByUserId[Number((u as { id: number }).id)] = typeof url === 'string' ? url : null
+    fotos[Number((u as { id: number }).id)] = typeof url === 'string' ? url : null
   }
 
-  // Status voor de bonusrad-teaser — zelfde logica als /pronostiek/rad, zodat de kaart hier al toont
-  // of je mag draaien, boosters klaar hebt liggen, of nog moet knokken voor de top.
+  // Waar sta ik, en wie staat er net boven mij?
+  const stand = rankLeaderboard(leaderboard)
+  const ik = stand.find((r) => r.userId === myUserId) ?? null
+  const boven = ik ? [...stand].reverse().find((r) => r.points > ik.points) : null
+
+  const over = Math.max(0, LIVE_PRONOSTIEK_MAX_PER_WEEKEND - gebruikt)
+  const kanNu = volgende != null && pronostiekOpen(volgende, nu)
+  const voorspelZin = !volgende
+    ? 'Nog geen wedstrijden'
+    : !kanNu
+      ? `Vanaf ${formatDateBE(pronostiekOpenVanaf(volgende), { weekday: 'short', day: 'numeric', month: 'short' })}`
+      : !me
+        ? `${LIVE_PRONOSTIEK_MAX_PER_WEEKEND} per week`
+        : over
+          ? `Nog ${over} deze week`
+          : 'Alles ingevuld deze week'
+
+  // Het bonusrad: dezelfde regels als op /pronostiek/rad.
   const canTest = isFederationLevel(me)
-  const radState = await loadRadState(payload)
   type Power = { tokens?: RadToken[]; spinWeek?: string; spinsUsed?: number }
   const power = ((me as { pronostiekPower?: Power | null } | null)?.pronostiekPower ?? {}) as Power
-  const heldTokensCount = activeTokens(power.tokens).length
-  const myRank = radState.winners.find((w) => w.userId === myUserId)?.rank ?? null
-  const eligible = canTest || myRank != null
-  const usedThisWeek = power.spinWeek === radState.weekendStartIso ? Number(power.spinsUsed) || 0 : 0
-  const spinsLeft = canTest ? 99 : eligible ? Math.max(0, SPINS_PER_WEEK - usedThisWeek) : 0
-  const winnerCount = radWinnerCount(radState.participants)
-  // Unieke vermenigvuldigers op het rad (RAD_SEGMENTS herhaalt de vaakst voorkomende voor de
-  // taartpunt-grootte — voor de uitleg tonen we elke waarde maar één keer).
-  const radMultipliers = [...new Set(RAD_SEGMENTS.map((s) => s.mult))].sort((a, b) => a - b)
-  const radJackpot = Math.max(...radMultipliers)
-  const winnerUserIds = new Set(radState.winners.map((w) => w.userId))
+  const boosters = activeTokens(power.tokens).length
+  const eligible = canTest || radState.winners.some((w) => w.userId === myUserId)
+  const gedraaid = power.spinWeek === radState.weekendStartIso ? Number(power.spinsUsed) || 0 : 0
+  const beurten = canTest ? SPINS_PER_WEEK : eligible ? Math.max(0, SPINS_PER_WEEK - gedraaid) : 0
+  const radZin = beurten ? `Draai ${beurten} keer` : boosters ? `${boosters} ${boosters === 1 ? 'booster' : 'boosters'} klaar` : 'Voor de weekendtop'
 
   return (
     <>
       <SiteHeader active="stand" />
-      <div className="site">
-        <h1 className="page-title"><span className="brand">Pronostiekstand</span></h1>
-        <RadTeaser
-          loggedIn={Boolean(me)}
-          eligible={eligible}
-          spinsLeft={spinsLeft}
-          heldTokensCount={heldTokensCount}
-          winnerCount={winnerCount}
-        />
-        <p className="vs-intro">Seizoen {seizoen} · <Link href="/" style={{ color: 'var(--accent)' }}>voorspel mee op een livewedstrijd</Link>.</p>
-        <details className="vs-rules">
-          <summary>Hoe werken de punten & het bonusrad?</summary>
-          <ul>
-            <li><strong>Exacte uitslag</strong>: {PRED_POINTS.exact} · juiste winnaar + doelsaldo: {PRED_POINTS.resultAndDiff} · juiste winnaar: {PRED_POINTS.result}</li>
-            <li><strong>Nabijheid</strong>: tot +{PRED_POINTS.nearMax} (hoe dichter, hoe meer) · <strong>dichtst bij</strong>: +{PRED_POINTS.closest}</li>
-            <li>Max. <strong>{MAX_POINTS_PER_MATCH}</strong> punten per wedstrijd</li>
-            <li>Hoe later tijdens de match je voorspelt, hoe <strong>minder</strong> je punten waard zijn</li>
-            <li>Max. <strong>{LIVE_PRONOSTIEK_MAX_PER_WEEKEND}</strong> voorspellingen per weekend — élke <strong>maandag 08:00</strong> kan je opnieuw voorspellen</li>
-          </ul>
-          {/* Zelfde uitleg-blok als de punten hierboven, want de teaser-kaart bovenaan roept wel op
-              om te draaien maar zegt nergens WANNEER dat mag of wat je ermee doet — dat stond enkel
-              (deels) op /pronostiek/rad zelf. */}
-          <div className="vs-rad-explain">
-            <p className="vs-rad-lead">
-              🎡 Elk weekend mogen de <strong>{winnerCount}</strong> beste voorspellers van het weekend ervoor aan het bonusrad draaien.
-            </p>
-            <ol className="vs-rad-steps">
-              <li>De top {winnerCount} van het weekend mag draaien.</li>
-              <li>Sta je erbij? Dan krijg je <strong>{SPINS_PER_WEEK} gratis draaien</strong>, elke <strong>maandag 08:00</strong> weer opnieuw.</li>
-              <li>Elke draai levert een <strong>vermenigvuldiger</strong> op die je zelf kiest op een toekomstige voorspelling — geldig <strong>{TOKEN_WEEKS_VALID} weken</strong>.</li>
-            </ol>
-            <div className="vs-rad-prizes">
-              {radMultipliers.map((m) => (
-                <span key={m} className={`vs-rad-chip${m === radJackpot ? ' jackpot' : ''}`}>
-                  {m === radJackpot ? '🎰 ' : ''}×{m}{m === radJackpot ? ' Jackpot' : ''}
-                </span>
-              ))}
-            </div>
-          </div>
-        </details>
+      <div className="site stnd-pagina">
+        <header className="pr-kop">
+          <h1>Pronostiek</h1>
+          <span>
+            {seizoen}
+            {stand.length > 0 && ` · ${stand.length} ${stand.length === 1 ? 'speler' : 'spelers'}`}
+          </span>
+        </header>
 
-        {leaderboard.length === 0 ? (
-          <p className="empty">Nog geen punten — voorspel de uitslag op een wedstrijdpagina en kom later terug.</p>
-        ) : (
-          <PronostiekBoard
-            rows={leaderboard}
-            myUserId={myUserId}
-            swingPerWeekend={LIVE_PRONOSTIEK_MAX_PER_WEEKEND * 5}
-            totalPlayers={totalPlayers}
-            winnerUserIds={winnerUserIds}
-            photoByUserId={photoByUserId}
-          />
-        )}
+        <div className="pr-tegels">
+          {ik && (
+            <div className="sh-tegel hoofd pr-ik">
+              <span className={`stnd-plaats${ik.rank <= 3 ? ` m${ik.rank}` : ''}`}>{ik.rank}</span>
+              <span>
+                {boven ? `Nog ${boven.points - ik.points} tot ${boven.name}` : 'Je staat op kop'}
+                <small>{ik.exact} juist · {ik.predictions} voorspeld</small>
+              </span>
+              <span className="pr-ik-ptn">{ik.points} ptn</span>
+            </div>
+          )}
+          <Link href="/" className="sh-tegel">
+            <Target className="sh-tegel-ic" aria-hidden />
+            <span>
+              Voorspel
+              <small>{voorspelZin}</small>
+            </span>
+          </Link>
+          <Link href="/pronostiek/rad" className={`sh-tegel${beurten ? ' hoofd' : ''}`}>
+            <LoaderPinwheel className="sh-tegel-ic" aria-hidden />
+            <span>
+              Bonusrad
+              <small>{radZin}</small>
+            </span>
+          </Link>
+        </div>
+
+        {leaderboard.length === 0 ? <p className="empty">Nog geen punten dit seizoen</p> : <PronostiekStand rijen={leaderboard} ik={myUserId} fotos={fotos} draaiers={radState.winners.map((w) => w.userId)} />}
+
+        <section>
+          <h2 className="stnd-kop">Punten per wedstrijd</h2>
+          <dl className="pr-punten">
+            <div><dt>juiste uitslag</dt><dd>{PRED_POINTS.exact}</dd></div>
+            <div><dt>winnaar en verschil</dt><dd>{PRED_POINTS.resultAndDiff}</dd></div>
+            <div><dt>winnaar</dt><dd>{PRED_POINTS.result}</dd></div>
+            <div><dt>er vlak naast</dt><dd>+{PRED_POINTS.nearMax}</dd></div>
+            <div><dt>dichtst van allemaal</dt><dd>+{PRED_POINTS.closest}</dd></div>
+            <div><dt>hoogstens</dt><dd>{MAX_POINTS_PER_MATCH}</dd></div>
+          </dl>
+          <p className="pr-zin">Voorspel voor de aftrap: tijdens de wedstrijd telt het minder.</p>
+        </section>
+
+        <section>
+          <h2 className="stnd-kop">Bonusrad</h2>
+          <dl className="pr-punten">
+            <div><dt>beurten per week</dt><dd>{SPINS_PER_WEEK}</dd></div>
+            <div><dt>keer je punten</dt><dd>{maal(Math.min(...KEREN))} – {maal(Math.max(...KEREN))}</dd></div>
+            <div><dt>weken geldig</dt><dd>{TOKEN_WEEKS_VALID}</dd></div>
+          </dl>
+        </section>
       </div>
     </>
   )

@@ -204,7 +204,7 @@ describe('verdelen, opstellen, starten', () => {
     expect(await zetCoach(payload, u.beheer!, id.B!, id.u_ander!, true)).toMatchObject({ ok: false, status: 404 })
     expect(await zetCoach(payload, u.beheer!, id.J14!, id.u_fan!, true)).toEqual({ ok: true })
     const fan = () => payload.findByID({ collection: 'users', id: id.u_fan!, depth: 0, overrideAccess: true })
-    expect(await fan()).toMatchObject({ clubFuncties: ['coach'], functieTeams: [id.J14], roles: ['viewer'] })
+    expect(await fan()).toMatchObject({ clubFuncties: ['coach'], functieTeams: [id.J14], roles: ['club-lid'] })
     expect(await titels('fan')).toEqual([`👕 Je bent coach van J14 ${S}`])
     expect(await zetCoach(payload, u.beheer!, id.J14!, id.u_fan!, false)).toEqual({ ok: true })
     expect((await fan()).clubFuncties).toEqual([])

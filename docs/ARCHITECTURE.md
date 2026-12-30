@@ -96,6 +96,7 @@ een throw bewerken, per-connectie pollen): zie [`CLAUDE.md`](../CLAUDE.md).
 | `src/lib/day-channel.ts` | Eén kanaal voor álle wedstrijden van één dag (de borden op `/` en `/live`). |
 | `src/lib/kantine-channel.ts` | Eén kanaal voor álle borden van één kantinescherm. **Een verzamelbord opent nooit een verbinding per wedstrijd**: een dozijn borden zou een dozijn open verbindingen uit dezelfde browser betekenen, en daar loopt een browser op vast. |
 | `src/lib/db-lock.ts` | Postgres advisory lock per match (cross-instance). No-op op SQLite. |
+| `src/lib/clublid.ts` | Wie een club koos, is er lid van: de rol `club-lid` volgt uit het veld `club`, via een haak op `users`. |
 | `src/lib/score-trust.ts` | Pure vertrouwensregels op een supporters-score: official scorer per wedstrijd, gewogen consensus, trust-score per gebruiker. Opslag in `score-trust-store.ts`. |
 | `src/payload.config.ts` | Payload-config: collections, globals, DB-adapter-keuze (Postgres/SQLite), CORS/CSRF. |
 

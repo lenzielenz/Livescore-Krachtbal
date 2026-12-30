@@ -13,7 +13,7 @@ import { post } from '@/lib/post'
 
 import './club-team.css'
 
-export type TeamRole = 'none' | 'club-lid' | 'club-medewerker'
+export type TeamRole = 'club-lid' | 'club-medewerker'
 export type PlayerOption = { id: number; name: string; shirtNumber: number | null }
 export type Member = {
   id: number
@@ -28,8 +28,7 @@ export type Member = {
 export type TeamOption = PloegKeuze
 
 const RECHT: { value: TeamRole; label: string; mag: string }[] = [
-  { value: 'none', label: 'Supporter', mag: 'Volgt de wedstrijden' },
-  { value: 'club-lid', label: 'Lid', mag: 'Ziet ook zijn eigen training' },
+  { value: 'club-lid', label: 'Lid', mag: 'Leest mee met de club' },
   { value: 'club-medewerker', label: 'Medewerker', mag: 'Tekent aan, maakt opstellingen en beheert de leden' },
 ]
 const API = '/api/club/team'
@@ -97,7 +96,7 @@ function Persoon({ m, players, teams, openStart = false }: { m: Member; players:
           {rol != null && (
             <>
               <h3>Rechten</h3>
-              <div className="fk-tegels drie">
+              <div className="fk-tegels">
                 {RECHT.map((r) => (
                   <button
                     key={r.value}

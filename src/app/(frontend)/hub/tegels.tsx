@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import Ic from '@/components/Ic'
 import { FedIcon } from '@/components/fed-shell/FedIcon'
 import { Kanban } from '@/components/Kanban'
+import { KiesClub } from '@/components/KiesClub'
 import { Samen } from '@/components/Samen'
 import { TeamLogo } from '@/components/TeamLogo'
 import { tellingen, KOLOMMEN } from '@/lib/aanvragen-bord'
@@ -18,6 +19,7 @@ import { competitionWhere } from '@/lib/analyse-access'
 import { appVoorId, grootteTekst } from '@/lib/app-downloads'
 import { belangrijkVoorMij, overzicht } from '@/lib/berichten'
 import { laadBord } from '@/lib/borden'
+import { clubKeuzes } from '@/lib/club-keuzes'
 import { clubTaken } from '@/lib/club-taken'
 import { formatDateBE } from '@/lib/datetime'
 import { aanvragenLijst } from '@/lib/federatie-aanvragen'
@@ -476,13 +478,13 @@ async function wedstrijden({ payload, me: wie, blokken }: Ctx) {
   ) : (
     <section className="hub-sec">
       <h2 className="hub-h2">Mijn wedstrijden</h2>
-      <p className="hub-empty">
-        {me ? (
-          <Link href="/profiel">Kies je club</Link>
-        ) : (
+      {me ? (
+        <KiesClub clubs={await clubKeuzes(payload)} />
+      ) : (
+        <p className="hub-empty">
           <Link href="/inloggen">Inloggen</Link>
-        )}
-      </p>
+        </p>
+      )}
     </section>
   )
 }
@@ -558,7 +560,10 @@ async function bord({ payload, me }: Ctx, id: number) {
 }
 
 async function berichten({ payload, me }: Ctx) {
-  const lijst = (await overzicht(payload, me as { id?: unknown })).filter((g) => g.laatste)
+  const alle = await overzicht(payload, me as { id?: unknown })
+  const lijst = alle.filter((g) => g.laatste)
+  // Een gewoon lid leest enkel mee: staat er nog niets, dan valt er ook niets te doen.
+  if (!lijst.length && !alle.some((g) => g.schrijven)) return null
   const nieuw = lijst.filter((g) => g.nieuw).length
   return (
     <section className="db-kaart">

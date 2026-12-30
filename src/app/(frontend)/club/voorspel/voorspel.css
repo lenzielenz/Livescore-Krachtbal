@@ -1,64 +1,10 @@
 /* Voorspelcompetitie (club-intern). */
-.vs-intro { color: var(--dim); font-size: 0.92rem; line-height: 1.5; margin: 0 0 10px; max-width: 70ch; }
-.vs-rules { margin: 0 0 18px; font-size: 0.88rem; color: var(--dim); }
-.vs-rules summary { cursor: pointer; font-weight: 700; color: var(--txt); }
-.vs-rules ul { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
-
-.vs-h2 { font-size: 1.05rem; font-weight: 800; margin: 22px 0 10px; }
-
-/* Klassement */
-.vs-board { display: flex; flex-direction: column; gap: 6px; }
-.vs-row {
-  display: grid; grid-template-columns: 30px 1fr auto auto auto; align-items: center; gap: 10px;
-  padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel);
-}
-.vs-row.me { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
-.vs-rank { font-weight: 900; color: var(--dim); font-variant-numeric: tabular-nums; text-align: center; }
-.vs-row:nth-child(1) .vs-rank { color: light-dark(#7f5f00, #ffd166); }
-.vs-who { font-weight: 700; color: var(--txt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vs-stat { font-size: 0.8rem; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.vs-pts { font-weight: 900; font-size: 1.05rem; color: var(--accent); font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
-
-/* Zoekbaar klassement (globale pronostiekstand): de leider krijgt goud via .leader i.p.v. positie,
-   zodat zoeken/filteren niet per ongeluk de bovenste rij verguldt. */
-.vs-board-search .vs-row:nth-child(1) .vs-rank { color: var(--dim); }
-.vs-board-search .vs-row.leader .vs-rank { color: light-dark(#7f5f00, #ffd166); }
-.vs-row.flash { animation: vs-flash 1.6s ease-out; }
-@keyframes vs-flash {
-  0%, 100% { box-shadow: 0 0 0 0 transparent; }
-  20% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent); }
-}
-
-/* "Waar sta ik?" — zoekbalk + sprong-naar-mij. */
-.vs-search { display: flex; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; }
-.vs-search input {
-  flex: 1 1 200px; min-width: 0; padding: 10px 14px; border-radius: var(--r-tag); border: 1px solid var(--line);
-  background: var(--panel); color: var(--txt); font-size: 0.92rem;
-}
-.vs-search-clear {
-  flex: 0 0 auto; width: 38px; border-radius: 999px; border: 1px solid var(--line);
-  background: var(--panel); color: var(--dim); cursor: pointer; font-size: 0.9rem;
-}
-.vs-jump {
-  flex: 0 0 auto; padding: 10px 16px; border-radius: var(--r-tag); border: none; cursor: pointer;
-  background: var(--accent); color: var(--knop-txt); font-weight: 800; font-size: 0.9rem; white-space: nowrap;
-}
-
-/* Hoop-balk: je rang, achterstand en hoeveel sterke weekends dat ongeveer is. */
-.vs-hope {
-  margin: 0 0 12px; padding: 12px 15px; border-radius: var(--r-card); line-height: 1.5; font-size: 0.92rem; color: var(--txt);
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
-  background: var(--panel);
-}
-.vs-hope b { color: var(--accent); }
-
 /* Wedstrijdkaarten */
 .vs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
 .vs-match { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); padding: 13px 15px; }
 .vs-match.done { background: var(--panel); }
 .vs-match-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 0.76rem; color: var(--dim); margin-bottom: 6px; }
 .vs-match-reeks { font-weight: 800; color: var(--accent); }
-.vs-match-count { margin-left: auto; }
 .vs-match-teams { font-size: 1rem; font-weight: 700; color: var(--txt); margin-bottom: 10px; }
 .vs-vs { color: var(--dim); }
 .vs-match-teams strong { color: var(--accent); font-variant-numeric: tabular-nums; margin: 0 4px; }
@@ -78,31 +24,12 @@
 .vs-mine { color: var(--dim); }
 .vs-mine strong { color: var(--accent); }
 
-/* Toegang vanaf "Mijn club". */
-.club-vs-cta {
-  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px;
-  padding: 11px 16px; border-radius: var(--r-control); text-decoration: none;
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
-  background: color-mix(in srgb, var(--accent) 10%, var(--panel)); color: var(--txt); font-weight: 700;
-}
-.club-vs-cta:hover { border-color: var(--accent); }
-
 /* Scope-kiezer (club / ploeg / reeks). */
 .vs-scope { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-tag); background: var(--panel); }
 .vs-scope select { border: none; background: transparent; color: var(--txt); font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; max-width: 70vw; }
 
-/* Vergrendelde voorspellingen. */
-.vs-locked { margin: 0 0 10px; font-size: 0.86rem; font-weight: 700; color: var(--accent); }
-
 /* Privé-pools. */
 .vs-pools { margin: 14px 0 6px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
-.vs-poollist { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px; }
-.vs-poolcard { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); text-decoration: none; border-left: 3px solid var(--accent); }
-.vs-poolcard:hover { border-color: var(--accent); }
-.vs-poolcard-name { font-weight: 800; color: var(--txt); }
-.vs-poolcard-meta { font-size: 0.78rem; color: var(--dim); }
-.vs-poolactions { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-.vs-poollbl { display: block; font-size: 0.8rem; font-weight: 700; color: var(--dim); margin-bottom: 6px; }
 .vs-poolform { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .vs-poolname { flex: 1; min-width: 120px; padding: 9px 11px; border-radius: var(--r-control); border: 1px solid var(--line); background: color-mix(in srgb, var(--panel-2, light-dark(#fff, #2a2d34)) 60%, transparent); color: var(--txt); font-size: 0.92rem; }
 .vs-poolscope { padding: 9px 11px; border-radius: var(--r-control); border: 1px solid var(--line); background: color-mix(in srgb, var(--panel-2, light-dark(#fff, #2a2d34)) 60%, transparent); color: var(--txt); font-size: 0.9rem; }
@@ -128,7 +55,6 @@
 .vs-poolchip:hover { border-color: var(--accent); }
 
 /* Compacte privé-pools (ingeklapt). */
-.vs-h2-sub { font-size: 0.78rem; font-weight: 600; color: var(--dim); margin-left: 6px; }
 .vs-poolcompact { display: flex; flex-wrap: wrap; gap: 10px; }
 .vs-pooldd { flex: 1 1 260px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); padding: 4px 12px; }
 .vs-pooldd > summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; padding: 8px 2px; list-style: none; color: var(--txt); }

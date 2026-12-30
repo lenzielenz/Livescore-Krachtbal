@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { SiteHeader } from '@/components/SiteHeader'
 import { competitionWhere } from '@/lib/analyse-access'
 import { getAuthUser } from '@/lib/auth-user'
-import { dedupeKey } from '@/lib/dedupe'
+import { clubKeuzes } from '@/lib/club-keuzes'
 import { normalizeLogoFit } from '@/lib/logo-fit'
 import { getPayloadClient } from '@/lib/payload-client'
 import { AccountVerwijderen } from './AccountVerwijderen'
@@ -48,20 +48,7 @@ export default async function ProfielPage() {
   const photo = u.photo as { url?: string } | number | null | undefined
   const photoUrl = photo && typeof photo === 'object' ? (photo.url ?? null) : null
 
-  // Clublijst (zelfde ontdubbeling als bij registreren).
-  const clubsRes = await payload
-    .find({ collection: 'clubs', where: competitionWhere(), sort: 'name', depth: 0, limit: 500 })
-    .catch(() => ({ docs: [] as { id: number; name: string }[] }))
-  const byKey = new Map<string, { id: number; name: string }>()
-  for (const c of clubsRes.docs) {
-    const name = String(c.name ?? '')
-    if (!name) continue
-    const k = dedupeKey(name)
-    const ex = byKey.get(k)
-    const better = !ex || name.split(' ').length > ex.name.split(' ').length || (name.split(' ').length === ex.name.split(' ').length && name.length > ex.name.length)
-    if (better) byKey.set(k, { id: c.id as number, name })
-  }
-  const clubs = [...byKey.values()].sort((a, b) => a.name.localeCompare(b.name))
+  const clubs = await clubKeuzes(payload)
 
   // Ploegen van alle clubs, minimaal — de client filtert zelf op de gekozen club (zie
   // ProfileForm). Voedt "Mijn ploeg": de wedstrijden van die ene ploeg krijgen een lichte

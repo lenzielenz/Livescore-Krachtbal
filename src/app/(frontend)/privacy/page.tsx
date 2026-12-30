@@ -65,7 +65,8 @@ export default function PrivacyPage() {
             <li>
               <b>Je account</b>: naam, e-mailadres, versleuteld wachtwoord, je club, je speelpositie en
               (als je er een uploadt) een profielfoto. Je hebt enkel een account nodig om mee te doen —
-              live volgen kan zonder.
+              live volgen kan zonder. Kies je een club, dan ben je er lid van: de beheerder van die club ziet
+              je naam en e-mailadres.
             </li>
             <li>
               <b>Spelersfiches</b>: naam, rugnummer en positie, beheerd door de club. Bij jeugdspelers

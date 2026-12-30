@@ -454,7 +454,7 @@ export interface User {
       )[]
     | null;
   /**
-   * De eigen club (supporter volgt ze; club-beheerder beheert ze).
+   * De eigen club. Wie er een kiest, is er lid van; een club-beheerder beheert ze.
    */
   club?: (number | null) | Club;
   /**

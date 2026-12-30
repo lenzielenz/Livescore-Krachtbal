@@ -20,9 +20,7 @@ const relId = (v: unknown): number | null =>
   v && typeof v === 'object' ? ((v as { id?: number }).id ?? null) : typeof v === 'number' ? v : null
 
 function roleOf(roles: string[]): TeamRole {
-  if (roles.includes('club-medewerker')) return 'club-medewerker'
-  if (roles.includes('club-lid')) return 'club-lid'
-  return 'none'
+  return roles.includes('club-medewerker') ? 'club-medewerker' : 'club-lid'
 }
 
 // Clubteam-beheer: een club-beheerder geeft leden van de EIGEN club een club-rol en koppelt hen

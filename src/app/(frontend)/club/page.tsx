@@ -4,8 +4,10 @@ import type { Payload } from 'payload'
 import Ic from '@/components/Ic'
 import { VeldenKiezer } from '@/components/VeldenKiezer'
 import { aantalVelden } from '@/lib/velden'
+import { KiesClub } from '@/components/KiesClub'
 import { SiteHeader } from '@/components/SiteHeader'
 import { hasRole, isFederationLevel, userClubId } from '@/lib/access'
+import { clubKeuzes } from '@/lib/club-keuzes'
 import { competitionWhere } from '@/lib/analyse-access'
 import { OPEN_STATUSSEN } from '@/lib/boetes'
 import { clinchStatus } from '@/lib/championship'
@@ -123,7 +125,7 @@ export default async function ClubPage({ searchParams }: { searchParams: Promise
   if (clubId == null) {
     return (
       <Shell>
-        <p className="empty">Je account is nog niet aan een club gekoppeld. Vraag de federatie om je gebruiker aan je club te koppelen.</p>
+        <KiesClub clubs={await clubKeuzes(payload)} />
       </Shell>
     )
   }

@@ -2,9 +2,11 @@ import Link from 'next/link'
 import type { Where } from 'payload'
 
 import Ic from '@/components/Ic'
+import { KiesClub } from '@/components/KiesClub'
 import { SiteHeader } from '@/components/SiteHeader'
 import { userClubId } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
+import { clubKeuzes } from '@/lib/club-keuzes'
 import { buildMatchState } from '@/lib/match-engine'
 import { getAuthUser } from '@/lib/auth-user'
 import { getPayloadClient } from '@/lib/payload-client'
@@ -12,6 +14,7 @@ import { buildPredictionLeaderboard, scoreMatchPredictions, type PredEntry } fro
 import { loadAllPools } from '@/lib/pronostiek-pools'
 import { reeksNaam } from '@/lib/reeksen'
 import { seasonFromDate } from '@/lib/seasons'
+import { PronostiekStand } from '../../pronostiek/PronostiekStand'
 import { PredictForm } from './PredictForm'
 import { InviteCopy, PoolCreate, PoolJoin, PoolLeave } from './PoolManager'
 import { ScopePicker } from './ScopePicker'
@@ -30,7 +33,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <>
       <SiteHeader active="clubs" />
       <div className="site">
-        <h1 className="page-title"><span className="brand">Pronostiek</span></h1>
+        <header className="pr-kop"><h1>Pronostiek</h1><span>Je club</span></header>
         {children}
       </div>
     </>
@@ -49,7 +52,7 @@ export default async function VoorspelPage({ searchParams }: { searchParams: Pro
   const rawClub = userClubId(user)
   const clubId = rawClub != null && Number.isFinite(Number(rawClub)) ? Number(rawClub) : null
   if (clubId == null) {
-    return <Shell><p className="empty">Je account is nog niet aan een club gekoppeld — vraag de beheerder om je te koppelen.</p></Shell>
+    return <Shell><KiesClub clubs={await clubKeuzes(payload)} /></Shell>
   }
   const myUserId = Number((user as { id: number }).id)
 
@@ -175,7 +178,6 @@ export default async function VoorspelPage({ searchParams }: { searchParams: Pro
         </div>
       ) : (
         <>
-          <p className="vs-intro">Voorspel de exacte eindstand en bouw een klassement op met je clubgenoten ({seizoen}).</p>
           <div className="vs-toprow">
             <ScopePicker scope={scope} options={scopeOptions} />
             {myHosted.length > 0 && (
@@ -189,26 +191,11 @@ export default async function VoorspelPage({ searchParams }: { searchParams: Pro
         </>
       )}
 
-      <h2 className="vs-h2"><Ic>🏆</Ic> Klassement</h2>
-      {leaderboard.length === 0 ? (
-        <p className="empty">Nog geen punten — voorspel de komende wedstrijden en kom later terug.</p>
-      ) : (
-        <div className="vs-board">
-          {leaderboard.map((r, i) => (
-            <div key={r.userId} className={`vs-row${r.userId === myUserId ? ' me' : ''}`}>
-              <span className="vs-rank">{i + 1}</span>
-              <span className="vs-who">{r.name}{r.userId === myUserId ? ' (jij)' : ''}</span>
-              <span className="vs-stat" title="Exacte uitslagen"><Ic>🎯</Ic> {r.exact}</span>
-              <span className="vs-stat" title="Wedstrijden voorspeld">{r.predictions}×</span>
-              <span className="vs-pts">{r.points}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      {leaderboard.length === 0 ? <p className="empty">Nog geen punten</p> : <PronostiekStand rijen={leaderboard} ik={myUserId} />}
 
-      <h2 className="vs-h2"><Ic>🔮</Ic> Te voorspellen</h2>
+      <h2 className="stnd-kop">Te voorspellen</h2>
       {upcoming.length === 0 ? (
-        <p className="empty">{lockedCount > 0 ? 'Alles voorspeld — succes! 🤞' : 'Geen geplande wedstrijden om te voorspellen.'}</p>
+        <p className="empty">{lockedCount > 0 ? 'Alles voorspeld' : 'Geen wedstrijden om te voorspellen'}</p>
       ) : (
         <div className="vs-list">
           {upcoming.map((m) => (
@@ -226,7 +213,7 @@ export default async function VoorspelPage({ searchParams }: { searchParams: Pro
 
       {scored.length > 0 && (
         <>
-          <h2 className="vs-h2"><Ic>✅</Ic> Afgehandeld</h2>
+          <h2 className="stnd-kop">Gespeeld</h2>
           <div className="vs-list">
             {scored.slice().reverse().map((m) => {
               const ranked = scoreMatchPredictions(m.actual, m.groupPreds).sort((a, b) => b.points - a.points)
@@ -252,14 +239,14 @@ export default async function VoorspelPage({ searchParams }: { searchParams: Pro
 
       {!activePool && (
         <section className="vs-pools">
-          <h2 className="vs-h2"><Ic>👥</Ic> Privé-pools</h2>
+          <h2 className="stnd-kop">Met een groepje</h2>
           <div className="vs-poolcompact">
             <details className="vs-pooldd">
-              <summary><Ic>➕</Ic> Nieuwe pool starten</summary>
+              <summary><Ic>➕</Ic> Start een groepje</summary>
               <PoolCreate scopeOptions={scopeOptions} />
             </details>
             <details className="vs-pooldd" open={Boolean(joinParam)}>
-              <summary><Ic>🔗</Ic> Joinen met code{joinParam ? ' — bevestig je uitnodiging' : ''}</summary>
+              <summary><Ic>🔗</Ic> Ik kreeg een code</summary>
               <PoolJoin initialCode={joinParam ?? ''} />
             </details>
           </div>

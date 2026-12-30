@@ -27,13 +27,13 @@ export function PoolCreate({ scopeOptions }: { scopeOptions: { value: string; la
   }
   return (
     <form className="vs-poolform" onSubmit={submit}>
-      <input className="vs-poolname" value={name} onChange={(e) => setName(e.target.value)} placeholder="Naam van je pool…" maxLength={60} aria-label="Naam van de pool" />
-      <select className="vs-poolscope" value={scope} onChange={(e) => setScope(e.target.value)} aria-label="Scope van de pool">
+      <input className="vs-poolname" value={name} onChange={(e) => setName(e.target.value)} placeholder="Naam van je groepje" maxLength={60} aria-label="Naam van je groepje" />
+      <select className="vs-poolscope" value={scope} onChange={(e) => setScope(e.target.value)} aria-label="Waarover voorspellen">
         {scopeOptions.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
         ))}
       </select>
-      <button type="submit" className="vs-save" disabled={busy}>{busy ? '…' : 'Start pool'}</button>
+      <button type="submit" className="vs-save" disabled={busy}>{busy ? '…' : 'Start'}</button>
       {msg && <span className="vs-msg">{msg}</span>}
     </form>
   )
@@ -52,12 +52,12 @@ export function PoolJoin({ initialCode = '' }: { initialCode?: string }) {
     const r = await post({ action: 'join', code: code.trim() })
     setBusy(false)
     if (r.ok && r.pool) router.push(`/club/voorspel?pool=${r.pool.id}`)
-    else setMsg(r.error || 'Joinen mislukt.')
+    else setMsg(r.error || 'Meedoen lukte niet.')
   }
   return (
     <form className="vs-poolform" onSubmit={submit}>
-      <input className="vs-poolname" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Pool-code…" maxLength={6} aria-label="Pool-code" style={{ textTransform: 'uppercase', letterSpacing: '0.1em' }} />
-      <button type="submit" className="vs-save" disabled={busy}>{busy ? '…' : 'Join'}</button>
+      <input className="vs-poolname" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Code" maxLength={6} aria-label="Code van het groepje" style={{ textTransform: 'uppercase', letterSpacing: '0.1em' }} />
+      <button type="submit" className="vs-save" disabled={busy}>{busy ? '…' : 'Doe mee'}</button>
       {msg && <span className="vs-msg">{msg}</span>}
     </form>
   )
@@ -82,10 +82,10 @@ export function PoolLeave({ poolId }: { poolId: string }) {
   const router = useRouter()
   const [busy, setBusy] = useState(false)
   const leave = async () => {
-    if (!confirm('Deze pool verlaten?')) return
+    if (!confirm('Dit groepje verlaten?')) return
     setBusy(true)
     await post({ action: 'leave', poolId })
     router.push('/club/voorspel')
   }
-  return <button type="button" className="vs-poolleave" onClick={leave} disabled={busy}>Pool verlaten</button>
+  return <button type="button" className="vs-poolleave" onClick={leave} disabled={busy}>Verlaten</button>
 }

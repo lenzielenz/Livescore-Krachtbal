@@ -1,311 +1,211 @@
-/* Bonusrad-teaser op de pronostiekstand: een kleine, levendige poort naar het rad (rad.css) —
-   dezelfde goud/Vegas-taal, maar rustig genoeg voor tussen de gewone kaarten op deze pagina. */
-.radteaser {
+/* De pronostiek, in de vorm van het klassement (rangschikking/stand.css): vlakke tegels, medailles, en wat van jou is
+   met een rand en tint in de accentkleur. Regels: docs/AFWERKING.md. */
+.pr-kop {
   display: flex;
-  align-items: center;
-  gap: 18px;
-  position: relative;
-  overflow: hidden;
-  margin: 4px 0 20px;
-  padding: 18px 20px;
-  border: 1px solid color-mix(in srgb, #ffd166 35%, var(--line));
-  border-radius: var(--r-card);
-  background:
-    var(--panel);
-  box-shadow: var(--card-shadow);
-  color: inherit;
-  text-decoration: none;
-  animation: radteaser-pulse 2.6s ease-in-out infinite;
-  transition: transform .18s var(--ease-out, ease), border-color .18s ease;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 4px 10px;
 }
-.radteaser:hover { border-color: #ffd166; }
-@keyframes radteaser-pulse {
-  0%, 100% { box-shadow: var(--card-shadow), 0 0 0 0 transparent; }
-  50% { box-shadow: var(--card-shadow), 0 0 32px -6px color-mix(in srgb, #ffd166 55%, transparent); }
-}
-/* Glans-sweep, zelfde grammatica als de recap-hero (recap.css). */
-.radteaser::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: linear-gradient(115deg, transparent 40%, #ffffff10 48%, #ffffff22 50%, #ffffff10 52%, transparent 60%);
-  background-size: 260% 260%;
-  background-position: 120% -20%;
-  animation: radteaser-sheen 7s ease-in-out 1s infinite;
-}
-@keyframes radteaser-sheen {
-  0%, 55% { background-position: 120% -20%; }
-  85%, 100% { background-position: -20% 120%; }
-}
-
-.radteaser-wheel { position: relative; z-index: 1; flex: none; width: 76px; height: 76px; display: grid; place-items: center; }
-.radteaser-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 999px;
-  background: conic-gradient(from 0deg, #7c1118, #ffd166, #a3161f, #ffe39a, #7c1118, #f4a300, #7c1118, #ffd166, #7c1118);
-  box-shadow: 0 0 0 2px #14100a, inset 0 0 10px rgba(0, 0, 0, .5), 0 8px 20px -8px #000;
-  animation: radteaser-spin 10s linear infinite;
-}
-@keyframes radteaser-spin { to { transform: rotate(360deg); } }
-.radteaser-hub {
-  position: relative;
-  z-index: 1;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 35% 30%, #fdfbf5, #ddd6c6 88%);
-  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, .2), 0 4px 10px -4px #000;
-  font-size: 1.15rem;
-}
-.radteaser-spark {
-  position: absolute;
-  z-index: 2;
-  color: #fff;
-  font-size: .6rem;
-  animation: radteaser-spark-tw 2.2s ease-in-out infinite;
-}
-.radteaser-spark.s1 { top: -6px; left: 8px; animation-delay: 0s; }
-.radteaser-spark.s2 { bottom: -2px; right: -6px; animation-delay: .6s; }
-.radteaser-spark.s3 { top: 30%; right: -10px; animation-delay: 1.2s; }
-@keyframes radteaser-spark-tw {
-  0%, 100% { opacity: .15; transform: scale(.7); }
-  50% { opacity: 1; transform: scale(1); }
-}
-
-.radteaser-copy { position: relative; z-index: 1; flex: 1; min-width: 0; }
-.radteaser-kicker { display: block; margin-bottom: 3px; color: #ffd166; font-size: .66rem; font-weight: 900; }
-.radteaser-copy h2 { margin: 0 0 4px; font-size: 1.12rem; font-weight: 900; color: var(--txt); }
-.radteaser-copy p { margin: 0 0 8px; color: var(--dim); font-size: .86rem; line-height: 1.45; }
-.radteaser-cta { display: inline-flex; color: #ffd166; font-weight: 800; font-size: .88rem; }
-
-@media (max-width: 480px) {
-  .radteaser { gap: 14px; padding: 15px 16px; }
-  .radteaser-wheel { width: 60px; height: 60px; }
-  .radteaser-hub { width: 32px; height: 32px; font-size: .95rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .radteaser, .radteaser-ring, .radteaser-spark, .radteaser::after { animation: none; }
-}
-
-/* Bonusrad-uitleg, toegevoegd onderaan het bestaande "Hoe werken de punten?"-blok — de teaser
-   hierboven nodigt uit om te draaien, maar zei nergens WANNEER dat mag of wat een draai precies
-   oplevert. Rustige stijl (geen sheen/pulse): dit is uitleg, geen promo — dat feestje is al aan
-   de teaser besteed. */
-.vs-rad-explain { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
-.vs-rad-lead { margin: 0 0 6px; }
-.vs-rad-steps { margin: 0 0 10px; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
-.vs-rad-prizes { display: flex; flex-wrap: wrap; gap: 6px; }
-.vs-rad-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: var(--r-control);
-  font-size: 0.78rem;
+.pr-kop h1 {
+  margin: 0;
+  font-size: 1.35rem;
   font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  color: var(--txt);
-  background: color-mix(in srgb, #fff 6%, transparent);
-  box-shadow: inset 0 0 0 1px var(--line);
 }
-.vs-rad-chip.jackpot {
-  color: #3a2a00;
-  background: #ffe08a;
-  box-shadow: 0 0 0 1px color-mix(in srgb, #ffb703 55%, transparent);
-}
-
-/* Klassement-paneel: bundelt "N deelnemers", "waar sta ik" en de zoekbalk in één kaart i.p.v.
-   drie losse tekstregels — sluit visueel aan bij de bonusrad-teaser erboven in plaats van als
-   een reeks aparte fragmenten te ogen. De genest .vs-hope/.vs-search (uit voorspel.css, gedeeld
-   met de club-pronostiek) verliezen hier hun eigen rand/achtergrond: het paneel is nu de ene kaart. */
-.vs-panel {
-  margin: 0 0 16px;
-  padding: 14px 16px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-card);
-  background: var(--panel);
-}
-.vs-panel-meta { margin: 0 0 8px; font-size: .78rem; font-weight: 700; color: var(--dim); }
-.vs-panel .vs-hope { margin: 0 0 12px; padding: 0; border: none; background: none; }
-.vs-panel .vs-search { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); }
-
-/* ── "Leuker om naar te kijken" ────────────────────────────────────────────────────────────
-   Alles hieronder is bewust onder `.vs-board-search` genest (enkel deze pagina, niet de
-   club-interne /club/voorspel-stand die dezelfde .vs-row/.vs-board basisklassen uit
-   voorspel.css hergebruikt) — zo blijft die andere pagina ongemoeid. Zelfde "gouden munt"- en
-   "chip"-techniek als de rangschikking (rangschikking.css: .rang-pos / .rang-pts-chip). */
-
-/* Podium-medaille i.p.v. kale kleur op het cijfer: rank blijft altijd het echte getal (ook bij
-   een gedeelde 1e plaats, zie rankLeaderboard) — enkel het muntje erachter kleurt goud/zilver/
-   brons. Bij een gedeelde toppositie krijgt iedereen op die rang dezelfde munt. */
-.vs-board-search .vs-row.leader .vs-rank,
-.vs-board-search .vs-row.silver .vs-rank,
-.vs-board-search .vs-row.bronze .vs-rank {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  margin: 0 auto;
-  border-radius: 999px;
-  font-size: 0.82rem;
-}
-.vs-board-search .vs-row.leader .vs-rank {
-  color: #3a2a00;
-  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, #ffd166 65%, #fff 10%), color-mix(in srgb, #ffd166 32%, transparent) 60%, color-mix(in srgb, #ffd166 8%, transparent) 85%);
-  box-shadow:
-    inset 0 -2px 3px color-mix(in srgb, #7c5900 55%, transparent), 0 0 0 1px color-mix(in srgb, #ffd166 45%, transparent);
-}
-.vs-board-search .vs-row.silver .vs-rank {
-  color: #2c333b;
-  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, #cfd6de 60%, #fff 10%), color-mix(in srgb, #cfd6de 26%, transparent) 60%, color-mix(in srgb, #cfd6de 6%, transparent) 85%);
-  box-shadow:
-    inset 0 -2px 3px color-mix(in srgb, #5b626b 45%, transparent), 0 0 0 1px color-mix(in srgb, #cfd6de 40%, transparent);
-}
-.vs-board-search .vs-row.bronze .vs-rank {
-  color: #3a2312;
-  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, #cd7f32 60%, #fff 10%), color-mix(in srgb, #cd7f32 26%, transparent) 60%, color-mix(in srgb, #cd7f32 6%, transparent) 85%);
-  box-shadow:
-    inset 0 -2px 3px color-mix(in srgb, #6b3f16 45%, transparent), 0 0 0 1px color-mix(in srgb, #cd7f32 40%, transparent);
-}
-
-/* Puntjes als chip i.p.v. platte tekst — zelfde detail als de rangschikking: een dubbele inset
-   (lichte rand boven, donkere onder) maakt er een klein bolletje glas van. */
-.vs-board-search .vs-pts {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 34px;
-  padding: 3px 10px;
-  border-radius: var(--r-tag);
-  background: color-mix(in srgb, var(--accent) 26%, transparent);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
-}
-
-/* Zachte kleurwas voor het podium, plus een trage lichtstreep over de leider (restrained, geen
-   feestje) — zelfde grammatica als .rang-leader in rangschikking.css. */
-.vs-board-search .vs-row.leader {
-  border-color: color-mix(in srgb, #ffd166 45%, var(--line));
-  background-color: var(--panel);
-  background-image:
-    linear-gradient(90deg, color-mix(in srgb, #ffd166 12%, transparent), color-mix(in srgb, #ffd166 3%, transparent) 45%, transparent 75%),
-    linear-gradient(100deg, transparent 30%, color-mix(in srgb, #ffd166 16%, transparent) 45%, transparent 60%);
-  background-repeat: no-repeat, no-repeat;
-  background-size: 100% 100%, 60% 100%;
-  background-position: 0 0, 120% 0;
-  animation: pn-sheen 6s ease-in-out infinite;
-}
-@keyframes pn-sheen {
-  0%, 100% { background-position: 0 0, 120% 0; }
-  50% { background-position: 0 0, -20% 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vs-board-search .vs-row.leader { animation: none; background-position: 0 0, 999% 0; }
-}
-.vs-board-search .vs-row.silver { border-color: color-mix(in srgb, #cfd6de 40%, var(--line)); background: color-mix(in srgb, #cfd6de 9%, transparent); }
-.vs-board-search .vs-row.bronze { border-color: color-mix(in srgb, #cd7f32 40%, var(--line)); background: color-mix(in srgb, #cd7f32 10%, transparent); }
-
-/* "Ik" blijft herkenbaar bovenop een medaille — de accentrand van .vs-row.me (voorspel.css) wint
-   dankzij bronvolgorde (dit bestand laadt na voorspel.css), maar de medaillekleur op het cijfer
-   zelf mag gewoon blijven staan. */
-
-/* ── Avatar + duidelijke stat-badges ───────────────────────────────────────────────────────
-   De oude rij had twee samengevoegde statistiekjes (🎯 2 · 🔥 5, gevolgd door een kaal "6×") —
-   dat laatste cijfer is zonder uitleg niet te onderscheiden van een bonusrad-vermenigvuldiger
-   (×1.5–×10, zie rad.css), en "hoeveel dichtst-bij" vs "hoeveel exact" liepen door elkaar. Elke
-   rij wordt nu een mini-kaart van twee regels: naam+avatar+punten bovenaan, drie voluit
-   benoemde badges (🎯 N exact · 🔥 N× dichtst bij · N voorspellingen) eronder — genoeg
-   plaats voor duidelijke tekst zonder de kolommen op gsm te pletten (zie CLAUDE.md: eerdere
-   crowding-fixes op de rangschikking om dezelfde reden). Enkel .vs-board-search: de club-interne
-   /club/voorspel-stand deelt de basis-.vs-row uit voorspel.css en blijft ongemoeid. */
-.vs-board-search .vs-row {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 7px;
-  padding: 10px 14px 11px;
-}
-.vs-row-top {
-  display: grid;
-  grid-template-columns: 26px 1fr auto;
-  align-items: center;
-  gap: 10px;
-}
-.vs-row-top .vs-who {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  flex-wrap: wrap;
-}
-.vs-row-top .vs-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
-}
-
-/* Foto/initialen-avatar: gedeeld Avatar-component (components/Avatar.tsx + avatar.css), zelfde
-   "glazen munt"-behandeling die hier al elders gebruikt wordt — geen eigen stijl nodig, enkel de
-   maat wordt via de size-prop meegegeven. */
-
-/* Draai-badge: enkel zichtbaar bij de winnaars van vorig weekend, tijdens hun speelweek — een
-   zachte gouden puls trekt het oog, net genoeg om "kom draaien" te fluisteren zonder de hele
-   rij te laten flikkeren (enkel déze paar rijen per week zijn ooit zo gemarkeerd). */
-.vs-spin-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 9px;
-  border-radius: var(--r-tag);
-  font-size: 0.68rem;
-  font-weight: 800;
-  color: #3a2a00;
-  background: linear-gradient(180deg, #ffe08a, #ffd166);
-  box-shadow: 0 0 0 1px color-mix(in srgb, #ffd166 55%, transparent);
-  animation: vs-spinbadge-pulse 2.4s ease-in-out infinite;
-}
-@keyframes vs-spinbadge-pulse {
-  0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, #ffd166 55%, transparent); }
-  50% { box-shadow: 0 0 0 1px color-mix(in srgb, #ffd166 55%, transparent), 0 0 14px -2px color-mix(in srgb, #ffd166 75%, transparent); }
-}
-
-/* Statistiek-badges: elk zijn eigen volledige woord i.p.v. een symbool + los cijfer. */
-.vs-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-left: 36px;
-}
-.vs-stat-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 2px 9px;
-  border-radius: var(--r-tag);
-  font-size: 0.72rem;
-  font-weight: 700;
+.pr-kop span {
   color: var(--dim);
-  background: color-mix(in srgb, #fff 5%, transparent);
-  box-shadow: inset 0 0 0 1px var(--line);
-  white-space: nowrap;
-}
-.vs-stat-badge.exact { color: color-mix(in srgb, var(--accent) 85%, light-dark(#000, #fff) 15%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, var(--line)); }
-.vs-stat-badge.closest { color: light-dark(#955111, #ffb37a); box-shadow: inset 0 0 0 1px color-mix(in srgb, #ff8a3d 35%, var(--line)); }
-
-@media (max-width: 480px) {
-  .vs-row-top { grid-template-columns: 22px 1fr auto; gap: 7px; }
-  .vs-avatar { width: 22px; height: 22px; font-size: 0.56rem; }
-  .vs-stats { padding-left: 29px; }
-  .vs-stat-badge { font-size: 0.68rem; padding: 2px 7px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vs-spin-badge { animation: none; }
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: right;
 }
 
-.vs-legend { margin: 10px 2px 0; font-size: 0.76rem; color: var(--dim); }
+/* ── Jij, voorspellen, het rad ────────────────────────────────────────── */
+.pr-tegels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.pr-tegels .sh-tegel {
+  min-height: 56px;
+}
+.pr-tegels .sh-tegel > span:not(.stnd-plaats) {
+  font-weight: 800;
+}
+.pr-tegels small {
+  display: block;
+  margin-top: 1px;
+  color: var(--dim-strong);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+.pr-ik {
+  grid-column: 1 / -1;
+}
+.pr-ik > .stnd-plaats {
+  flex: none;
+  width: auto;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 7px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  font-size: 1.05rem;
+}
+.sh-tegel > .pr-ik-ptn {
+  flex: none;
+  font-size: 1.05rem;
+  text-align: right;
+}
+
+/* ── Stand / Cijfers, en zoeken ───────────────────────────────────────── */
+.pr-balk {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+.pr-balk.zoek {
+  grid-template-columns: 1.35fr 1fr;
+}
+.pr-zoek {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pr-zoek > svg {
+  position: absolute;
+  left: 11px;
+  color: var(--dim);
+  pointer-events: none;
+}
+.pr-zoek input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 44px;
+  padding: 0 8px 0 35px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--panel-2);
+  color: var(--txt);
+  font: inherit;
+  /* 16px: anders zoomt een iPhone in bij het typen. */
+  font-size: 1rem;
+}
+
+/* ── De stand ─────────────────────────────────────────────────────────── */
+.stnd.pr-stand {
+  --kolommen: 34px 30px minmax(0, 1fr) 58px 66px 72px 54px 56px;
+}
+.pr-stand .stnd-plaats {
+  min-width: 26px;
+}
+.pr-stand .stnd-meer dl {
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 0;
+}
+.pr-draait {
+  flex: none;
+  color: var(--accent);
+}
+.pr-gat {
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  font-weight: 800;
+  line-height: 26px;
+  text-align: center;
+}
+.pr-alle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--dim-strong);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pr-alle:hover {
+  background: var(--knop-2);
+}
+@media (max-width: 700px) {
+  .stnd.pr-stand[data-beeld='stand'] {
+    --kolommen: 30px 30px minmax(0, 1fr) 48px;
+  }
+  .stnd.pr-stand[data-beeld='stand'] .c-sp {
+    display: none;
+  }
+  .stnd.pr-stand[data-beeld='cijfers'] {
+    --kolommen: 28px minmax(0, 1fr) 38px 52px 36px 40px;
+  }
+  .stnd.pr-stand[data-beeld='cijfers'] .c-sp {
+    display: block;
+  }
+  .stnd.pr-stand[data-beeld='cijfers'] .c-gem {
+    display: none;
+  }
+}
+@media (min-width: 701px) {
+  .pr-balk .stnd-seg {
+    display: none;
+  }
+  .pr-balk:not(.zoek) {
+    display: none;
+  }
+  .pr-balk.zoek {
+    grid-template-columns: minmax(0, 260px);
+    justify-content: end;
+  }
+  .pr-tegels {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+  .pr-ik {
+    grid-column: auto;
+  }
+  .pr-tegels:not(:has(.pr-ik)) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ── De punten en het rad, uitgelegd in cijfers ───────────────────────── */
+.pr-punten {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+.pr-punten > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 9px 6px;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  text-align: center;
+}
+.pr-punten dt {
+  color: var(--dim-strong);
+  font-size: 0.76rem;
+  line-height: 1.2;
+}
+.pr-punten dd {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.pr-zin {
+  margin: 8px 4px 0;
+  color: var(--dim-strong);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+@media (min-width: 701px) {
+  .pr-punten {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}

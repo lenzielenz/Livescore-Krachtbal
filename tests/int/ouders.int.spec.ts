@@ -64,7 +64,7 @@ describe('ouders van jeugdspelers', () => {
     expect(res.docs).toHaveLength(1)
     ids.ouder = Number(res.docs[0].id)
     expect(kinderen(res.docs[0])).toEqual([ids.kind])
-    expect(res.docs[0].roles).toEqual(['viewer'])
+    expect(res.docs[0].roles).toEqual(['club-lid'])
     // Een ongeldig adres gaat niet.
     expect(
       await lidOpslaan(payload, ids.club, { playerId: ids.kind, teamId: ids.ploeg, voornaam: 'Mila', achternaam: `Ouders${STAMP}`, birthDate: '2017-03-01', geslacht: 'v', soortLid: 'speler', ouderEmail: 'nee' }),

@@ -31,7 +31,6 @@ function vanJou(user: unknown, blokken: PlatformBlok[], hoeveel: number): KopTeg
     ...pak('berichten'),
     ...pak('ontwikkeling', 'fiche'),
     ...items.filter((i) => i.key.startsWith('kind-')).map(tegel),
-    ...pak('badges'),
     ...pak('borden'),
     { key: 'pronostiek', label: 'Pronostiek', href: '/pronostiek', icon: 'pronostiek' as const },
   ].slice(0, hoeveel)

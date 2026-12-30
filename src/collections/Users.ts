@@ -5,6 +5,7 @@ import { fieldIsFederation, ROLE_OPTIONS, hasRole, isAdmin, isFederationLevel } 
 
 /** Rollen die rechten binnen één club geven — wie ze draagt, wisselt niet zelf van club. */
 const CLUBROLLEN = new Set(['club-beheerder', 'club-medewerker'])
+import { lidVanGekozenClub } from '../lib/clublid'
 import { neemWachtendeFuncties } from '../lib/lid-functies'
 import { POSITION_OPTIONS } from '../lib/positions'
 
@@ -45,8 +46,9 @@ export const Users: CollectionConfig = {
     tokenExpiration: 60 * 60 * 24 * 30,
   },
   hooks: {
-    // Een lid zonder login kan al een functie gekregen hebben: die krijgt zijn account zodra het eraan hangt.
-    beforeChange: [neemWachtendeFuncties],
+    // Wie een club koos, is er lid van (lib/clublid.ts). Een lid zonder login kan al een functie gekregen hebben: die
+    // krijgt zijn account zodra het eraan hangt.
+    beforeChange: [lidVanGekozenClub, neemWachtendeFuncties],
     // Een verwijderde gebruiker mag geen verweesde analyse-entiteiten achterlaten. Clubs/ploegen/
     // spelers hebben bewust geen DB-FK op analyse_owner_id (zie migratie 20260609_260000 — vermijdt
     // deploy-locks), dus we maken ze hier op app-niveau eigenaarloos — analoog aan de ON DELETE SET
@@ -189,17 +191,17 @@ export const Users: CollectionConfig = {
       },
     },
     {
-      // De club waar deze gebruiker bij hoort. Een supporter kiest ze (optioneel) bij
-      // registratie en wordt er overal naartoe gestuurd; voor een club-beheerder bepaalt
-      // ze de toegang tot leden en opstellingen (WEDSTRIJDBLAD-PROMPT §Rollen).
+      // De club waar deze gebruiker bij hoort. Wie er een kiest (bij registratie of op zijn profiel), is er
+      // meteen lid van; voor een club-beheerder bepaalt ze de toegang tot leden en opstellingen
+      // (WEDSTRIJDBLAD-PROMPT §Rollen).
       name: 'club',
       label: 'Club',
       type: 'relationship',
       relationTo: 'clubs',
       admin: {
-        description: 'De eigen club (supporter volgt ze; club-beheerder beheert ze).',
+        description: 'De eigen club. Wie er een kiest, is er lid van; een club-beheerder beheert ze.',
       },
-      // Een supporter kiest zelf zijn club. Wie een clubrol draagt (beheerder/medewerker), mag
+      // Je kiest zelf je club. Wie een clubrol draagt (beheerder/medewerker), mag
       // niet zelf van club wisselen: anders "verhuist" hij zich naar een andere club en krijgt
       // hij daar de rechten (leden, opstellingen, herstellinks). Enkel admin/federatie zet dat.
       access: {

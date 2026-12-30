@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react'
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { Herstellink } from '@/components/Herstellink'
 import { toast } from '@/components/Toaster'
+import { rollenMetClub } from '@/lib/clublid'
 import { hoogsteRol, ROLFILTERS, ROLGROEPEN, rollenZin, rolRang, wisselRol } from '@/lib/account-rollen'
 import type { UserRole } from '@/lib/access'
 import { kaal } from '@/lib/leden-lijst'
@@ -112,7 +113,7 @@ function Persoon({ a, clubs, dossiers, zelf, onSluit, onBewaard }: { a: Account;
   const gelijk = rollen.length === a.rollen.length && rollen.every((r) => a.rollen.includes(r))
   const anders = !gelijk || club !== (a.club != null ? String(a.club) : '') || dossier !== (a.dossier != null ? String(a.dossier) : '') || tornooi !== a.tornooi
   // Een clubrol zonder club geeft geen enkel recht.
-  const clubNodig = !club && rollen.some((r) => r.startsWith('club-'))
+  const clubNodig = !club && rollen.some((r) => r === 'club-beheerder' || r === 'club-medewerker')
 
   const bewaar = async () => {
     if (rollen.includes('admin') && !a.rollen.includes('admin') && !window.confirm(`${a.naam} wordt admin en mag dan alles, ook rollen geven en afnemen. Doorgaan?`)) return
@@ -144,7 +145,8 @@ function Persoon({ a, clubs, dossiers, zelf, onSluit, onBewaard }: { a: Account;
           <section key={g.titel}>
             <h3>{g.titel}</h3>
             <div className="lp-tegels" role="group" aria-label={g.titel}>
-              {g.rollen.map((r) => (
+              {/* Clublid is geen knop: dat is iedereen met een club. */}
+              {g.rollen.filter((r) => r.value !== 'club-lid').map((r) => (
                 <button key={r.value} type="button" aria-pressed={rollen.includes(r.value)} disabled={bezig || (zelf && r.value === 'admin')} onClick={() => setRollen(wisselRol(rollen, r.value))}>
                   <b>{r.label}</b>
                   <small>{r.zin}</small>
@@ -161,10 +163,13 @@ function Persoon({ a, clubs, dossiers, zelf, onSluit, onBewaard }: { a: Account;
               <div className="lp-velden">
                 <label className={clubNodig ? 'mist' : undefined}>
                   <span>
-                    Club
+                    Lid van
                     {clubNodig && <em>kies een club</em>}
                   </span>
-                  <select value={club} disabled={bezig} onChange={(e) => setClub(e.target.value)}>
+                  <select value={club} disabled={bezig} onChange={(e) => {
+                    setClub(e.target.value)
+                    setRollen(rollenMetClub(rollen as UserRole[], Boolean(e.target.value)))
+                  }}>
                     <option value="">Geen club</option>
                     {clubs.map((c) => (
                       <option key={c.id} value={c.id}>
