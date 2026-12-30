@@ -31,6 +31,8 @@ export type ScanUitkomst = { playerId: number | null; blanco: boolean; clubId: n
 
 /** Op dit formaat lezen we de aankruisvakjes (een vakje van 8 mm is dan ±60 px breed). */
 const LEES_BREEDTE = 2000
+/** Groter pakken we een foto niet uit: een QR die dan nog niet leesbaar is, is het nooit. */
+const FOTO_MAAT = 3600
 const MAX_PIXELS = 120_000_000
 /** Hoogstens zoveel bladen uit één PDF. */
 export const MAX_BLADEN = 80
@@ -62,48 +64,76 @@ type Gevonden = QrInhoud & { ligging: QrLigging }
 
 const vakVan = (q: QrInhoud): Rect => (q.blad === 1 ? QR_OUD : q.plek === 'onder' ? QR_ONDER : QR)
 
-async function metZxing(p: sharp.Sharp): Promise<Gevonden[]> {
-  const { data, info } = await p.ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+/** Een beeld in grijswaarden. Eén keer uitgepakt en dan telkens verkleind: een foto openen kost het meeste tijd. */
+type Grijsbeeld = { data: Buffer; b: number; h: number }
+
+const naarGrijs = async (p: sharp.Sharp): Promise<Grijsbeeld> => {
+  const { data, info } = await p.greyscale().raw().toBuffer({ resolveWithObject: true })
+  return { data, b: info.width, h: info.height }
+}
+const vanGrijs = (g: Grijsbeeld) => sharp(g.data, { raw: { width: g.b, height: g.h, channels: 1 } })
+const klein = (p: sharp.Sharp, maat: number) => p.resize({ width: maat, height: maat, fit: 'inside', withoutEnlargement: true })
+
+/** Grijs → RGBA, wat de lezers willen. */
+function rgba(g: Grijsbeeld): Uint8ClampedArray<ArrayBuffer> {
+  const n = g.b * g.h
+  const uit = new Uint8ClampedArray(n * 4)
+  for (let i = 0, k = 0; i < n; i++, k += 4) {
+    uit[k] = uit[k + 1] = uit[k + 2] = g.data[i]!
+    uit[k + 3] = 255
+  }
+  return uit
+}
+
+/**
+ * Overal even licht: elk punt tegenover hoe licht het papier daar is. Een schaduw over de helft van het blad, of een
+ * lamp in de hoek, valt zo weg.
+ */
+async function evenLicht(g: Grijsbeeld): Promise<Grijsbeeld> {
+  const achter = await vanGrijs({ ...g, data: await vanGrijs(g).resize(48, 48, { fit: 'fill' }).blur(1.5).raw().toBuffer(), b: 48, h: 48 }).resize(g.b, g.h, { fit: 'fill' }).greyscale().raw().toBuffer()
+  const data = Buffer.alloc(g.data.length)
+  for (let i = 0; i < data.length; i++) data[i] = Math.min(255, (g.data[i]! * 190) / Math.max(achter[i]!, 1))
+  return { ...g, data }
+}
+
+async function metZxing(g: Grijsbeeld): Promise<Gevonden[]> {
   const { readBarcodes } = await laadZxing()
-  const beeld = { data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.length), width: info.width, height: info.height, colorSpace: 'srgb' } as unknown as ImageData
+  const beeld = { data: rgba(g), width: g.b, height: g.h, colorSpace: 'srgb' } as unknown as ImageData
   const r = await readBarcodes(beeld, { formats: ['QRCode'], tryHarder: true, tryRotate: true, tryInvert: true, tryDownscale: true, maxNumberOfSymbols: 8 })
   return r.flatMap((x) => {
     const inhoud = x.isValid ? leesQrTekst(x.text) : null
     if (!inhoud) return []
-    const s = (q: Punt): Punt => ({ x: q.x / info.width, y: q.y / info.height })
+    const s = (q: Punt): Punt => ({ x: q.x / g.b, y: q.y / g.h })
     const { topLeft, topRight, bottomLeft, bottomRight } = x.position
     return [{ ...inhoud, ligging: { linksboven: s(topLeft), rechtsboven: s(topRight), linksonder: s(bottomLeft), rechtsonder: s(bottomRight), versie: Number(x.version) || 4, vak: vakVan(inhoud) } }]
   })
 }
 
-async function metJsQr(p: sharp.Sharp): Promise<Gevonden[]> {
-  const { data, info } = await p.ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-  const qr = jsQR(new Uint8ClampedArray(data.buffer, data.byteOffset, data.length), info.width, info.height, { inversionAttempts: 'attemptBoth' })
+async function metJsQr(g: Grijsbeeld): Promise<Gevonden[]> {
+  const qr = jsQR(rgba(g), g.b, g.h, { inversionAttempts: 'dontInvert' })
   const inhoud = qr?.data ? leesQrTekst(qr.data) : null
   if (!qr || !inhoud) return []
-  const s = (q: Punt): Punt => ({ x: q.x / info.width, y: q.y / info.height })
+  const s = (q: Punt): Punt => ({ x: q.x / g.b, y: q.y / g.h })
   const l = qr.location
   return [{ ...inhoud, ligging: { linksboven: s(l.topLeftCorner), rechtsboven: s(l.topRightCorner), linksonder: s(l.bottomLeftCorner), rechtsonder: s(l.bottomRightCorner), versie: qr.version, vak: vakVan(inhoud) } }]
 }
 
-/** De pogingen, van snel naar moeizaam. Bij de eerste die iets van ons vindt, stoppen we. */
+/** De pogingen, van snel naar moeizaam. Bij de eerste die iets van ons vindt, stoppen we. Allemaal samen: ±1,5 s. */
 const POGINGEN: ((op: (maat: number) => sharp.Sharp) => Promise<Gevonden[]>)[] = [
-  (op) => metZxing(op(2200)),
-  (op) => metZxing(op(1300).greyscale().normalise()),
-  (op) => metZxing(op(3600).greyscale()),
-  // Zwak of ongelijk licht: het contrast per stuk van het blad ophalen.
-  (op) => metZxing(op(2000).greyscale().clahe({ width: 200, height: 200, maxSlope: 6 })),
+  async (op) => metZxing(await naarGrijs(op(2200))),
+  async (op) => metZxing(await naarGrijs(op(1300).normalise())),
+  async (op) => metZxing(await naarGrijs(op(FOTO_MAAT))),
+  // Zwak of ongelijk licht.
+  async (op) => metZxing(await evenLicht(await naarGrijs(op(1800)))),
   // Ruis (hoge ISO, zware compressie): eerst verzachten. Bewogen of wazig: verscherpen.
-  (op) => metZxing(op(2000).greyscale().median(5).normalise()),
-  (op) => metZxing(op(1600).greyscale().sharpen({ sigma: 3, m1: 0, m2: 6 }).normalise()),
-  (op) => metZxing(op(900).greyscale().normalise()),
-  (op) => metJsQr(op(1400)),
-  (op) => metJsQr(op(2200).greyscale().normalise()),
-  (op) => metJsQr(op(900)),
+  async (op) => metZxing(await naarGrijs(op(1600).median(3).normalise())),
+  async (op) => metZxing(await naarGrijs(op(1600).sharpen({ sigma: 3, m1: 0, m2: 6 }))),
+  async (op) => metZxing(await naarGrijs(op(900).normalise())),
+  async (op) => metJsQr(await naarGrijs(op(1400))),
 ]
 
-async function zoekQrs(basis: sharp.Sharp): Promise<Gevonden[]> {
-  const op = (maat: number) => basis.clone().resize({ width: maat, height: maat, fit: 'inside', withoutEnlargement: true })
+async function zoekQrs(g: Grijsbeeld): Promise<Gevonden[]> {
+  const op = (maat: number) => klein(vanGrijs(g), maat)
   let laatste: unknown = null
   let gelukt = false
   for (const poging of POGINGEN) {
@@ -121,26 +151,21 @@ async function zoekQrs(basis: sharp.Sharp): Promise<Gevonden[]> {
 }
 
 /** De vakjes lezen op een vast, ruim formaat — los van het formaat waarop de QR-codes gevonden werden. */
-async function leesVakjes(basis: sharp.Sharp, codes: Gevonden[]): Promise<AttestLezing | null> {
+async function leesVakjes(g: Grijsbeeld, codes: Gevonden[]): Promise<AttestLezing | null> {
   try {
-    const { data, info } = await basis
-      .clone()
-      .resize({ width: LEES_BREEDTE, height: LEES_BREEDTE, fit: 'inside', withoutEnlargement: true })
-      .greyscale()
-      .raw()
-      .toBuffer({ resolveWithObject: true })
-    const s = (p: Punt): Punt => ({ x: p.x * info.width, y: p.y * info.height })
+    const l = await naarGrijs(klein(vanGrijs(g), LEES_BREEDTE))
+    const s = (p: Punt): Punt => ({ x: p.x * l.b, y: p.y * l.h })
     return leesAttest(
-      { data: new Uint8Array(data.buffer, data.byteOffset, data.length), b: info.width, h: info.height },
-      codes.map(({ ligging: l }) => ({ ...l, linksboven: s(l.linksboven), rechtsboven: s(l.rechtsboven), linksonder: s(l.linksonder), rechtsonder: s(l.rechtsonder) })),
+      { data: new Uint8Array(l.data.buffer, l.data.byteOffset, l.data.length), b: l.b, h: l.h },
+      codes.map(({ ligging: q }) => ({ ...q, linksboven: s(q.linksboven), rechtsboven: s(q.rechtsboven), linksonder: s(q.linksonder), rechtsonder: s(q.rechtsonder) })),
     )
   } catch {
     return null
   }
 }
 
-async function leesBeeld(basis: sharp.Sharp): Promise<ScanUitkomst> {
-  const gevonden = await zoekQrs(basis)
+async function leesBeeld(g: Grijsbeeld): Promise<ScanUitkomst> {
+  const gevonden = await zoekQrs(g)
   // Een lid gaat voor op een blanco code; staan er meer leden op, dan telt de aanroeper ze (`anderen`).
   const leden = [...new Set(gevonden.flatMap((q) => (q.playerId != null ? [q.playerId] : [])))]
   const eerste = leden.length ? gevonden.find((q) => q.playerId === leden[0])! : gevonden[0]
@@ -150,22 +175,20 @@ async function leesBeeld(basis: sharp.Sharp): Promise<ScanUitkomst> {
   const perPlek = (p: QrInhoud['plek']) => zelfde.filter((q) => q.plek === p)
   const codes = perPlek('boven').length <= 1 && perPlek('onder').length <= 1 ? zelfde : [eerste]
   // Twee blanco bladen naast elkaar dragen dezelfde code: dan staat de bovenste er twee keer.
-  return { playerId: eerste.playerId, blanco: eerste.playerId == null, clubId: eerste.clubId, anderen: Math.max(0, leden.length - 1, perPlek('boven').length - 1), lezing: await leesVakjes(basis, codes) }
+  return { playerId: eerste.playerId, blanco: eerste.playerId == null, clubId: eerste.clubId, anderen: Math.max(0, leden.length - 1, perPlek('boven').length - 1), lezing: await leesVakjes(g, codes) }
 }
 
-async function beeldVan(invoer: Buffer): Promise<sharp.Sharp | null> {
+async function beeldVan(invoer: Buffer): Promise<Grijsbeeld | null> {
   try {
-    const basis = sharp(invoer, { limitInputPixels: MAX_PIXELS, failOn: 'none' }).rotate()
-    const meta = await basis.metadata()
-    return meta.width && meta.height ? basis : null
+    return await naarGrijs(klein(sharp(invoer, { limitInputPixels: MAX_PIXELS, failOn: 'none' }).rotate().flatten({ background: '#fff' }), FOTO_MAAT))
   } catch {
     return null // geen beeld dat sharp kan lezen
   }
 }
 
 /** Een blad waar (bijna) niets op staat: de achterkant van een dubbelzijdige scan. */
-async function isLeeg(basis: sharp.Sharp): Promise<boolean> {
-  const { data } = await basis.clone().resize({ width: 300 }).greyscale().raw().toBuffer({ resolveWithObject: true })
+async function isLeeg(g: Grijsbeeld): Promise<boolean> {
+  const { data } = await naarGrijs(klein(vanGrijs(g), 400))
   let donker = 0
   for (const v of data) if (v < 140) donker++
   return donker / data.length < 0.0015
@@ -187,9 +210,10 @@ async function leesPdf(invoer: Buffer): Promise<Blad[]> {
       try {
         const { originalWidth: b, originalHeight: h } = blad.getOriginalSize()
         const r = await blad.render({ scale: Math.min(6, 2600 / Math.max(b, h, 1)), colorSpace: 'Gray', render: async (o) => o.data })
-        const basis = sharp(Buffer.from(r.data), { raw: { width: r.width, height: r.height, channels: 1 } })
-        const scan = await leesBeeld(basis)
-        uit.push({ scan, leeg: !scan && (await isLeeg(basis)) })
+        const g: Grijsbeeld = { data: Buffer.from(r.data), b: r.width, h: r.height }
+        // Een lege achterkant herkennen we eerst: daar hoeft niemand een QR op te zoeken.
+        const leeg = await isLeeg(g)
+        uit.push({ scan: leeg ? null : await leesBeeld(g), leeg })
       } catch {
         uit.push({ scan: null, leeg: false })
       } finally {
@@ -220,8 +244,8 @@ const eenPerEen = <T>(fn: () => Promise<T>) => withLock('attest-scan', fn)
 export async function scanKaart(invoer: Buffer, mimetype: string): Promise<ScanUitkomst> {
   return eenPerEen(async () => {
     if (mimetype === 'application/pdf') return samen(await leesPdf(invoer))
-    const basis = await beeldVan(invoer)
-    return basis ? leesBeeld(basis) : null
+    const g = await beeldVan(invoer)
+    return g ? leesBeeld(g) : null
   })
 }
 
