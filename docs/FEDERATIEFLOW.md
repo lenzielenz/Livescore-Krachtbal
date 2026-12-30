@@ -265,8 +265,10 @@ wedstrijd de nieuwe datum en hoort iedereen het; op een andere dag begint "Kom j
   maar in `sr-profielen`. Code: `src/lib/scheidsrechter-planning.ts`, `src/lib/sr-beschikbaarheid.ts`.
   Bij elke wedstrijd staat of de scheidsrechter **bevestigde**. *Vraag het rond* stuurt een open wedstrijd naar
   iedereen die ze kan fluiten; wie eerst is, heeft ze.
-- **Na de aanduiding** (`/scheidsrechter/portaal`): de scheidsrechter tikt *Ik fluit*, *Kan niet* (de wedstrijd
-  komt vrij en de verantwoordelijke hoort het) of geeft ze door aan iemand die kan. Verhuist de wedstrijd naar een
+- **Na de aanduiding** (`/scheidsrechter/portaal`): één blok per dag, met onderaan één knop voor alles wat die dag nog
+  open staat (*Bevestig alle 3*). *Kan niet* vraagt welke: die komen vrij en de verantwoordelijke hoort het. Tik een
+  wedstrijd aan om enkel die te bevestigen, ze door te geven aan iemand die kan, of voor de route en het blad (op de dag
+  zelf staat dat al open). Verhuist de wedstrijd naar een
   andere dag, dan vraagt ze vanzelf opnieuw een akkoord. Wie vijf dagen vooraf niet bevestigde, krijgt één
   herinnering. Bij de vrije wedstrijden staat eerst wat bij hem past. Regels: `src/lib/sr-aanduiding.ts`.
   Elke scheidsrechter krijgt één melding (🔔 en push) met al zijn nieuwe wedstrijden, per dag en met het uur vooraan
