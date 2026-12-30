@@ -34,6 +34,12 @@ Kort lijstje, zodat elk nieuw scherm bij de rest past. De kleuren en maten staan
 - Gewone letters, geen KAPITALEN met uitgerekte spatie. ⚙️
 - Titels zijn wit. Een kleur in de tekst betekent iets: in orde, let op, fout.
 
+## De bal en het logo
+
+- Er is maar één krachtbal: acht bolle schelpen, diepe naden, een ronde dop. Gebruik `<KrachtbalIcon kleur=… />` (of 🏐
+  binnen `<Ic>`), nooit een voetbal, volleybal of zelfgetekende bol. Het model staat in `scripts/ballen/`.
+- Het logo is `<Merk />`: krachtbal.live met de bal als punt. Naam en adres komen uit `src/lib/merk.ts`.
+
 ## Licht en donker
 
 De gebruiker kiest zelf (accountmenu of menu "Meer"): donker, licht of automatisch. Donker is de gewone
@@ -43,7 +49,9 @@ stand. De keuze staat per toestel in `localStorage` (`src/lib/thema.ts`).
   kloppen in beide thema's.
 - Een eigen kleur schrijf je als `light-dark(licht, donker)`, nooit als losse hex voor tekst. ⚙️
 - Tekst op een vol vlak: `--knop-txt` op `--accent`, wit op `--live`.
-- Altijd donker: scorebord, wedstrijdkaart, kantine-tv, veldscherm, uitgebreid aantekenen, 3D en rad. Zo'n
+- Scorebord, affiche en wedstrijdkaart volgen het thema: de clubkleuren worden in het licht een zachte tint op wit
+  (`clubkleurInThema` in `src/lib/club-colors.ts`), in het donker blijven ze vol.
+- Altijd donker: kantine-tv, veldscherm, uitgebreid aantekenen, 3D en rad. Zo'n
   scherm krijgt de klas `donker` (of staat in de lijst bovenaan `styles.css`).
 
 ## Iconen

@@ -12,10 +12,10 @@
 }
 
 /* Elke kleur staat als light-dark(licht, donker). Welke van de twee geldt, volgt uit color-scheme.
-   Schermen die altijd donker zijn (scorebord, kantine-tv, veldscherm, 3D) herhalen de tokens met
+   Schermen die altijd donker zijn (kantine-tv, veldscherm, 3D) herhalen de tokens met
    color-scheme: dark, zo kloppen ze ook midden in een lichte pagina. */
 :root,
-.sb, .kt-screen, .kt-tile, .gk, .sk, .rad, .radteaser, .vk-scene, .vk-kaart-beeld, .lb-match.lb-match-live, .match-affiche, .wbr,
+.kt-screen, .kt-tile, .gk, .sk, .rad, .radteaser, .vk-scene, .vk-kaart-beeld, .wbr,
 .rb, .an-recap-aurora, .pan-card, .sc-card, .wr-card, .pp-card, .donker {
   --bg: light-dark(#eef1f5, #090a0c);
   --bg-2: light-dark(#e6eaf0, #0f1116);
@@ -49,7 +49,7 @@
   --card-shadow: none;
   --zweef-schaduw: 0 12px 32px light-dark(#10182833, rgba(0, 0, 0, 0.5));
 }
-.sb, .kt-screen, .kt-tile, .gk, .sk, .rad, .radteaser, .vk-scene, .vk-kaart-beeld, .lb-match.lb-match-live, .match-affiche, .wbr,
+.kt-screen, .kt-tile, .gk, .sk, .rad, .radteaser, .vk-scene, .vk-kaart-beeld, .wbr,
 .rb, .an-recap-aurora, .pan-card, .sc-card, .wr-card, .pp-card, .donker {
   color-scheme: dark;
   color: var(--txt);
@@ -1408,26 +1408,6 @@ body.kb-scherm .site-foot { display: none; }
 .match-meta-video { color: var(--accent); font-weight: 700; text-decoration: none; }
 .match-meta-video:hover { text-decoration: underline; }
 
-/* ── Automatisch wedstrijdverslag (krantstijl, na afloop) ── */
-.match-report {
-  margin: 16px 0;
-  padding: 18px 20px;
-  border-radius: var(--r-card);
-  border: 1px solid var(--line);
-  background: var(--panel);
-  box-shadow: var(--card-shadow, 0 16px 36px -26px light-dark(#1018282d, rgba(0, 0, 0, 0.55)));
-}
-.match-report-headline {
-  margin: 0 0 6px;
-  font-size: 1.3rem;
-  font-weight: 900;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-.match-report-lead { margin: 0 0 12px; font-weight: 700; color: var(--accent); }
-.match-report-p { margin: 0 0 10px; color: var(--dim-strong, var(--dim)); line-height: 1.6; max-width: 62ch; }
-.match-report-note { margin: 4px 0 0; font-size: 0.74rem; color: var(--dim); font-style: italic; }
-
 /* ── Profiel-tools (snelkoppelingen bovenaan een profielpagina) ── */
 .profile-lead {
   color: var(--dim);
@@ -1460,38 +1440,6 @@ body.kb-scherm .site-foot { display: none; }
 
 /* Wat een bezoeker mist zonder account — enkel op de wedstrijdpagina, waar de goesting het
    grootst is. Bewust één blok met concrete dingen i.p.v. een banner die overal meeloopt. */
-/* Inklapbaar blok op de wedstrijdpagina (planning: aftrap verschuiven, verplaatsing). Staat
-   onder de wedstrijd en is standaard dicht; de panelen erin houden hun eigen opmaak. */
-.match-fold {
-  margin: 14px 0;
-  border-radius: var(--r-card);
-  border: 1px solid color-mix(in srgb, var(--txt) 8%, var(--line));
-  background: var(--panel-2);
-}
-.match-fold-kop {
-  list-style: none;
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  padding: 12px 16px;
-  cursor: pointer;
-  font-weight: 800;
-  font-size: 0.95rem;
-  color: var(--txt);
-}
-.match-fold-kop::-webkit-details-marker { display: none; }
-.match-fold-kop::after {
-  content: '›';
-  margin-left: auto;
-  font-size: 1.2rem;
-  line-height: 1;
-  color: var(--accent);
-  transition: transform 0.18s ease;
-}
-.match-fold[open] > .match-fold-kop::after { transform: rotate(90deg); }
-.match-fold-sub { font-size: 0.8rem; font-weight: 600; color: var(--dim); }
-.match-fold > :not(summary) { margin: 0 12px 12px; }
 
 .match-meedoen {
   margin: 18px 0;
@@ -1524,10 +1472,9 @@ body.kb-scherm .site-foot { display: none; }
   margin: 16px 0 10px;
   padding: 22px 18px 16px;
   border-radius: var(--r-card);
-  background: #0b0f15;
+  background: light-dark(#ffffff, #0b0f15);
   text-align: center;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.07), 0 16px 38px -18px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 0 0 1px light-dark(#10182814, rgba(255, 255, 255, 0.07)), 0 16px 38px -18px light-dark(#10182840, rgba(0, 0, 0, 0.85));
 }
 /* Zelfde rijke diagonaal als de live-bordkaarten: clubkleuren die elkaar in een lichte naad
    ontmoeten; een mask houdt de onderkant (namen + aftrap) rustig leesbaar. De gradiënt-canvas is
@@ -1541,10 +1488,10 @@ body.kb-scherm .site-foot { display: none; }
   pointer-events: none;
   background: linear-gradient(
     115deg,
-    color-mix(in srgb, var(--hc, var(--accent)) 82%, #0a0e14) 0%,
-    color-mix(in srgb, var(--hc, var(--accent)) 34%, #0c1018) 40%,
-    color-mix(in srgb, var(--ac, var(--accent)) 34%, #0c1018) 60%,
-    color-mix(in srgb, var(--ac, var(--accent)) 82%, #0a0e14) 100%
+    light-dark(color-mix(in srgb, var(--hc, var(--accent)) 52%, #fff), color-mix(in srgb, var(--hc, var(--accent)) 82%, #0a0e14)) 0%,
+    light-dark(color-mix(in srgb, var(--hc, var(--accent)) 14%, #fff), color-mix(in srgb, var(--hc, var(--accent)) 34%, #0c1018)) 40%,
+    light-dark(color-mix(in srgb, var(--ac, var(--accent)) 14%, #fff), color-mix(in srgb, var(--ac, var(--accent)) 34%, #0c1018)) 60%,
+    light-dark(color-mix(in srgb, var(--ac, var(--accent)) 52%, #fff), color-mix(in srgb, var(--ac, var(--accent)) 82%, #0a0e14)) 100%
   );
   background-size: 160% 160%;
   animation: match-affiche-glow 13s ease-in-out infinite;
@@ -1565,7 +1512,7 @@ body.kb-scherm .site-foot { display: none; }
   height: 55%;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0));
+  background: linear-gradient(180deg, light-dark(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.13)), rgba(255, 255, 255, 0));
 }
 /* Logo en ploegnaam vormen één ondeelbare kolom. Zo delen thuis en uit exact dezelfde
    rasterlijnen, ook wanneer één ploegnaam over twee regels loopt of logo's anders zijn uitgesneden. */
@@ -1588,7 +1535,7 @@ body.kb-scherm .site-foot { display: none; }
   place-items: center;
   width: 76px;
   height: 76px;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 5px 12px light-dark(#10182838, rgba(0, 0, 0, 0.5)));
 }
 .match-affiche-vs {
   align-self: start;
@@ -1596,13 +1543,11 @@ body.kb-scherm .site-foot { display: none; }
   font-size: 0.72rem;
   font-weight: 800;
   text-indent: 0.32em;
-  color: #fff;
+  color: var(--txt);
   padding: 6px 12px;
   border-radius: var(--r-tag);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+  border: 1px solid light-dark(#10182829, rgba(255, 255, 255, 0.3));
+  background: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.16));
 }
 .match-affiche-naam {
   display: flex;
@@ -1615,20 +1560,20 @@ body.kb-scherm .site-foot { display: none; }
   font-weight: 800;
   font-size: 1.02rem;
   line-height: 1.2;
-  color: #fff;
+  color: var(--txt);
   text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 6px light-dark(rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0.5));
 }
 .match-affiche-wanneer {
   display: inline-block;
   margin: 12px 0 0;
   padding: 4px 12px;
   border-radius: var(--r-tag);
-  background: rgba(6, 9, 14, 0.5);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-  color: #fff;
+  background: light-dark(rgba(255, 255, 255, 0.85), rgba(6, 9, 14, 0.5));
+  box-shadow: inset 0 0 0 1px light-dark(#10182821, rgba(255, 255, 255, 0.16));
+  color: var(--txt);
   font-weight: 700;
   font-size: 0.84rem;
 }
@@ -1636,50 +1581,19 @@ body.kb-scherm .site-foot { display: none; }
 .match-affiche-verwacht {
   display: block;
   margin: 10px 0 0;
-  color: var(--dim, #9fb3a6);
+  color: var(--dim-strong);
   font-size: 0.78rem;
 }
 .match-affiche-verwacht b {
-  color: #fff;
+  color: var(--txt);
   font-variant-numeric: tabular-nums;
 }
 
-.match-toekomst { margin: 0 0 18px; }
-.match-toekomst-lead { margin: 0 0 10px; font-size: 0.88rem; color: var(--dim); text-align: center; }
-.match-toekomst-knoppen { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.match-toekomst-btn {
-  padding: 10px 16px;
-  border-radius: var(--r-control);
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--accent);
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.88rem;
-  text-decoration: none;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.match-toekomst-btn:hover { background: color-mix(in srgb, var(--accent) 26%, transparent); }
-.match-toekomst-btn.on { background: var(--accent); color: var(--knop-txt); }
-.match-toekomst-btn.zacht { border-color: var(--line); background: transparent; color: var(--dim); }
-.match-toekomst-btn.zacht:hover { color: var(--txt); background: light-dark(#1018280b, rgba(255, 255, 255, 0.06)); }
-/* De agenda-links: bijzaak, dus stil. Twee volwaardige knoppen namen evenveel plaats in als de
-   hoofdactie erboven, en dat leest als drie even belangrijke keuzes. */
-.match-toekomst-agenda {
-  margin: 8px 0 0;
-  text-align: center;
-  font-size: 0.8rem;
-  color: var(--dim);
-}
-.match-toekomst-agenda a {
-  color: var(--dim);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.match-toekomst-agenda a:hover { color: var(--accent); }
-.match-toekomst-hint { margin: 10px 0 0; text-align: center; font-size: 0.82rem; color: var(--dim); }
-.match-toekomst-hint a { color: var(--accent); }
+.match-toekomst { display: flex; gap: 8px; margin: 0 0 14px; }
+.match-toekomst > * { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--knop-2); color: var(--txt); font: inherit; font-size: 0.88rem; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.match-toekomst svg { flex: none; color: var(--dim-strong); }
+.match-toekomst [aria-pressed='true'] svg { color: var(--accent); }
+.match-toekomst > :hover { background: var(--knop-2-hover); }
 
 /* Federatie-testomgeving: opvallende band bovenaan (zie TestOmgevingBand.tsx). */
 .test-omgeving-band {

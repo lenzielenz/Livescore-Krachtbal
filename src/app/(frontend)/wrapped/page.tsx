@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { Merk } from '@/components/Merk'
 import { SiteHeader } from '@/components/SiteHeader'
 import { competitionWhere } from '@/lib/analyse-access'
 import { getAuthUser } from '@/lib/auth-user'
@@ -17,7 +18,7 @@ import { buildWrapped } from '@/lib/wrapped'
 import './wrapped.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Mijn Krachtbal Wrapped — Krachtbal Live' }
+export const metadata = { title: 'Mijn Krachtbal Wrapped — krachtbal.live' }
 
 const idOf = (v: unknown): number | null => {
   if (v == null) return null
@@ -163,8 +164,8 @@ export default async function WrappedPage() {
           <p className="wr-blurb">{wrapped.persona.blurb}</p>
 
           <div className="wr-stats">
-            <div className="wr-stat"><b>{wrapped.matchesAttended}</b><span>wedstrijden live</span></div>
-            <div className="wr-stat"><b>{wrapped.goalsSeen}</b><span>doelpunten gezien</span></div>
+            {wrapped.matchesAttended > 0 && <div className="wr-stat"><b>{wrapped.matchesAttended}</b><span>wedstrijden live</span></div>}
+            {wrapped.goalsSeen > 0 && <div className="wr-stat"><b>{wrapped.goalsSeen}</b><span>doelpunten gezien</span></div>}
             <div className="wr-stat"><b>{wrapped.predictionPoints}</b><span>pronostiekpunten</span></div>
             <div className="wr-stat"><b>{wrapped.badgesEarned}</b><span>badges</span></div>
             {wrapped.fanRank != null && <div className="wr-stat"><b>#{wrapped.fanRank + 1}</b><span>op {wrapped.fanTotal} supporters</span></div>}
@@ -179,11 +180,11 @@ export default async function WrappedPage() {
             </ul>
           )}
 
-          <span className="wr-foot">Krachtbal Live</span>
+          <span className="wr-foot"><Merk /></span>
         </div>
 
         {empty ? (
-          <p className="wr-empty">Nog leeg. Tik bij een wedstrijd op 🙋 Ik ben erbij en voorspel een uitslag.</p>
+          <p className="wr-empty">Nog leeg. Voorspel een uitslag of stem op de held van de match.</p>
         ) : (
           <p className="wr-share">📸 Maak een screenshot van je kaart en deel ze met je ploegmaats! · <Link href="/fans" style={{ color: 'var(--accent)', fontWeight: 700 }}>Supportersklassement</Link></p>
         )}

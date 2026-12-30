@@ -42,7 +42,7 @@ const wedstrijd = async (thuis: number, uit: number, reeks: string, status: 'fin
 describe('reglement en regels', () => {
   beforeAll(async () => {
     payload = await getPayload({ config: await config })
-    for (const r of ['2NAHB', 'RDA']) {
+    for (const r of ['2NAHB', 'RHC']) {
       await payload.delete({ collection: 'matches', where: { reeks: { equals: r } }, overrideAccess: true }).catch(() => null)
       await payload.delete({ collection: 'teams', where: { reeks: { equals: r } }, overrideAccess: true }).catch(() => null)
     }
@@ -52,9 +52,9 @@ describe('reglement en regels', () => {
     const ploeg = async (n: string, club: number, reeks: string) =>
       Number((await payload.create({ collection: 'teams', data: { name: `${n} ${STAMP}`, club, category: 'senioren', reeks: reeks as never }, overrideAccess: true })).id)
     ids.eerste = await ploeg('Eerste', ids.club, '2NAHB')
-    ids.tweede = await ploeg('Tweede', ids.club, 'RDA')
+    ids.tweede = await ploeg('Tweede', ids.club, 'RHC')
     ids.tegen = await ploeg('Tegen', ander, '2NAHB')
-    ids.tegenLaag = await ploeg('Tegen laag', ander, 'RDA')
+    ids.tegenLaag = await ploeg('Tegen laag', ander, 'RHC')
     ids.speler = Number(
       (
         await payload.create({
@@ -89,21 +89,21 @@ describe('reglement en regels', () => {
     const volgende = await wedstrijd(ids.eerste, ids.tegen, '2NAHB', 'scheduled')
     const roster = await buildRoster(payload, volgende, 'home')
     const hij = roster!.players.find((p) => p.id === ids.speler)
-    expect(hij?.geleendVan).toContain('Tweede')
+    expect(hij?.geleendVan).toBe('Regionale Heren C')
     expect(hij?.selectability.reasons.join(' ')).toContain('daarna zit hij vast in 2NAHB')
 
     await wedstrijd(ids.eerste, ids.tegen, '2NAHB', 'finished', [ids.speler])
     st = (await vastspelenVoorClub(payload, ids.club, SEIZOEN)).get(ids.speler)
     expect(st?.vastIn?.reeks).toBe('2NAHB')
 
-    const lager = await wedstrijd(ids.tweede, ids.tegenLaag, 'RDA', 'scheduled')
+    const lager = await wedstrijd(ids.tweede, ids.tegenLaag, 'RHC', 'scheduled')
     const eigen = await buildRoster(payload, lager, 'home')
     expect(eigen!.players.find((p) => p.id === ids.speler)?.selectability.level).toBe('block')
   })
 
   it('eindronde: zodra de reeks uitgespeeld is, maakt het systeem ze zelf aan met kalender', async () => {
     // Nog geplande wedstrijden in 2NAHB → niet klaar. Die van zonet weghalen.
-    await payload.delete({ collection: 'matches', where: { and: [{ reeks: { in: ['2NAHB', 'RDA'] } }, { status: { equals: 'scheduled' } }] }, overrideAccess: true })
+    await payload.delete({ collection: 'matches', where: { and: [{ reeks: { in: ['2NAHB', 'RHC'] } }, { status: { equals: 'scheduled' } }] }, overrideAccess: true })
     const r = (await (
       await post({ actie: 'regel', naam: 'Test eindronde', soort: 'eindronde', bronReeksen: ['2NAHB'], topPerReeks: 2, eindrondeNaam: `Eindronde test ${STAMP}`, heenEnTerug: true, reglement: ids.reglement })
     ).json()) as { id: number }

@@ -193,6 +193,7 @@ Afwijkingen / aannames:
 - **Niveau van een reeks** komt uit `reeksRang` (`src/lib/reeksen.ts`): 1NAH/1NAD > 2NAH > landelijk >
   regionaal; RHA/RHB/RHC zijn **hetzelfde** niveau (parallelle reeksen). Bij de jeugd staat A boven
   B. Beloften (1NAHB) staan op hetzelfde niveau als de hoofdreeks.
+- Een **vlinder** (speler zonder vaste ploeg) hangt aan de laagste ploeg van zijn leeftijd; elke wedstrijd in een hogere ploeg telt.
 - **Vastspelen** telt enkel binnen dezelfde club en dezelfde categorie; hoger spelen in een andere
   categorie volgt de leeftijdsregels (`lib/age-categories.ts`).
 - Het **aantal keer** staat niet in de code: de federatie vult het in uit het reglement.

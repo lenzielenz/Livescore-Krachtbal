@@ -14,7 +14,7 @@ import './bestellen.css'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Krachtballen bestellen — Krachtbal Live',
+  title: 'Krachtballen bestellen — krachtbal.live',
   description: 'Officiële krachtballen van 800 gram tot 4 kilo, rechtstreeks bij de federatie. Afhalen of verzenden.',
   alternates: { canonical: '/bestellen' },
 }

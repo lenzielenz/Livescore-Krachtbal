@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata({ params }: { params: Promise<{ naam: string }> }) {
   const { naam: naamParam } = await params
   const naam = decodeURIComponent(naamParam)
-  return { title: `${naam} — Erelijst — Krachtbal Live` }
+  return { title: `${naam} — Erelijst — krachtbal.live` }
 }
 
 // Gedetailleerd overzicht van alle referendumprijzen die één speler (zoals letterlijk genoteerd in

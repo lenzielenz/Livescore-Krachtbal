@@ -23,7 +23,7 @@ const laad = async (params: Args['params']) => {
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const b = await laad(params)
-  return b ? { title: `${b.onderwerp} — Krachtbal Live`, description: `Nieuwsbrief van ${b.van}` } : {}
+  return b ? { title: `${b.onderwerp} — krachtbal.live`, description: `Nieuwsbrief van ${b.van}` } : {}
 }
 
 export default async function BriefLezen({ params }: Args) {

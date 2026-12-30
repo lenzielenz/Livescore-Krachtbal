@@ -9,7 +9,7 @@ import '../lidgeld/lidgeld.css'
 import './verlengen.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Wie blijft? — Krachtbal Live' }
+export const metadata = { title: 'Wie blijft? — krachtbal.live' }
 
 // Bestaande leden bevestigen dat ze blijven (lib/verlengen.ts), en wie wil de club helpen?
 export default async function VerlengenPage() {

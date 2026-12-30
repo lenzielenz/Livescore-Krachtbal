@@ -186,6 +186,8 @@ import * as migration_20261230_030000_sr_voorkeur from './20261230_030000_sr_voo
 import * as migration_20261230_100000_clublid_uit_keuze from './20261230_100000_clublid_uit_keuze';
 import * as migration_20261230_140000_attest_bij_club from './20261230_140000_attest_bij_club';
 import * as migration_20261230_180000_rechten_in_trappen from './20261230_180000_rechten_in_trappen';
+import * as migration_20261230_210000_poule_en_vlinders from './20261230_210000_poule_en_vlinders';
+import * as migration_20261230_230000_referendum_namen from './20261230_230000_referendum_namen';
 
 export const migrations = [
   {
@@ -1122,5 +1124,15 @@ export const migrations = [
     up: migration_20261230_180000_rechten_in_trappen.up,
     down: migration_20261230_180000_rechten_in_trappen.down,
     name: '20261230_180000_rechten_in_trappen',
+  },
+  {
+    up: migration_20261230_210000_poule_en_vlinders.up,
+    down: migration_20261230_210000_poule_en_vlinders.down,
+    name: '20261230_210000_poule_en_vlinders',
+  },
+  {
+    up: migration_20261230_230000_referendum_namen.up,
+    down: migration_20261230_230000_referendum_namen.down,
+    name: '20261230_230000_referendum_namen',
   },
 ];

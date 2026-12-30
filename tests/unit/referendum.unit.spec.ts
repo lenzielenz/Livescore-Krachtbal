@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { isBelofte, kiesbaarVoor, leeftijdOp, stemFouten, stemgerechtigd, telUitslag, type Kandidaat } from '@/lib/referendum'
+import { bezorging, isBelofte, kiesbaarVoor, leeftijdOp, namenBezwaar, stemFouten, stemmenLoopt, telUitslag, teWeinigKeuze, type Kandidaat } from '@/lib/referendum'
 
 const k = (id: number, clubId: number, extra: Partial<Kandidaat> = {}): Kandidaat => ({
   id,
   naam: `Speler ${id}`,
   clubId,
   clubNaam: `Club ${clubId}`,
-  gespeeld: 10,
   ...extra,
 })
 const kandidaten = [k(1, 1), k(2, 1), k(3, 2), k(4, 2), k(5, 3), k(6, 3), k(7, 4), k(8, 4)]
@@ -21,9 +20,38 @@ const goed = [
 ]
 
 describe('referendum', () => {
-  it('minimum 5 wedstrijden', () => {
-    expect(stemgerechtigd(4)).toBe(false)
-    expect(stemgerechtigd(5)).toBe(true)
+  it('vier namen per club, minder mag, vreemden niet', () => {
+    const eigen = new Set([1, 2, 3, 4, 5])
+    expect(namenBezwaar([1, 2, 3, 4], eigen, 4)).toBeNull()
+    expect(namenBezwaar([1], eigen, 4)).toBeNull()
+    expect(namenBezwaar([], eigen, 4)).toBe('Kies eerst je spelers.')
+    expect(namenBezwaar([1, 2, 3, 4, 5], eigen, 4)).toBe('Hoogstens 4 namen.')
+    expect(namenBezwaar([1, 1], eigen, 4)).toBe('Elke speler maar één keer.')
+    expect(namenBezwaar([1, 9], eigen, 4)).toBe('Een gekozen speler is niet van deze club.')
+  })
+
+  it('starten kan pas als elke stemmer vijf spelers van andere clubs heeft', () => {
+    expect(teWeinigKeuze(kandidaten, [1, 2, 3, 4])).toEqual([])
+    expect(teWeinigKeuze(kandidaten.slice(0, 6), [1, 2, 3])).toEqual([1, 2, 3])
+    expect(teWeinigKeuze(kandidaten.slice(0, 6), [9])).toEqual([])
+  })
+
+  it('stemmen loopt tot en met de laatste dag', () => {
+    expect(stemmenLoopt({ status: 'open', stemmenTot: '2027-02-05' }, '2027-02-05')).toBe(true)
+    expect(stemmenLoopt({ status: 'open', stemmenTot: '2027-02-05' }, '2027-02-06')).toBe(false)
+    expect(stemmenLoopt({ status: 'doorgeven', stemmenTot: null }, '2027-02-01')).toBe(false)
+    expect(stemmenLoopt({ status: 'gesloten', stemmenTot: '2027-02-05' }, '2027-02-01')).toBe(false)
+  })
+
+  it('per speler telt de verste stap van zijn bericht', () => {
+    const niets = { verstuurdOp: null, toegekomenOp: null, geopendOp: null, gestemdOp: null, mailFout: null }
+    expect(bezorging(niets)).toBe('niet')
+    expect(bezorging({ ...niets, verstuurdOp: 'x' })).toBe('verstuurd')
+    expect(bezorging({ ...niets, verstuurdOp: 'x', mailFout: 'bounced' })).toBe('terug')
+    // De mail kwam terug, maar in de app staat het bericht wel.
+    expect(bezorging({ ...niets, verstuurdOp: 'x', toegekomenOp: 'x', mailFout: 'bounced' })).toBe('toegekomen')
+    expect(bezorging({ ...niets, toegekomenOp: 'x', geopendOp: 'x' })).toBe('geopend')
+    expect(bezorging({ ...niets, geopendOp: 'x', gestemdOp: 'x' })).toBe('gestemd')
   })
 
   it('niet op jezelf en niet op de eigen club', () => {

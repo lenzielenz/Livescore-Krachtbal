@@ -4,8 +4,8 @@ import { IdeasForm } from './IdeasForm'
 import './ideeenbus.css'
 
 export const metadata = {
-  title: 'Ideeënbus — Krachtbal Live',
-  description: 'Deel een idee, aanpassing of probleem voor Krachtbal Live.',
+  title: 'Ideeënbus — krachtbal.live',
+  description: 'Deel een idee, aanpassing of probleem voor krachtbal.live.',
 }
 
 export default function IdeeenbusPage() {

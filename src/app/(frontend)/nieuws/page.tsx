@@ -9,7 +9,7 @@ import { formatDateBE } from '@/lib/datetime'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Nieuws — Krachtbal Live',
+  title: 'Nieuws — krachtbal.live',
   description: 'Clubnieuws en wedstrijdverslagen.',
 }
 
@@ -47,7 +47,7 @@ export default async function NieuwsPage() {
         </div>
         {dagVanDeSportclub ? (
           <article className="nw-update">
-            <div className="nw-update-meta">Nieuw op Krachtbal Live · Dag van de Sportclub</div>
+            <div className="nw-update-meta">Nieuw op krachtbal.live · Dag van de Sportclub</div>
             <h2>Deel je foto's van de Dag van de Sportclub!</h2>
             <p>
               Was jij of je kind er dit weekend bij op school voor de <strong>Dag van de Sportclub</strong>?
@@ -60,7 +60,7 @@ export default async function NieuwsPage() {
           </article>
         ) : (
           <article className="nw-update">
-            <div className="nw-update-meta">Nieuw op Krachtbal Live · 14 september 2026</div>
+            <div className="nw-update-meta">Nieuw op krachtbal.live · 14 september 2026</div>
             <h2>Van wedstrijdweekend tot blijvende herinnering</h2>
             <p>
               Clubs kunnen voortaan onder <strong>Mijn Krachtbal</strong> automatisch een Instagram-weekendplan
@@ -69,9 +69,6 @@ export default async function NieuwsPage() {
             <p>
               Ook na het laatste fluitsignaal blijft de wedstrijd leven: likes, tribuneteksten en
               supporterfoto’s blijven bewaard en worden gebundeld in een wedstrijdsamenvatting.
-            </p>
-            <p>
-              Ook nieuw: de <strong>Winfie</strong> — een deelbare eindscore met scoreverloop en winnaarskleuren.
             </p>
             <p className="nw-update-soon">
               Heb je zelf een idee, aanpassing of probleem? Geef het rechtstreeks door via onze <Link href="/ideeenbus"><strong>Ideeënbus →</strong></Link>. Je inzending blijft beschikbaar voor de beheerder en kan opgevolgd worden.

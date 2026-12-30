@@ -15,7 +15,7 @@
 // aan de muur die niemand bedient is dat het verschil tussen "de stand hangt er" en "er hangt
 // een foutmelding". Zulke pagina's zijn openbaar (de feed hangt aan een id in de URL, niet aan
 // een sessie) en horen gewoon bewaard te worden.
-const CACHE = 'kb-cache-v5'
+const CACHE = 'kb-cache-v6'
 const OFFLINE_URL = '/offline'
 const PRECACHE = ['/', OFFLINE_URL, '/manifest.webmanifest', '/icon.svg']
 // Hier onthoudt de worker of deze bezoeker ingelogd is. Niet uit nieuwsgierigheid: de

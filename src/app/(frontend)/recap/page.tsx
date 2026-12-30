@@ -13,7 +13,7 @@ import './recap.css'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Weekoverzicht — Krachtbal Live',
+  title: 'Weekoverzicht — krachtbal.live',
   description: 'De voorbije speelweek in het kort: uitslagen, ploeg van de week, opvallende cijfers en wie klom.',
 }
 
@@ -95,7 +95,9 @@ export default async function RecapPage({ searchParams }: { searchParams: Promis
                   )}
                 </div>
                 <section className="recap-stats" aria-label="Het weekend in cijfers">
-                  <div className="recap-stat recap-stat--cyan"><span aria-hidden>🎟️</span><b>{recap.stats.visitors}</b><small>&ldquo;ik was erbij&rdquo;</small></div>
+                  {recap.stats.visitors > 0 && (
+                    <div className="recap-stat recap-stat--cyan"><span aria-hidden>🎟️</span><b>{recap.stats.visitors}</b><small>&ldquo;ik was erbij&rdquo;</small></div>
+                  )}
                   <div className="recap-stat recap-stat--violet"><span aria-hidden>🤝</span><b>{recap.stats.clubs}</b><small>clubs</small></div>
                   <div className="recap-stat recap-stat--red"><span aria-hidden>🎯</span><b>{recap.stats.goalThrows}</b><small>doelworpen</small></div>
                   <div className="recap-stat recap-stat--orange"><span aria-hidden>💪</span><b>{recap.stats.backThrows}</b><small>rugworpen</small></div>
@@ -186,7 +188,9 @@ export default async function RecapPage({ searchParams }: { searchParams: Promis
                   <span className="recap-trend recap-trend--flat">🗓 {season.weekends} {season.weekends === 1 ? 'speelweek' : 'speelweken'}</span>
                 </div>
                 <section className="recap-stats" aria-label="Het seizoen in cijfers">
-                  <div className="recap-stat recap-stat--cyan"><span aria-hidden>🎟️</span><b>{season.stats.visitors}</b><small>&ldquo;ik was erbij&rdquo;</small></div>
+                  {season.stats.visitors > 0 && (
+                    <div className="recap-stat recap-stat--cyan"><span aria-hidden>🎟️</span><b>{season.stats.visitors}</b><small>&ldquo;ik was erbij&rdquo;</small></div>
+                  )}
                   <div className="recap-stat recap-stat--violet"><span aria-hidden>🤝</span><b>{season.stats.clubs}</b><small>clubs</small></div>
                   <div className="recap-stat recap-stat--red"><span aria-hidden>🎯</span><b>{season.stats.goalThrows}</b><small>doelworpen</small></div>
                   <div className="recap-stat recap-stat--orange"><span aria-hidden>💪</span><b>{season.stats.backThrows}</b><small>rugworpen</small></div>

@@ -1,6 +1,6 @@
 # Krachtbal Aantekenaar en Krachtbal Federatie (Android)
 
-Native Android-apps voor het Krachtbal Live-platform (`livescore.roodgries.be` / krachtbal.live), uit **één codebasis**
+Native Android-apps voor het platform krachtbal.live, uit **één codebasis**
 (productvarianten in `app/build.gradle.kts`):
 
 | App | `applicationId` | Waarvoor |
@@ -12,7 +12,7 @@ Beide praten met dezelfde API als de website: er is geen aparte backend en niets
 
 ## Installeren
 
-0. **Het makkelijkst: van de website.** Open `https://livescore.roodgries.be/app` (of het adres van de demo, `/app`) op de telefoon
+0. **Het makkelijkst: van de website.** Open `https://krachtbal.live/app` (of het adres van de demo, `/app`) op de telefoon
    en tik op *Download voor Android*. Zie `docs/APP-DOWNLOAD.md` voor hoe een nieuwe versie daar komt.
 1. Of zet het APK-bestand uit `app-downloads/` (één map hoger) op de telefoon (kabel, Drive, mail).
 2. Open het bestand en sta "installeren van onbekende bronnen" toe voor die app (bv. Bestanden).

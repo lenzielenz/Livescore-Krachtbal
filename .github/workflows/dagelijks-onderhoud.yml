@@ -35,4 +35,4 @@ jobs:
           fi
           curl --fail-with-body -sS \
             -H "Authorization: Bearer $CRON_SECRET" \
-            https://livescore.roodgries.be/api/cron/recap
+            ${{ vars.SITE_URL || 'https://livescore.roodgries.be' }}/api/cron/recap

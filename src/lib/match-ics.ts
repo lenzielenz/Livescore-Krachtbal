@@ -102,7 +102,7 @@ function calendar(name: string | null, events: (string | null)[]): string {
   const lines: (string | null)[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Krachtbal Live//NL',
+    'PRODID:-//krachtbal.live//NL',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     name ? `X-WR-CALNAME:${icsEscape(name)}` : null,

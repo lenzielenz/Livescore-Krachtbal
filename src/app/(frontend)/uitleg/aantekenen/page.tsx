@@ -8,7 +8,7 @@ import { Oefenen } from './Oefenen'
 import './uitleg.css'
 
 export const metadata: Metadata = {
-  title: 'Een wedstrijd aantekenen — Krachtbal Live',
+  title: 'Een wedstrijd aantekenen — krachtbal.live',
   description: 'Stap voor stap: inloggen, het dagprogramma, aantekenen, starten en beëindigen. Met een oefenversie en een afdrukbare handleiding.',
 }
 

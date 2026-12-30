@@ -36,7 +36,7 @@ export function InstagramWeekendCard() {
       const blob = await svgToPngBlob(svgText, 1080, 1920)
       const filename = `mijn-club-weekendplan-${page + 1}.png`
       const file = new File([blob], filename, { type: 'image/png' })
-      const shareData = { files: [file], title: 'Ons weekendplan · Krachtbal Live' }
+      const shareData = { files: [file], title: 'Ons weekendplan · krachtbal.live' }
 
       if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
         await navigator.share(shareData)

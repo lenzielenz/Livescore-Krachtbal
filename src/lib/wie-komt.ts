@@ -3,6 +3,7 @@ import type { Payload, Where } from 'payload'
 import { userClubId, userPlayerId } from './access'
 import { clubFunctiesVan, functieTeamIds, magTrainingVoor } from './club-functies'
 import { formatDateTimeBE } from './datetime'
+import { IN_PLOEG } from './indeling'
 import { accountsVanSpeler, clubStaf, meld, meldEenmalig, relId } from './meldingen'
 import { kinderIds } from './ouders'
 import { reeksNaam } from './reeksen'
@@ -62,7 +63,7 @@ async function antwoorden(payload: Payload, where: Where): Promise<Map<string, K
 export async function spelersVan(payload: Payload, teamIds: number[]) {
   const res = await payload.find({
     collection: 'players',
-    where: { and: [{ team: { in: teamIds } }, { analyseOnly: { not_equals: true } }, { actief: { not_equals: false } }, { soortLid: { not_equals: 'lid' } }] },
+    where: { and: [{ team: { in: teamIds } }, ...IN_PLOEG, { analyseOnly: { not_equals: true } }, { actief: { not_equals: false } }, { soortLid: { not_equals: 'lid' } }] },
     select: { name: true, team: true },
     sort: 'name',
     depth: 0,
@@ -83,7 +84,7 @@ export function eigenSpelers(user: unknown): number[] {
 export async function mijnVragen(payload: Payload, user: unknown, nu = Date.now(), max = 6): Promise<MijnKomt[]> {
   const ids = eigenSpelers(user)
   if (!ids.length) return []
-  const spelers = await payload.find({ collection: 'players', where: { and: [{ id: { in: ids } }, { actief: { not_equals: false } }, { soortLid: { not_equals: 'lid' } }] }, select: { name: true, voornaam: true, team: true }, depth: 0, limit: 20, overrideAccess: true })
+  const spelers = await payload.find({ collection: 'players', where: { and: [{ id: { in: ids } }, ...IN_PLOEG, { actief: { not_equals: false } }, { soortLid: { not_equals: 'lid' } }] }, select: { name: true, voornaam: true, team: true }, depth: 0, limit: 20, overrideAccess: true })
   const teams = [...new Set(spelers.docs.map((p) => relId(p.team)).filter((x): x is number => x != null))]
   const [wedstrijden, al] = await Promise.all([komende(payload, teams, nu), antwoorden(payload, { player: { in: ids } })])
   const uit: MijnKomt[] = []

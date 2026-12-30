@@ -117,6 +117,7 @@ function StapSpeler({ lid, ploegen, startJaar, emailVanaf, onKlaar, onSluit }: {
   const [geslacht, setGeslacht] = useState<'m' | 'v' | null>(lid.geslacht === 'm' || lid.geslacht === 'v' ? lid.geslacht : null)
   const [ploeg, setPloeg] = useState('')
   const [metHoger, setMetHoger] = useState(false)
+  const [later, setLater] = useState(false)
   const [bezig, setBezig] = useState(false)
   const [fout, setFout] = useState('')
   const jaar = leeftijd(lid.birthDate) ?? 18
@@ -139,7 +140,7 @@ function StapSpeler({ lid, ploegen, startJaar, emailVanaf, onKlaar, onSluit }: {
   const stuur = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const f = Object.fromEntries(new FormData(e.currentTarget))
-    void doe(async () => onKlaar(await post<{ lidgeld: boolean; document: MeegegevenDocument | null }>(API, { stap: 'speler', id: lid.id, ...f, teamId: Number(gekozen) })))
+    void doe(async () => onKlaar(await post<{ lidgeld: boolean; document: MeegegevenDocument | null }>(API, { stap: 'speler', id: lid.id, ...f, teamId: Number(gekozen || eerst[0]?.id), later })))
   }
   const speeltNiet = () =>
     doe(async () => {
@@ -158,9 +159,10 @@ function StapSpeler({ lid, ploegen, startJaar, emailVanaf, onKlaar, onSluit }: {
       {geslacht && (
         <div className="nl-ploegen" role="group" aria-label="Ploeg">
           {toon.map((p) => (
-            <button key={p.id} type="button" aria-pressed={gekozen === String(p.id)} onClick={() => setPloeg(String(p.id))}>{p.naam}</button>
+            <button key={p.id} type="button" aria-pressed={!later && gekozen === String(p.id)} onClick={() => { setPloeg(String(p.id)); setLater(false) }}>{p.naam}</button>
           ))}
           {!metHoger && hoger.length > 0 && <button type="button" onClick={() => setMetHoger(true)}>Hoger spelen…</button>}
+          {toon.length + hoger.length > 1 && <button type="button" aria-pressed={later} onClick={() => setLater(true)}>Later verdelen</button>}
         </div>
       )}
       {geslacht && geen && cat && <p className="nl-geen">Jullie hebben geen ploeg voor {cat === 'senioren' ? 'volwassenen' : cat}. Dit is wat er het dichtst bij ligt.</p>}
@@ -168,7 +170,7 @@ function StapSpeler({ lid, ploegen, startJaar, emailVanaf, onKlaar, onSluit }: {
       {jaar >= Math.min(18, emailVanaf) && <label>{jaar < 18 ? 'E-mail speler' : 'E-mail'}<input name="email" type="email" required maxLength={120} defaultValue={lid.email} /></label>}
       <label>Telefoon<input name="telefoon" type="tel" maxLength={25} defaultValue={lid.telefoon} /></label>
       {fout && <p className="nl-fout" role="alert">{fout}</p>}
-      <button className="hoofd" disabled={bezig || !gekozen}>{bezig ? 'Even…' : 'Maak speler'}</button>
+      <button className="hoofd" disabled={bezig || (!gekozen && !(later && geslacht))}>{bezig ? 'Even…' : 'Maak speler'}</button>
       <div className="nl-twee nl-anders">
         <button type="button" disabled={bezig} onClick={onSluit}>Later aanvullen</button>
         <button type="button" disabled={bezig} onClick={() => void speeltNiet()}>Speelt niet</button>

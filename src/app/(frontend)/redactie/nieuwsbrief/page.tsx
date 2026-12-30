@@ -13,7 +13,7 @@ import '../../documenten/documenten.css'
 import '../redactie.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Nieuwsbrief — Krachtbal Live' }
+export const metadata = { title: 'Nieuwsbrief — krachtbal.live' }
 
 export default async function NieuwsbriefRedactie() {
   const user = await getAuthUser()

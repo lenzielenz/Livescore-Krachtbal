@@ -19,7 +19,7 @@ import '../publieke-stats.css'
 // (users.player), dus er is geen IDOR mogelijk. Alles afgeleid uit de worp-events.
 export const dynamic = 'force-dynamic'
 
-export const metadata = { title: 'Mijn ontwikkeling — Krachtbal Live' }
+export const metadata = { title: 'Mijn ontwikkeling — krachtbal.live' }
 
 function Shell({ children }: { children: ReactNode }) {
   return (

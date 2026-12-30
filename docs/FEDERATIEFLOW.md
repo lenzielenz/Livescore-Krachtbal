@@ -87,8 +87,13 @@ Code: `src/lib/wie-komt.ts`.
 
 ### Spelers verdelen, coach en opstelling
 
-1. **De club verdeelt** op `/club/ploegen` haar spelers over de ploegen: aantikken en een ploeg kiezen, of slepen op de
-   pc. Wie te oud, te jong of met een doktersverbod is, kan er niet naartoe; dames of heren is enkel een opmerking. Na
+1. **De club verdeelt** op `/club/ploegen`. Bovenaan kies je de groep: heren, dames, en dan de jeugd per leeftijd (waar ze
+   thuishoren; heeft de club geen ploeg van die leeftijd, dan die erboven). Daarin staat eerst wie nog **te verdelen** is
+   (de poule), dan de ploegen, dan de **vlinders**: spelers zonder vaste ploeg die overal aanvullen. Aantikken en een plek
+   kiezen, of slepen op de pc. *Opnieuw verdelen* zet een hele groep terug in de poule, voor een nieuw seizoen. Wie in de
+   poule zit of vlinder is, telt bij geen ploeg mee (*Kom je?*, trainingen, ploeggesprek), maar staat wel in de keuzelijst
+   van elke opstelling waar zijn leeftijd en geslacht passen. Een vlinder hangt aan de laagste ploeg van zijn leeftijd, zodat
+   het vastspelen juist telt. Een ledenbestand of *Later verdelen* bij een nieuw lid zet iemand in de poule. Wie te oud, te jong of met een doktersverbod is, kan er niet naartoe; dames of heren is enkel een opmerking. Na
    een nieuw seizoen zet *Zet juist* wie niet meer past in zijn nieuwe ploeg. Bewaren is alles of niets. Een bezet
    rugnummer wordt het laagste vrije. Coach, speler en ouders krijgen elk één bericht.
 2. **Bij elke ploeg een coach**: enkel de clubbeheerder kiest hem, daar of op *Rechten*. De
@@ -100,7 +105,8 @@ Code: `src/lib/wie-komt.ts`.
    nog ontbreekt (thuis, uit, scheidsrechter); is alles er, dan staat er *Start de wedstrijd* voor wie mag aantekenen.
 
 Een coach zonder opstelling voor vandaag of morgen krijgt één herinnering (dagelijkse taak). Code:
-`src/lib/ploegen-verdelen.ts` (regels), `ploegen-verdelen-server.ts` en `opstelling.ts`.
+`src/lib/ploegen-verdelen.ts` (regels), `ploegen-verdelen-server.ts`, `indeling.ts` en `invallers.ts` (poule en vlinders) en
+`opstelling.ts`.
 
 **Het Meer-menu** in de sitekop toont wie ingelogd is eerst zijn eigen snelkoppelingen, per status en met wat er
 nog te doen is: federatie, club, scheidsrechter, losse taken, en dan *Voor jou* (ploeg, berichten, fiche; badges
@@ -265,8 +271,10 @@ wedstrijd de nieuwe datum en hoort iedereen het; op een andere dag begint "Kom j
   maar in `sr-profielen`. Code: `src/lib/scheidsrechter-planning.ts`, `src/lib/sr-beschikbaarheid.ts`.
   Bij elke wedstrijd staat of de scheidsrechter **bevestigde**. *Vraag het rond* stuurt een open wedstrijd naar
   iedereen die ze kan fluiten; wie eerst is, heeft ze.
-- **Na de aanduiding** (`/scheidsrechter/portaal`): de scheidsrechter tikt *Ik fluit*, *Kan niet* (de wedstrijd
-  komt vrij en de verantwoordelijke hoort het) of geeft ze door aan iemand die kan. Verhuist de wedstrijd naar een
+- **Na de aanduiding** (`/scheidsrechter/portaal`): één blok per dag, met onderaan één knop voor alles wat die dag nog
+  open staat (*Bevestig alle 3*). *Kan niet* vraagt welke: die komen vrij en de verantwoordelijke hoort het. Tik een
+  wedstrijd aan om enkel die te bevestigen, ze door te geven aan iemand die kan, of voor de route en het blad (op de dag
+  zelf staat dat al open). Bevestigen kan ook rechtstreeks op Start, op de tegel *Ik fluit*. Verhuist de wedstrijd naar een
   andere dag, dan vraagt ze vanzelf opnieuw een akkoord. Wie vijf dagen vooraf niet bevestigde, krijgt één
   herinnering. Bij de vrije wedstrijden staat eerst wat bij hem past. Regels: `src/lib/sr-aanduiding.ts`.
   Elke scheidsrechter krijgt één melding (🔔 en push) met al zijn nieuwe wedstrijden, per dag en met het uur vooraan
@@ -282,7 +290,8 @@ Elke stap bewaakt de volgende; het wedstrijdblad volgt de wedstrijd vanzelf
 (`src/lib/blad-status.ts`: vrijgegeven → *wedstrijdklaar*, gestart → *bezig*, afgelopen → *af te tekenen*).
 
 1. **Selectie — coach** (`/opstelling/[id]`, of via "Mijn club": een coach ziet er zijn eigen ploegen).
-   - Hij tikt spelers aan (vaste ploeg bovenaan, spelers uit een lagere ploeg met hun knipjes): de eerste vier staan
+   - Hij tikt spelers aan (eigen ploeg bovenaan, dan de vlinders, dan wie uit een lagere ploeg komt met zijn knipjes, dan wie
+     nog te verdelen is). Heeft iemand een nummer dat al meespeelt, dan krijgt hij op dit blad het laagste vrije. De eerste vier staan
      op het veld, de rest op de bank. Tik er een aan voor het **rugnummer op dit blad** en de **kapitein (C)**, of
      om te wisselen van plaats.
    - Hij ziet enkel zijn eigen kant; van de tegenstander enkel of die klaar is.
@@ -295,7 +304,8 @@ Elke stap bewaakt de volgende; het wedstrijdblad volgt de wedstrijd vanzelf
      staat in het rood en komt niet op de speellijst — ook de scheidsrechter kan dat niet overschrijven,
      enkel de federatie;
    - hij bevestigt de materiële keuring;
-   - dan geeft hij vrij met zijn QR of code. Dat kan pas met twee opstellingen (min. 3 spelers, reglement §4), alle
+   - dan geeft hij vrij: op zijn eigen toestel met één knop (hij is ingelogd als de scheidsrechter van deze wedstrijd), op
+     een ander toestel met zijn QR of code. Dat kan pas met twee opstellingen (min. 3 spelers, reglement §4), alle
      spelers gecontroleerd en in orde, en een bevestigde keuring.
    Enkel de toegewezen (of backup-)scheidsrechter kan iets aan déze wedstrijd doen.
 3. **Aantekenen — tafel** (`/scorekeeper/[id]`): kiest uit de selectie van de coach, met de rugnummers
@@ -592,19 +602,28 @@ header-layout en springt de zijbalk er pas in als de pagina klaar is. Een test b
 
 ## 7. Referendum — speler, speelster en belofte van het jaar
 
-`/federatie/referendum`: ronde aanmaken, openen, sluiten, uitslag bekendmaken (komt in de Erelijst).
-Spelers stemmen op `/referendum`.
+`/federatie/referendum` toont altijd maar één stap: de clubs vragen, wachten op hun namen, het stemmen volgen,
+sluiten, bekendmaken (komt in de Erelijst).
 
-- Stemmen en gekozen worden: spelers uit 1NAH (heren) en 1NAD (dames) met minstens 5 gespeelde
-  wedstrijden dit seizoen (instelbaar per ronde).
-- Elke stemmer geeft 5, 4, 3, 2 en 1 punt aan vijf spelers van de eigen competitie, niet aan
-  zichzelf en niet aan de eigen club. Zolang de ronde open is, kan je je stem aanpassen.
+1. **Clubs geven hun spelers door.** De federatie vraagt het met één tik; elke club met een ploeg in 1ste nationale
+   krijgt een melding en een taak (`/club/referendum`). Vier namen bij de heren, vier bij de dames, hoeveel ploegen
+   de club er ook heeft. Een club zonder account vult de federatie zelf in.
+2. **Stemmen kan pas starten als elke club doorgaf.** Wie stemt, kiest de federatie per ronde: de doorgegeven spelers
+   (standaard) of iedereen uit 1ste nationale. Elke stemmer krijgt een persoonlijke link per mail, en een melding als
+   hij een account heeft.
+3. **Volgen per speler:** verstuurd, toegekomen, geopend, gestemd, of teruggekomen. Opnieuw sturen, het mailadres
+   aanpassen of de link zelf doorgeven kan per speler. Op wie iemand stemde, ziet niemand, ook de federatie niet.
+4. **De stem:** 5, 4, 3, 2 en 1 punt voor vijf spelers van de eigen competitie, niet voor zichzelf en niet voor de
+   eigen club. Kiezen, nakijken, indienen. **Ingediend is definitief**: de keuze verdwijnt van het scherm en komt
+   nooit terug, ook niet met dezelfde link.
+
 - Gelijke stand: meer keer 5 punten wint, dan 4, enz.
-- Belofte: de beste jonger dan 21 op de peildatum. Het reglement legt die leeftijd niet vast; de
-  federatie stelt ze per ronde in.
+- Belofte: de beste jonger dan 21 op de peildatum. Nergens staat welke leeftijd geldt; de federatie stelt ze per
+  ronde in.
+- Bij het bekendmaken worden de mailadressen en de persoonlijke links gewist.
 
-Regels: `src/lib/referendum.ts`. "Gespeeld" = bevestigd door de scheidsrechter; voor wedstrijden
-zonder bevestiging telt een wedstrijd waarin de speler een worp had.
+Regels: `src/lib/referendum.ts` (met de bron per regel), server: `src/lib/referendum-server.ts`. "Toegekomen" komt van
+Resend; zonder `RESEND_API_KEY` vertrekt er geen mail en blijft de persoonlijke link over.
 
 ## 8. Reglement en regels — federatie
 

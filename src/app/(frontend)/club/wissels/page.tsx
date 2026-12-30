@@ -14,7 +14,7 @@ import '@/components/vlak.css'
 import './wissels.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Clubwissel — Krachtbal Live' }
+export const metadata = { title: 'Clubwissel — krachtbal.live' }
 
 /** Een speler laten overkomen of vrijgeven; een speler of ouder ziet hier zijn eigen wissel (lib/clubwissel-server.ts). */
 export default async function WisselsPage() {

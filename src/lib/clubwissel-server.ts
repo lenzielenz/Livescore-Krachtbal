@@ -146,14 +146,15 @@ async function uitvoeren(payload: Payload, id: number, nu: Date): Promise<void> 
   const speler = relId(w.speler)!
   const naarClub = relId(w.naarClub)!
   let ploeg = relId(w.naarPloeg)
-  // De gekozen ploeg kan intussen weg zijn: dan een andere van die club.
-  if (ploeg == null || !(await payload.findByID({ collection: 'teams', id: ploeg, depth: 0, disableErrors: true, overrideAccess: true }))) {
+  // De gekozen ploeg kan intussen weg zijn: dan verdeelt die club hem zelf (de poule, lib/indeling.ts).
+  const weg = ploeg == null || !(await payload.findByID({ collection: 'teams', id: ploeg, depth: 0, disableErrors: true, overrideAccess: true }))
+  if (weg) {
     ploeg = relId((await payload.find({ collection: 'teams', where: { club: { equals: naarClub } }, depth: 0, limit: 1, overrideAccess: true })).docs[0]) ?? null
   }
   if (ploeg == null) throw new Error('De nieuwe club heeft geen ploeg meer.')
   const p = await payload.findByID({ collection: 'players', id: speler, depth: 0, overrideAccess: true })
   const ploegleden = await payload.find({ collection: 'players', where: { team: { equals: ploeg } }, select: { shirtNumber: true }, depth: 0, limit: 0, pagination: false, overrideAccess: true })
-  await payload.update({ collection: 'players', id: speler, data: { club: naarClub, team: ploeg, actief: true, shirtNumber: vrijNummer(Number(p.shirtNumber ?? 0), new Set(ploegleden.docs.map((x) => Number(x.shirtNumber ?? 0)))) }, overrideAccess: true })
+  await payload.update({ collection: 'players', id: speler, data: { club: naarClub, team: ploeg, indeling: weg ? 'poule' : 'ploeg', actief: true, shirtNumber: vrijNummer(Number(p.shirtNumber ?? 0), new Set(ploegleden.docs.map((x) => Number(x.shirtNumber ?? 0)))) }, overrideAccess: true })
   // Zijn account volgt, behalve als hij bij de vorige club een rol of functie heeft: die blijft hij daar doen.
   const users = await payload.find({ collection: 'users', where: { player: { equals: speler } }, depth: 0, limit: 5, overrideAccess: true })
   for (const u of users.docs) {

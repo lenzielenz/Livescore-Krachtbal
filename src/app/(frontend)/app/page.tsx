@@ -7,7 +7,7 @@ import '../wedstrijdblad.css'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Android-apps — Krachtbal Live',
+  title: 'Android-apps — krachtbal.live',
   description: 'Download de Krachtbal-apps voor Android: de aantekentafel en de volledige wedstrijddag voor de federatie.',
 }
 

@@ -498,6 +498,17 @@ export function editShoutout(matchId: number, userId: number, shoutId: number, t
   return shout
 }
 
+/** Haal een bericht weg: van jezelf, of als federatie dat van iemand anders. Antwoorden blijven staan, dan los. */
+export function removeShoutout(matchId: number, userId: number, shoutId: number, beheer: boolean): boolean {
+  const ch = channels.get(matchId)
+  const shout = ch?.shoutouts.find((s) => s.id === shoutId)
+  if (!ch || !shout || (shout.userId !== userId && !beheer)) return false
+  ch.shoutouts = ch.shoutouts.filter((s) => s.id !== shoutId)
+  broadcast(ch, 'shoutouts', ch.shoutouts)
+  void saveShoutouts(ch, matchId)
+  return true
+}
+
 /** Like togglen (uit als je al liket, anders erbij). Null bij een onbekend bericht of geen kanaal. */
 export function toggleShoutLike(matchId: number, userId: number, shoutId: number): Shout | null {
   const ch = channels.get(matchId)

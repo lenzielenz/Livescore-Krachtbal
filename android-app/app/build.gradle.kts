@@ -36,7 +36,7 @@ android {
         create("aantekenaar") {
             dimension = "product"
             buildConfigField("boolean", "FEDERATIE", "false")
-            buildConfigField("String", "DEFAULT_SERVER", "\"https://livescore.roodgries.be\"")
+            buildConfigField("String", "DEFAULT_SERVER", "\"https://krachtbal.live\"")
             resValue("string", "app_name", "Krachtbal Aantekenaar")
         }
         create("federatie") {

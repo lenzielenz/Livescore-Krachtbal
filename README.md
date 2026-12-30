@@ -1,4 +1,4 @@
-# Krachtbal Live
+# krachtbal.live
 
 Live-score en wedstrijdstatistiekplatform voor krachtbal. Het publiek volgt de match live; een aantekenaar voert elke worp in via een veldschema. Het systeem leidt score, regels en statistieken autonoom af uit de ruwe worp-events.
 

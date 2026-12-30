@@ -13,7 +13,7 @@ import '../documenten/documenten.css'
 import './vergaderingen.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Vergaderingen — Krachtbal Live' }
+export const metadata = { title: 'Vergaderingen — krachtbal.live' }
 
 export default async function VergaderingenPage() {
   const user = await getAuthUser()

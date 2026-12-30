@@ -110,23 +110,23 @@ export async function aanvragenVan(payload: Payload, club: number): Promise<Aanv
   }))
 }
 
-/** Goedkeuren: het lid komt in de ploeg, de ouder krijgt een login en het lidgeld staat klaar. */
-export async function aanvraagBehandelen(payload: Payload, club: number, id: number, teamId: number | null): Promise<{ ok: true; playerId?: number; lidgeld?: boolean; zonderTarief?: boolean } | Fout> {
+/** Goedkeuren: het lid komt in de ploeg (of met `later` in de poule), de ouder krijgt een login en het lidgeld staat klaar. */
+export async function aanvraagBehandelen(payload: Payload, club: number, id: number, teamId: number | null, later = false): Promise<{ ok: true; playerId?: number; lidgeld?: boolean; zonderTarief?: boolean } | Fout> {
   // Eén tegelijk: twee keer goedkeuren mag nooit twee leden geven.
-  const r = await withLock(`lid-aanvraag:${id}`, () => withDbLock(payload, 'lidAanvraag', id, () => verwerk(payload, club, id, teamId)))
+  const r = await withLock(`lid-aanvraag:${id}`, () => withDbLock(payload, 'lidAanvraag', id, () => verwerk(payload, club, id, teamId, later)))
   if (!r.ok || r.playerId == null) return r
   const geld = await lidgeldMaken(payload, club, [r.playerId])
   return { ...r, lidgeld: 'gemaakt' in geld && geld.gemaakt > 0, zonderTarief: 'zonderTarief' in geld && geld.zonderTarief.length > 0 }
 }
 
-async function verwerk(payload: Payload, club: number, id: number, teamId: number | null): Promise<{ ok: true; playerId?: number } | Fout> {
+async function verwerk(payload: Payload, club: number, id: number, teamId: number | null, later: boolean): Promise<{ ok: true; playerId?: number } | Fout> {
   const a = await payload.findByID({ collection: 'lid-aanvragen', id, depth: 0, disableErrors: true, overrideAccess: true })
   if (!a || relId(a.club) !== club) return fout(404, 'Aanvraag niet gevonden.')
   if (teamId == null) {
     await payload.delete({ collection: 'lid-aanvragen', id, overrideAccess: true })
     return { ok: true }
   }
-  const lid = await lidOpslaan(payload, club, { teamId, voornaam: a.voornaam, achternaam: a.achternaam, birthDate: a.birthDate, geslacht: a.geslacht, email: a.email, ouderEmail: a.ouderEmail, ouder2Email: a.ouder2Email, soortLid: a.soortLid ?? 'speler' })
+  const lid = await lidOpslaan(payload, club, { teamId, indeling: later && a.soortLid !== 'lid' ? 'poule' : 'ploeg', voornaam: a.voornaam, achternaam: a.achternaam, birthDate: a.birthDate, geslacht: a.geslacht, email: a.email, ouderEmail: a.ouderEmail, ouder2Email: a.ouder2Email, soortLid: a.soortLid ?? 'speler' })
   if (!lid.ok) return lid
   await payload.update({
     collection: 'players',

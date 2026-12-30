@@ -8,6 +8,7 @@ import { dateStrBE } from './datetime'
 import { withDbLock } from './db-lock'
 import { dedupeKey } from './dedupe'
 import { indexeer, type LbBestaand, type LbKolommen, type LbRij, leesRijen, type LbSoort, persoonSleutel, zoekBestaand } from './ledenbestand'
+import { INDELEN } from './indeling'
 import { relId } from './meldingen'
 import { past, vrijNummer } from './ploegen-verdelen'
 import { parseDelimited } from './season-import'
@@ -22,7 +23,6 @@ export const LB_MAX_BYTES = 8_000_000
 export const LB_MAX_RIJEN = 12_000
 /** Rijen per aanvraag bij het inlezen: het scherm stuurt ze in stukken en toont hoever het staat. */
 export const LB_STUK = 100
-export const INDELEN = 'In te delen'
 
 type Fout = { ok: false; status: number; error: string }
 const fout = (status: number, error: string): Fout => ({ ok: false, status, error })
@@ -219,6 +219,8 @@ export async function ledenbestandInlezen(payload: Payload, inv: LbInvoer & { re
       if (x.soort === 'nieuw') {
         const club = x.clubId!
         let ploeg = kiesPloeg(r, categorieVoorGeboortedatum(r.geboortedatum, startJaar), perClub.get(club) ?? [])
+        // Meer dan één ploeg mogelijk: de club verdeelt zelf (/club/ploegen).
+        const teVerdelen = !ploeg && r.soort === 'speler'
         if (!ploeg) {
           const naam = `${INDELEN} ${clubs.find((c) => c.id === club)?.naam ?? ''}`.trim()
           ploeg = (perClub.get(club) ?? []).find((p) => p.naam === naam) ?? null
@@ -234,7 +236,7 @@ export async function ledenbestandInlezen(payload: Payload, inv: LbInvoer & { re
         await payload.create({
           collection: 'players',
           data: {
-            team: ploeg.id, club, name: `${r.voornaam} ${r.achternaam}`, voornaam: r.voornaam, achternaam: r.achternaam, shirtNumber,
+            team: ploeg.id, indeling: teVerdelen ? 'poule' : 'ploeg', club, name: `${r.voornaam} ${r.achternaam}`, voornaam: r.voornaam, achternaam: r.achternaam, shirtNumber,
             birthDate: r.geboortedatum, geslacht: r.geslacht, soortLid: r.soort, email: r.email || null, ouderEmail: r.ouderEmail || null, telefoon: r.telefoon || null,
             straat: r.straat || null, postcode: r.postcode || null, gemeente: r.gemeente || null, nationaliteit: r.nationaliteit || null, lidSinds: r.lidSinds, medischeKeuringOp: r.keuring,
             vergunningsnummer: r.nummer || null, importRef: inv.ref,

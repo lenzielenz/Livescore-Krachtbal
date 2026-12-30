@@ -37,7 +37,7 @@ let payload: Payload
 const S = Date.now()
 const ids = {
   clubA: 0, clubB: 0, teamA: 0, teamA2: 0, teamB: 0, match: 0, match2: 0, official: 0,
-  spelersA: [] as number[], spelersB: [] as number[], geleend: 0,
+  spelersA: [] as number[], spelersB: [] as number[], geleend: 0, dames: 0, dame: 0,
 }
 const tok: Record<string, string> = {}
 const PW = 'wedstrijddag-123'
@@ -74,7 +74,9 @@ describe('wedstrijddag van selectie tot indienen', () => {
     const ploeg = async (n: string, c: number, reeks: string) =>
       Number((await payload.create({ collection: 'teams', data: { name: `${n} ${S}`, club: c, category: 'senioren', reeks: reeks as never }, overrideAccess: true })).id)
     ids.teamA = await ploeg('WD A1', ids.clubA, '1NAHB')
-    ids.teamA2 = await ploeg('WD A2', ids.clubA, 'RDB')
+    ids.teamA2 = await ploeg('WD A2', ids.clubA, 'RHB')
+    // Een damesploeg is geen lagere ploeg van de heren: haar speelsters staan niet in hun keuzelijst.
+    ids.dames = await ploeg('WD Dames', ids.clubA, 'RDB')
     ids.teamB = await ploeg('WD B1', ids.clubB, '1NAHB')
     const speler = async (n: string, team: number, nr: number) =>
       Number(
@@ -90,6 +92,7 @@ describe('wedstrijddag van selectie tot indienen', () => {
     for (let i = 1; i <= 5; i++) ids.spelersB.push(await speler(`Uit${i}`, ids.teamB, i))
     // Een speler uit de lagere ploeg van dezelfde club, met een rugnummer dat in A1 al bestaat.
     ids.geleend = await speler('Geleend', ids.teamA2, 3)
+    ids.dame = await speler('Dame', ids.dames, 8)
 
     ids.official = Number((await payload.create({ collection: 'officials', data: { name: `Ref Eree ${S}`, type: 'scheidsrechter' } as never, overrideAccess: true })).id)
     const datum = new Date(Date.now() + 10 * 60_000).toISOString()
@@ -112,6 +115,7 @@ describe('wedstrijddag van selectie tot indienen', () => {
     const rij = (id: number, nr: number) => ({ player: id, rugnummer: nr })
     const thuis = [...ids.spelersA.map((id, i) => rij(id, i + 1)), rij(ids.geleend, 13)]
     expect((await lineupRoute(json(`/x`, 'coachA', { side: 'home', players: thuis, kapitein: ids.spelersA[0] }), p(ids.match))).status).toBe(200)
+    expect((await lineupRoute(json(`/x`, 'coachA', { side: 'home', players: [...thuis, rij(ids.dame, 8)] }), p(ids.match))).status).toBe(400)
     // Niet de ploeg van de tegenstander.
     expect((await lineupRoute(json(`/x`, 'coachA', { side: 'away', players: [] }), p(ids.match))).status).toBe(403)
     // De kapitein moet in de selectie staan.
@@ -136,6 +140,12 @@ describe('wedstrijddag van selectie tot indienen', () => {
     const ok = await vrij()
     expect(ok.status).toBe(200)
     expect(((await ok.json()) as { status: string }).status).toBe('wedstrijdklaar')
+    // Op zijn eigen toestel is hij al ingelogd als de scheidsrechter van deze wedstrijd: dan zonder code. Een ander niet.
+    const zonderCode = (wie: string, akkoord = true) => refereeRoute(json('/x', wie, { action: 'wedstrijdstart', akkoord }), p(ids.match))
+    expect((await zonderCode('ref', false)).status).toBe(200)
+    await login('ref3', { roles: ['scheidsrechter'], official: Number((await payload.create({ collection: 'officials', data: { name: `Ander Fluit ${S}`, type: 'scheidsrechter' } as never, overrideAccess: true })).id) })
+    for (const wie of ['ref3', 'coachA', 'speler']) expect((await zonderCode(wie)).status, wie).toBe(403)
+    expect(await (await zonderCode('ref')).json()).toMatchObject({ ok: true, naam: `Ref Eree ${S}`, status: 'wedstrijdklaar' })
 
     const laat = await lineupRoute(json('/x', 'coachA', { side: 'home', players: ids.spelersA.map((id, i) => ({ player: id, rugnummer: i + 1 })) }), p(ids.match))
     expect(laat.status).toBe(409)

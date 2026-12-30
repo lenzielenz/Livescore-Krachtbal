@@ -1,47 +1,131 @@
-/* Referendum: stemmen (/referendum) en beheer (/federatie/referendum). */
-.rf-kaart { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); max-width: 640px; }
-.rf-seizoen { margin: 0; font-size: 0.82rem; color: var(--dim); }
-.rf-ok { margin: 0; color: light-dark(#057253, #0fe0a6); font-size: 0.86rem; font-weight: 600; }
-.rf-lijst { display: flex; flex-direction: column; gap: 8px; }
-.rf-rij { display: flex; align-items: center; gap: 10px; }
-.rf-punten {
-  flex: 0 0 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  font-size: 1.1rem;
-  background: color-mix(in srgb, #f6c544 22%, transparent);
-  color: light-dark(#7d600c, #f6c544);
-}
-.rf-rij select,
-.rf-veld input,
-.rf-veld select {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 9px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-control);
-  background: var(--bg);
-  color: var(--txt);
-  font: inherit;
-  font-size: 0.9rem;
-}
-.rf-knop {
-  align-self: flex-start;
-  padding: 10px 16px;
-  font-family: inherit; font-size: inherit;
-  cursor: pointer;
-}
+/* Speler van het jaar: stemmen en namen doorgeven (/referendum), leiden (/federatie/referendum). */
+.rf-blad { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
+.rf-kaart { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
+.rf-kaart h2 { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 1.15rem; }
+.rf-kaart h2 small { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-size: 0.86rem; font-weight: 600; color: var(--dim-strong); }
+.rf-kaart small, .rf-volg small, .rf-clublijst small { color: var(--dim-strong); }
+.rf-kaart .goed, .rf-kaart h2 .goed { color: var(--goed); }
+.rf-kaart .let, .rf-clublijst .let { color: var(--let-op); }
+.rf-knop { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; font-family: inherit; font-size: 1rem; cursor: pointer; }
 .rf-knop:disabled { opacity: 0.5; cursor: not-allowed; }
-.rf-knop.rf-sec { background: transparent; color: var(--txt); border: 1px solid var(--line); font-weight: 600; }
-.rf-velden { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.rf-veld { display: flex; flex-direction: column; gap: 4px; font-size: 0.76rem; color: var(--dim); }
-.rf-uitslag { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-.rf-uitslag h3 { margin: 0 0 6px; font-size: 0.95rem; }
-.rf-tabel { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-.rf-tabel td { padding: 5px 6px; border-bottom: 1px solid var(--line); }
-.rf-tabel td.rf-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
-.rf-tabel tr:first-child td { color: light-dark(#7d600c, #f6c544); font-weight: 800; }
-.rf-acties { display: flex; gap: 8px; flex-wrap: wrap; }
+.rf-tot, .rf-stil { margin: 0 0 12px; color: var(--dim-strong); }
+.rf-kaart :is(input:not([type='radio']), select), .rf-zoek, .rf-volg input { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--bg-2); color: var(--txt); font: inherit; font-size: 1rem; }
+.rf-elders { justify-items: start; }
+.rf-elders p { margin: 0; font-size: 1.05rem; }
+.rf-ander > summary { display: flex; align-items: center; gap: 8px; min-height: 46px; font-weight: 650; cursor: pointer; }
+
+/* De drie stappen, voor de stemmer en voor de federatie. */
+.rf-stappen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rf-stappen li { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 3px solid var(--line); color: var(--dim-strong); font-size: 0.92rem; font-weight: 600; }
+.rf-stappen b { display: grid; place-items: center; flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--knop-2); font-size: 0.84rem; }
+.rf-stappen .nu { border-color: var(--accent); color: var(--txt); }
+.rf-stappen .nu b { background: var(--accent); color: var(--knop-txt); }
+.rf-stappen .klaar { border-color: var(--goed); color: var(--txt); }
+.rf-stappen .klaar b { background: none; color: var(--goed); }
+
+/* Namen doorgeven */
+.rf-lijsten { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; align-items: start; }
+.rf-namen { margin: 0; padding: 0 0 0 22px; }
+.rf-namen li { padding: 5px 0; }
+.rf-namen small { margin-left: 8px; }
+.rf-plaatsen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rf-plaatsen li { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 6px 4px; padding: 10px 4px 10px 12px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--bg-2); }
+.rf-plaatsen li > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; overflow-wrap: anywhere; }
+.rf-plaatsen li > button { display: grid; place-items: center; grid-area: 1 / 2; height: 44px; border: 0; background: none; color: var(--dim-strong); cursor: pointer; }
+.rf-plaatsen li > input { grid-column: 1 / -1; width: calc(100% - 8px) !important; background: var(--panel) !important; }
+.rf-kies { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; padding: 0; list-style: none; }
+.rf-kies li + li { border-top: 1px solid var(--line); }
+.rf-kies button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 4px; border: 0; background: none; color: var(--txt); font: inherit; text-align: left; cursor: pointer; }
+.rf-kies button > span { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rf-kies button > svg { color: var(--accent); }
+
+/* Stemmen: kiezen, nakijken, ingediend. */
+.rf-stem { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 760px; }
+.rf-wie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; }
+.rf-wie span { display: inline-flex; align-items: center; gap: 6px; color: var(--dim-strong); }
+.rf-vijf { position: sticky; top: calc(var(--kop-hoogte, 0px)); z-index: 3; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 8px 0; background: var(--bg); }
+.rf-vijf button { display: grid; align-content: start; justify-items: center; gap: 5px; min-height: 92px; padding: 9px 3px; border: 2px dashed var(--line); border-radius: var(--r-control); background: none; color: var(--dim-strong); font: inherit; font-size: 0.76rem; line-height: 1.2; cursor: pointer; }
+.rf-vijf button span { display: -webkit-box; overflow: hidden; max-width: 100%; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.rf-vijf b { font-size: 1.5rem; line-height: 1; }
+.rf-vijf .vol { border-style: solid; background: var(--panel); color: var(--txt); font-weight: 650; }
+.rf-vijf .vol b, .rf-briefje b, .rf-clubs button b { color: light-dark(#7d600c, #f6c544); }
+.rf-vijf [aria-pressed='true'] { border-color: var(--accent); }
+.rf-clubs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.rf-clubs section { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
+.rf-clubs h3 { margin: 0; padding: 11px 14px 6px; font-size: 0.88rem; font-weight: 600; color: var(--dim-strong); }
+.rf-clubs button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 6px 14px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--txt); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.rf-clubs button > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rf-clubs button small { margin-left: 8px; font-weight: 500; color: var(--dim-strong); }
+.rf-clubs button b { font-size: 1.35rem; }
+.rf-clubs [aria-pressed='true'] { background: color-mix(in srgb, #f6c544 16%, var(--panel)); }
+.rf-onder { position: sticky; bottom: 0; z-index: 3; display: flex; gap: 10px; padding: 10px 0 max(10px, env(safe-area-inset-bottom)); background: var(--bg); }
+.rf-onder .rf-knop { min-height: 54px; }
+.rf-onder .rf-knop:last-child { flex: 1; }
+.rf-briefje { display: grid; gap: 0; margin: 0; padding: 4px 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); list-style: none; }
+.rf-briefje li { display: flex; align-items: center; gap: 16px; min-height: 64px; }
+.rf-briefje li + li { border-top: 1px solid var(--line); }
+.rf-briefje b { flex: 0 0 30px; font-size: 1.9rem; line-height: 1; text-align: center; }
+.rf-briefje span { display: grid; min-width: 0; overflow-wrap: anywhere; font-size: 1.08rem; }
+.rf-briefje small { font-size: 0.88rem; color: var(--dim-strong); }
+.rf-let { display: flex; align-items: center; gap: 10px; margin: 0; padding: 13px 15px; border: 1px solid var(--let-op); border-radius: var(--r-control); color: var(--let-op); font-weight: 650; }
+.rf-let svg { flex: none; }
+.rf-weg { display: grid; justify-items: center; gap: 10px; padding: 34px 18px; border: 2px solid var(--goed); border-radius: var(--r-card); background: var(--panel); text-align: center; }
+.rf-weg-ring { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: #2fd18b; color: #04150d; }
+.rf-weg h2 { margin: 6px 0 0; font-size: 1.6rem; }
+.rf-weg p { margin: 0; color: var(--dim-strong); }
+.rf-weg ul { display: grid; gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; text-align: left; }
+.rf-weg li { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.rf-weg li svg { flex: none; color: var(--goed); }
+
+/* De federatie: vragen, volgen, bekendmaken. */
+.rf-vraag { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; }
+.rf-vraag > label, .rf-starten label { display: grid; gap: 5px; min-width: 0; font-size: 0.86rem; color: var(--dim-strong); }
+.rf-vraag fieldset { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: 8px; margin: 0; padding: 0; border: 0; }
+.rf-vraag legend { padding: 0 0 5px; font-size: 0.86rem; color: var(--dim-strong); }
+.rf-vraag fieldset label { display: flex; align-items: center; gap: 9px; flex: 1 1 220px; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-control); cursor: pointer; }
+.rf-vraag fieldset label:has(:checked) { border-color: var(--accent); }
+.rf-vraag .rf-knop { grid-column: 1 / -1; }
+.rf-groot { margin: 0; font-size: 1.05rem; }
+.rf-groot b { font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+.rf-groot small { display: block; }
+.rf-starten { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: end; gap: 10px; }
+.rf-clublijst, .rf-volg { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 8px; align-items: start; margin: 0; padding: 0; list-style: none; }
+.rf-clublijst li, .rf-volg li { border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
+.rf-clublijst li:has([aria-expanded='true']) { grid-column: 1 / -1; }
+.rf-clublijst li > button, .rf-volg li > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 8px 12px 8px 14px; border: 0; background: none; color: var(--txt); font: inherit; text-align: left; cursor: pointer; }
+.rf-volg li > button:disabled { cursor: default; }
+.rf-clublijst li > button > span, .rf-volg li > button > span { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rf-clublijst em { font-style: normal; font-size: 0.86rem; color: var(--let-op); white-space: nowrap; }
+.rf-clublijst em.goed { color: var(--goed); }
+.rf-clublijst li > button > svg { color: var(--dim-strong); transition: transform 0.15s; }
+.rf-clublijst [aria-expanded='true'] > svg { transform: rotate(180deg); }
+.rf-clublijst li > .rf-lijsten { padding: 0 12px 12px; }
+.rf-clublijst .rf-kaart { background: var(--bg-2); }
+.rf-clublijst li > .empty { padding: 0 14px 14px; }
+.rf-tel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rf-tel div { display: grid; justify-items: center; gap: 3px; padding: 13px 4px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); font-size: 0.86rem; color: var(--dim-strong); }
+.rf-tel b { font-size: 1.7rem; line-height: 1.1; color: var(--txt); font-variant-numeric: tabular-nums; }
+.rf-tel b small { font-size: 0.95rem; font-weight: 600; color: var(--dim-strong); }
+.rf-tel .goed :is(b, svg) { color: var(--goed); }
+.rf-doen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.rf-doen small { color: var(--dim-strong); }
+.rf-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+.rf-filter button { min-height: 46px; padding: 0 15px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--panel); color: var(--txt); font: inherit; font-weight: 600; cursor: pointer; }
+.rf-filter [aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--panel)); }
+.rf-filter .rf-zoek { flex: 1 1 200px; width: auto; }
+.rf-volg i { display: grid; place-items: center; flex: 0 0 30px; color: var(--dim-strong); opacity: 0.38; }
+.rf-volg i.ja { color: var(--goed); opacity: 1; }
+.rf-volg small.fout { color: var(--fout); font-weight: 650; }
+.rf-volg form { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 12px; }
+.rf-volg form input { flex: 1 1 100%; }
+.rf-volg form .rf-knop { flex: 1 1 130px; min-height: 46px; }
+.rf-volg li.leeg { padding: 18px; text-align: center; color: var(--dim-strong); }
+.rf-uitslag { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; align-items: start; }
+.rf-uitslag ol { display: grid; margin: 0; padding: 0; list-style: none; counter-reset: plaats; }
+.rf-uitslag li { display: flex; align-items: center; gap: 12px; min-height: 48px; counter-increment: plaats; }
+.rf-uitslag li + li { border-top: 1px solid var(--line); }
+.rf-uitslag li::before { content: counter(plaats); flex: 0 0 20px; color: var(--dim-strong); font-variant-numeric: tabular-nums; }
+.rf-uitslag li span { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rf-uitslag li b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.rf-uitslag li:first-child :is(strong, b) { color: light-dark(#7d600c, #f6c544); }
+:is(.rf-kies, .rf-clubs, .rf-vijf, .rf-clublijst, .rf-volg, .rf-filter, .rf-plaatsen) button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

@@ -122,10 +122,12 @@ export function draaiboek(ids: DemoIds): Hoofdstuk[] {
       icoon: '🏅',
       titel: 'Referendum: speler en speelster van het jaar',
       verhaal:
-        'Wie genoeg wedstrijden speelde, stemt: 5, 4, 3, 2 en 1 punt voor spelers van andere clubs. Acht spelers per competitie stemden al. De federatie volgt de tussenstand, sluit de ronde en maakt de winnaars bekend — die komen in de erelijst. Met "Referendum resetten" begin je opnieuw.',
+        'De federatie vraagt elke club vier namen. Pas als die er zijn, start ze het stemmen. Elke stemmer krijgt een persoonlijke link; de federatie ziet per speler of het bericht toekwam, geopend werd en of hij stemde, nooit op wie. Met "Referendum resetten" begin je opnieuw.',
       stappen: [
-        { rol: 'speler', href: '/referendum', tekst: 'De speler stemt (hij speelde genoeg wedstrijden)' },
-        { rol: 'federatie', href: '/federatie/referendum', tekst: 'Federatie: tussenstand, sluiten en bekendmaken' },
+        { rol: 'clubbeheer', href: '/club/referendum', tekst: 'Club: vier namen doorgeven' },
+        { rol: 'federatie', href: '/federatie/referendum', tekst: 'Federatie: het stemmen starten en volgen' },
+        { rol: 'speler', href: '/referendum', tekst: 'De speler stemt: kiezen, nakijken, indienen' },
+        { rol: 'federatie', href: '/federatie/referendum', tekst: 'Federatie: sluiten en bekendmaken' },
         { rol: 'publiek', href: '/erelijst', tekst: 'De winnaars in de erelijst' },
       ],
     },

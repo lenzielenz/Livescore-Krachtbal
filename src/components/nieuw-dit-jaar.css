@@ -1,0 +1,29 @@
+/* "Nieuw in 2027" bovenaan de wedstrijden (NieuwDitJaar.tsx). */
+.nd {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  max-width: 640px;
+  margin: 0 auto 18px;
+  padding: 22px 18px 18px;
+  border-radius: var(--r-card);
+  background: #101a3a;
+  color: #f5f7fb;
+  animation: nd-op 0.5s ease-out;
+}
+@keyframes nd-op { from { opacity: 0; transform: translateY(-10px); } }
+.nd-bal { position: absolute; z-index: -1; right: -40px; top: 56px; animation: nd-rol 1.1s cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes nd-rol { from { transform: translateX(240px) rotate(220deg); } }
+.nd p { margin: 0; font-weight: 600; font-size: 0.98rem; color: #d5deee; }
+.nd h2 { margin: 2px 0 0; font-size: clamp(1.9rem, 8.4vw, 2.6rem); line-height: 1.15; }
+.nd-sluit { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(8, 13, 30, 0.72); color: #fff; font: inherit; cursor: pointer; }
+.nd nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 84px; }
+.nd nav a { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 8px 12px; border-radius: var(--r-control); background: rgba(12, 20, 48, 0.82); border: 1px solid rgba(255, 255, 255, 0.2); color: #f5f7fb; font-weight: 600; font-size: 0.94rem; line-height: 1.2; text-decoration: none; }
+.nd nav .ic { flex: none; color: #ffd166; font-size: 1.35em; }
+@media (min-width: 700px) {
+  .nd { padding: 28px 30px 26px; }
+  .nd nav { margin-top: 24px; max-width: 390px; }
+  .nd-bal { right: -8px; top: 50px; width: 210px !important; height: 210px !important; }
+}
+@media (hover: hover) { .nd nav a:hover { border-color: #ffd166; } }
+@media (prefers-reduced-motion: reduce) { .nd, .nd-bal { animation: none; } }

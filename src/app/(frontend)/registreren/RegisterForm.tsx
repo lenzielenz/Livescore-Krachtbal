@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+import { naInloggen } from '@/lib/na-inloggen'
 import { clearNavAuth } from '@/lib/nav-auth-cache'
 import Ic from '@/components/Ic'
 
@@ -59,7 +60,8 @@ export function RegisterForm({ clubs }: { clubs: { id: number; name: string }[] 
         // Verse rol-staat afdwingen zodat de navigatie meteen de juiste menu-items toont.
         clearNavAuth()
         router.refresh()
-        router.push('/')
+        // Wie van een wedstrijd kwam, gaat daar meteen naar terug.
+        router.push(naInloggen(new URLSearchParams(window.location.search).get('next')))
       }
     } catch {
       setError('Er ging iets mis — probeer opnieuw.')

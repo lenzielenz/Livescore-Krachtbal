@@ -88,13 +88,10 @@ export default async function RefereePortaalPage({ searchParams }: { searchParam
         tab === 'mijn' ? (
           <>
             {!profiel?.vervoer && (
-              <Link href="/scheidsrechter/portaal?tab=profiel" className="fl-nu">
-                <MapPinned size={22} aria-hidden />
-                <span>
-                  <b>Vul je profiel in</b>
-                  <small>Hoe kom je, en hoe ver wil je gaan?</small>
-                </span>
-                <ChevronRight size={20} aria-hidden />
+              <Link href="/scheidsrechter/portaal?tab=profiel" className="fl-profiel">
+                <MapPinned size={18} aria-hidden />
+                <span>Hoe ver wil je gaan fluiten?</span>
+                <ChevronRight size={18} aria-hidden />
               </Link>
             )}
             <MijnFluiten lijst={p.mijn} />

@@ -1,11 +1,15 @@
 import { hasRole, isFederationLevel } from '@/lib/access'
+import { betrokkenen } from '@/lib/aftrap'
 import { authUser } from '@/lib/api-auth'
+import { formatDateTimeBE } from '@/lib/datetime'
+import { meld } from '@/lib/meldingen'
 import { getPayloadClient } from '@/lib/payload-client'
 import { ploegRechtzetten } from '@/lib/ploeg-rechtzetten'
 import { naarInvoervelden, naarIso, nieuwSeizoen } from '@/lib/wedstrijd-beheer'
 
 // Een wedstrijd rechtzetten vanaf de wedstrijdpagina zelf (enkel federatie/admin):
-//   • action 'tijdstip' — datum en aanvangsuur corrigeren;
+//   • action 'tijdstip' — datum en aanvangsuur corrigeren; met `verwittig` horen beide clubs, de spelers en de
+//     scheidsrechter het nieuwe moment (enkel zinvol bij een wedstrijd die nog moet komen);
 //   • action 'ploeg'    — de naam van de thuis- of uitploeg corrigeren en/of haar club aanduiden.
 //
 // Waarom dit mag op een afgelopen wedstrijd. De finished-guard beschermt de wedstrijdstaat: score,
@@ -29,6 +33,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     action?: string
     datum?: unknown
     uur?: unknown
+    verwittig?: unknown
     kant?: unknown
     naam?: unknown
     clubId?: unknown
@@ -67,6 +72,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         data: { date: uit.iso, ...(seizoen ? { seizoen } : {}) },
         overrideAccess: true,
       })
+      if (body.verwittig === true && (match as { status?: unknown }).status === 'scheduled') {
+        const m = await payload.findByID({ collection: 'matches', id: matchId, depth: 1, overrideAccess: true })
+        const naam = (t: unknown) => (t && typeof t === 'object' ? String((t as { name?: unknown }).name ?? '?') : '?')
+        const wie = (await betrokkenen(payload, m)).filter((u) => u !== Number(user.id))
+        await meld(payload, wie, { titel: `📅 ${naam(m.homeTeam)} – ${naam(m.awayTeam)}`, tekst: `Nieuw moment: ${formatDateTimeBE(uit.iso, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`, url: `/match/${matchId}` })
+      }
       return Response.json({ ok: true, date: uit.iso, seizoen, velden: naarInvoervelden(uit.iso) })
     }
 

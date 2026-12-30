@@ -86,7 +86,7 @@ export default async function ProfielPage() {
       <SiteHeader />
       <div className="site">
         <h1 className="page-title"><span className="brand">Mijn profiel</span></h1>
-        <p className="wb-intro"><Link href="/profiel/scorecard" style={{ color: 'var(--accent)', fontWeight: 700 }}>Scorecard</Link> · <Link href="/profiel/paspoort" style={{ color: 'var(--accent)', fontWeight: 700 }}>Supporterpaspoort</Link> · <Link href="/profiel/badges" style={{ color: 'var(--accent)', fontWeight: 700 }}>Badges</Link> · <Link href="/profiel/ideeen" style={{ color: 'var(--accent)', fontWeight: 700 }}>Mijn ideeën</Link></p>
+        <p className="wb-intro"><Link href="/profiel/scorecard" style={{ color: 'var(--accent)', fontWeight: 700 }}>Scorecard</Link> · <Link href="/profiel/badges" style={{ color: 'var(--accent)', fontWeight: 700 }}>Badges</Link> · <Link href="/profiel/ideeen" style={{ color: 'var(--accent)', fontWeight: 700 }}>Mijn ideeën</Link></p>
         <MijnOngevallen
           payload={payload}
           playerIds={[idOf(u.player), ...(Array.isArray(u.kinderen) ? u.kinderen : []).map((k) => idOf(k))].filter(Boolean).map(Number)}

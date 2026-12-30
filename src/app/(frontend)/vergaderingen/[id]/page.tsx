@@ -14,7 +14,7 @@ import '../../documenten/documenten.css'
 import '../vergaderingen.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Vergadering — Krachtbal Live' }
+export const metadata = { title: 'Vergadering — krachtbal.live' }
 
 export default async function VergaderingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

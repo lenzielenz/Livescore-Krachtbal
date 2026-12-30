@@ -39,6 +39,8 @@ const nextConfig: NextConfig = {
       { source: '/analyse/import', destination: '/beheer/import', permanent: false },
       { source: '/analyse', destination: '/', permanent: false },
       { source: '/analyse/:pad*', destination: '/', permanent: false },
+      // Het supporterpaspoort bestond uit "Ik ben erbij"; die knop is weg (2026-12-30).
+      { source: '/profiel/paspoort', destination: '/profiel/badges', permanent: false },
       { source: '/beheer/training', destination: '/', permanent: false },
       { source: '/beheer/training/:pad*', destination: '/', permanent: false },
     ]

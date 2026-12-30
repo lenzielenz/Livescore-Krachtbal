@@ -17,7 +17,7 @@ import { gespeeldPerSpeler } from '@/lib/speler-deelname'
 import { buildSuperstars } from '@/lib/superstars'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Seizoen van de club — Krachtbal Live' }
+export const metadata = { title: 'Seizoen van de club — krachtbal.live' }
 
 const relId = (v: unknown): number | null => {
   const id = v && typeof v === 'object' ? (v as { id?: unknown }).id : v

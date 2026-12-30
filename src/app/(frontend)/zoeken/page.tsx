@@ -20,7 +20,7 @@ import './zoeken.css'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Wanneer spelen we? — Krachtbal Live',
+  title: 'Wanneer spelen we? — krachtbal.live',
   description: 'Zoek je volgende wedstrijd op ploeg of tegenstander en zet ze in je agenda.',
 }
 

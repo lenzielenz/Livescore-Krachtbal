@@ -8,7 +8,7 @@ import { FeedbackGeven } from './FeedbackGeven'
 import './feedback.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Feedback — Krachtbal Live' }
+export const metadata = { title: 'Feedback — krachtbal.live' }
 
 export default async function FeedbackPage() {
   const user = await getAuthUser()

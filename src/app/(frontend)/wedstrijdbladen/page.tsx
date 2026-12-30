@@ -14,7 +14,7 @@ import '../wedstrijdblad.css'
 import './wedstrijdbladen.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Wedstrijdbladen — Krachtbal Live' }
+export const metadata = { title: 'Wedstrijdbladen — krachtbal.live' }
 
 const relId = (v: unknown): number | null => {
   const id = v && typeof v === 'object' ? (v as { id?: unknown }).id : v

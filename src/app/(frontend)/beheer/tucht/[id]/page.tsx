@@ -9,7 +9,7 @@ import { zaakBeeld } from '@/lib/tucht-server'
 import { FederatieAlleen } from '../../FederatieAlleen'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Tuchtzaak — Krachtbal Live' }
+export const metadata = { title: 'Tuchtzaak — krachtbal.live' }
 
 export default async function TuchtZaakBeheerPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await getAuthUser()

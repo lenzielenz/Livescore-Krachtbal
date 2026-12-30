@@ -10,14 +10,14 @@ import './avatar.css'
 export function Avatar({ name, photoUrl, size = 28 }: { name: string; photoUrl?: string | null; size?: number }) {
   return (
     <span
-      className="av"
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.42), ['--av-bg' as string]: avatarColor(name) }}
+      className="pf"
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.42), ['--pf-bg' as string]: avatarColor(name) }}
     >
       {photoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={photoUrl} alt="" loading="lazy" />
       ) : (
-        <span className="av-init">{initialsFor(name)}</span>
+        <span className="pf-init">{initialsFor(name)}</span>
       )}
     </span>
   )

@@ -7,7 +7,7 @@ import { getPayloadClient } from '@/lib/payload-client'
 import { zaakBeeld } from '@/lib/tucht-server'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Tuchtzaak — Krachtbal Live' }
+export const metadata = { title: 'Tuchtzaak — krachtbal.live' }
 
 export default async function TuchtZaakPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await getAuthUser()

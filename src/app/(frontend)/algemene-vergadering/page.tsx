@@ -8,7 +8,7 @@ import { getPayloadClient } from '@/lib/payload-client'
 import { AvLijst } from './AvLijst'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Algemene vergadering — Krachtbal Live' }
+export const metadata = { title: 'Algemene vergadering — krachtbal.live' }
 
 /** De algemene vergaderingen: de federatie bereidt ze voor, de werkende leden stemmen er. */
 export default async function AlgemeneVergaderingenPage() {

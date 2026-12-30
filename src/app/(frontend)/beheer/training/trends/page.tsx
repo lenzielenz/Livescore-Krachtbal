@@ -14,7 +14,7 @@ import './trends.css'
 // Belasting & opkomsttrends: per-speler aanwezigheidsratio + trainingsbelasting (totaal minuten),
 // afgeleid uit de Trainingen-collection. Geen extra opslag — leest dezelfde sessies als Aanwezigheid.
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Opkomsttrends — Krachtbal Live' }
+export const metadata = { title: 'Opkomsttrends — krachtbal.live' }
 
 const MONTHS_NL = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec']
 

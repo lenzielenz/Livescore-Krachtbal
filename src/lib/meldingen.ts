@@ -2,6 +2,7 @@ import type { Payload } from 'payload'
 
 import { hasRole } from './access'
 import { type ClubRecht, magInClub } from './club-rechten'
+import { IN_PLOEG } from './indeling'
 import { sendPushToUsers } from './push'
 
 // Meldingen aan personen: een rij in de meldingenbox (🔔, /meldingen) én een push als die aan staat.
@@ -62,7 +63,7 @@ export async function accountsVanSpeler(payload: Payload, playerId: number): Pro
 /** Alle accounts bij een ploeg: haar actieve spelers en hun ouders. Gewone leden spelen niet mee. */
 export async function accountsVanPloegen(payload: Payload, teamIds: number[]): Promise<number[]> {
   if (!teamIds.length) return []
-  const spelers = await payload.find({ collection: 'players', where: { and: [{ team: { in: teamIds } }, { actief: { not_equals: false } }, { soortLid: { not_equals: 'lid' } }] }, select: { name: true }, depth: 0, limit: 500, pagination: false, overrideAccess: true })
+  const spelers = await payload.find({ collection: 'players', where: { and: [{ team: { in: teamIds } }, ...IN_PLOEG, { actief: { not_equals: false } }, { soortLid: { not_equals: 'lid' } }] }, select: { name: true }, depth: 0, limit: 500, pagination: false, overrideAccess: true })
   const ids = spelers.docs.map((p) => Number(p.id))
   if (!ids.length) return []
   const res = await payload.find({ collection: 'users', where: { or: [{ player: { in: ids } }, { kinderen: { in: ids } }] }, select: { name: true }, depth: 0, limit: 2000, pagination: false, overrideAccess: true })

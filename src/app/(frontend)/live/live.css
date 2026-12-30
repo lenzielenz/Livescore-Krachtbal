@@ -439,7 +439,7 @@
   background: var(--panel-2);
   box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent) 75%, transparent);
 }
-/* Live wedstrijd = de Glas-look (Aurora): donkere basis waarover de clublogo's, de bewegende
+/* Live wedstrijd = de Glas-look (Aurora): een donkere of lichte basis (thema) waarover de clublogo's, de bewegende
    clubkleuren en de glans-veeg liggen. De namenstrook eronder geeft de volledige namen weer.
    De ster zit als overlay IN de kaart (eigen rail links), niet in een aparte gutter ernaast. */
 .lb-row.live {
@@ -452,7 +452,6 @@
 }
 /* Ster: subtiele overlay links in de glas-kaart, uitgelijnd met de logo's. */
 .lb-row.live .lb-star {
-  color: rgba(255, 255, 255, 0.72);
   position: absolute;
   left: 0;
   top: 11px;
@@ -462,12 +461,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.72);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+  color: light-dark(#3a4453, rgba(255, 255, 255, 0.72));
+  text-shadow: 0 1px 6px light-dark(rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0.65));
   font-size: 1.05rem;
 }
 .lb-row.live .lb-star.on {
-  color: #ffd873;
+  color: light-dark(#7b6009, #ffd873);
 }
 /* Kijkersaantal ("oogje"): klein badge in de rechterbovenhoek van de kaart — zelfde plek en
    opzet als de ster links (positie t.o.v. .lb-row.live), maar dan als glazen pilletje i.p.v.
@@ -482,13 +481,12 @@
   gap: 3px;
   padding: 2px 8px;
   border-radius: var(--r-tag);
-  background: rgba(6, 9, 14, 0.55);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-  color: #fff;
+  background: light-dark(rgba(255, 255, 255, 0.85), rgba(6, 9, 14, 0.55));
+  box-shadow: inset 0 0 0 1px light-dark(#10182821, rgba(255, 255, 255, 0.16));
+  color: light-dark(#161b22, #fff);
   font-size: 0.7rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   pointer-events: none;
 }
 
@@ -948,18 +946,18 @@
      waarden), zodat de leidende ploeg letterlijk meer terrein wint. */
   background: linear-gradient(
     115deg,
-    color-mix(in srgb, var(--hc) 40%, #0b0f15) 0%,
-    color-mix(in srgb, var(--hc) 12%, #0b0f15) calc(var(--home-share) * 100% - 6%),
-    color-mix(in srgb, var(--ac) 12%, #0b0f15) calc(var(--home-share) * 100% + 6%),
-    color-mix(in srgb, var(--ac) 40%, #0b0f15) 100%
+    light-dark(color-mix(in srgb, var(--hc) 26%, #fff), color-mix(in srgb, var(--hc) 40%, #0b0f15)) 0%,
+    light-dark(color-mix(in srgb, var(--hc) 7%, #fff), color-mix(in srgb, var(--hc) 12%, #0b0f15)) calc(var(--home-share) * 100% - 6%),
+    light-dark(color-mix(in srgb, var(--ac) 7%, #fff), color-mix(in srgb, var(--ac) 12%, #0b0f15)) calc(var(--home-share) * 100% + 6%),
+    light-dark(color-mix(in srgb, var(--ac) 26%, #fff), color-mix(in srgb, var(--ac) 40%, #0b0f15)) 100%
   );
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.07), 0 12px 30px -14px color-mix(in srgb, var(--hc) 55%, transparent), 0 12px 30px -14px color-mix(in srgb, var(--ac) 55%, transparent), 0 14px 34px -18px rgba(0, 0, 0, 0.85);
+    0 0 0 1px light-dark(#10182817, rgba(255, 255, 255, 0.07)), 0 12px 30px -14px color-mix(in srgb, var(--hc) 55%, transparent), 0 12px 30px -14px color-mix(in srgb, var(--ac) 55%, transparent), 0 14px 34px -18px light-dark(#10182840, rgba(0, 0, 0, 0.85));
   transition: transform var(--dur-1) var(--ease-soft), box-shadow var(--dur-1) var(--ease-soft), --home-share 1.2s var(--ease-soft);
 }
 .lb-match.lb-match-live:hover {
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.12), 0 16px 38px -14px color-mix(in srgb, var(--hc) 70%, transparent), 0 16px 38px -14px color-mix(in srgb, var(--ac) 70%, transparent), 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+    0 0 0 1px light-dark(#10182829, rgba(255, 255, 255, 0.12)), 0 16px 38px -14px color-mix(in srgb, var(--hc) 70%, transparent), 0 16px 38px -14px color-mix(in srgb, var(--ac) 70%, transparent), 0 18px 40px -18px light-dark(#10182852, rgba(0, 0, 0, 0.85));
 }
 /* Eigen ploeg (zie "Mijn profiel"): een lichte, blijvende gouden ring — geen filter, enkel een
    accent tussen de andere kaarten. Outline i.p.v. box-shadow zodat de bestaande glans/gloed van
@@ -1000,10 +998,10 @@
      schuift mee met --home-share (40/60 bij een gelijke stand, de oude vaste waarden). */
   background: linear-gradient(
     115deg,
-    color-mix(in srgb, var(--hc) 82%, #0a0e14) 0%,
-    color-mix(in srgb, var(--hc) 34%, #0c1018) calc(var(--home-share) * 100% - 10%),
-    color-mix(in srgb, var(--ac) 34%, #0c1018) calc(var(--home-share) * 100% + 10%),
-    color-mix(in srgb, var(--ac) 82%, #0a0e14) 100%
+    light-dark(color-mix(in srgb, var(--hc) 52%, #fff), color-mix(in srgb, var(--hc) 82%, #0a0e14)) 0%,
+    light-dark(color-mix(in srgb, var(--hc) 14%, #fff), color-mix(in srgb, var(--hc) 34%, #0c1018)) calc(var(--home-share) * 100% - 10%),
+    light-dark(color-mix(in srgb, var(--ac) 14%, #fff), color-mix(in srgb, var(--ac) 34%, #0c1018)) calc(var(--home-share) * 100% + 10%),
+    light-dark(color-mix(in srgb, var(--ac) 52%, #fff), color-mix(in srgb, var(--ac) 82%, #0a0e14)) 100%
   );
   transition: background 1.2s var(--ease-soft);
 }
@@ -1025,11 +1023,11 @@
   z-index: 1;
   pointer-events: none;
   /* Glas: een heldere band bovenaan die snel uitdooft, als licht op een gebogen ruit. */
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.07) 38%, rgba(255, 255, 255, 0) 100%);
+  background: linear-gradient(180deg, light-dark(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.19)) 0%, light-dark(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.07)) 38%, rgba(255, 255, 255, 0) 100%);
 }
 /* De onderrand van de kop verloopt naar het donker van de namenstrook, zodat de twee in elkaar
-   overgaan in plaats van elkaar met een snee te raken. Onder de logo's (z-index 2) en de
-   glans (3), boven het kleurveld (0). */
+   overgaan in plaats van elkaar met een snee te raken. Onder de logo's en de stand
+   (z-index 2), boven het kleurveld (0). */
 .lbl-head::after {
   content: '';
   position: absolute;
@@ -1039,7 +1037,7 @@
   pointer-events: none;
   /* Eindigt op exact dezelfde donkerte als waarmee de namenstrook begint (0.3): zit daar een
      sprong tussen, dan tekent de kaart een randje dat niemand gevraagd heeft. */
-  background: linear-gradient(180deg, transparent, rgba(9, 13, 20, 0.3));
+  background: linear-gradient(180deg, transparent, light-dark(rgba(255, 255, 255, 0.45), rgba(9, 13, 20, 0.3)));
 }
 .lbl-gl {
   position: absolute;
@@ -1047,12 +1045,13 @@
   left: 0;
   width: 52%;
   height: 200%;
-  z-index: 3;
+  /* Onder het logo en de stand: in het lichte thema maakte de glans de cijfers grijs. */
+  z-index: 1;
   pointer-events: none;
   transform: translateX(-160%) rotate(8deg);
-  background: rgba(255, 255, 255, 0.13);
+  background: light-dark(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.13));
 }
-.lbl-logo { position: relative; z-index: 2; display: inline-flex; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45)); }
+.lbl-logo { position: relative; z-index: 2; display: inline-flex; filter: drop-shadow(0 5px 10px light-dark(#10182833, rgba(0, 0, 0, 0.45))); }
 /* De logo-badge (.tl, team-logo.css) heeft normaal een continue glansveeg (tl-sheen, 7s infinite) —
    op een gewone wedstrijdpagina met 1-2 logo's is dat onschuldig, maar hier kunnen tientallen
    kaarten tegelijk gerenderd zijn (content-visibility beperkt enkel wat NIET in beeld is), en dan
@@ -1060,7 +1059,7 @@
    soort compositor-belasting waarom de aurora/glans hierboven al beperkt is tot ".now". */
 .lb-match .tl::after { animation: none; opacity: 0; }
 .lbl-center { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
-.lbl-score { font-weight: 900; font-size: 1.5rem; color: #fff; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
+.lbl-score { font-weight: 900; font-size: 1.5rem; color: var(--txt); line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 2px 12px light-dark(rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0.5)); }
 /* "VS" bij een nog te spelen affiche: klein, gespatieerd chipje op glas i.p.v. een kale tekst. */
 .lbl-score.lbl-vs {
   font-size: 0.7rem;
@@ -1068,25 +1067,21 @@
   text-indent: 0.32em; /* compenseert de spatiëring achter de S, zodat de chip optisch centreert */
   padding: 5px 10px;
   border-radius: var(--r-tag);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  border: 1px solid light-dark(#10182829, rgba(255, 255, 255, 0.3));
+  background: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.16));
 }
-/* Aanvangsuur op de kaart: wit pil-chipje dat leesbaar blijft op elke clubkleur. */
+/* Aanvangsuur op de kaart: pil-chipje dat leesbaar blijft op elke clubkleur. */
 .lbl-center .lb-time {
-  color: #fff;
+  color: var(--txt);
   font-weight: 800;
   font-size: 0.76rem;
   padding: 2px 9px;
   border-radius: var(--r-tag);
   /* Glazen pil: donker glas met een lichtrand bovenaan en een zachte schaduw eronder. */
-  background:
-    rgba(6, 9, 14, 0.55);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 3px 10px -2px rgba(0, 0, 0, 0.45);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  background: light-dark(rgba(255, 255, 255, 0.85), rgba(6, 9, 14, 0.55));
+  box-shadow: inset 0 0 0 1px light-dark(#1018281f, rgba(255, 255, 255, 0.12)), 0 3px 10px -2px light-dark(#10182826, rgba(0, 0, 0, 0.45));
 }
-.lbl-center .lb-stats { color: rgba(255, 255, 255, 0.82); }
+.lbl-center .lb-stats { color: light-dark(#3a4453, rgba(255, 255, 255, 0.82)); }
 .lbl-names {
   position: relative;
   display: grid;
@@ -1100,9 +1095,9 @@
      de gevaarlijkste voor witte tekst — en daar blijven de namen goed leesbaar. */
   background: linear-gradient(
     180deg,
-    rgba(9, 13, 20, 0.3) 0%,
-    rgba(9, 13, 20, 0.72) 42%,
-    rgba(9, 13, 20, 0.84) 100%
+    light-dark(rgba(255, 255, 255, 0.45), rgba(9, 13, 20, 0.3)) 0%,
+    light-dark(rgba(255, 255, 255, 0.8), rgba(9, 13, 20, 0.72)) 42%,
+    light-dark(rgba(255, 255, 255, 0.88), rgba(9, 13, 20, 0.84)) 100%
   );
 }
 /* De scheiding was een lijn van rand tot rand, en die botste hard op de ronde hoeken. Nu een
@@ -1117,8 +1112,8 @@
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 255, 255, 0.16) 18%,
-    rgba(255, 255, 255, 0.16) 82%,
+    light-dark(#1018281f, rgba(255, 255, 255, 0.16)) 18%,
+    light-dark(#1018281f, rgba(255, 255, 255, 0.16)) 82%,
     transparent
   );
 }
@@ -1126,11 +1121,11 @@
    backdrop-filter een gekende scroll-jank-bron; de gewone rijen krijgen een iets dekkendere
    effen achtergrond in de plaats (zelfde ogende strook, geen doorlopende herblur bij het scrollen). */
 .lb-row.now .lbl-names {
-  background: linear-gradient(180deg, rgba(9, 13, 20, 0.34), rgba(9, 13, 20, 0.72));
+  background: linear-gradient(180deg, light-dark(rgba(255, 255, 255, 0.45), rgba(9, 13, 20, 0.34)), light-dark(rgba(255, 255, 255, 0.8), rgba(9, 13, 20, 0.72)));
   -webkit-backdrop-filter: blur(7px);
   backdrop-filter: blur(7px);
 }
-.lbl-name { min-width: 0; font-weight: 800; font-size: 1rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5); }
+.lbl-name { min-width: 0; font-weight: 800; font-size: 1rem; color: var(--txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px light-dark(transparent, rgba(0, 0, 0, 0.5)); }
 .lbl-name.away { text-align: right; }
 /* Klein accentje bij de naam van de leidende ploeg — bevestigt in tekst wat de kaartkleur al
    toont (zie --home-share hierboven). Enkel zichtbaar bij een echt verschil (score.ts bepaalt de

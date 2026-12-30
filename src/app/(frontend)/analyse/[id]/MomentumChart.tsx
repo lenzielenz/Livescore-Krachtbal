@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 
-import { DEFAULT_AWAY_COLOR, DEFAULT_HOME_COLOR, readableOnDark } from '@/lib/club-colors'
+import { DEFAULT_AWAY_COLOR, DEFAULT_HOME_COLOR, clubkleurInThema } from '@/lib/club-colors'
 import Ic from '@/components/Ic'
 
 // Scoreverloop ("momentum"): de cumulatieve voorsprong (thuis − uit) na elk doelpunt, in de
@@ -66,8 +66,8 @@ export function MomentumChart({
 
   if (goals.length < 1) return null
 
-  const homeC = readableOnDark(colors?.home ?? DEFAULT_HOME_COLOR)
-  const awayC = readableOnDark(colors?.away ?? DEFAULT_AWAY_COLOR)
+  const homeC = clubkleurInThema(colors?.home ?? DEFAULT_HOME_COLOR)
+  const awayC = clubkleurInThema(colors?.away ?? DEFAULT_AWAY_COLOR)
 
   // Cumulatief verschil na elk doelpunt (start bij 0).
   const seq: { x: number; diff: number; side: 'home' | 'away'; rug: boolean; t: number; half: number }[] = []

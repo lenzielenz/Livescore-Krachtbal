@@ -1,10 +1,12 @@
 import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { getPayloadClient } from '@/lib/payload-client'
-import { telClubTrofeeen, telLaureaten } from '@/lib/erelijst'
+import { canoniekeClubNaam, telClubTrofeeen, telLaureaten } from '@/lib/erelijst'
+import { bladen } from '@/lib/tijdreis'
 import { fetchErelijstData } from '@/lib/erelijst-data'
 import { buildClubLogoLookup } from '@/lib/club-logo-lookup'
 import { ErelijstBrowser } from './ErelijstBrowser'
+import { Tijdreis } from './Tijdreis'
 import './erelijst.css'
 
 export const dynamic = 'force-dynamic'
@@ -27,14 +29,13 @@ export default async function ErelijstPage() {
     ...bekerwinnaarsSeizoenen.flatMap((s) => s.winnaars.map((w) => w.ploeg)),
     ...referendumPrijzen.flatMap((p) => p.winnaars.map((w) => w.club)),
   ]
-  const clubLogos = await buildClubLogoLookup(payload, alleClubnamen)
+  const clubLogos = await buildClubLogoLookup(payload, [...alleClubnamen, ...alleClubnamen.map(canoniekeClubNaam)])
 
   return (
     <>
       <SiteHeader />
       <div className="site">
         <h1 className="page-title"><Ic>🏆</Ic> Erelijst</h1>
-        <p className="page-sub">Zoek een club of speler.</p>
         <ErelijstBrowser
           kampioenenSeizoenen={kampioenenSeizoenen}
           bekerwinnaarsSeizoenen={bekerwinnaarsSeizoenen}
@@ -42,7 +43,9 @@ export default async function ErelijstPage() {
           clubTrofeeen={clubTrofeeen}
           laureaten={laureaten}
           clubLogos={clubLogos}
-        />
+        >
+          <Tijdreis bladen={bladen(kampioenenSeizoenen, bekerwinnaarsSeizoenen, referendumPrijzen)} logos={clubLogos} />
+        </ErelijstBrowser>
       </div>
     </>
   )

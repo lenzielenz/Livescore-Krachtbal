@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
 
   return {
     id: '/',
-    name: 'Krachtbal Live',
+    name: 'krachtbal.live',
     short_name: 'Krachtbal',
     description: 'Live-score, wedstrijdblad en statistieken voor krachtbal.',
     lang: 'nl-BE',
@@ -25,8 +25,8 @@ export default function manifest(): MetadataRoute.Manifest {
     // hele activiteit, en dan kan je een wedstrijdvideo niet liggend bekijken. De schermen zijn
     // responsief, dus we volgen het toestel.
     orientation: 'any',
-    background_color: '#06140d',
-    theme_color: '#06140d',
+    background_color: '#0b1220',
+    theme_color: '#0b1220',
     categories: ['sports'],
     icons: [
       // SVG voor browsers die het ondersteunen (scherp op elk formaat) + PNG-varianten voor Android

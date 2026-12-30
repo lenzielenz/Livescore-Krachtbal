@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 
 import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
+import { ADRES } from '@/lib/merk'
 import { BEKERS } from '@/lib/beker'
 import { laadBekerBoom, type BekerBoomPagina } from '@/lib/beker-boom-server'
 import { formatDateBE, formatTimeBE } from '@/lib/datetime'
@@ -175,7 +176,7 @@ function Schermweergave({
             <Titelband data={data} />
             <BoomTekening data={data} />
             <footer className="bkb-poster-voet">
-              <span>livescore.roodgries.be/tornooi/beker/{data.code}</span>
+              <span>{ADRES}/tornooi/beker/{data.code}</span>
               <span>
                 Stand van{' '}
                 {formatDateBE(new Date().toISOString(), { day: 'numeric', month: 'short' })}{' '}

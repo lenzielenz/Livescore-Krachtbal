@@ -134,7 +134,7 @@ async function leesBeeld(bestand: string): Promise<Uint8Array | null> {
 
 export async function bouwAantekenHandleiding(): Promise<Uint8Array> {
   const doc = await PDFDocument.create()
-  doc.setTitle('Krachtbal Live - een wedstrijd aantekenen')
+  doc.setTitle('krachtbal.live - een wedstrijd aantekenen')
   doc.setSubject('Stap voor stap aantekenen aan de tornooitafel')
   const font = await doc.embedFont(StandardFonts.Helvetica)
   const bold = await doc.embedFont(StandardFonts.HelveticaBold)
@@ -189,7 +189,7 @@ export async function bouwAantekenHandleiding(): Promise<Uint8Array> {
       start: { x: MARGE, y: MARGE - 6 }, end: { x: BREEDTE - MARGE, y: MARGE - 6 },
       thickness: 0.6, color: LICHT,
     })
-    p.drawText(naarWinAnsi('Krachtbal Live - vergissing gemaakt? Niets is definitief: Ondoen, of de wedstrijd heropenen.'), {
+    p.drawText(naarWinAnsi('krachtbal.live - vergissing gemaakt? Niets is definitief: Ondoen, of de wedstrijd heropenen.'), {
       x: MARGE, y: MARGE - 18, size: 8, font, color: GRIJS,
     })
     const nr = `${i + 1} / ${paginas.length}`

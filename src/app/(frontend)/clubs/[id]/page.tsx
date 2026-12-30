@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params
   const payload = await getPayloadClient()
   const c = await payload.findByID({ collection: 'clubs', id: Number(id), depth: 0 }).catch(() => null)
-  return { title: c?.name ? `${String(c.name)} — Krachtbal Live` : 'Club — Krachtbal Live' }
+  return { title: c?.name ? `${String(c.name)} — krachtbal.live` : 'Club — krachtbal.live' }
 }
 
 export default async function ClubPage({ params }: { params: Promise<{ id: string }> }) {

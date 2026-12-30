@@ -439,7 +439,7 @@ export const TRUST_TEXT: Record<TrustLabel, { emoji: string; short: string; long
   unconfirmed: {
     emoji: '🟡',
     short: 'Nog niet bevestigd',
-    long: 'Door een supporter doorgegeven — nog niet bevestigd.',
+    long: 'Doorgegeven door een supporter.',
   },
   disputed: {
     emoji: '🔴',

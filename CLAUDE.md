@@ -5,7 +5,7 @@ eerst — het bespaart je rondzoeken en voorkomt dat je de kern-invarianten bree
 
 ## Wat dit is
 
-**Krachtbal Live** — live-score- en wedstrijdstatistiekplatform voor krachtbal
+**krachtbal.live** — live-score- en wedstrijdstatistiekplatform voor krachtbal
 (Vlaamse sport, federatie KVKBF). Het publiek volgt een match live (score, klok,
 time-outs, kruisjes); een aantekenaar voert elke worp in via een veldschema. Het
 systeem leidt **alle** regels, score en statistieken autonoom af uit de ruwe

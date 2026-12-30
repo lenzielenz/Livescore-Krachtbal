@@ -55,7 +55,7 @@ export function PloegVelden({
 
   return (
     <div className="wb-beheer-rij">
-      <span className="wb-beheer-lbl">{titel}</span>
+      {titel && <span className="wb-beheer-lbl">{titel}</span>}
       <div className="wb-beheer-velden">
         <label className="wb-beheer-veld breed">
           <span>Ploegnaam</span>

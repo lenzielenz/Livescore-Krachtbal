@@ -1,4 +1,4 @@
-# Roadmap — Krachtbal Live naar een nieuw niveau (zonder AI)
+# Roadmap — krachtbal.live naar een nieuw niveau (zonder AI)
 
 Vier richtingen, geverifieerd tegen de huidige code (juni 2026). Per richting: wat
 er **al** is, wat ontbreekt, het plan, en welke bestanden je raakt. Effort is

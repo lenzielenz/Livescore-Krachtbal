@@ -95,7 +95,7 @@ async function runGoal({ matchId, side, playerId }: { matchId: number; side?: 'h
   const clubName = club?.name || scoringTeam?.name || 'Je club'
 
   await sendPushToClubs(payload, [clubId], {
-    title: `⚽ ${clubName} scoort!`,
+    title: `${clubName} scoort!`,
     body: `${state.teams.home.name} ${state.score.home}–${state.score.away} ${state.teams.away.name}`,
     url: `/match/${matchId}`,
     tag: `goal-${matchId}`,

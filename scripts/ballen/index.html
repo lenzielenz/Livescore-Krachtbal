@@ -1,0 +1,24 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<canvas id="c" width="1024" height="1024" style="width:1024px;height:1024px;display:block"></canvas>
+<script type="module">
+import * as THREE from 'three'
+import { krachtbalGeometrie, krachtbalTextuur } from './krachtbal.js'
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, alpha: true, preserveDrawingBuffer: true })
+r.setPixelRatio(1); r.setSize(1024, 1024, false); r.outputColorSpace = THREE.SRGBColorSpace
+const scene = new THREE.Scene()
+const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 50); cam.position.set(0, 0, 6.05); cam.lookAt(0, 0, 0)
+const zon = new THREE.DirectionalLight('#ffffff', 2.3); zon.position.set(-2.2, 3.6, 4.6); scene.add(zon)
+const lucht = new THREE.HemisphereLight('#ffffff', '#806040', 1.5); scene.add(lucht)
+const bal = new THREE.Mesh(krachtbalGeometrie(1.18, 2), new THREE.MeshPhysicalMaterial({ vertexColors: true, metalness: 0.05, roughness: 0.46, clearcoat: 0.3, clearcoatRoughness: 0.5 }))
+scene.add(bal)
+// Tekst + dop (groot) of vooral de dop en de schelpen (klein: dan leest de tekst toch niet).
+const STAND = { groot: [0.2, -0.9, -0.1], klein: [0.3, -1.22, -0.1], voor: [0.1, -0.12, 0] }
+window.teken = (kleur, tekst, stand) => {
+  bal.material.map?.dispose(); bal.material.map = krachtbalTextuur(kleur, tekst); bal.material.needsUpdate = true
+  // De schaduwkant krijgt de kleur van het leder zelf, dan wordt geel warm bruin en niet grijs.
+  lucht.groundColor.set(kleur).lerp(new THREE.Color('#5a4632'), 0.35)
+  bal.rotation.set(...STAND[stand], 'YXZ'); r.render(scene, cam)
+}
+window.KLAAR = true
+</script></body></html>

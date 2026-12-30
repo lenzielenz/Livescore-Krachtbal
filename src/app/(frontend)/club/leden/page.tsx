@@ -8,6 +8,7 @@ import { getPayloadClient } from '@/lib/payload-client'
 import { knipjesTekst, vastspelenVoorClub } from '@/lib/competitieregels'
 import { emailVanaf } from '@/lib/registratie-server'
 import { clubFunctiesVan, functieTeamIds } from '@/lib/club-functies'
+import { leesIndeling } from '@/lib/indeling'
 import { isLedenFilter } from '@/lib/leden-lijst'
 import { wachtFuncties } from '@/lib/lid-functies'
 import { geslachtVanReeks } from '@/lib/balgewicht'
@@ -108,6 +109,7 @@ export default async function ClubLedenPage({ searchParams }: { searchParams: Pr
     return {
       id: Number(p.id),
       teamId: relId(p.team) ?? 0,
+      indeling: leesIndeling(p.indeling),
       naam: String(p.name ?? ''),
       voornaam: String(p.voornaam ?? ''),
       achternaam: String(p.achternaam ?? ''),

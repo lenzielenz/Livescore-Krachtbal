@@ -10,7 +10,9 @@ import { dateStrBE } from '@/lib/datetime'
 import { LIVE_VIEW_COOKIE, type LiveView } from '@/lib/live-view'
 import { getPayloadClient } from '@/lib/payload-client'
 import { isSupportersMode } from '@/lib/score-mode'
+import { NieuwDitJaar } from '@/components/NieuwDitJaar'
 import { NieuwjaarBalk } from '@/components/NieuwjaarBalk'
+import { isVernieuwd } from '@/lib/nieuwjaar'
 import { TornooiTeaser } from '@/components/TornooiTeaser'
 import { LiveBoard } from './live/LiveBoard'
 import { loadLiveDay, loadLiveWeekend, loadSpeeldagen, resolveDefaultDay, weekendZaterdag } from './live/loadLiveDay'
@@ -20,8 +22,8 @@ export const dynamic = 'force-dynamic'
 
 // Profiel 1 — supporters — komt op de startpagina en volgt enkel de wedstrijden.
 // De tools voor de andere profielen leven in het "Meer"-menu, niet hier.
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ date?: string; view?: string }> }) {
-  const { date, view: viewParam } = await searchParams
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ date?: string; view?: string; nieuw?: string }> }) {
+  const { date, view: viewParam, nieuw } = await searchParams
   const today = dateStrBE()
   // Zonder expliciete ?view= valt terug op de bewaarde voorkeur (zie de "Bewaar als
   // standaard"-knop in LiveBoard) — zo onthoudt elke gebruiker zijn eigen dag/weekend-keuze.
@@ -53,15 +55,15 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <SiteHeader active="wedstrijden" />
       <div className="lb-page">
         <NieuwjaarBalk nu={Date.now()} />
+        {/* Vanaf 1 januari 2027 één keer per toestel; `?nieuw=1` toont het vroeger, om na te kijken. */}
+        {(isVernieuwd(today) || nieuw === '1') && <NieuwDitJaar ingelogd={Boolean(me)} wedstrijd={days.find((m) => m.status === 'live')?.id ?? null} altijd={nieuw === '1'} />}
         {/* Titel + quote zijn oriëntatie voor nieuwkomers (de merknaam staat al vast in de
             SiteHeader erboven) — ingelogd ken je de site al, dan mag dit plaatsmaken voor de
             wedstrijden zelf. */}
         {!me && (
           <>
             <div className="home-intro">
-              <h1>
-                <span className="brand">Krachtbal</span> Live
-              </h1>
+              <h1>Wedstrijden</h1>
               {/* Altijd zichtbare oriëntatie voor nieuwkomers — i.p.v. verstopt onder "Meer".
                   Zo weet elke bezoeker meteen waar hij uitleg over het platform vindt. */}
               <Link href="/uitleg" className="home-intro-link">

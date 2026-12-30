@@ -7,7 +7,7 @@ import { getAuthUser } from '@/lib/auth-user'
 import { InstagramWeekendCard } from '../club/InstagramWeekendCard'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Mijn weekendplan — Krachtbal Live' }
+export const metadata = { title: 'Mijn weekendplan — krachtbal.live' }
 
 export default async function WeekendplanPage() {
   const user = await getAuthUser()

@@ -6,6 +6,7 @@ import { buildConfig, type CollectionConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
+import { eigenAdressen } from './lib/merk'
 import { DB_CONNECT_TIMEOUT_MS, DB_POOL_MAX } from './lib/db-pool'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -50,7 +51,7 @@ import { CupFinals } from './collections/CupFinals'
 import { Kampioenen } from './collections/Kampioenen'
 import { Bekerwinnaars } from './collections/Bekerwinnaars'
 import { ReferendumAwards } from './collections/ReferendumAwards'
-import { ReferendumRondes, ReferendumStemmen } from './collections/Referendum'
+import { ReferendumDeelnemers, ReferendumRondes, ReferendumStemmen } from './collections/Referendum'
 import { Competitieregels, Eindrondes, Reglementen, ReglementVerslagen } from './collections/Reglement'
 import { Sanctions } from './collections/Sanctions'
 import { Tournaments } from './collections/Tournaments'
@@ -103,7 +104,8 @@ if (process.env.NODE_ENV === 'production' && payloadSecret.length < 32) {
 // env-var laten we Payload z'n standaard (same-origin) gedrag staan — anders breekt de admin-login
 // lokaal en op een nog-niet-geconfigureerde deploy.
 const serverURL = process.env.PUBLIC_SERVER_URL || process.env.NEXT_PUBLIC_SERVER_URL || ''
-const originConfig = serverURL ? { serverURL, cors: [serverURL], csrf: [serverURL] } : {}
+// Tijdens de overstap van adres gelden het oude en het nieuwe samen, zie lib/merk.ts.
+const originConfig = serverURL ? { serverURL, cors: eigenAdressen(serverURL), csrf: eigenAdressen(serverURL) } : {}
 // Productie (Postgres): schema via migraties (railway voert `payload migrate` uit bij deploy).
 // Lokaal (SQLite): dev-push maakt het schema automatisch aan.
 //
@@ -211,6 +213,7 @@ export default buildConfig({
     Bekerwinnaars,
     ReferendumAwards,
     ReferendumRondes,
+    ReferendumDeelnemers,
     ReferendumStemmen,
     Reglementen,
     ReglementVerslagen,

@@ -17,7 +17,7 @@ import './badges.css'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = { title: 'Mijn badges — Krachtbal Live' }
+export const metadata = { title: 'Mijn badges — krachtbal.live' }
 
 const RARITY_LABEL: Record<Rarity, string> = { brons: 'Brons', zilver: 'Zilver', goud: 'Goud', legende: 'Legende' }
 
@@ -246,7 +246,6 @@ export default async function BadgesPage() {
       <SiteHeader />
       <div className="site">
         <h1 className="page-title">🏅 <span className="brand">Mijn badges</span></h1>
-        <p className="wb-intro"><Link href="/profiel/paspoort" style={{ color: 'var(--accent)', fontWeight: 700 }}>Supporterpaspoort</Link></p>
 
         <div className="bg-progress">
           <div className="bg-progress-top">

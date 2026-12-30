@@ -77,6 +77,9 @@ const flag = (group: string, rarity: Rarity, key: string, emoji: string, title: 
 /** De groep met badges over badges — telt zelf niet mee om de Erelijst te halen. */
 export const ERELIJST = 'Erelijst'
 
+/** Reeksen die op "Ik ben erbij" steunden. Die knop is weg (30/12/2026): wie ze had, houdt ze; de rest staat er niet meer. */
+const AFGESLOTEN = new Set(['Aanwezigheid', 'Op verplaatsing', 'Trouw'])
+
 /** Alle badges met hun verdiend/vergrendeld-status, op basis van de supporter-stats. */
 export function computeBadges(stats: BadgeStats): Badge[] {
   const away = stats.awayCheckins ?? 0
@@ -85,7 +88,7 @@ export function computeBadges(stats: BadgeStats): Badge[] {
   const exact = stats.exactPredictions ?? 0
   const rank = stats.predictionRank ?? null
 
-  const gewoon: Badge[] = [
+  const alle: Badge[] = [
     flag('Start', 'brons', 'welcome', '🟢', 'Welkom in de tribune', 'Je hebt een account — welkom!', true),
 
     // Aanwezigheid ("ik ben erbij").
@@ -152,6 +155,8 @@ export function computeBadges(stats: BadgeStats): Badge[] {
     flag('Profiel', 'zilver', 'booster', '🎡', 'Bonusrad-winnaar', 'Win een bonusrad-booster', stats.boosterWon),
   ]
 
+  const gewoon = alle.filter((b) => b.earned || !AFGESLOTEN.has(b.group))
+
   // ── Erelijst: badges over badges ──
   const groepen = [...new Set(gewoon.map((b) => b.group))].filter((g) => g !== 'Start')
   const groepenMetBadge = groepen.filter((g) => gewoon.some((b) => b.group === g && b.earned)).length
@@ -162,7 +167,7 @@ export function computeBadges(stats: BadgeStats): Badge[] {
     ...gewoon,
     tier(ERELIJST, 'zilver', 'allrounder', '🎖️', 'Allrounder', `Verdien een badge in elk van de ${groepen.length} categorieën`, groepenMetBadge, groepen.length),
     tier(ERELIJST, 'goud', 'verzamelaar', '🗃️', 'Verzamelaar', 'Verdien 30 badges', verdiend, 30),
-    tier(ERELIJST, 'goud', 'goudenhand', '🥇', 'Gouden hand', 'Verdien een gouden (of legendarische) badge in 6 categorieën', groepenMetGoud, 6),
+    tier(ERELIJST, 'goud', 'goudenhand', '🥇', 'Gouden hand', 'Verdien een gouden (of legendarische) badge in 5 categorieën', groepenMetGoud, 5),
     tier(ERELIJST, 'legende', 'legende3', '🐉', 'Levende legende', 'Verdien 3 legendarische badges', legendes, 3),
     tier(ERELIJST, 'legende', 'halloffame', '🏆', 'Hall of Fame', 'Verdien álle andere badges', verdiend, gewoon.length),
   ]

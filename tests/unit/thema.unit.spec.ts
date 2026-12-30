@@ -49,7 +49,7 @@ describe('thema', () => {
 
   it('elke kleur in de tokens heeft een lichte en een donkere waarde', () => {
     const css = fs.readFileSync('src/app/(frontend)/styles.css', 'utf8')
-    const blok = css.slice(css.indexOf(':root,\n.sb'), css.indexOf('}', css.indexOf(':root,\n.sb')))
+    const blok = css.slice(css.indexOf(':root,\n.kt-screen'), css.indexOf('}', css.indexOf(':root,\n.kt-screen')))
     const fout = [...blok.matchAll(/--([\w-]+): ([^;]*#[0-9a-f]{3,8}[^;]*);/g)].filter((m) => !m[2].includes('light-dark(')).map((m) => m[1])
     expect(fout).toEqual([])
     expect(blok).toContain('--bg:')

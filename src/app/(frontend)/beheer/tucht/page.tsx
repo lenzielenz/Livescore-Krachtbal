@@ -7,7 +7,7 @@ import { FederatieAlleen } from '../FederatieAlleen'
 import { Zaken } from './Zaken'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Tucht — Krachtbal Live' }
+export const metadata = { title: 'Tucht — krachtbal.live' }
 
 export default async function TuchtBeheerPage() {
   const me = await getAuthUser()

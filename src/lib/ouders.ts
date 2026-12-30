@@ -93,7 +93,7 @@ async function koppelOuder(
     const basis = process.env.PUBLIC_SERVER_URL || process.env.NEXT_PUBLIC_SERVER_URL || ''
     const clubNaam = p.club && typeof p.club === 'object' ? String((p.club as { name?: unknown }).name ?? 'De club') : 'De club'
     gemaild = (
-      await stuurMail({ aan: email, onderwerp: 'Je login voor Krachtbal Live (ouder)', html: ouderUitnodigingHtml(String(p.name ?? ''), clubNaam, herstelLink(token, basis)) })
+      await stuurMail({ aan: email, onderwerp: 'Je login voor krachtbal.live (ouder)', html: ouderUitnodigingHtml(String(p.name ?? ''), clubNaam, herstelLink(token, basis)) })
     ).verstuurd
   }
   return { status: 'aangemaakt', userId: Number(user.id), gemaild }

@@ -247,7 +247,7 @@ export const verstuurDeel = (payload: Payload, id: number, basis: string): Promi
           if (r.ok) gelukt++
           else if (r.reden !== 'ongeldig') break
         }
-        if (r.ok || r.reden === 'ongeldig') r = { ok: true }
+        if (r.ok || r.reden === 'ongeldig') r = { ok: true, ids: [] }
       }
       if (!r.ok) return r.reden === 'limiet' ? 'De daglimiet van de mail is bereikt. De rest vertrekt morgen vanzelf.' : 'De mail hapert. Tik op Verder om door te gaan.'
       await payload.update({ collection: 'nieuwsbrief-abonnees', where: { id: { in: docs.map((a) => a.id) } }, data: { laatste: id }, depth: 0, overrideAccess: true })

@@ -86,7 +86,7 @@ export function icsVan(a: { id: number; titel: string; dag: string; uur: string 
   const regels = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Krachtbal Live//Agenda//NL',
+    'PRODID:-//krachtbal.live//Agenda//NL',
     'BEGIN:VTIMEZONE',
     'TZID:Europe/Brussels',
     'BEGIN:DAYLIGHT',

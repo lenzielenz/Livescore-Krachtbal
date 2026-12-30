@@ -10,7 +10,7 @@ import { getPayloadClient } from '@/lib/payload-client'
 import { AvZaal } from './AvZaal'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Algemene vergadering — Krachtbal Live' }
+export const metadata = { title: 'Algemene vergadering — krachtbal.live' }
 
 export default async function AlgemeneVergaderingPage({ params }: { params: Promise<{ id: string }> }) {
   const id = Number((await params).id) || 0

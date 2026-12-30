@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params
   const payload = await getPayloadClient()
   const n = await payload.findByID({ collection: 'news', id: Number(id), depth: 0 }).catch(() => null)
-  const title = n?.title ? `${String(n.title)} — Krachtbal Live` : 'Nieuws — Krachtbal Live'
+  const title = n?.title ? `${String(n.title)} — krachtbal.live` : 'Nieuws — krachtbal.live'
   return { title, description: n?.excerpt ? String(n.excerpt) : 'Clubnieuws en wedstrijdverslagen.' }
 }
 

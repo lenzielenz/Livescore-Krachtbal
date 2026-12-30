@@ -1,4 +1,4 @@
-# Krachtbal Live in de Google Play Store
+# krachtbal.live in de Google Play Store
 
 Deze app hoeft niet herschreven te worden voor Android. We publiceren de bestaande webapp als
 **TWA** (Trusted Web Activity): een dunne Android-schil die Chrome gebruikt om precies deze site te
@@ -98,7 +98,7 @@ dezelfde manifestgegevens.
 
 ## 3. Maak de app in de Play Console en upload
 
-1. **Alle apps → App maken**: naam `Krachtbal Live`, taal Nederlands (België), type *App*, gratis.
+1. **Alle apps → App maken**: naam `krachtbal.live`, taal Nederlands (België), type *App*, gratis.
 2. **Testen en uitrollen → Interne tests**: maak een release en upload de `.aab`.
    Begin altijd met een interne test — niet meteen productie.
 3. Google ondertekent je app zelf (*Play App Signing*). Dat is verplicht en prima: jouw sleutel
@@ -163,7 +163,7 @@ Gebaseerd op wat de app echt bewaart (zie ook `/privacy`):
   de video-analyse — *verzameld*.
 - **Gezondheid**: ongevalsaangiften bevatten medische gegevens — *verzameld*, enkel toegankelijk
   voor club en federatie.
-- **App-activiteit**: check-ins, stemmen, pronostiek.
+- **App-activiteit**: berichten, reacties, stemmen, pronostiek.
 - **Niet**: locatie, contacten, advertentie-ID, delen met derden.
 - Vink aan: *gegevens worden versleuteld verzonden* en *gebruikers kunnen verwijdering aanvragen*.
 

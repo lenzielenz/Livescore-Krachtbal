@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 
+import { Merk } from '@/components/Merk'
 import { CastKnop } from '@/components/CastKnop'
 import { SchermModus } from '@/components/SchermModus'
 import { TeamLogo } from '@/components/TeamLogo'
@@ -568,7 +569,7 @@ export function GroepKantine({ naam, initial }: { naam: string; initial: GroepDa
             <img className="gk-hostlogo" src={logoBron(data.host.logoUrl) ?? undefined} alt={data.host.name || 'Organiserende club'} />
           )}
           <span className="gk-titel-tekst">
-            <span className="gk-merk">Krachtbal Live</span>
+            <span className="gk-merk"><Merk /></span>
             <span className="gk-evenement">{data.naam}</span>
           </span>
         </span>

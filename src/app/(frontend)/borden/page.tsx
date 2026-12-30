@@ -11,7 +11,7 @@ import { BordMaken } from './BordMaken'
 import '../hub/hub.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Borden — Krachtbal Live' }
+export const metadata = { title: 'Borden — krachtbal.live' }
 
 // Alle kanbanborden waar je bij kan: van jezelf, van je club en van de federatie.
 export default async function BordenPage() {

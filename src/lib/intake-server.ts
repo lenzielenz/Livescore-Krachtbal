@@ -6,6 +6,7 @@ import { isFederationLevel, userClubId } from './access'
 import { categorieVoorGeboortedatum } from './age-categories'
 import { lidgeldMaken, type Fout } from './lidgeld-server'
 import { geldigeTelefoon } from './ledenfiche'
+import { leesIndeling } from './indeling'
 import { intakeStand, type Stand } from './intake'
 import { clubStaf, meldEenmalig, relId } from './meldingen'
 import { kinderIds } from './ouders'
@@ -64,9 +65,11 @@ export async function wordSpeler(payload: Payload, club: number, v: Record<strin
   if (t('telefoon') && !geldigeTelefoon(t('telefoon'))) return fout(400, 'Dat telefoonnummer klopt niet.')
   const teamId = Number(v.teamId)
   if (!Number.isInteger(teamId) || teamId <= 0) return fout(400, 'Kies een ploeg.')
+  // Later verdelen: dan staat hij in de poule (/club/ploegen), en zegt de ploeg enkel bij welke club hij hoort.
+  const indeling = v.later === true ? ('poule' as const) : ('ploeg' as const)
   const vanaf = await emailVanaf(payload)
   if (!t('email') && emailVerplicht(p.birthDate, vanaf)) return fout(400, `Vanaf ${vanaf} jaar is een eigen e-mailadres nodig.`)
-  const r = await lidOpslaan(payload, club, { playerId: p.id, teamId, ...naamEnDag(p), geslacht: t('geslacht'), email: t('email') || p.email || null, ouderEmail: t('ouderEmail') || null, ouder2Email: p.ouder2Email, soortLid: 'lid', wordtSpeler: true, medischeKeuringOp: p.medischeKeuringOp })
+  const r = await lidOpslaan(payload, club, { playerId: p.id, teamId, indeling, ...naamEnDag(p), geslacht: t('geslacht'), email: t('email') || p.email || null, ouderEmail: t('ouderEmail') || null, ouder2Email: p.ouder2Email, soortLid: 'lid', wordtSpeler: true, medischeKeuringOp: p.medischeKeuringOp })
   if (!r.ok) return r
   if (!r.speler) return fout(400, 'Er ontbreekt nog iets.')
   if (t('telefoon')) await payload.update({ collection: 'players', id: r.id, data: { telefoon: t('telefoon') }, overrideAccess: true })
@@ -157,7 +160,7 @@ export async function nieuweSpelers(payload: Payload, club: number, nu: Date = n
       id: Number(p.id),
       naam: String(p.name ?? ''),
       voornaam: String(p.voornaam || p.name || ''),
-      ploeg: p.wordtSpeler ? null : relId(p.team),
+      ploeg: p.wordtSpeler || leesIndeling(p.indeling) !== 'ploeg' ? null : relId(p.team),
       categorie: categorieVoorGeboortedatum(p.birthDate, startJaar) ?? '',
       ouderEmail: String(p.ouderEmail ?? ''),
       lid: p.wordtSpeler ? { birthDate: String(p.birthDate ?? '').slice(0, 10), geslacht: String(p.geslacht ?? ''), email: String(p.email ?? ''), ouderEmail: String(p.ouderEmail ?? ''), telefoon: String(p.telefoon ?? '') } : null,

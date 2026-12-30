@@ -1,4 +1,4 @@
-# Krachtbal Live — Projectplan
+# krachtbal.live — Projectplan
 
 Live-score en wedstrijdstatistiekplatform voor krachtbal. Het publiek volgt de match live (score, tijd, time-outs, kruisjes); een aantekenaar voert de wedstrijd in via een veldschema waarop elke worp wordt aangetikt. Het systeem leidt autonoom alle regels, score en statistieken af uit de ruwe worp-invoer.
 

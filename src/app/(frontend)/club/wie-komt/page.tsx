@@ -10,7 +10,7 @@ import { WieKomt, type Moment } from './WieKomt'
 import './wie-komt.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Wie komt? — Krachtbal Live' }
+export const metadata = { title: 'Wie komt? — krachtbal.live' }
 
 // Voor coach, trainer en clubstaf: per komende wedstrijd en training wie er is, met vervoer en taken.
 // Spelers en ouders antwoorden op /hub.

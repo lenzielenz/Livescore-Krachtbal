@@ -5,7 +5,7 @@ import { SiteHeader } from '@/components/SiteHeader'
 import './prijzen.css'
 
 export const metadata = {
-  title: 'Prijzen & pakketten — Krachtbal Live',
+  title: 'Prijzen & pakketten — krachtbal.live',
   description:
     'Volg krachtbal helemaal gratis: live-scores, klassementen, pronostiek en meer. Maak een gratis account aan.',
 }

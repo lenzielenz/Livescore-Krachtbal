@@ -17,7 +17,7 @@ import '../../wedstrijdblad.css'
 import './opstelling.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Opstelling — Krachtbal Live' }
+export const metadata = { title: 'Opstelling — krachtbal.live' }
 
 export default async function OpstellingPage({ params }: { params: Promise<{ matchId: string }> }) {
   const matchId = Number((await params).matchId)

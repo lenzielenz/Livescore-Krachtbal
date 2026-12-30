@@ -13,7 +13,7 @@ import './oefeningen.css'
 // Oefeningenbibliotheek + sessiesjablonen: ingebouwde systeemdrills (training-plan.ts) aangevuld
 // met club-eigen oefeningen (Oefeningen-collection) en herbruikbare sessiestructuren (Sessiesjablonen).
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Oefeningen & sjablonen — Krachtbal Live' }
+export const metadata = { title: 'Oefeningen & sjablonen — krachtbal.live' }
 
 const DOMEIN: Record<string, { label: string; color: string }> = {
   worpkracht: { label: 'Worpkracht', color: 'var(--accent)' },

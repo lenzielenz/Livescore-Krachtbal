@@ -15,7 +15,7 @@ import './agenda.css'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Agenda — Krachtbal Live',
+  title: 'Agenda — krachtbal.live',
   description: 'Instaptornooien voor U8, U10 en U12, opleidingen voor trainers en scheidsrechters, en activiteiten van de clubs.',
   alternates: { canonical: '/agenda' },
 }

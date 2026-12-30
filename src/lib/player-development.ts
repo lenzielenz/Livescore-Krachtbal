@@ -177,7 +177,7 @@ export function playerBadges(i: PlayerDevInput): PlayerDevBadge[] {
     tier('skill', 'throws50', '🎯', 'Eerste worpen', 'Registreer 50 worpen', i.throws, 50),
     tier('skill', 'throws250', '💪', 'Ervaren werper', 'Registreer 250 worpen', i.throws, 250),
     tier('skill', 'throws1000', '🛡️', 'Worp-veteraan', 'Registreer 1000 worpen', i.throws, 1000),
-    tier('skill', 'goals5', '⚽', 'Scorer', 'Maak 5 doelpunten', i.goals, 5),
+    tier('skill', 'goals5', '🏐', 'Scorer', 'Maak 5 doelpunten', i.goals, 5),
     tier('skill', 'goals25', '🔥', 'Doelpuntenmaker', 'Maak 25 doelpunten', i.goals, 25),
     tier('skill', 'goals75', '🚀', 'Goalmachine', 'Maak 75 doelpunten', i.goals, 75),
     tier('skill', 'rug5', '🤸', 'Rugworp-specialist', 'Scoor 5 rugworpen (dubbel)', i.rug, 5),

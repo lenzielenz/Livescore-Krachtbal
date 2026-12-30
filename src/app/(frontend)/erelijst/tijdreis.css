@@ -1,0 +1,86 @@
+/* De tijdreis door de erelijst (Tijdreis.tsx): één jaar tegelijk, groot in beeld. */
+.tr {
+  --goud: light-dark(#9a6a00, #ffd166);
+  --hoofd: light-dark(color-mix(in srgb, var(--club, var(--accent)) 72%, #161b22), color-mix(in srgb, var(--club, var(--accent)) 62%, #fff));
+  margin: 0 0 26px;
+  padding: 18px 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  overflow: hidden;
+}
+.tr button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tr h3 { margin: 0 0 10px; font-size: 0.98rem; }
+
+.tr-kop { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; }
+.tr-stap { width: 52px; height: 52px; padding: 0 0 5px; border: 1px solid var(--line); border-radius: 50%; background: var(--panel-2); color: var(--txt); font-size: 1.9rem !important; line-height: 1; }
+.tr-stap:disabled { opacity: 0.35; cursor: default; }
+.tr-jaar { margin: 0; text-align: center; font-size: clamp(3.6rem, 19vw, 6rem); font-weight: 800; line-height: 0.98; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--hoofd); animation: tr-jaar 0.28s ease-out; }
+.tr-jaar small { display: block; margin-top: 6px; color: var(--dim-strong); font-family: var(--font-body), sans-serif; font-size: 0.92rem; font-weight: 500; letter-spacing: 0; line-height: 1.3; }
+.tr-top .tr-jaar { color: var(--goud); }
+@keyframes tr-jaar { from { opacity: 0.25; transform: scale(0.94); } }
+
+/* ── De lat: elk jaar een staafje, zo hoog als het aantal prijzen ── */
+.tr-lat { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: start; margin-top: 16px; }
+.tr-speel { width: 52px; height: 52px; border: 0; border-radius: 50%; background: var(--accent); color: var(--knop-txt); font-size: 1.15rem !important; }
+.tr-balken { position: relative; }
+.tr-staven { display: flex; align-items: flex-end; gap: 1px; height: 52px; }
+.tr-staven i { flex: 1; min-width: 1px; border-radius: 2px 2px 0 0; background: light-dark(#cdd5e1, #333b48); transition: background 0.15s; }
+.tr-staven i.voorbij { background: color-mix(in srgb, var(--hoofd) 58%, var(--panel)); }
+.tr-staven i.nu { background: var(--goud); outline: 1.5px solid var(--goud); }
+.tr-balken input { position: absolute; inset: -8px 0 auto; width: 100%; height: 68px; margin: 0; opacity: 0; cursor: grab; touch-action: pan-y; }
+.tr-balken:focus-within .tr-staven { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.tr-schaal { display: flex; justify-content: space-between; margin-top: 5px; color: var(--dim-strong); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+
+.tr-haltes { position: relative; display: flex; gap: 8px; margin: 14px -16px 0; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.tr-haltes::-webkit-scrollbar { display: none; }
+.tr-haltes button { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: none; color: var(--txt); font-size: 0.9rem; font-weight: 600; }
+.tr-haltes button[aria-current] { border-color: var(--goud); color: var(--goud); }
+
+/* ── Eén club: de tellers en de prijzenkast ── */
+.tr-teken { display: inline-grid; place-items: center; width: 1.62em; height: 1.62em; line-height: 1; }
+.tr-teken.beker { color: var(--goud); }
+.tr-teken.speler { color: light-dark(#1f7a55, #4fd6a2); }
+.tr-tellers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 20px 0 0; padding: 0; list-style: none; text-align: center; }
+.tr-tellers li { display: grid; justify-items: center; gap: 2px; }
+.tr-tellers li.leeg { opacity: 0.45; }
+.tr-tellers b { position: relative; font-size: 1.7rem; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.tr-tellers span:last-child { color: var(--dim-strong); font-size: 0.84rem; }
+.tr em { position: absolute; left: calc(100% + 4px); top: 0; color: var(--goud); font-size: 0.86rem; font-style: normal; font-weight: 700; animation: tr-erbij 0.5s ease-out; }
+@keyframes tr-erbij { from { opacity: 0; transform: translateY(10px); } }
+
+.tr-kast { min-height: 176px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.tr-stil { margin: 0; padding: 52px 0; text-align: center; color: var(--dim-strong); font-size: 1.05rem; }
+.tr-plank { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 20px 10px; margin: 0; padding: 0; list-style: none; }
+.tr-plank li { display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; animation: tr-zet 0.38s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; animation-delay: calc(var(--n) * 45ms); }
+.tr-plank b { font-size: 0.9rem; line-height: 1.25; overflow-wrap: anywhere; }
+.tr-plank li > span:last-child { color: var(--dim-strong); font-size: 0.8rem; line-height: 1.25; }
+@keyframes tr-zet { from { opacity: 0; transform: translateY(14px) scale(0.8); } }
+
+/* ── Iedereen: de race en de winnaars van dat jaar ── */
+.tr-race { margin-top: 22px; }
+.tr-race ol { position: relative; height: calc(var(--rijen) * 46px); margin: 0; padding: 0; list-style: none; overflow: hidden; }
+.tr-race li { position: absolute; inset: 0 0 auto; display: grid; grid-template-columns: 30px 1fr 74px; align-items: center; gap: 10px; height: 46px; transform: translateY(calc(var(--r) * 46px)); transition: transform 0.5s cubic-bezier(0.3, 0.9, 0.3, 1), opacity 0.3s; }
+.tr-race li.weg { opacity: 0; }
+.tr-race li div { display: grid; gap: 4px; min-width: 0; }
+.tr-race li div span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.92rem; font-weight: 600; line-height: 1.2; }
+.tr-race li i { height: 8px; width: calc(var(--w) * 100%); border-radius: 4px; background: light-dark(color-mix(in srgb, var(--k) 78%, #161b22), color-mix(in srgb, var(--k) 78%, #fff)); transition: width 0.5s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.tr-race li b { position: relative; justify-self: start; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.tr-groep + .tr-groep { margin-top: 22px; }
+.tr-groep ul { margin: 0; padding: 0; list-style: none; }
+.tr-groep li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: 12px; min-height: 44px; padding: 5px 0; border-top: 1px solid var(--line); }
+.tr-groep li > span { color: var(--dim-strong); font-size: 0.88rem; line-height: 1.3; }
+.tr-groep li > b { font-weight: 600; font-size: 0.96rem; }
+.tr-meer { width: 100%; min-height: 46px; margin-top: 6px; border: 1px solid var(--line); border-radius: var(--r-control); background: none; color: var(--txt); font-weight: 600; }
+
+@media (min-width: 800px) {
+  .tr { padding: 26px 28px 28px; }
+  .tr-kop { grid-template-columns: 52px auto 52px; justify-content: center; gap: 34px; }
+  .tr-staven { height: 78px; }
+  .tr-balken input { height: 94px; }
+  .tr-haltes { margin-inline: 0; padding: 0; flex-wrap: wrap; justify-content: center; }
+  .tr-plank { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tr *, .tr { animation: none !important; transition: none !important; }
+}

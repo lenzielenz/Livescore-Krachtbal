@@ -220,7 +220,7 @@ export async function generateMatchAnalysisPdf(input: MatchAnalysisPdfInput): Pr
   }
 
   // ── Voettekst ──
-  ctr('Gemaakt met Krachtbal Live - deel jouw match!', A4[0] / 2, 30, 9, bold, ACCENT)
+  ctr('Gemaakt met krachtbal.live - deel jouw match!', A4[0] / 2, 30, 9, bold, ACCENT)
 
   return doc.save()
 }

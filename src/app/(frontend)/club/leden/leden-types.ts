@@ -1,3 +1,4 @@
+import type { Indeling } from '@/lib/indeling'
 import type { ClubRecht } from '@/lib/club-rechten'
 import type { PloegKeuze } from '@/lib/functie-zin'
 import type { VPloeg } from '@/lib/ploegen-verdelen'
@@ -9,6 +10,8 @@ export type LidPloeg = PloegKeuze & Pick<VPloeg, 'cat' | 'voor'>
 export type ClubLid = {
   id: number
   teamId: number
+  /** In de poule of vlinder: dan zegt `teamId` niets over waar hij speelt. */
+  indeling: Indeling
   naam: string
   voornaam: string
   achternaam: string

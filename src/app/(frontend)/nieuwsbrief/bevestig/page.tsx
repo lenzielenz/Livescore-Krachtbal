@@ -8,7 +8,7 @@ import { LinkActie } from '../LinkActie'
 import '../../redactie/redactie.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Nieuwsbrief — Krachtbal Live', robots: { index: false }, referrer: 'no-referrer' as const }
+export const metadata = { title: 'Nieuwsbrief — krachtbal.live', robots: { index: false }, referrer: 'no-referrer' as const }
 
 export default async function Pagina({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
   const { t } = await searchParams

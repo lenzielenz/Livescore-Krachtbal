@@ -12,7 +12,7 @@ import { eigenPloegen } from '@/lib/ploegen-verdelen'
 import { ClubTeamManager, type Member, type PlayerOption, type TeamOption } from './ClubTeamManager'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Rechten — Krachtbal Live' }
+export const metadata = { title: 'Rechten — krachtbal.live' }
 
 // De federatie beheert staf/admins; die accounts raakt een club-beheerder hier niet aan.
 // Een scheidsrechter mag ook clublid zijn: de club zet dan enkel zijn club-subrol, zijn scheidsrechterrol blijft.

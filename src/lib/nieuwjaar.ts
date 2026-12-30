@@ -9,6 +9,9 @@ export function isNieuwjaar(datumBE: string): boolean {
   return (m === 12 && d >= 27) || (m === 1 && d <= 10)
 }
 
+/** De vernieuwde site: in januari 2027 krijgt iedereen één keer te zien wat er nieuw is (components/NieuwDitJaar.tsx). */
+export const isVernieuwd = (datumBE: string): boolean => datumBE.startsWith('2027-01-')
+
 /** Het jaar dat we vieren: in december het volgende, in januari het huidige. */
 export function feestjaar(datumBE: string): number {
   const [j, m] = datumBE.split('-').map(Number)
@@ -28,9 +31,9 @@ export function aftellen(nu: number, jaar: number): string | null {
   return `Nog ${twee(Math.floor(s / 3600))}:${twee(Math.floor(s / 60) % 60)}:${twee(s % 60)}`
 }
 
-/** Vuurwerk hoort niet over cijfers: niet op de wedstrijdpagina, de rangschikking, de kantine-tv of het veldscherm. */
+/** Vuurwerk hoort niet over cijfers: niet op de wedstrijdpagina, de rangschikking, de erelijst, de kantine-tv of het veldscherm. */
 export function vuurwerkOpPad(pad: string): boolean {
-  return !/^\/(match|rangschikking|kantine|veld)(\/|$)/.test(pad)
+  return !/^\/(match|rangschikking|erelijst|kantine|veld)(\/|$)/.test(pad)
 }
 
 /** Een salvo vragen aan het canvas (components/Nieuwjaar.tsx). */

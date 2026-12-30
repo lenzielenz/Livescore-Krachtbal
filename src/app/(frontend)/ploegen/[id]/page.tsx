@@ -44,7 +44,7 @@ async function loadTeam(id: number): Promise<TeamDoc | null> {
 export async function generateMetadata({ params }: Params) {
   const { id } = await params
   const team = await loadTeam(Number(id))
-  return { title: team?.name ? `${team.name} — Krachtbal Live` : 'Ploeg — Krachtbal Live' }
+  return { title: team?.name ? `${team.name} — krachtbal.live` : 'Ploeg — krachtbal.live' }
 }
 
 // Compacte agenda-datum: "za · 12 sep" met het uur apart — en géén "om 00:00" wanneer het

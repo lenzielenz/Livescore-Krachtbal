@@ -3,8 +3,8 @@ import Link from 'next/link'
 import { SiteHeader } from '@/components/SiteHeader'
 
 export const metadata = {
-  title: 'Privacybeleid — Krachtbal Live',
-  description: 'Welke gegevens Krachtbal Live bijhoudt, waarom, hoe lang, en wat je rechten zijn.',
+  title: 'Privacybeleid — krachtbal.live',
+  description: 'Welke gegevens krachtbal.live bijhoudt, waarom, hoe lang, en wat je rechten zijn.',
 }
 
 // Privacybeleid. Verplicht voor de Google Play Store (elke app heeft een publieke privacy-URL nodig)
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
       <div className="site">
         <h1 className="page-title"><span className="brand">Privacybeleid</span></h1>
         <p className="wb-intro" style={{ maxWidth: 760 }}>
-          Krachtbal Live is een live-score- en clubplatform voor krachtbal. Deze pagina legt uit welke
+          krachtbal.live is een live-score- en clubplatform voor krachtbal. Deze pagina legt uit welke
           gegevens we bijhouden, waarom, hoe lang, en wat je daar zelf aan kan doen.
         </p>
 

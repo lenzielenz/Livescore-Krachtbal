@@ -5,6 +5,7 @@ import { blancoBijClub } from './attest-club'
 import type { LidToon } from './club-overzicht'
 import type { ClubRecht } from './club-rechten'
 import { facturenLijst } from './facturatie-server'
+import { clubStanden, lopendeRonde } from './referendum-server'
 import { registratieIcoon } from './registratie'
 import { emailVanaf } from './registratie-server'
 
@@ -53,10 +54,17 @@ export async function ledenToonPerPloeg(payload: Payload, teamIds: (number | str
 /** Aan te vullen = alles wat niet mag spelen, niet bij de federatie wacht en geen gewoon lid is. */
 export const aanTeVullen = (toon: LidToon) => toon === 'todo' || toon === 'fout'
 
+/** Vraagt de federatie namen voor het referendum, en gaf deze club ze nog niet (volledig) door? Dan 1. */
+async function namenGevraagd(payload: Payload, clubId: number | string): Promise<number> {
+  const ronde = await lopendeRonde(payload)
+  if (ronde?.status !== 'doorgeven') return 0
+  return (await clubStanden(payload, ronde)).some((c) => c.id === Number(clubId) && !c.klaar) ? 1 : 0
+}
+
 /** De open taken van de club, enkel wat de club zelf moet doen. Taken zonder werk vallen weg. */
 export async function clubTaken(payload: Payload, clubId: number | string): Promise<ClubTaak[]> {
   const teams = await payload.find({ collection: 'teams', where: { and: [{ club: { equals: clubId } }, competitionWhere()] }, depth: 0, limit: 200, pagination: false, overrideAccess: true })
-  const [toon, blessures, boetes, facturen, voorstellen, aanvragen, attesten] = await Promise.all([
+  const [toon, blessures, boetes, facturen, voorstellen, aanvragen, attesten, namen] = await Promise.all([
     ledenToonPerPloeg(
       payload,
       teams.docs.map((t) => t.id),
@@ -67,6 +75,7 @@ export async function clubTaken(payload: Payload, clubId: number | string): Prom
     payload.count({ collection: 'verplaatsingsaanvragen', where: { and: [{ tegenpartij: { equals: clubId } }, { status: { equals: 'wacht_tegenpartij' } }] }, overrideAccess: true }).catch(() => ({ totalDocs: 0 })),
     payload.count({ collection: 'lid-aanvragen', where: { club: { equals: clubId } }, overrideAccess: true }).catch(() => ({ totalDocs: 0 })),
     blancoBijClub(payload, clubId).catch(() => 0),
+    namenGevraagd(payload, clubId).catch(() => 0),
   ])
   const open = facturen.filter((f) => f.beeld.open > 0)
   const vervallen = open.filter((f) => f.beeld.stand === 'vervallen').length
@@ -75,6 +84,7 @@ export async function clubTaken(payload: Payload, clubId: number | string): Prom
   const taken: ClubTaak[] = [
     { sleutel: 'leden', recht: 'leden', href: '/club/leden', aantal: leden, dringend: 'oranje' },
     { sleutel: 'verplaatsen', recht: 'wedstrijden', href: '/club/verplaatsen', aantal: voorstellen.totalDocs, dringend: 'rood' },
+    { sleutel: 'referendum', recht: 'leden', href: '/club/referendum', aantal: namen, dringend: 'oranje' },
     { sleutel: 'nieuwe-leden', recht: 'leden', href: '/club/nieuwe-leden', aantal: aanvragen.totalDocs, dringend: 'oranje' },
     { sleutel: 'attesten', recht: 'leden', href: '/club/attesten', aantal: attesten, dringend: 'oranje' },
     { sleutel: 'blessures', recht: 'leden', href: '/ongevallen', aantal: blessures.totalDocs, dringend: 'oranje' },

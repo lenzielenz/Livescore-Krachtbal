@@ -1,21 +1,21 @@
 {
   "packageId": "be.krachtbal.live",
-  "host": "livescore.kvkbf.be",
-  "name": "Krachtbal Live",
+  "host": "krachtbal.live",
+  "name": "krachtbal.live",
   "launcherName": "Krachtbal",
   "display": "standalone",
   "orientation": "any",
-  "themeColor": "#06140d",
-  "themeColorDark": "#06140d",
-  "navigationColor": "#06140d",
-  "navigationColorDark": "#06140d",
-  "navigationDividerColor": "#06140d",
-  "navigationDividerColorDark": "#06140d",
-  "backgroundColor": "#06140d",
+  "themeColor": "#0b1220",
+  "themeColorDark": "#0b1220",
+  "navigationColor": "#0b1220",
+  "navigationColorDark": "#0b1220",
+  "navigationDividerColor": "#0b1220",
+  "navigationDividerColorDark": "#0b1220",
+  "backgroundColor": "#0b1220",
   "enableNotifications": true,
   "startUrl": "/",
-  "iconUrl": "https://livescore.kvkbf.be/icon-512.png",
-  "maskableIconUrl": "https://livescore.kvkbf.be/icon-maskable-512.png",
+  "iconUrl": "https://krachtbal.live/icon-512.png",
+  "maskableIconUrl": "https://krachtbal.live/icon-maskable-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./android.keystore",
@@ -28,23 +28,23 @@
       "name": "Live-bord",
       "shortName": "Live",
       "url": "/live",
-      "chosenIconUrl": "https://livescore.kvkbf.be/icon-192.png"
+      "chosenIconUrl": "https://krachtbal.live/icon-192.png"
     },
     {
       "name": "Rangschikking",
       "shortName": "Stand",
       "url": "/rangschikking",
-      "chosenIconUrl": "https://livescore.kvkbf.be/icon-192.png"
+      "chosenIconUrl": "https://krachtbal.live/icon-192.png"
     },
     {
       "name": "Analyse",
       "shortName": "Analyse",
       "url": "/analyse",
-      "chosenIconUrl": "https://livescore.kvkbf.be/icon-192.png"
+      "chosenIconUrl": "https://krachtbal.live/icon-192.png"
     }
   ],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://livescore.kvkbf.be/manifest.webmanifest",
+  "webManifestUrl": "https://krachtbal.live/manifest.webmanifest",
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": {
@@ -53,7 +53,7 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://livescore.kvkbf.be/",
+  "fullScopeUrl": "https://krachtbal.live/",
   "minSdkVersion": 21,
   "appVersion": "1.0.0",
   "additionalTrustedOrigins": [],

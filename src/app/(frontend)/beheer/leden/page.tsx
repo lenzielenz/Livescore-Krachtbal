@@ -9,7 +9,9 @@ import { formatDateBE } from '@/lib/datetime'
 import { hasFunctionGrant } from '@/lib/function-grants'
 import { filterNaarQuery, filterUitParams, KEURING_LABEL, type LedenFilter, teDoen, TOON_LABEL, type Toon } from '@/lib/leden-register'
 import { ledenTellingen, ledenZoeken, type Sortering } from '@/lib/leden-register-server'
+import { leesIndeling } from '@/lib/indeling'
 import { getPayloadClient } from '@/lib/payload-client'
+import { reeksNaam } from '@/lib/reeksen'
 import { HerinnerKnop } from './HerinnerKnop'
 import { KaartAanvragenLijst, type KaartAanvraag } from './KaartAanvragenLijst'
 import { RegisterFilter } from './RegisterFilter'
@@ -278,7 +280,8 @@ async function Registraties() {
       id: Number(r.id),
       naam: String(r.name ?? '—'),
       clubNaam: club.name,
-      teamNaam: team.name,
+      // De ploeg heet zoals de club: de reeks zegt welke het is.
+      teamNaam: r.soortLid === 'lid' ? '' : { ploeg: reeksNaam((r.team as { reeks?: unknown } | null)?.reeks) || team.name, poule: 'nog te verdelen', vlinder: 'vlinder' }[leesIndeling(r.indeling)],
       birthDate: dag(r.birthDate),
       geslacht: String(r.geslacht ?? ''),
       soortLid: String(r.soortLid ?? 'speler'),

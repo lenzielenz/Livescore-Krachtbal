@@ -18,16 +18,15 @@
      fullscreen-vieringen, die position:absolute/fixed nodig hebben). */
   isolation: isolate;
   overflow: hidden;
-  background:
-    color-mix(in srgb, var(--panel) 82%, #000);
-  border: 1px solid color-mix(in srgb, #fff 9%, var(--line));
+  background: light-dark(var(--panel), color-mix(in srgb, var(--panel) 82%, #000));
+  border: 1px solid light-dark(var(--line), color-mix(in srgb, #fff 9%, var(--line)));
   border-radius: var(--r-card);
   padding: 26px 24px;
   color: var(--txt);
   font-family: var(--font-body), 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
   /* Gelaagde diepte: brede drop-shadow + zachte accent-ambiance + glanzende bovenrand. */
   box-shadow:
-    0 30px 70px -28px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.02), 0 24px 60px -26px color-mix(in srgb, var(--home) 42%, transparent), 0 24px 60px -26px color-mix(in srgb, var(--away) 42%, transparent);
+    0 30px 70px -28px light-dark(#10182840, rgba(0, 0, 0, 0.7)), 0 0 0 1px light-dark(transparent, rgba(255, 255, 255, 0.02)), 0 24px 60px -26px color-mix(in srgb, var(--home) 42%, transparent), 0 24px 60px -26px color-mix(in srgb, var(--away) 42%, transparent);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   /* De verschuiving van de krachtmeting vloeit zacht mee. */
@@ -44,7 +43,7 @@
   border-radius: inherit;
   pointer-events: none;
   /* Kleur enkel in de bovenste zone (achter logo's + score); vloeit weg vóór de tekst eronder,
-     zodat tijdlijn/reacties/tribune op een rustige donkere achtergrond staan. */
+     zodat tijdlijn/reacties/tribune op een rustige achtergrond staan. */
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 60%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 60%);
 }
@@ -87,7 +86,7 @@
 /* Trage lichtsweep — heel subtiele, constante glans. */
 .sb-arena-sheen {
   position: absolute; inset: -50%;
-  background: linear-gradient(115deg, transparent 44%, color-mix(in srgb, #fff 5%, transparent) 50%, transparent 56%);
+  background: linear-gradient(115deg, transparent 44%, light-dark(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.05)) 50%, transparent 56%);
   animation: sb-sheen 8.5s linear infinite;
 }
 @keyframes sb-sheen {
@@ -103,11 +102,11 @@
 @media (min-width: 700px) {
   .sb-side-team .tl { width: 108px; height: 108px; font-size: 108px; }
 }
-/* De naam blijft zuiver wit (leesbaar op elke ondergrond); de clubkleur zit onverdund in de
+/* De naam blijft zuiver wit, of zwart in het lichte thema (leesbaar op elke ondergrond); de clubkleur zit onverdund in de
    gloed erachter. Voorheen mixte de tekst zelf 55% wit door de clubkleur — bij een diepe kleur
    (bv. een clubrood of -blauw) trok dat de naam zichtbaar naar roze/lila i.p.v. "dat" rood/blauw. */
-.sb-main > .sb-side-team:first-child .sb-name { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 20px color-mix(in srgb, var(--home) 55%, transparent); }
-.sb-main > .sb-side-team:last-child .sb-name { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 20px color-mix(in srgb, var(--away) 55%, transparent); }
+.sb-main > .sb-side-team:first-child .sb-name { color: var(--txt); text-shadow: 0 1px 3px light-dark(rgba(255, 255, 255, 0.6), rgba(0, 0, 0, 0.5)), 0 0 20px color-mix(in srgb, var(--home) 55%, transparent); }
+.sb-main > .sb-side-team:last-child .sb-name { color: var(--txt); text-shadow: 0 1px 3px light-dark(rgba(255, 255, 255, 0.6), rgba(0, 0, 0, 0.5)), 0 0 20px color-mix(in srgb, var(--away) 55%, transparent); }
 
 .sb-status { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 /* Transparante rand op de basis: de neutrale varianten kleuren die enkel in, zodat alle drie de
@@ -121,7 +120,7 @@
    de oude mosgroene tinten (#2a3f33/#1c3a2a) stonden buiten het antraciet/ijsblauwe palet. */
 .sb-badge.finished { background: var(--panel-2); border-color: var(--line); color: var(--dim); }
 .sb-badge.scheduled { background: color-mix(in srgb, var(--accent) 12%, var(--panel-2)); border-color: var(--line); color: var(--dim); }
-.sb-conn { font-size: 0.72rem; color: #5a7a68; }
+.sb-conn { font-size: 0.72rem; color: var(--dim); }
 .sb-conn.on { color: var(--pop); }
 .sb-conn.off { color: var(--accent); }
 .sb-viewers { font-size: 0.72rem; color: var(--dim-strong); margin-left: auto; }
@@ -132,71 +131,13 @@
   font-weight: 700;
   padding: 3px 9px;
   border-radius: var(--r-tag);
-  border: 1px solid #2a4535;
+  border: 1px solid var(--line);
   color: var(--dim-strong);
   white-space: nowrap;
 }
 .sb-trust.confirmed { border-color: color-mix(in srgb, var(--pop) 45%, transparent); color: var(--pop); }
-.sb-trust.unconfirmed { border-color: color-mix(in srgb, #e8c34a 45%, transparent); color: #e8c34a; }
-.sb-trust.disputed { border-color: color-mix(in srgb, #e4573d 55%, transparent); color: #e4573d; }
-
-/* Supporter-reacties */
-.sb-reactions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 6px;
-  margin-top: 16px;
-  padding: 0 4px;
-}
-.sb-reactions::-webkit-scrollbar { display: none; }
-.sb-react-btn {
-  flex: 0 0 auto;
-  font-size: 1.3rem;
-  line-height: 1;
-  padding: 7px 9px;
-  border-radius: var(--r-control);
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--panel-2) 60%, transparent);
-  cursor: pointer;
-  transition:
-    transform 0.12s ease,
-    background 0.2s ease;
-}
-.sb-react-btn:hover { background: var(--panel-2); }
-.sb-react-btn:active { transform: scale(0.86); }
-/* Niet ingelogd: de tellers blijven leesbaar, maar reageren kan niet (login-hint eronder). */
-.sb-reactions.locked .sb-react-btn { cursor: default; }
-/* Smalle gsm: de zes reacties (incl. de raket) op één rij i.p.v. de raket alleen op een tweede. */
-@media (max-width: 420px) {
-  .sb-reactions { gap: 8px 4px; padding: 0; }
-  .sb-react-btn { padding: 6px 8px; font-size: 1.22rem; }
-}
-.sb-react-login {
-  margin: 8px 0 0;
-  text-align: center;
-  font-size: 0.82rem;
-  color: var(--dim);
-}
-.sb-react-login a { color: var(--accent, #06d6a0); font-weight: 700; }
-/* Uitgelogd: enkel score + tijd. Korte uitnodiging voor de rest. */
-.sb-loginmore {
-  margin: 18px 0 2px;
-  text-align: center;
-  font-size: 0.9rem;
-  color: var(--dim);
-}
-.sb-loginmore a { color: var(--accent, #06d6a0); font-weight: 700; }
-/* De speciale "rugworp"-raket: premium gouden knop die zacht pulseert om uit te nodigen. */
-.sb-react-rocket {
-  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
-  background: color-mix(in srgb, #ffd166 32%, transparent);
-  animation: sb-rocket-pulse 2.6s ease-in-out infinite;
-}
-@keyframes sb-rocket-pulse {
-  0%, 100% { box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 28%, transparent); }
-  50% { box-shadow: 0 0 15px color-mix(in srgb, #ffd166 55%, transparent); }
-}
+.sb-trust.unconfirmed { border-color: color-mix(in srgb, #e8c34a 45%, transparent); color: light-dark(#7b6009, #e8c34a); }
+.sb-trust.disputed { border-color: color-mix(in srgb, #e4573d 55%, transparent); color: light-dark(#b8322a, #e4573d); }
 
 /* Strakke "rugworp +2"-melding: een korte, verzorgde flits met clean typografie — geen cartoon. */
 .sb-celebrate {
@@ -261,154 +202,13 @@
   100% { opacity: 0; transform: translateY(0) scale(1.02); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sb-react-rocket { animation: none; }
   .sb-celebrate-rocket { display: none; }
   .sb-celebrate-text { animation: sb-cel-flash 1.6s ease-out forwards; }
 }
-/* Zichtbare teller per emoji: zo zie je dat er volop gereageerd wordt. */
-.sb-react-btn { display: inline-flex; align-items: center; gap: 6px; }
-.sb-react-count {
-  font-size: 0.78rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--dim);
-  font-variant-numeric: tabular-nums;
-  min-width: 1ch;
-  text-align: left;
-}
-
-/* Live tribune (shoutouts van ingelogde supporters). */
-.sb-chat {
-  margin: 18px auto 4px;
-  max-width: 520px;
-}
-.sb-chat-title {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: var(--dim-strong);
-  margin: 0 0 8px;
-}
-.sb-chat-note {
-  margin: -2px 0 8px;
-  font-size: 0.8rem;
-  color: var(--accent, #06d6a0);
-}
-.sb-chat-feed {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 220px;
-  overflow-y: auto;
-  padding: 4px 2px;
-  scrollbar-width: thin;
-}
-.sb-shout {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: var(--r-control);
-  background: #10141a;
-  font-size: 0.9rem;
-}
-.sb-shout-body {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
-  padding-top: 1px;
-}
-.sb-shout-name {
-  font-weight: 700;
-  color: var(--accent, #06d6a0);
-}
-.sb-shout-text { color: var(--txt); overflow-wrap: anywhere; }
-.sb-shout.is-reply { margin-left: 22px; background: #0c1017; }
-.sb-shout-replyto {
-  flex-basis: 100%;
-  color: var(--dim);
-  font-size: 0.78rem;
-}
-.sb-shout-edited { color: var(--dim); font-weight: 400; font-size: 0.82em; }
-.sb-shout-editform {
-  flex-basis: 100%;
-  display: flex;
-  gap: 6px;
-  margin-top: 2px;
-}
-.sb-shout-editform .sb-chat-input { padding: 6px 10px; font-size: 0.88rem; }
-.sb-shout-actions {
-  flex-basis: 100%;
-  display: flex;
-  gap: 12px;
-  margin-top: 2px;
-}
-.sb-shout-action {
-  border: none;
-  background: none;
-  padding: 0;
-  color: var(--dim);
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.sb-shout-action:hover { color: var(--txt); }
-.sb-shout-like.on { color: #ff5f7e; }
-.sb-chat-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-.sb-chat-replying {
-  flex-basis: 100%;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--dim);
-  font-size: 0.82rem;
-}
-.sb-chat-replying-x {
-  border: none;
-  background: none;
-  color: var(--dim);
-  cursor: pointer;
-  font-size: 0.82rem;
-  padding: 0 2px;
-}
-.sb-chat-replying-x:hover { color: var(--txt); }
-.sb-chat-input {
-  flex: 1;
-  min-width: 0;
-  padding: 9px 12px;
-  border-radius: var(--r-tag);
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--panel-2) 60%, transparent);
-  color: var(--txt);
-  font-size: 0.92rem;
-}
-.sb-chat-input:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--accent, #06d6a0) 60%, transparent);
-  outline-offset: 1px;
-}
-.sb-chat-send {
-  padding: 9px 16px;
-  border-radius: var(--r-tag);
-  border: none;
-  background: var(--accent, #06d6a0);
-  color: #06140d;
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
-}
-.sb-chat-send:disabled { opacity: 0.45; cursor: default; }
-.sb-chat-login { color: var(--dim); font-size: 0.88rem; margin: 10px 0 0; }
-.sb-chat-login a { color: var(--accent, #06d6a0); font-weight: 600; }
+.sb-geheel { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.sb-verloop { padding-top: 18px; padding-bottom: 18px; }
 .sb-floats {
+  z-index: 5;
   pointer-events: none;
   position: absolute;
   inset: 0;
@@ -475,6 +275,8 @@
   position: absolute; inset: 0; z-index: 5;
   display: flex; align-items: center; justify-content: center;
   pointer-events: none;
+  color-scheme: dark;
+  color: #f7f9fc;
   background: radial-gradient(circle at center, rgba(6, 20, 13, 0.86), rgba(6, 20, 13, 0.94));
   animation: sb-goal-fade 5s ease forwards;
 }
@@ -527,8 +329,8 @@
   font-size: 4.6rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1;
   letter-spacing: -0.02em;
   display: flex; gap: 16px; justify-content: center;
-  color: #fff;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  color: var(--txt);
+  text-shadow: 0 2px 10px light-dark(rgba(255, 255, 255, 0.6), rgba(0, 0, 0, 0.4));
 }
 .sb-dash { color: var(--dim); font-weight: 300; }
 .sb-clock {
@@ -552,8 +354,8 @@
   display: inline-flex; align-items: center; gap: 12px; margin-top: 4px;
   font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
 }
-.sb-main > .sb-side-team:first-child .sb-teamstats { color: color-mix(in srgb, var(--home) 70%, #fff); }
-.sb-main > .sb-side-team:last-child .sb-teamstats { color: color-mix(in srgb, var(--away) 70%, #fff); }
+.sb-main > .sb-side-team:first-child .sb-teamstats { color: light-dark(color-mix(in srgb, var(--home) 60%, #161b22), color-mix(in srgb, var(--home) 70%, #fff)); }
+.sb-main > .sb-side-team:last-child .sb-teamstats { color: light-dark(color-mix(in srgb, var(--away) 60%, #161b22), color-mix(in srgb, var(--away) 70%, #fff)); }
 /* Scheidsrechter-time-outs centraal onder de klok. */
 .sb-refmin {
   margin-top: 6px;
@@ -594,7 +396,7 @@
 /* Compacte doelpunt-/kruisje-chip: minuut · logo · +N · (ingelogd) scorer. */
 .sb-tl {
   display: flex; align-items: center; gap: 7px; min-width: 0;
-  padding: 5px 9px; border-radius: var(--r-tag); background: #10141a; font-size: 0.84rem;
+  padding: 5px 9px; border-radius: var(--r-tag); background: light-dark(var(--panel-2), #10141a); font-size: 0.84rem;
   border-left: 3px solid var(--line);
 }
 .sb-tl-min { color: var(--dim); font-variant-numeric: tabular-nums; font-size: 0.78rem; flex: none; min-width: 22px; }
@@ -605,8 +407,8 @@
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--accent);
 }
-.sb-tl-pts.rug { background: var(--accent); color: #06140d; }
-.sb-tl-x { color: #ef476f; font-weight: 800; flex: none; }
+.sb-tl-pts.rug { background: var(--accent); color: var(--knop-txt); }
+.sb-tl-x { color: var(--pop); font-weight: 800; flex: none; }
 /* Wie scoorde: een verzorgde chip met het doelpunt-icoon en de naam in de ploegtint. */
 .sb-tl-scorer {
   flex: 1 1 auto; min-width: 0;
@@ -616,7 +418,7 @@
 .sb-tl-scorer-ico { flex: none; font-size: 0.82rem; }
 .sb-tl-scorer-name {
   font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  color: color-mix(in srgb, var(--tl-side, var(--accent)) 60%, #fff);
+  color: light-dark(color-mix(in srgb, var(--tl-side, var(--accent)) 60%, #161b22), color-mix(in srgb, var(--tl-side, var(--accent)) 60%, #fff));
 }
 @keyframes sb-tl-reveal { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
 /* Pijltje rechts: affordance dat je het doelpunt kan openklikken; draait bij openen. */
@@ -627,17 +429,17 @@
 .sb-tl-rev.open { transform: rotate(90deg); color: var(--accent); }
 /* Aanklikbaar doelpunt: tik om te zien wie scoorde. Geopend → vol over de breedte met de naam. */
 .sb-tl-clickable { cursor: pointer; font-family: inherit; text-align: left; border: 0; border-left: 3px solid var(--line); }
-.sb-tl-clickable:hover { background: #14161a; }
+.sb-tl-clickable:hover { background: light-dark(var(--bg-2), #14161a); }
 .sb-tl-clickable:hover .sb-tl-rev { color: var(--accent); }
 .sb-tl.open {
   grid-column: 1 / -1;
-  background: color-mix(in srgb, var(--tl-side, var(--accent)) 14%, #10141a);
+  background: color-mix(in srgb, var(--tl-side, var(--accent)) 14%, light-dark(#ffffff, #10141a));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tl-side, var(--accent)) 22%, transparent);
 }
 .sb-tl.open.side-home { --tl-side: var(--home); }
 .sb-tl.open.side-away { --tl-side: var(--away); }
 .sb-tl-goal { border-left-color: var(--accent); }
-.sb-tl-cross { border-left-color: #ef476f; }
+.sb-tl-cross { border-left-color: var(--pop); }
 .sb-tl.side-home { border-left-color: var(--home); }
 .sb-tl.side-away { border-left-color: var(--away); }
 
@@ -733,11 +535,8 @@
 }
 .sb-blast-bar {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-}
-@media (max-width: 460px) {
-  .sb-blast-bar { grid-template-columns: 1fr; }
 }
 .sb-blast-btn {
   display: flex;
@@ -788,14 +587,12 @@
   background: linear-gradient(90deg, var(--bc1), var(--bc2));
   transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.sb-blast-sub { font-size: 0.72rem; color: var(--dim); }
 .sb-blast-btn.armed {
   border-color: var(--bc);
   box-shadow: 0 0 0 1px var(--bc) inset;
   animation: sb-blast-pulse 1.8s ease-in-out infinite;
 }
-.sb-blast-btn.armed .sb-blast-sub { color: var(--txt); font-weight: 700; }
-.sb-blast-btn.locked { opacity: 0.85; cursor: default; }
+.sb-blast-btn.armed .sb-blast-btn.locked { opacity: 0.85; cursor: default; }
 @keyframes sb-blast-pulse {
   0%, 100% { box-shadow: 0 0 0 1px var(--bc) inset, 0 0 10px -4px var(--bc); }
   50% { box-shadow: 0 0 0 1px var(--bc) inset, 0 0 22px -2px var(--bc); }
@@ -853,17 +650,6 @@
 .sb-poll-lbl { position: relative; z-index: 1; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sb-poll-pct { position: relative; z-index: 1; font-variant-numeric: tabular-nums; font-weight: 800; }
 .sb-poll-total { margin: 8px 0 0; font-size: 0.78rem; color: var(--dim); text-align: right; }
-
-/* "Nieuwe reacties"-belletje in de tribune (verschijnt als je niet onderaan meevolgt). */
-.sb-chat-new {
-  display: block; width: 100%; margin: 6px 0 0;
-  padding: 8px 12px; border-radius: var(--r-tag); cursor: pointer;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--accent); font: inherit; font-size: 0.82rem; font-weight: 800;
-}
-.sb-chat-new:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
-
 
 /* Compacte sectiebalk: na de eindstand komt de samenvatting sneller in beeld, terwijl de
    volledige tijdlijn met één tik bereikbaar blijft. */

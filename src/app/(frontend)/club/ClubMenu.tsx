@@ -36,7 +36,7 @@ export const TEGELS: Tegel[] = [
   { tab: 'meer', href: '/kantine', icoon: '🍻', label: 'Kantinescherm', recht: 'schermen' },
   { tab: 'meer', href: '/cast', icoon: '📺', label: 'Naar tv', recht: 'schermen' },
   { tab: 'meer', href: '/club/voorspel', icoon: '🔮', label: 'Pronostiek', recht: 'nieuws' },
-  { tab: 'meer', href: '/referendum', icoon: '🏅', label: 'Referendum' },
+  { tab: 'meer', href: '/club/referendum', icoon: '🏅', label: 'Speler van het jaar' },
 ]
 
 const LABEL: Record<ClubTab, { icoon: string; tekst: string }> = {

@@ -4,14 +4,13 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import type { MatchState, TimelineItem } from '@/lib/match-engine'
 import { isAdultReeks, type KrachtbalKleur, type Reeks } from '@/lib/reeksen'
-import { Avatar } from '@/components/Avatar'
 import { ClubColorBlast } from '@/components/ClubColorBlast'
-import { KrachtbalIcon } from '@/components/KrachtbalIcon'
 import { MomentumChart } from '@/app/(frontend)/analyse/[id]/MomentumChart'
-import { PhotoTribune, type Instant } from '@/components/PhotoTribune'
+import { reactieBeeld, Supporters, type ReactieNaam } from '@/components/supporters/Supporters'
 import { TeamLogo } from '@/components/TeamLogo'
 import { WinProbability } from '@/components/WinProbability'
-import { DEFAULT_AWAY_COLOR, DEFAULT_HOME_COLOR, inkOn, readableOnDark } from '@/lib/club-colors'
+import { clubkleurInThema, DEFAULT_AWAY_COLOR, DEFAULT_HOME_COLOR, inkOn } from '@/lib/club-colors'
+import type { Beeld, Bericht } from '@/lib/supporters'
 import { extraMinuten, speeltTotMinuut } from '@/lib/speeltijd'
 import { goalPointsFromLabel, goalScorerFromLabel, useLiveStream, useViewerId } from '@/lib/use-live-stream'
 import { fotoVensterOpen, isTribuneOpen, TRIBUNE_GRACE_MS } from '@/lib/tribune'
@@ -21,23 +20,11 @@ import './scoreboard.css'
 type Side = 'home' | 'away'
 
 type Goal = { key: number; side: Side; team: string; points: number; scorer: string | null }
-type Shout = {
-  id: number
-  userId?: number
-  name: string
-  text: string
-  at: number
-  photoUrl?: string | null
-  editedAt?: number
-  replyTo?: number | null
-  likes?: number
-  likedBy?: number[]
-}
 // Eén "deeltje" van een emoji-uitbarsting: start (ox/oy) op de ingedrukte knop, spat dan uiteen
 // (tx/ty) en dwarrelt al draaiend omhoog. Eigen schaal/duur per deeltje voor een levendige zwerm.
 type FloatItem = {
   key: number
-  name: EmojiName
+  name: ReactieNaam
   ox: number
   oy: number
   tx: number
@@ -50,14 +37,9 @@ type FloatItem = {
 }
 const rnd = (min: number, max: number) => min + Math.random() * (max - min)
 
-// Toegelaten supporter-emoji's (komt overeen met de server-whitelist in match-channel.ts).
-// 'rocket' = de speciale "rugworp (2 punten)"-reactie die een fullscreen-viering afvuurt.
-const EMOJI = { clap: '👏', fire: '🔥', heart: '❤️', goal: '🏐', wow: '😮', rocket: '🚀' } as const
-type EmojiName = keyof typeof EMOJI
-// "goal" toont het echte krachtbal-icoon i.p.v. een voetbal/emoji, in de categoriekleur van de
-// wedstrijd (dames rood, heren wit, U12/U14 geel, U16/U18 blauw).
-const reactionGlyph = (name: EmojiName, kleur: KrachtbalKleur) =>
-  name === 'goal' ? <KrachtbalIcon size="1.25em" kleur={kleur} style={{ verticalAlign: '-0.18em' }} /> : EMOJI[name]
+// Toegelaten reacties (komt overeen met de server-whitelist in match-channel.ts). 'rocket' = de rugworp: die vuurt
+// een viering over het hele scherm af.
+const REACTIE = new Set<string>(['clap', 'fire', 'heart', 'goal', 'wow', 'rocket'])
 
 export function Scoreboard({
   matchId,
@@ -69,6 +51,7 @@ export function Scoreboard({
   myUserId = null,
   initialReactions,
   initialShouts,
+  beheer = false,
   canPostInstant = false,
   photoButtonOpen = canPostInstant,
   initialInstants,
@@ -92,7 +75,9 @@ export function Scoreboard({
   /** Reeds bewaarde emoji-tellers (server-side), zodat ze meteen zichtbaar zijn voor iedereen. */
   initialReactions?: Record<string, number>
   /** Reeds bewaarde shoutouts (server-side), zodat de tribune meteen gevuld is voor iedereen. */
-  initialShouts?: Shout[]
+  initialShouts?: Bericht[]
+  /** De federatie mag berichten en foto's van anderen weghalen. */
+  beheer?: boolean
   /** Mag de bezoeker een foto in de tribune plaatsen? (ingelogd + volwassen reeks + tribune open) */
   canPostInstant?: boolean
   /** Staat het foto-venster open, los van login (volwassen reeks + tribune open)? De knop blijft
@@ -100,7 +85,7 @@ export function Scoreboard({
       inlog-uitnodiging i.p.v. dat de knop verdwijnt. */
   photoButtonOpen?: boolean
   /** Reeds geplaatste, niet-verlopen foto's bij deze wedstrijd. */
-  initialInstants?: Instant[]
+  initialInstants?: Beeld[]
   /** Doelpunten (op volgorde) voor het scoreverloop onder het scorebord (na afloop). */
   momentumGoals?: { side: 'home' | 'away'; points: number; half: number; gameClock?: number }[]
   /** Time-outs voor het scoreverloop. */
@@ -185,15 +170,9 @@ export function Scoreboard({
     }).catch(() => {})
   }
 
-  // Vluchtige foto-tribune: live foto's + welke ik zelf plaatste (zodat ik die kan verwijderen).
-  const [instants, setInstants] = useState<Instant[]>(initialInstants ?? [])
-  const [mineIds, setMineIds] = useState<Set<number>>(new Set())
-  const addInstantLocal = (i: Instant) => {
-    setInstants((prev) => (prev.some((x) => x.id === i.id) ? prev : [i, ...prev].slice(0, 40)))
-  }
-  const onLocalAdd = (i: Instant) => {
-    setMineIds((s) => new Set(s).add(i.id))
-    addInstantLocal(i)
+  const [instants, setInstants] = useState<Beeld[]>(initialInstants ?? [])
+  const addInstantLocal = (i: Beeld) => {
+    setInstants((prev) => (prev.some((x) => x.id === i.id) ? prev.map((x) => (x.id === i.id && i.mijn ? { ...x, mijn: true } : x)) : [i, ...prev].slice(0, 60)))
   }
   const removeInstantLocal = (id: number) => setInstants((prev) => prev.filter((x) => x.id !== id))
 
@@ -225,22 +204,7 @@ export function Scoreboard({
   const magFotoPosten = fotoOpen && (canPostInstant || canChat)
 
   // Live tribune (shoutouts van ingelogde supporters). Begin met de bewaarde berichten.
-  const [shouts, setShouts] = useState<Shout[]>(initialShouts ?? [])
-  // "Op de hoogte blijven": zodra je zelf meedeed (reactie of bericht) en er komen nieuwe berichten
-  // binnen terwijl je niet onderaan de tribune kijkt, tonen we een belletje met het aantal nieuwe.
-  const engagedRef = useRef(false)
-  const atBottomRef = useRef(true)
-  const [unread, setUnread] = useState(0)
-  const [chatText, setChatText] = useState('')
-  // Antwoorden op een bericht: het bericht-id waarop het volgende bericht een antwoord wordt (of
-  // null voor een gewoon nieuw bericht bovenaan de tribune).
-  const [replyingTo, setReplyingTo] = useState<number | null>(null)
-  // Eigen bericht bewerken: id van het bericht dat momenteel als invoerveld staat + zijn tekst.
-  const [editingId, setEditingId] = useState<number | null>(null)
-  const [editText, setEditText] = useState('')
-  const [editBusy, setEditBusy] = useState(false)
-  const [chatBusy, setChatBusy] = useState(false)
-  const [needLogin, setNeedLogin] = useState(false)
+  const [shouts, setShouts] = useState<Bericht[]>(initialShouts ?? [])
   // Tijdlijn: wie scoorde is standaard verborgen; je onthult het per doelpunt door erop te tikken.
   const [revealedScorers, setRevealedScorers] = useState<Set<string>>(new Set())
   const toggleScorer = (id: string) =>
@@ -250,12 +214,10 @@ export function Scoreboard({
       else n.add(id)
       return n
     })
-  const chatFeedRef = useRef<HTMLDivElement>(null)
-  const chatInputRef = useRef<HTMLInputElement>(null)
 
   // Eén uitbarsting: deeltjes spatten vanuit (ox,oy) in alle richtingen uiteen en dwarrelen omhoog.
-  const burst = (name: EmojiName, ox: number, oy: number, count: number) => {
-    if (!(name in EMOJI)) return
+  const burst = (name: ReactieNaam, ox: number, oy: number, count: number) => {
+    if (!REACTIE.has(name)) return
     const isRocket = name === 'rocket'
     const next: FloatItem[] = []
     for (let i = 0; i < count; i++) {
@@ -287,10 +249,10 @@ export function Scoreboard({
     const w = rect?.width ?? 360
     const h = rect?.height ?? 600
     for (const [name, n] of Object.entries(counts)) {
-      if (!(name in EMOJI)) continue
+      if (!REACTIE.has(name)) continue
       const isRocket = name === 'rocket'
       const count = Math.min(n, isRocket ? 6 : 4)
-      burst(name as EmojiName, w / 2 + rnd(-w * 0.32, w * 0.32), h - rnd(70, 150), count)
+      burst(name as ReactieNaam, w / 2 + rnd(-w * 0.32, w * 0.32), h - rnd(70, 150), count)
     }
   }
 
@@ -343,21 +305,17 @@ export function Scoreboard({
         if (r.delta?.rocket) triggerCelebrate() // iemand vuurde een rugworp af → fullscreen-viering
         if (r.totals) setTotals(r.totals)
       },
-      shoutout: (d) => {
-        setShouts((prev) => [...prev.slice(-79), d as Shout])
-        // Nieuw bericht terwijl je meedeed maar niet onderaan kijkt → tel het als ongelezen.
-        if (engagedRef.current && !atBottomRef.current) setUnread((n) => n + 1)
-      },
-      shoutouts: (d) => setShouts(d as Shout[]),
+      shoutout: (d) => setShouts((prev) => [...prev.slice(-199), d as Bericht]),
+      shoutouts: (d) => setShouts(d as Bericht[]),
       shout_edited: (d) => {
-        const edited = d as Shout
+        const edited = d as Bericht
         setShouts((prev) => prev.map((s) => (s.id === edited.id ? edited : s)))
       },
       shout_liked: (d) => {
         const { id, likes, likedBy } = d as { id: number; likes: number; likedBy: number[] }
         setShouts((prev) => prev.map((s) => (s.id === id ? { ...s, likes, likedBy } : s)))
       },
-      instant: (d) => addInstantLocal(d as Instant),
+      instant: (d) => addInstantLocal(d as Beeld),
       instant_removed: (d) => removeInstantLocal((d as { id: number }).id),
       blast: (d) => {
         const side = (d as { side?: string }).side
@@ -369,13 +327,8 @@ export function Scoreboard({
   // Eigen tikken gebatcht versturen (client-throttle ~300ms) zodat één supporter de server niet spamt.
   const pendingReacts = useRef<Record<string, number>>({})
   const reactTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const sendReaction = (name: keyof typeof EMOJI, ev?: React.MouseEvent<HTMLButtonElement>) => {
-    // Reageren kan enkel ingelogd (net als de tribune). Niet ingelogd → toon de login-hint.
-    if (!canChat) {
-      setNeedLogin(true)
-      return
-    }
-    engagedRef.current = true // je deed mee → voortaan op de hoogte van nieuwe tribune-berichten
+  const sendReaction = (name: ReactieNaam, ev?: React.MouseEvent<HTMLButtonElement>) => {
+    if (!canChat) return
     // Eigen tik = een uitbarsting vanaf de ingedrukte knop (raket = grotere zwerm).
     const sbRect = sbRef.current?.getBoundingClientRect()
     let ox = (sbRect?.width ?? 360) / 2
@@ -403,35 +356,10 @@ export function Scoreboard({
     }, 350)
   }
 
-  const sendShout = async () => {
-    const text = chatText.replace(/\s+/g, ' ').trim()
-    if (!text || chatBusy) return
-    setChatBusy(true)
-    try {
-      const res = await fetch(`/api/match/${matchId}/shoutout`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, replyTo: replyingTo ?? undefined }),
-      })
-      if (res.ok) {
-        setChatText('') // het eigen bericht komt via de stream terug in de feed
-        setReplyingTo(null)
-        engagedRef.current = true // je deed mee → voortaan op de hoogte van nieuwe berichten
-      }
-    } catch {
-      /* stil falen — de gebruiker kan opnieuw proberen */
-    } finally {
-      setChatBusy(false)
-    }
-  }
-
   // Like togglen: optimistisch lokaal bijwerken (voelt meteen aan) + de server-broadcast bevestigt
   // het nadien voor iedereen, ook voor jezelf (onschadelijk dubbel, zie shout_liked hierboven).
-  const likeShout = (s: Shout) => {
-    if (!canChat || myUserId == null) {
-      setNeedLogin(true)
-      return
-    }
+  const likeShout = (s: Bericht) => {
+    if (!canChat || myUserId == null) return
     const iLiked = (s.likedBy ?? []).includes(myUserId)
     setShouts((prev) =>
       prev.map((x) =>
@@ -443,41 +371,6 @@ export function Scoreboard({
     fetch(`/api/match/${matchId}/shoutout/${s.id}/like`, { method: 'POST' }).catch(() => {})
   }
 
-  const startReply = (s: Shout) => {
-    setReplyingTo(s.id)
-    setEditingId(null)
-    chatInputRef.current?.focus()
-  }
-
-  const startEdit = (s: Shout) => {
-    setEditingId(s.id)
-    setEditText(s.text)
-    setReplyingTo(null)
-  }
-
-  const cancelEdit = () => {
-    setEditingId(null)
-    setEditText('')
-  }
-
-  const saveEdit = async () => {
-    const text = editText.replace(/\s+/g, ' ').trim()
-    if (!text || editingId == null || editBusy) return
-    setEditBusy(true)
-    try {
-      const res = await fetch(`/api/match/${matchId}/shoutout`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: editingId, text }),
-      })
-      if (res.ok) cancelEdit() // de server-broadcast (shout_edited) werkt de feed zelf bij
-    } catch {
-      /* stil falen — het bewerkveld blijft open, de gebruiker kan opnieuw proberen */
-    } finally {
-      setEditBusy(false)
-    }
-  }
-
   useEffect(() => {
     return () => {
       if (goalTimer.current) clearTimeout(goalTimer.current)
@@ -486,30 +379,6 @@ export function Scoreboard({
       if (blastTimer.current) clearTimeout(blastTimer.current)
     }
   }, [])
-
-  // Tribune-feed naar het nieuwste bericht scrollen — enkel als je al onderaan meevolgt, zodat we
-  // je niet wegtrekken terwijl je terugleest. Volg je mee, dan is er per definitie niets ongelezen.
-  useEffect(() => {
-    const el = chatFeedRef.current
-    if (el && atBottomRef.current) {
-      el.scrollTop = el.scrollHeight
-      setUnread(0)
-    }
-  }, [shouts])
-  // Bijhouden of je onderaan de feed kijkt; kom je onderaan, dan vervalt het "nieuw"-belletje.
-  const onFeedScroll = () => {
-    const el = chatFeedRef.current
-    if (!el) return
-    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40
-    atBottomRef.current = atBottom
-    if (atBottom) setUnread(0)
-  }
-  const jumpToNewest = () => {
-    const el = chatFeedRef.current
-    if (el) el.scrollTop = el.scrollHeight
-    atBottomRef.current = true
-    setUnread(0)
-  }
 
   const clock = useLiveClock({
     seconds: state.match.clockSeconds,
@@ -524,7 +393,6 @@ export function Scoreboard({
   // Een tikje state zorgt dat ze vanzelf sluit op het einde van dat venster, zonder refresh.
   const [, forceTribuneTick] = useState(0)
   const tribuneOpen = isTribuneOpen(state.match.status, state.match.finishedAt, state.match.date)
-  const tribuneClosingSoon = state.match.status === 'finished' && tribuneOpen
   useEffect(() => {
     if (state.match.status !== 'finished' || !state.match.finishedAt) return
     const remaining = new Date(state.match.finishedAt).getTime() + TRIBUNE_GRACE_MS - Date.now()
@@ -547,12 +415,12 @@ export function Scoreboard({
   const playsUntilMin = speeltTotMinuut(halfSeconds, onderbrekingen)
 
   // Accenten in de clubkleuren (ringen, tijdlijn, doelpunt-gloed). Valt terug op groen/blauw.
-  // De rauwe kleur dient voor de ring/logo; voor TEKST/cijfers op het donkere paneel klemmen we
-  // naar een leesbare variant zodat donkere crests de naam/score niet onzichtbaar maken (AUDIT §1).
+  // De rauwe kleur dient voor de ring/logo; voor TEKST/cijfers op het paneel klemmen we
+  // naar een leesbare variant per thema zodat donkere (of net bleke) crests de naam/score niet onzichtbaar maken (AUDIT §1).
   const homeColor = state.teams.home.colors?.primary ?? DEFAULT_HOME_COLOR
   const awayColor = state.teams.away.colors?.primary ?? DEFAULT_AWAY_COLOR
-  const homeInk = readableOnDark(homeColor)
-  const awayInk = readableOnDark(awayColor)
+  const homeInk = clubkleurInThema(homeColor)
+  const awayInk = clubkleurInThema(awayColor)
   // "Krachtmeting": de kleur van de leidende ploeg verovert steeds meer van het scherm.
   // 0.5 bij gelijke stand; ~6% per puntverschil, geklemd zodat beide kleuren zichtbaar blijven.
   const diff = state.score.home - state.score.away
@@ -565,8 +433,48 @@ export function Scoreboard({
     '--home-share': homeShare,
   } as React.CSSProperties
 
+  // Clubkleuren-viering: laad op met elke 5 doelpunten of een rugworp; vuur ze dan af op
+  // ÁLLE schermen — een fullscreen rook/vuurwerk-explosie in de clubkleuren.
+  const vieren = tribuneOpen && state.match.status !== 'scheduled' && (
+        <div className="sb-blast">
+          <div className="sb-blast-bar">
+            {(['home', 'away'] as const).map((side) => {
+              const team = state.teams[side]
+              const c = colorsFor(side)
+              const armed = charges[side] > 0
+              const inCycle = (state.score[side] ?? 0) % 5
+              const remaining = 5 - inCycle
+              const pct = armed ? 100 : Math.round((inCycle / 5) * 100)
+              return (
+                <button
+                  key={side}
+                  type="button"
+                  className={`sb-blast-btn ${armed ? 'armed' : 'locked'}`}
+                  style={{ ['--bc' as string]: c.primary, ['--bc1' as string]: c.primary, ['--bc2' as string]: c.secondary || c.primary }}
+                  onClick={() => fireBlast(side)}
+                  disabled={!armed}
+                  aria-label={armed ? `Vier ${team.name} op alle schermen` : `${team.name} vieren: nog ${remaining} ${remaining === 1 ? 'doelpunt' : 'doelpunten'}`}
+                >
+                  <span className="sb-blast-top">
+                    <span className="sb-blast-dot" aria-hidden />
+                    <span className="sb-blast-team">{team.name}</span>
+                    <span className="sb-blast-status">
+                      {armed ? `Vier!${charges[side] > 1 ? ` ×${charges[side]}` : ''}` : `nog ${remaining}`}
+                    </span>
+                  </span>
+                  <span className="sb-blast-meter" aria-hidden>
+                    <span className="sb-blast-fill" style={{ width: `${pct}%` }} />
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )
+
   return (
-    <div className="sb" style={sbStyle} ref={sbRef}>
+    <div className="sb-geheel" ref={sbRef}>
+    <div className="sb" style={sbStyle}>
       {/* Levende clubkleuren-arena: beide ploegkleuren strijden; de leider verovert meer terrein. */}
       <div className="sb-arena" aria-hidden>
         <div className="sb-arena-grad" />
@@ -654,15 +562,7 @@ export function Scoreboard({
       )}
       {onderMomentum && <div className="sb-verloop3d">{onderMomentum}</div>}
 
-      {/* Uitgelogd zie je enkel de score en de tijd. Al de rest (tijdlijn, reacties, vieringen,
-          tribune) zit achter login — met een korte uitnodiging. */}
-      {!canChat ? (
-        <p className="sb-loginmore">
-          <a href="/inloggen">Log in</a> voor de tijdlijn, reacties, vieringen en de live tribune.
-        </p>
-      ) : (
-      <>
-      {goal && (
+      {canChat && goal && (
         <div key={goal.key} className={`sb-goal side-${goal.side}`}>
           <div className="sb-goal-card">
             <div className="sb-goal-title">DOELPUNT!</div>
@@ -673,6 +573,30 @@ export function Scoreboard({
         </div>
       )}
 
+    </div>
+
+      <Supporters
+        matchId={matchId}
+        open={tribuneOpen}
+        afgelopen={state.match.status === 'finished'}
+        kijkers={viewers}
+        tellers={totals}
+        berichten={shouts}
+        beelden={instants}
+        fotoOpen={magFotoPosten}
+        ikId={canChat ? myUserId : null}
+        beheer={beheer}
+        balKleur={ballKleur}
+        opReactie={sendReaction}
+        opHart={likeShout}
+        opBeeld={addInstantLocal}
+        opBeeldWeg={removeInstantLocal}
+        vieren={vieren}
+      />
+
+    {/* Uitgelogd zie je de score en de tijd; het verloop en de supporters vragen een account. */}
+    {canChat && (timeline.length > 0 || state.match.status === 'live') && (
+    <div className="sb sb-verloop" style={sbStyle}>
       <WinProbability
         score={state.score}
         currentHalf={state.match.currentHalf}
@@ -774,18 +698,8 @@ export function Scoreboard({
         </div>
       </section>
 
-      {/* Vluchtige foto-tribune (enkel volwassen wedstrijden; verdwijnt na 24u). Verbergt zichzelf
-          als er niets te tonen valt en de bezoeker niet mag posten. */}
-      <PhotoTribune
-        matchId={matchId}
-        instants={instants}
-        canPost={magFotoPosten}
-        showButton={fotoOpen}
-        live={state.match.status === 'live'}
-        mineIds={mineIds}
-        onLocalAdd={onLocalAdd}
-        onLocalRemove={removeInstantLocal}
-      />
+    </div>
+    )}
 
       {/* Supporter-reacties: zwevende emoji's + een reactiebalk (enkel tijdens een live wedstrijd). */}
       <div className="sb-floats" aria-hidden>
@@ -804,77 +718,10 @@ export function Scoreboard({
               animationDelay: `${f.delay}s`,
             }}
           >
-            {reactionGlyph(f.name, ballKleur)}
+            {reactieBeeld(f.name, ballKleur)}
           </span>
         ))}
       </div>
-      {tribuneOpen && (
-        <>
-          <div className={`sb-reactions${canChat ? '' : ' locked'}`}>
-            {(Object.keys(EMOJI) as (keyof typeof EMOJI)[]).map((name) => (
-              <button
-                key={name}
-                type="button"
-                className={`sb-react-btn${name === 'rocket' ? ' sb-react-rocket' : ''}`}
-                onClick={(e) => sendReaction(name, e)}
-                aria-label={name === 'rocket' ? 'Vier een rugworp (2 punten)' : `Reageer met ${name}`}
-                title={!canChat ? 'Log in om te reageren' : name === 'rocket' ? 'Rugworp! 2 punten 🚀' : undefined}
-              >
-                {reactionGlyph(name, ballKleur)}
-                {totals[name] > 0 && <span className="sb-react-count">{totals[name]}</span>}
-              </button>
-            ))}
-          </div>
-          {!canChat && (
-            <p className="sb-react-login">
-              <a href="/inloggen">Log in</a> om te reageren{needLogin ? ' — gratis account 🎉' : ''}.
-            </p>
-          )}
-        </>
-      )}
-
-      {/* Clubkleuren-viering: laad op met elke 5 doelpunten of een rugworp; vuur ze dan af op
-          ÁLLE schermen — een fullscreen rook/vuurwerk-explosie in de clubkleuren. */}
-      {tribuneOpen && (
-        <div className="sb-blast">
-          <div className="sb-blast-bar">
-            {(['home', 'away'] as const).map((side) => {
-              const team = state.teams[side]
-              const c = colorsFor(side)
-              const armed = charges[side] > 0
-              const inCycle = (state.score[side] ?? 0) % 5
-              const remaining = 5 - inCycle
-              const pct = armed ? 100 : Math.round((inCycle / 5) * 100)
-              return (
-                <button
-                  key={side}
-                  type="button"
-                  className={`sb-blast-btn ${armed ? 'armed' : 'locked'}`}
-                  style={{ ['--bc' as string]: c.primary, ['--bc1' as string]: c.primary, ['--bc2' as string]: c.secondary || c.primary }}
-                  onClick={() => fireBlast(side)}
-                  disabled={!armed}
-                  title={armed ? `Vier ${team.name} op álle schermen!` : 'Laadt op met elke 5 doelpunten of een rugworp'}
-                >
-                  <span className="sb-blast-top">
-                    <span className="sb-blast-dot" aria-hidden />
-                    <span className="sb-blast-team">{team.name}</span>
-                    <span className="sb-blast-status">
-                      {armed ? `🎆 Vier!${charges[side] > 1 ? ` ×${charges[side]}` : ''}` : '🔒'}
-                    </span>
-                  </span>
-                  <span className="sb-blast-meter" aria-hidden>
-                    <span className="sb-blast-fill" style={{ width: `${pct}%` }} />
-                  </span>
-                  <span className="sb-blast-sub">
-                    {armed ? 'Klaar! Druk om op alle schermen te vieren' : `nog ${remaining} ${remaining === 1 ? 'doelpunt' : 'doelpunten'}`}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
       {/* Fullscreen clubkleuren-explosie (rook + vuurwerk). */}
       {blast && <ClubColorBlast key={blast.key} colors={blast.colors} teamName={blast.name} />}
 
@@ -890,123 +737,6 @@ export function Scoreboard({
         </div>
       )}
 
-      {/* Live tribune: shoutouts van ingelogde supporters. Open tijdens de wedstrijd en nog tot 1u erna. */}
-      {tribuneOpen && (
-        <div className="sb-chat">
-          <h3 className="sb-chat-title">Live tribune</h3>
-          {tribuneClosingSoon && (
-            <p className="sb-chat-note">De wedstrijd is afgelopen — de tribune blijft nog tot een uur na de match open.</p>
-          )}
-          <div className="sb-chat-feed" ref={chatFeedRef} onScroll={onFeedScroll}>
-            {shouts.length === 0 ? (
-              <p className="sb-dim">Nog stil in de tribune… wees de eerste om je ploeg aan te moedigen!</p>
-            ) : (
-              shouts.map((s) => {
-                const parent = s.replyTo != null ? shouts.find((p) => p.id === s.replyTo) : undefined
-                const iLiked = myUserId != null && (s.likedBy ?? []).includes(myUserId)
-                const mine = myUserId != null && s.userId === myUserId
-                const editing = editingId === s.id
-                return (
-                  <div key={s.id} className={`sb-shout${s.replyTo != null ? ' is-reply' : ''}`}>
-                    <Avatar name={s.name} photoUrl={s.photoUrl} size={24} />
-                    <span className="sb-shout-body">
-                      {s.replyTo != null && (
-                        <span className="sb-shout-replyto">↪ antwoord aan {parent?.name ?? 'iemand'}</span>
-                      )}
-                      <span className="sb-shout-name">
-                        {s.name}
-                        {s.editedAt && <span className="sb-shout-edited"> (bewerkt)</span>}
-                      </span>
-                      {editing ? (
-                        <span className="sb-shout-editform">
-                          <input
-                            className="sb-chat-input"
-                            value={editText}
-                            onChange={(e) => setEditText(e.target.value)}
-                            maxLength={200}
-                            aria-label="Bericht bewerken"
-                            autoFocus
-                          />
-                          <button type="button" className="sb-shout-action" disabled={editBusy || !editText.trim()} onClick={() => void saveEdit()}>
-                            Bewaar
-                          </button>
-                          <button type="button" className="sb-shout-action" onClick={cancelEdit}>
-                            Annuleer
-                          </button>
-                        </span>
-                      ) : (
-                        <span className="sb-shout-text">{s.text}</span>
-                      )}
-                      {!editing && (
-                        <span className="sb-shout-actions">
-                          <button
-                            type="button"
-                            className={`sb-shout-action sb-shout-like${iLiked ? ' on' : ''}`}
-                            onClick={() => likeShout(s)}
-                          >
-                            {iLiked ? '❤️' : '🤍'} {s.likes ?? 0}
-                          </button>
-                          {canChat && (
-                            <button type="button" className="sb-shout-action" onClick={() => startReply(s)}>
-                              Antwoorden
-                            </button>
-                          )}
-                          {mine && (
-                            <button type="button" className="sb-shout-action" onClick={() => startEdit(s)}>
-                              Bewerken
-                            </button>
-                          )}
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                )
-              })
-            )}
-          </div>
-          {unread > 0 && (
-            <button type="button" className="sb-chat-new" onClick={jumpToNewest}>
-              🔔 {unread} nieuwe {unread === 1 ? 'reactie' : 'reacties'} — bekijk
-            </button>
-          )}
-          {canChat ? (
-            <form
-              className="sb-chat-form"
-              onSubmit={(e) => {
-                e.preventDefault()
-                void sendShout()
-              }}
-            >
-              {replyingTo != null && (
-                <span className="sb-chat-replying">
-                  Antwoord aan {shouts.find((s) => s.id === replyingTo)?.name ?? 'iemand'}
-                  <button type="button" className="sb-chat-replying-x" aria-label="Antwoorden annuleren" onClick={() => setReplyingTo(null)}>
-                    ✕
-                  </button>
-                </span>
-              )}
-              <input
-                ref={chatInputRef}
-                className="sb-chat-input"
-                value={chatText}
-                onChange={(e) => setChatText(e.target.value)}
-                maxLength={200}
-                placeholder={replyingTo != null ? 'Je antwoord…' : 'Moedig je ploeg aan…'}
-                aria-label="Bericht voor de live tribune"
-              />
-              <button type="submit" className="sb-chat-send" disabled={chatBusy || !chatText.trim()}>
-                Stuur
-              </button>
-            </form>
-          ) : (
-            <p className="sb-chat-login">
-              <a href="/inloggen">Log in</a> om mee te juichen in de tribune.
-            </p>
-          )}
-        </div>
-      )}
-      </>
-      )}
     </div>
   )
 }

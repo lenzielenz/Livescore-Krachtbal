@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 
-export const metadata = { title: 'Offline — Krachtbal Live' }
+export const metadata = { title: 'Offline — krachtbal.live' }
 
 // Terugvalpagina wanneer een nog niet bezochte pagina offline wordt geopend.
 export default function OfflinePage() {

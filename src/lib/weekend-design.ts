@@ -1,4 +1,5 @@
-import { GOUDEN_KRACHTBAL } from './gouden-krachtbal'
+import { ADRES } from './merk'
+import { GOUDEN_KRACHTBAL, KRACHTBAL_KLEIN } from './gouden-krachtbal'
 import { normalizeLogoFit, type LogoFit } from './logo-fit'
 import type { WeekendMatch } from './instagram-weekend'
 
@@ -64,39 +65,11 @@ function statChip(x: number, y: number, value: number, text: string, color: stri
   return `<circle cx="${x}" cy="${y - 7}" r="7" fill="${color}"/><text x="${x + 20}" y="${y}" fill="#f5f7fb" font-size="24" font-weight="800">${value}</text><text x="${x + 20 + String(value).length * 15 + 10}" y="${y}" fill="#aab7cb" font-size="20">${esc(text)}</text>`
 }
 
-// ── Krachtbal-beeldtaal ─────────────────────────────────────────────────────────────────────
-// Dezelfde bal als in het vroegere virtueel stadion: acht lederen stroken
-// die aan beide kanten samenkomen in een klein rond kapje, met KRACHTBAL op de strook die naar
-// je kijkt. Hier van opzij gezien: de polen links en rechts, de naden zijn de meridianen.
-
-/** Hoe groot het kapje is (hoek vanaf de pool) — zelfde waarde als het 3D-model. */
-const KAP = 0.3
-/** cos/sin van de kaprand: waar de naden van de stroken eindigen. */
-const KAP_X = Math.cos(KAP)
-const KAP_Y = Math.sin(KAP)
-/** De zichtbare naden: stroken van 45°, de tekststrook gecentreerd naar voren (±22,5°). */
-const NADEN = [Math.cos((67.5 * Math.PI) / 180), Math.cos((22.5 * Math.PI) / 180)]
-
+// ── Krachtbal-beeldtaal ──
 const r1 = (n: number) => Math.round(n * 10) / 10
 
-/** Eén naad (meridiaan) van kaprand tot kaprand, boven (`dir` -1) of onder (+1) de as. */
-function naad(R: number, c: number, dir: 1 | -1): string {
-  const y = r1(dir * KAP_Y * R * c)
-  return `M${r1(-KAP_X * R)} ${y} A${r1(R)} ${r1(R * c)} 0 0 ${dir === -1 ? 1 : 0} ${r1(KAP_X * R)} ${y}`
-}
-
-/** Klein balletje als icoon (de pil bovenaan, de T/U-badge, de voettekst): bol + de twee
- * naden rond de tekststrook + de kapjes, in een eigen kleur. */
-function balIcoon(cx: number, cy: number, r: number, kleur: string, opacity = 1): string {
-  const c = NADEN[0]
-  return `<g transform="translate(${r1(cx)} ${r1(cy)}) rotate(-20)" opacity="${opacity}">
-      <circle r="${r1(r)}" fill="${kleur}"/>
-      <circle r="${r1(r)}" fill="url(#bolschaduw)"/>
-      <path d="${naad(r, c, -1)} ${naad(r, c, 1)}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="${r1(Math.max(1, r * .09))}"/>
-      <line x1="${r1(-KAP_X * r)}" y1="${r1(-KAP_Y * r)}" x2="${r1(-KAP_X * r)}" y2="${r1(KAP_Y * r)}" stroke="#000" stroke-opacity=".45" stroke-width="${r1(Math.max(1, r * .09))}"/>
-      <line x1="${r1(KAP_X * r)}" y1="${r1(-KAP_Y * r)}" x2="${r1(KAP_X * r)}" y2="${r1(KAP_Y * r)}" stroke="#000" stroke-opacity=".45" stroke-width="${r1(Math.max(1, r * .09))}"/>
-    </g>`
-}
+/** De krachtbal als icoon (de pil bovenaan, op de kaarten, in de voettekst): hetzelfde beeld als overal. */
+const balIcoon = (cx: number, cy: number, r: number, opacity = 1): string => `<use href="#bal" transform="translate(${r1(cx - r)} ${r1(cy - r)}) scale(${r1((r * 2) / 10) / 10})" opacity="${opacity}"/>`
 
 /**
  * Het krachtbalveld op ware verhouding, over de volle hoogte van de Story: 14 m breed, 26 m
@@ -159,7 +132,7 @@ function renderSpaciousRows(rows: WeekendMatch[], primary: string, secondary: st
       <rect x="64" y="${top + 5}" width="952" height="${cardHeight}" rx="22" fill="#000" opacity=".22"/>
       <rect x="64" y="${top}" width="952" height="${cardHeight}" rx="22" fill="url(#card)" stroke="#fff" stroke-opacity=".16"/>
       <rect x="64" y="${top + 26}" width="5" height="${cardHeight - 52}" rx="2" fill="${sideColor}"/>
-      ${balIcoon(930, top + cardHeight - (spacious ? 64 : 40), spacious ? 34 : 22, sideColor, .55)}
+      ${balIcoon(930, top + cardHeight - (spacious ? 64 : 40), spacious ? 34 : 22, .8)}
       <rect x="${984 - pillW}" y="${top + 18}" width="${pillW}" height="30" rx="15" fill="${sideColor}" fill-opacity=".18" stroke="${sideColor}" stroke-opacity=".6"/>
       <text x="${984 - pillW / 2}" y="${top + 39}" text-anchor="middle" fill="${sideColor}" font-size="15" font-weight="800" letter-spacing="1">${sideLabel}</text>
       ${label(m.time, 92, top + (spacious ? 143 : 70), spacious ? 38 : 32, 125)}
@@ -206,7 +179,7 @@ function compactRow(m: WeekendMatch, colX: number, top: number, rowH: number, sc
   return `<g data-match="${m.id}">
       <rect x="${colX}" y="${top}" width="${COL_WIDTH}" height="${rowH}" rx="14" fill="url(#card)" stroke="#fff" stroke-opacity=".14"/>
       <rect x="${colX}" y="${top + 8}" width="4" height="${rowH - 16}" rx="2" fill="${sideColor}"/>
-      ${balIcoon(badgeX, midY, badgeR, sideColor)}
+      <circle cx="${badgeX}" cy="${midY}" r="${badgeR}" fill="${sideColor}"/>
       <text x="${badgeX}" y="${midY + 5 * scale}" text-anchor="middle" fill="#fff" stroke="#000" stroke-opacity=".55" stroke-width="${2.5 * scale}" paint-order="stroke" font-size="${15 * scale}" font-weight="800">${symbol}</text>
       ${label(m.time, colX + 60 * scale, midY + 6 * scale, 18 * scale, 60 * scale, '#e7edf6')}
       ${alignedText(m.place, colX + 126 * scale, midY + 7 * scale, opponentSize, placeWidth(scale))}
@@ -308,10 +281,7 @@ export function renderWeekendDesign(o: {
         <stop offset="1" stop-color="#fff" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="goudgloed"><stop stop-color="#ffd84d" stop-opacity=".4"/><stop offset="1" stop-color="#ffd84d" stop-opacity="0"/></radialGradient>
-      <radialGradient id="bolschaduw" cx=".38" cy=".32" r=".75">
-        <stop offset=".55" stop-color="#000" stop-opacity="0"/>
-        <stop offset="1" stop-color="#000" stop-opacity=".45"/>
-      </radialGradient>
+      <image id="bal" href="${KRACHTBAL_KLEIN}" width="100" height="100"/>
       <!-- Grasmat in de CLUBKLEUR + maaibanen van 2 m, zoals op het echte terrein. -->
       <linearGradient id="turf" x1="0" y1="0" x2="0.2" y2="1">
         <stop offset="0" stop-color="${o.primary}" stop-opacity=".5"/>
@@ -325,14 +295,14 @@ export function renderWeekendDesign(o: {
     ${veld(o.primary, o.secondary)}
     <rect width="1080" height="1920" fill="url(#turfvig)"/>
     <ellipse cx="900" cy="260" rx="620" ry="560" fill="url(#glow)"/>
-    <!-- De gouden krachtbal (het echte 3D-model, zie gouden-krachtbal.ts) groot in de achtergrond,
+    <!-- De krachtbal (het 3D-model, zie gouden-krachtbal.ts) groot in de achtergrond,
          rechtsboven half uit beeld; de kop en de kaarten liggen er als glas overheen. -->
     <ellipse cx="880" cy="170" rx="400" ry="380" fill="url(#goudgloed)"/>
     <image href="${GOUDEN_KRACHTBAL}" x="580" y="-150" width="620" height="620" opacity=".95"/>
     <g font-family="DejaVu Sans, Arial, sans-serif">
       <rect x="64" y="70" width="252" height="50" rx="25" fill="#050912" fill-opacity=".78" stroke="#fff" stroke-opacity=".16"/>
-      ${balIcoon(94, 95, 14, '#f2c230')}
-      <text x="120" y="102" fill="#f5f7fb" font-size="21" font-weight="700">Krachtbal <tspan fill="#80baff">Live</tspan></text>
+      ${balIcoon(94, 95, 14)}
+      <text x="120" y="102" fill="#f5f7fb" font-size="21" font-weight="700">krachtbal<tspan fill="#f2c230">.</tspan>live</text>
       <rect x="64" y="176" width="952" height="248" rx="32" fill="url(#hero)" stroke="#fff" stroke-opacity=".18"/>
       <circle cx="${LX}" cy="${LY}" r="104" fill="${o.primary}" opacity=".45" filter="url(#badgeGlow)"/>
       <circle cx="${LX}" cy="${LY + 8}" r="85" fill="#000" opacity=".3"/>
@@ -350,10 +320,10 @@ export function renderWeekendDesign(o: {
       <text x="64" y="478" fill="#fff" font-size="50" font-weight="800" letter-spacing="-1">Het weekend van ons.</text>
       ${rows || `<rect x="64" y="${ROWS_TOP + 34}" width="952" height="260" rx="28" fill="url(#card)"/>${label('Even geen wedstrijden.', 104, ROWS_TOP + 140, 38, 860)}${label('Tot langs de zijlijn bij de volgende speeldag!', 104, ROWS_TOP + 204, 25, 860, '#b2bfd2')}`}
       <rect x="40" y="1770" width="1000" height="124" rx="28" fill="#05080d" fill-opacity=".8" stroke="#fff" stroke-opacity=".12"/>
-      ${balIcoon(96, 1814, 18, '#f2c230')}
+      ${balIcoon(96, 1814, 18)}
       <text x="128" y="1822" fill="#f5f7fb" font-size="25" font-weight="800">KOM MEE SUPPORTEREN.</text>
       <text x="1000" y="1822" text-anchor="end" fill="#b2bfd2" font-size="21">${o.total} wedstrijden · ${o.page + 1} / ${o.pages}</text>
-      <text x="128" y="1864" fill="#80baff" font-size="21">Volg alle scores op livescore.roodgries.be</text>
+      <text x="128" y="1864" fill="#80baff" font-size="21">Volg alle scores op ${ADRES}</text>
     </g>
   </svg>`
 }

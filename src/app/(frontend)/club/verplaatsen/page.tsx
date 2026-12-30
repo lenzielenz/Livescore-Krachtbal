@@ -9,7 +9,7 @@ import { Verplaatsen, type Wedstrijd } from './Verplaatsen'
 import './verplaatsen.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Wedstrijd verplaatsen — Krachtbal Live' }
+export const metadata = { title: 'Wedstrijd verplaatsen — krachtbal.live' }
 
 // De club tikt een wedstrijd aan, kiest een nieuw moment en ziet hier wat de federatie beslist. De regels
 // staan in lib/verplaatsing.ts.

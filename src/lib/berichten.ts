@@ -8,6 +8,7 @@ import { fotoBewaren, fotoLezen, fotoWissen } from './bericht-foto'
 import { dateStrBE } from './datetime'
 import { withDbLock } from './db-lock'
 import { HELPT, leesHelpt, type Helpt } from './helpen'
+import { IN_PLOEG } from './indeling'
 import { clubStaf, federatieAccounts, meld, meldEenmalig, relId } from './meldingen'
 import { kinderIds } from './ouders'
 import { sendPushToUsers } from './push'
@@ -89,7 +90,7 @@ export const schrijftPersonen = async (payload: Payload, u: unknown): Promise<bo
 /** Heeft hier een plaats: iedereen hierboven, en wie lid is van een club. Een losse supporter niet. */
 export const hoortErbij = async (payload: Payload, u: unknown): Promise<boolean> => u != null && (isLid(u) || (await schrijftPersonen(payload, u)))
 /** Speelt echt bij een ploeg: een gewoon lid hoort bij de club, niet bij het ploeggesprek. */
-const SPEELT: Where[] = [{ actief: { not_equals: false } }, { soortLid: { not_equals: 'lid' } }]
+const SPEELT: Where[] = [{ actief: { not_equals: false } }, { soortLid: { not_equals: 'lid' } }, ...IN_PLOEG]
 const VINDBAAR: Where[] = [
   ...['admin', 'federatie', 'club-beheerder', 'club-medewerker', 'scheidsrechter'].map((r): Where => ({ roles: { contains: r } })),
   ...['coach', 'trainer', 'jeugdverantwoordelijke'].map((f): Where => ({ clubFuncties: { contains: f } })),

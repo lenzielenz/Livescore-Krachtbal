@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
+import { Merk } from '@/components/Merk'
 import Ic from '@/components/Ic'
 import { ThemaKeuze } from '@/components/ThemaKeuze'
 import { KijkmodusBalk, useKijkmodus } from '@/components/KijkmodusBalk'
@@ -141,7 +142,7 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
     <header className="sh">
       <div className="sh-inner">
         <Link href="/" className="sh-brand" title="Naar de wedstrijden">
-          Krachtbal <span className="brand">Live</span>
+          <Merk />
         </Link>
 
         {/* Weer + navigatie vormen één rechtercluster: zo wikkelen ze samen netjes onder de titel
