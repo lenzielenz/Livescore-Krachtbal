@@ -32,8 +32,6 @@ export type ClubLid = {
   ouderEmail: string
   ouder2Email: string
   ouder: { id: number; email: string } | null
-  /** Ligt er een aanvraag voor een medische kaart bij de federatie? */
-  kaartOpen: boolean
   /** Vastspelen: hoe vaak hoger gespeeld, of vast in een hogere reeks (lib/competitieregels.ts). */
   knipjes: string | null
   /** Volledig en nog niet bij de federatie (ingevuld door de lijst). */

@@ -79,24 +79,13 @@ export default async function ClubLedenPage({ searchParams }: { searchParams: Pr
     : { docs: [] }
 
   // Wie heeft al een login (account gekoppeld aan het dossier), welke jeugdspeler een ouder met login?
-  // En wie heeft een open aanvraag voor een medische kaart?
   const spelerIds = playersRes.docs.map((p) => Number(p.id))
-  const [accounts, ouders, aanvragen, vanaf, { startJaar }] = await Promise.all([
+  const [accounts, ouders, vanaf, { startJaar }] = await Promise.all([
     spelerIds.length
       ? payload.find({ collection: 'users', where: { player: { in: spelerIds } }, depth: 0, limit: 3000, pagination: false, overrideAccess: true })
       : { docs: [] },
     spelerIds.length
       ? payload.find({ collection: 'users', where: { kinderen: { in: spelerIds } }, depth: 0, limit: 3000, pagination: false, overrideAccess: true })
-      : { docs: [] },
-    spelerIds.length
-      ? payload.find({
-          collection: 'medische-kaart-aanvragen',
-          where: { and: [{ player: { in: spelerIds } }, { status: { equals: 'aangevraagd' } }] },
-          depth: 0,
-          limit: 3000,
-          pagination: false,
-          overrideAccess: true,
-        })
       : { docs: [] },
     emailVanaf(payload),
     huidigSeizoen(payload),
@@ -110,7 +99,6 @@ export default async function ClubLedenPage({ searchParams }: { searchParams: Pr
       if (kid != null && !ouderVan.has(kid)) ouderVan.set(kid, { id: Number(u.id), email: String(u.email ?? '') })
     }
   }
-  const kaartOpen = new Set(aanvragen.docs.map((a) => relId(a.player)))
 
   const leden: ClubLid[] = playersRes.docs.map((p) => {
     const account = loginVan.get(Number(p.id))
@@ -140,7 +128,6 @@ export default async function ClubLedenPage({ searchParams }: { searchParams: Pr
       ouderEmail: String(p.ouderEmail ?? ''),
       ouder2Email: String(p.ouder2Email ?? ''),
       ouder: ouderVan.get(Number(p.id)) ?? null,
-      kaartOpen: kaartOpen.has(Number(p.id)),
       knipjes: knipjesTekst(vast?.get(Number(p.id))),
     }
   })

@@ -65,6 +65,8 @@ export function BulkPlayers({ teams }: { teams: Team[] }) {
   const [paste, setPaste] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
+  /** Net toegevoegd: hun medische attesten, elk met een eigen QR-code, in één keer af te drukken. */
+  const [nieuw, setNieuw] = useState<number[]>([])
 
   const setRow = (i: number, patch: Partial<Row>) =>
     setRows((prev) => prev.map((r, idx) => (idx === i ? { ...r, ...patch } : r)))
@@ -111,6 +113,7 @@ export function BulkPlayers({ teams }: { teams: Team[] }) {
     }
     setBusy(true)
     setMsg(null)
+    setNieuw([])
     try {
       const res = await fetch('/api/players/bulk', {
         method: 'POST',
@@ -120,6 +123,7 @@ export function BulkPlayers({ teams }: { teams: Team[] }) {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? 'Opslaan mislukt')
       setMsg({ kind: 'ok', text: `${data.created} speler(s) toegevoegd.` })
+      setNieuw(data.ids ?? [])
       setRows(emptyRows(6))
     } catch (e) {
       setMsg({ kind: 'err', text: (e as Error).message })
@@ -195,6 +199,11 @@ export function BulkPlayers({ teams }: { teams: Team[] }) {
       </details>
 
       {msg && <div className={`bulk-msg ${msg.kind}`}>{msg.text}</div>}
+      {nieuw.length > 0 && (
+        <a className="bulk-druk" href={`/api/medische-kaart/pdf?ids=${nieuw.join(',')}`} target="_blank" rel="noopener">
+          <Ic>🖨️</Ic> Druk {nieuw.length === 1 ? 'het medisch attest' : `de ${nieuw.length} medische attesten`} af
+        </a>
+      )}
 
       <button type="button" className="bulk-save" disabled={busy} onClick={save}>
         {busy ? 'Bezig…' : 'Alle spelers opslaan'}

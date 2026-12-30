@@ -1,0 +1,40 @@
+/* Medische attesten van de club: scannen, zeggen van wie een blanco blad is, blanco papier. */
+.ac { max-width: 860px; }
+.ac-deel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.ac-lijst { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ac-kaart { display: grid; grid-template-columns: 260px minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
+.ac-kaart[aria-busy='true'] { opacity: 0.6; }
+.ac-foto { display: block; min-height: 220px; max-height: 360px; background: light-dark(#e9edf2, #0b0f14); }
+/* Bovenaan staat de naam: dat stuk moet leesbaar zijn, de rest komt groot open. */
+.ac-foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ac-foto span { display: grid; place-items: center; align-content: center; gap: 8px; height: 100%; font-weight: 700; }
+.ac-doen { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px; padding: 14px; }
+.ac-naam { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin: 0; }
+.ac-naam strong { font-size: 1.15rem; }
+.ac small { color: var(--dim-strong); font-size: 0.84rem; }
+.ac-zoek { position: relative; display: block; }
+.ac-zoek svg { position: absolute; top: 14px; left: 13px; color: var(--dim-strong); }
+.lg .ac-zoek input { padding-left: 42px; }
+.ac-treffers { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ac-treffers button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 10px; width: 100%; min-height: 52px; padding: 6px 13px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--panel-2); text-align: left; }
+.ac-treffers button > :is(strong, small) { grid-column: 1; }
+.ac-treffers button svg { grid-row: 1 / span 2; grid-column: 2; color: var(--accent); }
+.ac-treffers button[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--panel)); }
+.ac-geen { margin: 0; }
+.lg .ac-hoofd { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 58px; padding: 6px 16px; border: 0; border-radius: var(--r-control); background: var(--accent); color: var(--knop-txt); font-weight: 800; text-align: left; }
+.ac-hoofd span { display: grid; }
+.ac-hoofd small { color: inherit; font-weight: 600; opacity: 0.85; }
+.ac-rijen { margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); list-style: none; }
+.ac-rijen li { display: flex; align-items: center; gap: 12px; padding: 11px 14px; }
+.ac-rijen li + li { border-top: 1px solid var(--line); }
+.ac-rijen div { display: grid; min-width: 0; }
+.ac-rijen .nee { flex: none; color: var(--nee); }
+.ac-papier { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); }
+.ac-papier > svg { color: var(--accent); }
+.ac-papier strong { flex: 1 1 auto; }
+@media (max-width: 640px) {
+  .ac-kaart { grid-template-columns: minmax(0, 1fr); }
+  .ac-foto { height: 230px; min-height: 0; }
+  .ac-papier .lg-acties { flex: 1 1 100%; }
+  .ac-papier .lg-knop { flex: 1 1 0; }
+}

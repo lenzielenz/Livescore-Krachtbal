@@ -54,13 +54,9 @@ export default async function KaartPagina({ params }: { params: Promise<{ code: 
               <span aria-hidden><Ic>🩺</Ic></span>
               <div>
                 <strong>Medisch attest van {rol ? String(speler.name ?? '') : korteNaam(speler.voornaam, speler.name)}</strong>
-                <p>
-                  {rol
-                    ? keuring
-                      ? `Laatste keuring: ${formatDateBE(keuring)} — ${keuringGeldig(keuring) ? 'geldig dit seizoen' : 'verlopen'}.`
-                      : 'Nog geen keuring geregistreerd.'
-                    : 'Neem een foto van het ingevulde attest of laad een scan op. Inloggen is niet nodig.'}
-                </p>
+                {rol && (
+                  <p>{keuring ? `Laatste keuring: ${formatDateBE(keuring)} — ${keuringGeldig(keuring) ? 'geldig dit seizoen' : 'verlopen'}.` : 'Nog geen keuring geregistreerd.'}</p>
+                )}
               </div>
             </section>
             {rol && (

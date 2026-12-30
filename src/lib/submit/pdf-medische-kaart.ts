@@ -1,12 +1,14 @@
 import { PDFDocument, type PDFFont, type PDFPage, rgb, StandardFonts } from 'pdf-lib'
 import QRCode from 'qrcode'
 
-import { DATUM_HOKJE, DATUM_Y, HANDTEKENING, MERKEN, ONTVANGEN, PAGINA, QR, QR_MARGE, type Rect, STEMPEL, VAKJES } from '../medische-kaart-layout'
+import { blancoQrs } from '../medische-kaart-code'
+import { DATUM_HOKJE, DATUM_Y, HANDTEKENING, MERKEN, ONTVANGEN, PAGINA, QR, QR_MARGE, QR_ONDER, type Rect, STEMPEL, VAKJES } from '../medische-kaart-layout'
 
 // Het medisch attest voor de competitie, zoals het formulier van de federatie (krachtbal.be → formulieren →
 // medisch attest), maar leesbaar voor het systeem. Eén A4 per lid, met:
 //   • de gegevens van het lid al ingevuld (naam, geboortedatum, club, vergunning, categorie, seizoen);
-//   • een QR-code: van wie de kaart is (een ondertekende code, geen persoonsgegevens);
+//   • twee QR-codes, boven en onder: van wie de kaart is (een ondertekende code, geen persoonsgegevens). Met
+//     dubbel foutherstel (niveau H), en is de ene bedekt of gekreukt, dan volstaat de andere;
 //   • vier zwarte hoekmerken: bij het importeren rekent het systeem een scheve foto daarmee recht;
 //   • aankruisvakjes in plaats van schrappen: "geschikt" en "mag NIET 1 categorie hoger spelen" (zonder kruisje
 //     mag een speler volgens de spelregels 1 categorie hoger spelen — net als op het papieren attest).
@@ -15,7 +17,7 @@ import { DATUM_HOKJE, DATUM_Y, HANDTEKENING, MERKEN, ONTVANGEN, PAGINA, QR, QR_M
 // WinAnsi-fonts: enkel Latijnse tekens (CLAUDE.md) — `veilig()` haalt de rest weg.
 
 export type MedischeKaartData = {
-  /** null = het blanco attest: geen lid, de QR wijst naar de publieke oplaadpagina (lid in te vullen met de hand). */
+  /** null = het blanco attest: geen lid (in te vullen met de hand). */
   playerId: number | null
   naam: string
   geboortedatum: string | null
@@ -24,7 +26,8 @@ export type MedischeKaartData = {
   categorie: string | null
   seizoen: string
   code: string
-  link: string
+  /** De bovenste en de onderste QR-code (lib/medische-kaart-code.ts). */
+  qr: [string, string]
 }
 
 const veilig = (t: string) =>
@@ -67,15 +70,17 @@ async function kaartBlad(doc: PDFDocument, d: MedischeKaartData, f: { r: PDFFont
   tekst('KRACHTBAL-SPORT+  -  KVKBF vzw', 20, 24, { size: 9, b: true, kleur: ROOD })
   tekst('MEDISCH ATTEST', 20, 36, { size: 24, b: true })
   tekst(`voor de competitie ${d.seizoen}`, 20, 45, { size: 13, b: true })
-  tekst('In te vullen door de (huis)arts om deel te nemen aan de competitie krachtbal.', 20, 54, { size: 9, kleur: GRIJS })
-  tekst('Met stempel van de arts terugbezorgen aan de club, of zelf opladen (zie onderaan).', 20, 59, { size: 9, kleur: GRIJS })
+  tekst('In te vullen door de (huis)arts, met stempel en handtekening.', 20, 55, { size: 9.5, kleur: GRIJS })
+  tekst('Daarna: een foto nemen. Zie onderaan.', 20, 60, { size: 9.5, kleur: GRIJS })
 
-  const qrPng = await QRCode.toBuffer(d.link, { errorCorrectionLevel: 'M', margin: QR_MARGE, width: 640 })
-  p.drawImage(await doc.embedPng(qrPng), { x: X(QR.x), y: Y(QR.y + QR.h), width: X(QR.b), height: X(QR.h) })
+  const qr = async (inhoud: string, op: Rect) =>
+    p.drawImage(await doc.embedPng(await QRCode.toBuffer(inhoud, { errorCorrectionLevel: 'H', margin: QR_MARGE, width: 900 })), { x: X(op.x), y: Y(op.y + op.h), width: X(op.b), height: X(op.h) })
+  await qr(d.qr[0], QR)
+  await qr(d.qr[1], QR_ONDER)
   const onder = d.playerId == null ? 'BLANCO ATTEST' : d.code
-  tekst(onder, QR.x + (QR.b - breedte(onder, 10, true)) / 2, QR.y + QR.h + 4, { size: 10, b: true })
-  const hint = 'QR niet beschrijven of afdekken'
-  tekst(hint, QR.x + (QR.b - breedte(hint, 6.5)) / 2, QR.y + QR.h + 8, { size: 6.5, kleur: GRIJS })
+  tekst(onder, QR.x + (QR.b - breedte(onder, 12, true)) / 2, QR.y + QR.h + 3.5, { size: 12, b: true })
+  const hint = 'Niet op de code schrijven of stempelen'
+  tekst(hint, QR.x + (QR.b - breedte(hint, 6.5)) / 2, QR.y + QR.h + 7, { size: 6.5, kleur: GRIJS })
 
   // ── 1. Het lid ──
   tekst(d.playerId == null ? '1. HET LID (in drukletters)' : '1. HET LID', 20, 80, { size: 10.5, b: true, kleur: ROOD })
@@ -122,25 +127,30 @@ async function kaartBlad(doc: PDFDocument, d: MedischeKaartData, f: { r: PDFFont
   kader(HANDTEKENING, { kleur: LIJN })
 
   // ── 3. En dan? + vak van de federatie ──
-  tekst('3. EN DAN?', 20, 243, { size: 10.5, b: true, kleur: ROOD })
-  const stappen = [
-    'Neem een foto van het HELE blad: de vier zwarte hoeken en de',
-    'QR-code moeten in beeld staan. Of scan het.',
-    'Scan de QR-code met je gsm en kies "Foto nemen met kader". Of laad',
-    'de foto op via "Mijn profiel" of de club. Het systeem leest de vakjes.',
-    'Geldig voor het hele seizoen, tot 30 juni. Bewaar het origineel.',
+  tekst('3. INGEVULD? STUUR HET DOOR', 20, 237.5, { size: 10.5, b: true, kleur: ROOD })
+  lijn(20, 239.5, 190, 1, ROOD)
+  const stappen: [string, string][] = [
+    ['Scan deze code met je gsm', 'Open de camera en richt op de code hiernaast.'],
+    ['Neem een foto van het hele blad', 'Plat op tafel, de vier zwarte hoeken in beeld.'],
+    d.playerId == null ? ['Vul de naam in', 'Dan is het klaar. Bewaar dit papier.'] : ['Klaar', 'Geldig tot 30 juni. Bewaar dit papier.'],
   ]
-  stappen.forEach((s, i) => tekst(s, 20, 249 + i * 4.6, { size: 8.5 }))
+  stappen.forEach(([kop, uitleg], i) => {
+    const y = 249 + i * 11.5
+    p.drawCircle({ x: X(63.5), y: Y(y - 0.2), size: X(3.4), color: ZWART })
+    tekst(String(i + 1), 63.5 - breedte(String(i + 1), 11, true) / 2, y + 1.1, { size: 11, b: true, kleur: rgb(1, 1, 1) })
+    tekst(kop, 70, y, { size: 11.5, b: true })
+    tekst(uitleg, 70, y + 4.2, { size: 8.5, kleur: GRIJS })
+  })
   kader(ONTVANGEN, { kleur: LIJN })
-  tekst('Ontvangen (in te vullen door de federatie)', ONTVANGEN.x + 2, ONTVANGEN.y + 4.5, { size: 7, kleur: GRIJS })
+  tekst('Vak voor de federatie', ONTVANGEN.x + 2, ONTVANGEN.y + 4.5, { size: 7, kleur: GRIJS })
 
   // ── Voet, tussen de onderste hoekmerken ──
   tekst('Medisch document - vertrouwelijk. Enkel de federatie, de club en het lid (of de ouder) zien het opgeladen attest.', 22, 287, { size: 6.5, kleur: GRIJS })
 }
 
-/** Het blanco attest: hetzelfde blad, zonder lid. De QR wijst naar `${basis}/attest`, zo herkent het systeem het blad. */
-export function blancoAttest(basis: string, seizoen: string): MedischeKaartData {
-  return { playerId: null, naam: '', geboortedatum: null, club: null, vergunningsnummer: null, categorie: null, seizoen, code: '', link: `${basis.replace(/\/+$/, '')}/attest` }
+/** Het blanco attest: hetzelfde blad, zonder lid. Dat van een club draagt haar naam en haar code: ingescand komt het vanzelf bij die club. */
+export function blancoAttest(basis: string, seizoen: string, club?: { id: number; naam: string } | null): MedischeKaartData {
+  return { playerId: null, naam: '', geboortedatum: null, club: club?.naam ?? null, vergunningsnummer: null, categorie: null, seizoen, code: '', qr: blancoQrs(basis, club?.id ?? null) }
 }
 
 /** Eén PDF met een attest per lid (de federatie of de club drukt er meerdere tegelijk af). */

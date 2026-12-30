@@ -5,20 +5,21 @@
 .ab-keuze { display: grid; grid-template-columns: 1fr; gap: 12px; }
 @media (min-width: 620px) { .ab-keuze { grid-template-columns: 1.2fr 1fr; } }
 .ab-tegel {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left;
-  padding: 18px 18px 16px; border-radius: var(--r-card); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left; min-height: 72px;
+  padding: 16px 18px; border-radius: var(--r-card); border: 1px solid var(--line);
   background: var(--panel); color: var(--txt); font: inherit; cursor: pointer;
   transition: transform 0.15s var(--ease-out, ease), border-color 0.15s, box-shadow 0.15s;
 }
 .ab-tegel:hover, .ab-tegel:focus-visible { border-color: var(--accent); outline: none; }
-.ab-tegel strong { font-size: 1.08rem; }
-.ab-tegel span:last-child { color: var(--dim); font-size: 0.9rem; line-height: 1.4; }
-.ab-tegel-hoofd { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
-.ab-icoon { font-size: 2rem; line-height: 1; }
+.ab-tegel strong { font-size: 1.12rem; }
+.ab-tegel-hoofd { min-height: 96px; border-color: transparent; background: var(--accent); color: var(--knop-txt); }
+.ab-hoofd { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 22px; border: 0; border-radius: var(--r-control); background: var(--accent); color: var(--knop-txt); font: inherit; font-weight: 800; cursor: pointer; }
+.ab-hoofd:focus-visible { outline: 2px solid var(--txt); outline-offset: 2px; }
+.ab .wb-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; border-radius: var(--r-control); font: inherit; font-weight: 700; cursor: pointer; }
+.ab-blad { color: var(--dim-strong, var(--txt)); }
 
 /* ── Bezig ── */
 .ab-bezig { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding: 18px; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--panel); }
-.ab-bezig p { margin: 0; color: var(--dim); }
 .ab-bezig strong { color: var(--txt); }
 .ab-spinner { width: 38px; height: 38px; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--accent); animation: ab-draai 0.9s linear infinite; }
 @keyframes ab-draai { to { transform: rotate(360deg); } }
@@ -28,13 +29,13 @@
 
 /* ── Gegevens bij een blanco attest ── */
 .ab-gegevens { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--panel); }
+.ab-gegevens h3 { margin: 0; font-size: 1.2rem; }
 .ab-gegevens label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 0.92rem; }
 .ab-gegevens small { color: var(--dim); font-weight: 400; }
-.ab-gegevens input { min-height: 44px; border-radius: var(--r-control, 10px); border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 0 12px; font: inherit; }
-.ab-kop { display: flex; gap: 12px; align-items: flex-start; }
-.ab-kop > span { font-size: 1.6rem; line-height: 1; }
-.ab-kop p { margin: 4px 0 0; color: var(--dim); }
-.ab-knoppen { display: flex; flex-wrap: wrap; gap: 8px; }
+.ab-gegevens :is(input, select) { min-height: 48px; width: 100%; min-width: 0; border-radius: var(--r-control, 10px); border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 0 12px; font: inherit; }
+.ab-gegevens .ab-code { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.06em; text-align: center; }
+.ab-club { margin: 0; font-weight: 700; }
+.ab-knoppen { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
 /* ── Uitkomst: groot en duidelijk ── */
 .ab-uitkomst { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 24px 18px 20px; border-radius: var(--r-card); border: 2px solid; }
@@ -49,11 +50,14 @@
 .ab-fout .ab-groot { background: #e0533d; }
 .ab-reden { padding: 8px 12px; border-radius: var(--r-control); background: color-mix(in srgb, var(--bg) 60%, transparent); }
 .ab-let { color: light-dark(#815d05, #e2b04a); font-weight: 600; }
-.ab-klein { color: var(--dim); font-size: 0.86rem; }
-.ab-tips { text-align: left; margin: 4px 0 8px; padding-left: 20px; color: var(--dim-strong, var(--txt)); line-height: 1.5; max-width: 46ch; }
+.ab-uitkomst > :is(.ab-hoofd, .wb-btn) { margin-top: 6px; }
+.ab-samen { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 
 /* ── Camera met kader (schermvullend) ── */
 .ab-camera { position: fixed; inset: 0; z-index: 1000; background: #000; display: flex; flex-direction: column; }
+.ab-camera-uit { align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; color: #fff; }
+.ab-camera-uit p { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.ab-camera-uit .ab-cam-knop { justify-self: auto; }
 .ab-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ab-masker { position: absolute; inset: 0 0 96px; display: grid; place-items: center; pointer-events: none; }
 .ab-kader {

@@ -37,7 +37,8 @@ export const MedischeAttesten: CollectionConfig = {
   },
   fields: [
     {
-      // Beoordeling (lib/attest.ts): alles juist → het systeem keurde goed; anders kijkt de federatie het na.
+      // Beoordeling (lib/attest.ts): alles juist → het systeem keurde goed; anders kijkt de federatie het na. Een
+      // blanco attest wacht eerst bij de club, die het bij het juiste lid voegt (lib/attest-club.ts).
       name: 'status',
       label: 'Status',
       type: 'select',
@@ -61,7 +62,8 @@ export const MedischeAttesten: CollectionConfig = {
     { name: 'keuringOp', label: 'Datum van de keuring', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } },
     {
       // Bij een blanco attest: wat de uploader opgaf (naam, geboortedatum, club, e-mail) en het lid dat het
-      // systeem erbij vond (voorstelLid). Persoonsgegevens: enkel de federatie ziet een blanco attest.
+      // systeem erbij vond (voorstelLid). Persoonsgegevens: enkel de federatie en de staf van de club waar het
+      // blad ligt, zien een blanco attest.
       name: 'opgegeven',
       label: 'Opgegeven bij een blanco attest',
       type: 'json',

@@ -114,3 +114,7 @@
 .bulk-guide summary { cursor: pointer; font-weight: 800; font-size: 0.9rem; }
 .bulk-guide ol { margin: 10px 0 6px; padding-left: 18px; color: var(--dim); font-size: 0.86rem; line-height: 1.5; }
 .bulk-guide-ex { color: var(--dim); font-size: 0.8rem; font-family: ui-monospace, monospace; background: light-dark(#10182808, rgba(255,255,255,0.04)); border-radius: var(--r-control); padding: 8px 10px; }
+
+/* Na het opslaan: de medische attesten van wie er net bij kwam. */
+.bulk-druk { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: var(--r-control); background: var(--knop-2); color: var(--txt); font-weight: 700; text-decoration: none; }
+.bulk-druk:hover { background: var(--knop-2-hover); }

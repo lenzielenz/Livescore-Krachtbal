@@ -75,8 +75,10 @@ describe('medisch attest met QR', () => {
     )
     expect(r[0]).toMatchObject({ ok: true, playerId: ids.p1, viaQr: true, status: 'goedgekeurd' })
     expect(r[1]).toMatchObject({ ok: false, fout: expect.stringContaining('niet mag') })
-    expect(r[2]).toMatchObject({ ok: false, fout: expect.stringContaining('Geen QR-code') })
-    expect(r[3]).toMatchObject({ ok: false, fout: expect.stringContaining('ter goedkeuring') })
+    // Zonder leesbare QR: het wacht bij de club, die zegt van wie het is (tests/int/attest-club.int.spec.ts).
+    expect(r[2]).toMatchObject({ ok: true, playerId: null, status: 'club' })
+    // Met een persoonlijke QR gaat het rechtstreeks naar de federatie, ook als zijn registratie daar al ligt.
+    expect(r[3]).toMatchObject({ ok: true, playerId: ids.p3, status: 'nakijken' })
     // Over het lid van een andere club verklapt de fout niets.
     expect(JSON.stringify(r[1])).not.toContain('Bert')
 
@@ -90,7 +92,7 @@ describe('medisch attest met QR', () => {
   it('een foto zonder hoekmerken (QR wel): nakijken, en het goedgekeurde attest blijft staan', async () => {
     const voor = await speler(ids.p1)
     const r = await kaartenOpladen(payload, wie.club as never, [await foto(ids.p1)], { datum: '2026-11-11' })
-    expect(r[0]).toMatchObject({ ok: true, status: 'nakijken', reden: expect.stringContaining('hoeken') })
+    expect(r[0]).toMatchObject({ ok: true, status: 'nakijken', reden: expect.stringContaining('hele blad') })
     const na = await speler(ids.p1)
     expect([String(na.medischeKeuringOp).slice(0, 10), na.medischAttestBestand]).toEqual(['2026-11-10', voor.medischAttestBestand])
   }, 120_000)
@@ -148,7 +150,7 @@ describe('medisch attest met QR', () => {
 
   it('een blanco attest: eerst naam en geboortedatum, dan nakijken; de federatie koppelt het lid en keurt goed', async () => {
     const blad = jpg(await attestFoto({ blanco: true, geschikt: true, nietHoger: false, hoek: -2 }))
-    expect(await attestPubliek(payload, blad)).toEqual({ ok: false, nodig: 'gegevens', blanco: true })
+    expect(await attestPubliek(payload, blad)).toEqual({ ok: false, nodig: 'gegevens', blanco: true, club: null })
     const r = await attestPubliek(payload, blad, { gegevens: { naam: 'Ine Ingediend', geboortedatum: '2011-03-12', club: 'Kaart A', email: 'ouder@voorbeeld.be' } })
     expect(r).toMatchObject({ ok: true, status: 'nakijken' })
     const rij = (await attestenLijst(payload, 'nakijken')).find((x) => x.blanco && x.opgegeven?.naam === 'Ine Ingediend')!

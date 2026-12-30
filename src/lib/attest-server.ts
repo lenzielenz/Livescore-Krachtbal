@@ -1,17 +1,21 @@
+import { randomBytes } from 'node:crypto'
+
 import type { Payload } from 'payload'
 
-import { type AttestStatus, beoordeelAttest, korteNaam, type Opgegeven, opgegevenUit } from './attest'
+import { type AttestStatus, beoordeelAttest, korteNaam, naamWoorden, type Opgegeven, opgegevenUit } from './attest'
+import { attestKlaarmaken } from './attest-bestand'
 import { dateStrBE } from './datetime'
 import { stuurMail } from './mail'
 import { leesKaartCode } from './medische-kaart-code'
 import type { AttestLezing } from './medische-kaart-lezen'
-import { scanKaart, type ScanUitkomst } from './medische-kaart-scan'
+import { scanKaart, type ScanUitkomst, splitsAttesten } from './medische-kaart-scan'
 import { accountsVanSpeler, clubStaf, meld, relId } from './meldingen'
 import { seizoenStartJaar } from './registratie'
 
 // Het medisch attest bewaren en beoordelen — één weg voor elke manier waarop een attest binnenkomt:
 //   · de club (bij de registratie of bij een lid), het lid of een ouder (Mijn profiel), de QR-pagina /k/<code>,
 //     een stapel kaarten (lib/medische-kaart-server.ts) en de publieke link /attest (zonder login);
+//   · een blanco blad wacht eerst bij de club, die het bij het juiste lid voegt (lib/attest-club.ts);
 //   · de federatie beslist over wat niet vanzelf goedgekeurd kon worden (/beheer/attesten).
 // Wanneer is iets vanzelf goed? Zie lib/attest.ts. Een goedgekeurd attest zet de keuringsdatum van het lid; een
 // attest dat wacht, raakt een eerder goedgekeurd attest niet aan (zo kan niemand via de publieke link een
@@ -27,6 +31,9 @@ export function attestFout(bestand: unknown): string | null {
   if (bestand.size > ATTEST_MAX_BYTES) return 'Het bestand is groter dan 8 MB.'
   return null
 }
+
+/** Een foto met twee attesten erop: bij één lid bewaren zou het attest van de ander in zijn dossier steken. */
+export const TWEE_BLADEN = 'Er staan twee attesten op dit beeld. Neem van elk blad een aparte foto.'
 
 export type AttestVia = 'federatie' | 'club' | 'lid' | 'publiek'
 export type AttestUitkomst = { attestId: number; playerId: number | null; status: AttestStatus; reden: string | null; meldingen: string[]; keuringOp: string | null }
@@ -73,17 +80,55 @@ async function goedkeuringToepassen(payload: Payload, attestId: number, playerId
 }
 
 /**
- * Een attest bewaren en meteen beoordelen. `playerId`: het lid waarvoor iemand oplaadt (null = blanco, de
- * federatie zoekt het lid). Staat er een QR van een ánder lid op, dan weigeren we (Error). `scan`: al gescand
+ * Een attest wacht op de federatie. Had het lid nog geen attest, of enkel een dat zelf nog wachtte of afgekeurd
+ * was, dan wordt dit het attest van het lid (de club kan er de registratie mee indienen). Een goedgekeurd attest
+ * blijft staan tot de federatie het nieuwe goedkeurt.
+ */
+export async function wachtendAttestZetten(payload: Payload, sp: Speler, attestId: number): Promise<void> {
+  const vorige = relId(sp.medischAttestBestand)
+  const vorigDoc = vorige != null ? await payload.findByID({ collection: 'medische-attesten', id: vorige, depth: 0, overrideAccess: true }).catch(() => null) : null
+  if (vorigDoc && (vorigDoc as { status?: string }).status === 'goedgekeurd') return
+  await payload.update({ collection: 'players', id: sp.id, data: { medischAttestBestand: attestId }, overrideAccess: true })
+  if (vorigDoc && vorige !== attestId) await payload.delete({ collection: 'medische-attesten', id: vorige!, overrideAccess: true }).catch(() => null)
+}
+
+/**
+ * De club waar een blanco attest naartoe kan: ze bestaat, en er is iemand die het daar kan bekijken. Heeft de
+ * club nog geen verantwoordelijke met een login, dan zou het er blijven liggen: null, dus naar de federatie.
+ */
+export async function clubVoorBlanco(payload: Payload, clubId: number | null | undefined): Promise<{ id: number; naam: string } | null> {
+  if (clubId == null) return null
+  const club = await payload.findByID({ collection: 'clubs', id: clubId, depth: 0, disableErrors: true, overrideAccess: true }).catch(() => null)
+  return club && (await clubStaf(payload, clubId)).length ? { id: clubId, naam: String(club.name ?? '') } : null
+}
+
+/** De verantwoordelijken van de club laten weten dat er een blanco attest ligt. Wie het zelf oplaadde, weet het al. */
+export async function meldBlanco(payload: Payload, clubId: number, aantal: number, behalve: number | null): Promise<void> {
+  const sleutel = `attest-blanco|${clubId}`
+  // Eén open melding is genoeg: wie ze nog niet las, ziet op het scherm toch alles wat er ligt.
+  const open = await payload.find({ collection: 'meldingen', where: { and: [{ sleutel: { equals: sleutel } }, { gelezen: { not_equals: true } }] }, depth: 0, limit: 200, overrideAccess: true })
+  const weetHet = new Set(open.docs.map((m) => relId(m.user)))
+  const staf = (await clubStaf(payload, clubId)).filter((u) => u !== behalve && !weetHet.has(u))
+  await meld(payload, staf, { titel: aantal === 1 ? '🩺 Blanco attest ingescand' : `🩺 ${aantal} blanco attesten ingescand`, tekst: 'Van wie is het? Voeg het bij het juiste lid.', url: '/club/attesten', sleutel })
+}
+
+/**
+ * Een attest bewaren en meteen beoordelen. `playerId`: het lid waarvoor iemand oplaadt (null = blanco: dan wacht
+ * het bij `clubId`, of zoekt de federatie het lid als er geen club is). Staat er een QR van een ánder lid op, dan weigeren we (Error). `scan`: al gescand
  * (undefined = hier scannen). `keuringOp`: de datum van de keuring als de uploader die gaf; bij een automatische
  * goedkeuring zonder datum geldt vandaag.
  */
 export async function attestOpslaan(
   payload: Payload,
-  o: { playerId: number | null; bestand: File; userId: number | null; via: AttestVia; scan?: ScanUitkomst; keuringOp?: string | null; opgegeven?: Opgegeven | null },
+  o: { playerId: number | null; bestand: File; userId: number | null; via: AttestVia; scan?: ScanUitkomst; keuringOp?: string | null; opgegeven?: Opgegeven | null; clubId?: number | null },
 ): Promise<AttestUitkomst> {
-  const data = Buffer.from(await o.bestand.arrayBuffer())
-  const scan = o.scan !== undefined ? o.scan : await scanKaart(data, o.bestand.type)
+  // Al gescand = al klaargemaakt (attestPubliek, kaartenOpladen).
+  const klaar = o.scan !== undefined ? ({ ok: true, bestand: o.bestand } as const) : await attestKlaarmaken(o.bestand)
+  if (!klaar.ok) throw new Error(klaar.fout)
+  const { bestand } = klaar
+  const data = Buffer.from(await bestand.arrayBuffer())
+  const scan = o.scan !== undefined ? o.scan : await scanKaart(data, bestand.type)
+  if (scan?.anderen) throw new Error(TWEE_BLADEN)
   if (scan?.playerId != null && o.playerId != null && scan.playerId !== o.playerId) {
     throw new Error('Dit is het medisch attest van een ander lid (zie de QR-code). Laad het op bij dat lid.')
   }
@@ -91,10 +136,10 @@ export async function attestOpslaan(
   const sp = playerId != null ? ((await payload.findByID({ collection: 'players', id: playerId, depth: 0, overrideAccess: true }).catch(() => null)) as Speler | null) : null
   if (playerId != null && !sp) throw new Error('Dit lid bestaat niet (meer).')
 
-  const b = beoordeelAttest({ lid: sp != null, viaQr: scan?.playerId != null, lezing: scan?.lezing ?? null, doorFederatie: o.via === 'federatie' })
+  const b = beoordeelAttest({ lid: sp != null, viaQr: scan?.playerId != null, lezing: scan?.lezing ?? null, doorFederatie: o.via === 'federatie', bijClub: o.clubId != null })
   const keuringOp = isDag(o.keuringOp) ? o.keuringOp : b.status === 'goedgekeurd' ? dateStrBE() : null
-  const ext = o.bestand.type === 'application/pdf' ? 'pdf' : o.bestand.type.split('/')[1]
-  const club = sp ? await clubVanSpeler(payload, sp) : null
+  const ext = bestand.type === 'application/pdf' ? 'pdf' : bestand.type.split('/')[1]
+  const club = sp ? await clubVanSpeler(payload, sp) : (o.clubId ?? null)
   const attest = await payload.create({
     collection: 'medische-attesten',
     data: {
@@ -111,7 +156,7 @@ export async function attestOpslaan(
       opgegeven: (o.opgegeven ?? null) as never,
     } as never,
     // Geen originele bestandsnaam: die bevat vaak de naam van het kind of de dokter.
-    file: { data, mimetype: o.bestand.type, name: `attest-${playerId ?? 'blanco'}-${Date.now()}.${ext}`, size: o.bestand.size },
+    file: { data, mimetype: bestand.type, name: `attest-${playerId ?? 'blanco'}-${Date.now()}-${randomBytes(3).toString('hex')}.${ext}`, size: bestand.size },
     overrideAccess: true,
   })
   const attestId = Number(attest.id)
@@ -120,17 +165,7 @@ export async function attestOpslaan(
 
   if (sp && b.status === 'goedgekeurd') {
     await goedkeuringToepassen(payload, attestId, Number(sp.id), keuringOp!)
-  } else if (sp) {
-    // Wacht op de federatie. Het lid had nog geen attest, of enkel een dat zelf nog wachtte of afgekeurd was:
-    // dan wordt dit het attest van het lid (de club kan er de registratie mee indienen). Een goedgekeurd attest
-    // blijft staan tot de federatie het nieuwe goedkeurt.
-    const vorige = relId(sp.medischAttestBestand)
-    const vorigDoc = vorige != null ? await payload.findByID({ collection: 'medische-attesten', id: vorige, depth: 0, overrideAccess: true }).catch(() => null) : null
-    if (!vorigDoc || (vorigDoc as { status?: string }).status !== 'goedgekeurd') {
-      await payload.update({ collection: 'players', id: sp.id, data: { medischAttestBestand: attestId }, overrideAccess: true })
-      if (vorigDoc && vorige !== attestId) await payload.delete({ collection: 'medische-attesten', id: vorige!, overrideAccess: true }).catch(() => null)
-    }
-  }
+  } else if (sp) await wachtendAttestZetten(payload, sp, attestId)
   return { attestId, playerId, status: b.status, reden: b.reden, meldingen, keuringOp }
 }
 
@@ -148,13 +183,16 @@ export type Besluit =
   | { id: number; besluit: 'goedkeuren'; playerId?: number | null; keuringOp?: string | null; nietHoger?: boolean }
   | { id: number; besluit: 'afkeuren'; reden: string }
 
-/** De federatie beslist over een attest dat wacht (of zoekt bij een blanco attest het lid). */
+/**
+ * De federatie beslist over een attest dat wacht (of zoekt bij een blanco attest het lid). Ook over een blanco
+ * attest dat nog bij de club ligt: blijft het daar liggen, dan kan de federatie het zelf afwerken.
+ */
 export async function attestBeslissen(payload: Payload, beoordelaarId: number, b: Besluit): Promise<{ ok: true } | { ok: false; status: number; error: string }> {
   const doc = (await payload.findByID({ collection: 'medische-attesten', id: b.id, depth: 0, overrideAccess: true }).catch(() => null)) as
     | (Record<string, unknown> & { id: number; status?: string; opgegeven?: Opgegeven | null; keuringOp?: string | null })
     | null
   if (!doc) return { ok: false, status: 404, error: 'Attest niet gevonden.' }
-  if (doc.status !== 'nakijken') return { ok: false, status: 409, error: 'Over dit attest is al beslist.' }
+  if (doc.status !== 'nakijken' && doc.status !== 'club') return { ok: false, status: 409, error: 'Over dit attest is al beslist.' }
   const nu = new Date().toISOString()
   const email = doc.opgegeven?.email ?? null
 
@@ -223,18 +261,9 @@ export async function attestMetRegistratieGoedkeuren(payload: Payload, playerId:
 // ── De publieke link (/attest en /k/<code>): zonder login ───────────────────────────────────────────────
 
 export type PubliekUitkomst =
-  | { ok: true; status: AttestStatus; naam: string; reden: string | null; seizoen: string | null; meldingen: string[] }
+  | { ok: true; status: AttestStatus; naam: string; reden: string | null; seizoen: string | null; meldingen: string[]; /** De club waar een blanco attest nu ligt. */ club?: string; /** Een PDF met meer attesten: wat er met elk gebeurde. */ samen?: { naam: string; status: AttestStatus }[]; /** Bladen zonder leesbare QR in die PDF. */ overgeslagen?: number }
   | { ok: false; fout: string }
-  | { ok: false; nodig: 'gegevens'; blanco: boolean }
-
-const normaal = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9 ]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean)
+  | { ok: false; nodig: 'gegevens'; blanco: boolean; /** De club van dit blanco blad (uit de QR). */ club: { id: number; naam: string } | null }
 
 /** Bij een blanco attest: is er precies één lid met die naam en geboortedatum? Een voorstel voor de federatie. */
 async function zoekLid(payload: Payload, opg: Opgegeven): Promise<number | null> {
@@ -247,9 +276,9 @@ async function zoekLid(payload: Payload, opg: Opgegeven): Promise<number | null>
     pagination: false,
     select: { name: true },
   })
-  const woorden = normaal(opg.naam)
+  const woorden = naamWoorden(opg.naam)
   const treffers = res.docs.filter((p) => {
-    const n = normaal(String(p.name ?? ''))
+    const n = naamWoorden(String(p.name ?? ''))
     return woorden.length > 0 && woorden.every((w) => n.includes(w))
   })
   return treffers.length === 1 ? Number(treffers[0]!.id) : null
@@ -257,29 +286,57 @@ async function zoekLid(payload: Payload, opg: Opgegeven): Promise<number | null>
 
 /**
  * Een attest opladen zonder login. Met een persoonlijke QR (op de foto, of de link /k/<code> die de uploader
- * opende) weet het systeem van wie het is; anders vragen we naam en geboortedatum (blanco attest) en kijkt de
- * federatie het na. Wie zonder login oplaadt, ziet enkel "Kaat K." — nooit meer over het lid.
+ * opende) weet het systeem van wie het is: rechtstreeks naar de federatie. Anders vragen we naam en geboortedatum
+ * (blanco attest) en gaat het naar de club: die op het blad (QR), of die de uploader koos (`clubId`). Wie zonder login oplaadt, ziet enkel "Kaat K." — nooit meer over het lid.
  */
 export async function attestPubliek(
   payload: Payload,
   bestand: unknown,
-  o: { code?: string | null; gegevens?: Record<string, unknown> | null; userId?: number | null } = {},
+  o: { code?: string | null; gegevens?: Record<string, unknown> | null; clubId?: number | null; userId?: number | null } = {},
 ): Promise<PubliekUitkomst> {
-  const fout = attestFout(bestand)
-  if (fout) return { ok: false, fout }
-  const f = bestand as File
+  const klaar = await attestKlaarmaken(bestand)
+  if (!klaar.ok) return klaar
   const codeLid = o.code ? leesKaartCode(o.code) : null
-  if (o.code && codeLid == null) return { ok: false, fout: 'Deze link hoort niet bij een geldig attest. Scan de QR-code opnieuw, of gebruik de algemene link.' }
-  const scan = await scanKaart(Buffer.from(await f.arrayBuffer()), f.type)
+  if (o.code && codeLid == null) return { ok: false, fout: 'Die code klopt niet. Kijk ze na onder de QR-code op het blad.' }
+  // Een ouder scant de bladen van twee kinderen graag samen in één PDF: elk blad gaat naar zijn eigen lid.
+  const delen = await splitsAttesten(klaar.bestand)
+  if (delen.length === 1) return eenPubliek(payload, delen[0]!.bestand, delen[0]!.scan, codeLid, o)
+  const uit: PubliekUitkomst[] = []
+  for (const d of delen) uit.push(await eenPubliek(payload, d.bestand, d.scan, null, o))
+  const goed = uit.filter((u) => u.ok)
+  // Zit er een blad zonder lid tussen, dan vragen we van wie het is; de bladen met een QR zijn dan al bezorgd.
+  if (!goed.length) return uit[0]!
+  return { ...goed[0]!, samen: uit.flatMap((u) => (u.ok ? [{ naam: u.naam, status: u.status }] : [])), overgeslagen: uit.length - goed.length }
+}
+
+async function eenPubliek(
+  payload: Payload,
+  f: File,
+  scan: ScanUitkomst,
+  codeLid: number | null,
+  o: { gegevens?: Record<string, unknown> | null; clubId?: number | null; userId?: number | null },
+): Promise<PubliekUitkomst> {
+  if (scan?.anderen) return { ok: false, fout: TWEE_BLADEN }
   if (scan?.playerId != null && codeLid != null && scan.playerId !== codeLid) {
     return { ok: false, fout: 'Dit is het attest van een ander lid: de QR-code op de foto hoort niet bij deze link. Scan de QR-code op dit attest zelf.' }
   }
   const pid = scan?.playerId ?? codeLid
   if (pid == null) {
     const opg = o.gegevens ? opgegevenUit(o.gegevens) : null
-    if (!opg) return { ok: false, nodig: 'gegevens', blanco: scan?.blanco ?? false }
-    const uit = await attestOpslaan(payload, { playerId: null, bestand: f, userId: o.userId ?? null, via: o.userId ? 'lid' : 'publiek', scan, opgegeven: { ...opg, voorstelLid: await zoekLid(payload, opg) } })
-    return { ok: true, status: uit.status, naam: opg.naam, reden: uit.reden, seizoen: null, meldingen: [] }
+    const opBlad = await clubVoorBlanco(payload, scan?.clubId)
+    if (!opg) return { ok: false, nodig: 'gegevens', blanco: scan?.blanco ?? false, club: opBlad }
+    const club = opBlad ?? (await clubVoorBlanco(payload, o.clubId))
+    const uit = await attestOpslaan(payload, {
+      playerId: null,
+      bestand: f,
+      userId: o.userId ?? null,
+      via: o.userId ? 'lid' : 'publiek',
+      scan,
+      clubId: club?.id,
+      opgegeven: { ...opg, club: club?.naam ?? opg.club, voorstelLid: await zoekLid(payload, opg) },
+    })
+    if (club) await meldBlanco(payload, club.id, 1, o.userId ?? null)
+    return { ok: true, status: uit.status, naam: opg.naam, reden: uit.reden, seizoen: null, meldingen: [], ...(club ? { club: club.naam } : {}) }
   }
   const sp = await payload.findByID({ collection: 'players', id: pid, depth: 0, overrideAccess: true }).catch(() => null)
   if (!sp) return { ok: false, fout: 'Dit attest hoort bij een lid dat niet meer bestaat. Neem contact op met je club.' }
@@ -313,7 +370,9 @@ export type AttestRij = {
   keuringOp: string | null
   opgegeven: Opgegeven | null
   vakjes: { geschikt: boolean | null; nietHoger: boolean | null } | null
-  lid: { id: number; naam: string; club: string } | null
+  /** De club van het lid, of de club waar een blanco attest wacht. */
+  club: string
+  lid: { id: number; naam: string } | null
   voorstel: { id: number; naam: string } | null
 }
 
@@ -322,7 +381,7 @@ export async function attestenLijst(payload: Payload, status: AttestStatus = 'na
   const res = await payload.find({
     collection: 'medische-attesten',
     where: { status: { equals: status } },
-    sort: status === 'nakijken' ? 'createdAt' : '-updatedAt',
+    sort: status === 'nakijken' || status === 'club' ? 'createdAt' : '-updatedAt',
     depth: 1,
     limit,
     overrideAccess: true,
@@ -353,13 +412,14 @@ export async function attestenLijst(payload: Payload, status: AttestStatus = 'na
       keuringOp: doc.keuringOp ? String(doc.keuringOp).slice(0, 10) : null,
       opgegeven: opg,
       vakjes: lezing && lezing.uitlijning === 'merken' ? { geschikt: lezing.vakjes.geschikt.aangekruist, nietHoger: lezing.vakjes.nietHoger.aangekruist } : null,
-      lid: sp ? { id: Number(sp.id), naam: String(sp.name ?? ''), club: naamVan(doc.club) } : null,
+      club: naamVan(doc.club),
+      lid: sp ? { id: Number(sp.id), naam: String(sp.name ?? '') } : null,
       voorstel,
     }
   })
 }
 
-/** Hoeveel attesten wachten op de federatie (de teller in het menu). */
-export async function attestenTeBeoordelen(payload: Payload): Promise<number> {
-  return (await payload.count({ collection: 'medische-attesten', where: { status: { equals: 'nakijken' } }, overrideAccess: true })).totalDocs
+/** Hoeveel attesten wachten op de federatie, of nog bij de clubs liggen. */
+export async function attestenTeBeoordelen(payload: Payload, status: 'nakijken' | 'club' = 'nakijken'): Promise<number> {
+  return (await payload.count({ collection: 'medische-attesten', where: { status: { equals: status } }, overrideAccess: true })).totalDocs
 }

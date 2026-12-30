@@ -37,6 +37,7 @@ export type FedIcon =
   // Het clubplatform (lib/club-nav.ts) gebruikt dezelfde zijbalk, met deze extra iconen.
   | 'wedstrijden'
   | 'lidToevoegen'
+  | 'attest'
   | 'ploegen'
   | 'staf'
   | 'uitleningen'
@@ -145,7 +146,7 @@ export const FED_NAV: FedNavGroup[] = [
     items: [
       { key: 'clubs', label: 'Clubs & logins', hint: 'Club aanmaken, clubbeheerder uitnodigen', href: '/beheer/clubs', icon: 'clubs', zoek: ['uitnodigen', 'beheerder'] },
       { key: 'ledenbestand', label: 'Ledenbestand inlezen', hint: 'Alle leden in één keer uit Excel of csv', href: '/beheer/ledenbestand', icon: 'ledenbestand', zoek: ['excel', 'csv', 'import', 'leden', 'bestand', 'opladen'] },
-      { key: 'attesten', label: 'Medische kaarten', hint: 'Kaarten opladen, nakijken en aan een lid toekennen', href: '/beheer/attesten', icon: 'leden', zoek: ['medische kaart', 'attest', 'medisch', 'keuring', 'blanco', 'arts', 'dokter', 'opladen', 'toekennen', 'scan'], ook: ['/medische-kaart/opladen'] },
+      { key: 'attesten', label: 'Medische attesten', hint: 'Attesten opladen, nakijken en aan een lid toekennen', href: '/beheer/attesten', icon: 'attest', zoek: ['medische kaart', 'attest', 'medisch', 'keuring', 'blanco', 'arts', 'dokter', 'opladen', 'toekennen', 'scan'], ook: ['/medische-kaart/opladen'] },
       { key: 'verzekerden', label: 'Verzekerden', hint: 'Wie per seizoen aangesloten en verzekerd is; lijst voor de verzekeraar', href: '/beheer/verzekerden', icon: 'leden', zoek: ['verzekering', 'verzekeraar', 'aansluiting', 'lidmaatschap', 'ethias', 'arena'] },
       { key: 'leden', label: 'Ledenkeuring', hint: 'Aanvragen van clubs goedkeuren of afkeuren; medische kaarten', href: '/beheer/leden', icon: 'leden', zoek: ['keuring', 'spelers', 'registratie', 'kaart', 'herinnering'] },
     ],

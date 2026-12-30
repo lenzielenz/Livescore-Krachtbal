@@ -1,17 +1,20 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, FileText, IdCard, Send } from 'lucide-react'
+import { ChevronLeft, ChevronRight, FileText, IdCard, Printer, Send } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { FunctieKeuze } from '@/components/FunctieKeuze'
 import { Herstellink } from '@/components/Herstellink'
+import { MedischDocument } from '@/components/MedischDocument'
 import { toast } from '@/components/Toaster'
 import { categorieVoorGeboortedatum } from '@/lib/age-categories'
+import { ATTEST_ACCEPT, fotoKlaar } from '@/lib/foto-klaar'
+import type { MeegegevenDocument } from '@/lib/medisch-document'
+import { documentTitel, documentUrl, drukAf, stuurDoor } from '@/lib/pdf-delen'
 import { ploegKeuze } from '@/lib/ploegen-verdelen'
 import { clubMagBewerken, leeftijd, ontbreektVoorIndienen } from '@/lib/registratie'
-import { KaartAanvragen } from '../../profiel/KaartAanvragen'
 import { type ClubLid, type LidPloeg, registratieVan } from './leden-types'
 import { KinderKiezen, kinderenVan, type Ouder, OuderVeld } from './OuderKind'
 import { type Soort, SoortKeuze } from './OuderPaneel'
@@ -90,6 +93,8 @@ export function LidPaneel({
   const [kinderen, setKinderen] = useState(beginKinderen)
   const [bestand, setBestand] = useState<File | null>(null)
   const [bezig, setBezig] = useState(false)
+  /** Net toegevoegd: zijn medisch document komt meteen mee. */
+  const [nieuw, setNieuw] = useState<{ id: number; document: MeegegevenDocument } | null>(null)
 
   const open = !lid || clubMagBewerken(lid.registratieStatus)
   // Goedgekeurd: naam, geboortedatum en geslacht wijzigt enkel de federatie.
@@ -122,6 +127,7 @@ export function LidPaneel({
         if (!r.ok) return toast('error', String(r.data.error ?? 'De functie is niet bewaard.'))
       }
       let id = lid?.id ?? null
+      let document: MeegegevenDocument | null = null
       if (open && gegevensAnders) {
         const r = await stuur('/api/club/leden', { actie: 'opslaan', playerId: id, ...v, teamId: speelt ? ploeg : null, shirtNumber: speelt ? v.shirtNumber : '' })
         if (!r.ok) {
@@ -129,6 +135,7 @@ export function LidPaneel({
           return toast('error', `${functieAnders ? 'De functie is bewaard, de gegevens niet: ' : ''}${String(r.data.error ?? 'Bewaren mislukt.')}`)
         }
         id = Number(r.data.id)
+        document = (r.data.document ?? null) as MeegegevenDocument | null
       }
       if (kindAnders) {
         const r = await stuur('/api/club/leden', { actie: 'ouder', naam: `${v.voornaam} ${v.achternaam}`, email: v.email, kinderen })
@@ -140,7 +147,7 @@ export function LidPaneel({
       if (open && bestand && id != null) {
         const vorm = new FormData()
         vorm.set('playerId', String(id))
-        vorm.set('bestand', bestand)
+        vorm.set('bestand', await fotoKlaar(bestand))
         const r = await stuur('/api/club/leden/attest', vorm)
         if (!r.ok) {
           onBewaard()
@@ -149,6 +156,7 @@ export function LidPaneel({
       }
       toast('success', lid ? 'Bewaard.' : `${v.voornaam} is toegevoegd.`)
       onBewaard()
+      if (!lid && id != null && document && !bestand) return setNieuw({ id, document })
       if (dan === 'volgende') onGa(1)
       else onSluit()
     } finally {
@@ -187,6 +195,21 @@ export function LidPaneel({
     ...ouders.map((o) => ({ naam: o.naam || o.email, email: o.email })),
     ...leden.filter((l) => l.email && (leeftijd(l.birthDate || null) ?? 0) >= 18 && !ouders.some((o) => o.email.toLowerCase() === l.email.toLowerCase())).map((l) => ({ naam: l.naam, email: l.email })),
   ]
+  if (nieuw) {
+    return (
+      <FedDialoog titel={`${v.voornaam} is toegevoegd`} onClose={onSluit}>
+        <div className="lp">
+          <h3>Nu naar de dokter</h3>
+          <MedischDocument lid={nieuw.id} naam={`${v.voornaam} ${v.achternaam}`} voornaam={v.voornaam} code={nieuw.document.code} gemaild={nieuw.document.gemaild} />
+          <footer className="lp-voet">
+            <button type="button" onClick={onSluit}>
+              Klaar
+            </button>
+          </footer>
+        </div>
+      </FedDialoog>
+    )
+  }
   return (
     <FedDialoog titel={lid ? lid.naam : 'Nieuw lid'} onClose={onSluit} breed>
       <div className="lp">
@@ -286,7 +309,7 @@ export function LidPaneel({
                     Doktersattest
                     {mist.has('doktersattest') && <em>ontbreekt</em>}
                   </span>
-                  <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={(e) => setBestand(e.target.files?.[0] ?? null)} />
+                  <input type="file" accept={ATTEST_ACCEPT} onChange={(e) => setBestand(e.target.files?.[0] ?? null)} />
                 </label>
               </div>
             </>
@@ -310,7 +333,16 @@ export function LidPaneel({
                 <FileText size={17} aria-hidden /> Attest bekijken
               </a>
             )}
-            {speelt && <KaartAanvragen open={lid.kaartOpen} playerId={lid.id} klein />}
+            {speelt && (
+              <>
+                <button type="button" onClick={() => void stuurDoor(documentUrl(lid.id), documentTitel(v.voornaam))}>
+                  <Send size={17} aria-hidden /> Medisch document doorsturen
+                </button>
+                <button type="button" onClick={() => drukAf(documentUrl(lid.id))}>
+                  <Printer size={17} aria-hidden /> Medisch document afdrukken
+                </button>
+              </>
+            )}
             {beheert && lid.login && <Herstellink userId={lid.login.id} email={lid.login.email} chipClassName="cl-btn" label="Nieuw wachtwoord" />}
             {beheert && lid.ouder && <Herstellink userId={lid.ouder.id} email={lid.ouder.email} chipClassName="cl-btn" label="Wachtwoord ouder" />}
           </div>

@@ -20,9 +20,16 @@ export const MERKEN: readonly Rect[] = [
 ]
 export const midden = (r: Rect) => ({ x: r.x + r.b / 2, y: r.y + r.h / 2 })
 
-/** De QR: het beeld (met een stille rand van QR_MARGE modules) op deze plaats. */
-export const QR: Rect = { x: 152, y: 22, b: 40, h: 40 }
+/**
+ * De twee QR-codes: het beeld (met een stille rand van QR_MARGE modules) op deze plaats. Boven groot, onder nog eens
+ * dezelfde naast "Klaar?". Zit er een duim, stempel, vlek of vouw op de ene, dan leest het systeem de andere; ziet het
+ * ze allebei, dan weet het tot op de millimeter hoe het blad ligt. Ze liggen niet op een vouwlijn (dubbel of in drie).
+ */
+export const QR: Rect = { x: 146, y: 20, b: 46, h: 46 }
+export const QR_ONDER: Rect = { x: 20, y: 243, b: 36, h: 36 }
 export const QR_MARGE = 2
+/** Waar de ene QR stond op papieren van voor december 2026. Die blijven leesbaar. */
+export const QR_OUD: Rect = { x: 152, y: 22, b: 40, h: 40 }
 
 /** De aankruisvakjes van de arts. */
 export const VAKJES = {
@@ -41,4 +48,4 @@ export const DATUM_HOKJE = 7
 /** Stempel en handtekening, en het vak van de federatie. */
 export const STEMPEL: Rect = { x: 20, y: 200, b: 81, h: 30 }
 export const HANDTEKENING: Rect = { x: 109, y: 200, b: 81, h: 30 }
-export const ONTVANGEN: Rect = { x: 134, y: 240, b: 56, h: 22 }
+export const ONTVANGEN: Rect = { x: 144, y: 243, b: 46, h: 22 }

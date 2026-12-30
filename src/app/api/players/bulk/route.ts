@@ -50,16 +50,16 @@ export async function POST(req: Request) {
         return Response.json({ error: 'Deze ploeg hoort niet bij jouw club.' }, { status: 403 })
       }
     }
-    let created = 0
+    const ids: number[] = []
     for (const row of rows) {
-      await payload.create({
+      const p = await payload.create({
         collection: 'players',
         data: { team: teamId, name: row.name, shirtNumber: row.shirtNumber, ...(row.birthDate ? { birthDate: row.birthDate } : {}) },
         overrideAccess: true,
       })
-      created += 1
+      ids.push(Number(p.id))
     }
-    return Response.json({ created })
+    return Response.json({ created: ids.length, ids })
   } catch (err) {
     return Response.json({ error: (err as Error).message }, { status: 400 })
   }

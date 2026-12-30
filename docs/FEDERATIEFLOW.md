@@ -128,7 +128,10 @@ de clubstaf.
 ## 3. Spelers registreren — club, dan federatie
 
 **Aan de balie** (`/club/nieuwe-leden`): het korte formulier *Nieuwe speler* (naam, geboortedatum, geslacht, ploeg,
-e-mail) en meteen daarna het doktersdocument om door te sturen of af te drukken. Op hetzelfde scherm staat elke
+e-mail) en meteen daarna het medisch document van die speler, met zijn eigen QR-code, om door te sturen of af te drukken.
+Zo ook bij *Lid toevoegen* op `/club/leden` en bij een online aanvraag die de club goedkeurt. Is mail ingesteld
+(`RESEND_API_KEY`), dan gaat de PDF ook meteen naar de ouder of het lid; wie al een login heeft, krijgt een melding
+(`src/lib/medisch-document.ts`). Op hetzelfde scherm staat elke
 nieuwe speler met zijn vier stappen: gegevens, dokter, federatie, speelt. Is het attest goedgekeurd en alles
 volledig, dan gaat de registratie **vanzelf** naar de federatie. Lidgeld en de login voor de ouder komen er ook
 vanzelf bij. Code: `src/lib/intake.ts`, `src/lib/intake-server.ts`. Of in detail:
@@ -596,31 +599,48 @@ Details en aannames: [REGELS-CONFORMITEIT.md §6](REGELS-CONFORMITEIT.md).
   machineleesbaar gemaakt: één A4 per lid met de gegevens al ingevuld, "Geschikt voor de krachtbalsport",
   "Mag NIET 1 categorie hoger spelen" (aankruisen i.p.v. schrappen — zonder kruisje mag de speler volgens de
   spelregels 1 categorie hoger), datumhokjes, stempel en handtekening, en het vak "Ontvangen" voor de
-  federatie. Rechtsboven een **QR-code** (ook leesbaar eronder, bv. `KYA-RWAXQPCD`): enkel een ondertekende
+  federatie. Een **QR-code** (ook leesbaar eronder, bv. `KYA-RWAXQPCD`): enkel een ondertekende
   code (dossiernummer + handtekening met het server-geheim), geen naam, niet te raden of te vervalsen.
+- **Twee keer dezelfde QR** (sinds dec. 2026): groot rechtsboven, en nog eens onderaan naast de drie stappen. In
+  hoofdletters, zodat de link met het zwaarste foutherstel (niveau H, tot 30 % beschadigd) even grove blokjes houdt. Een
+  duim, stempel, vlek of plooi op de ene: het systeem leest de andere. Ziet het ze allebei, dan weet het precies hoe het
+  blad ligt, ook als er een hoek buiten beeld valt. Papieren van vroeger (één QR) blijven gelden.
+- **Twee wegen** (`src/lib/attest.ts`):
+  - met de **persoonlijke QR** van een lid → **rechtstreeks naar de federatie**, wie het ook inscant;
+  - **blanco** → eerst **naar de club**. De clubverantwoordelijke krijgt een melding, ziet de foto op `/club/attesten` en
+    zegt van wie het is (het systeem stelt het lid voor als het er maar één kan zijn). Dan pas gaat het naar de
+    federatie. *Niet van ons* geeft het door zonder lid; een mislukte foto kan weg. Een blanco attest keurt nooit
+    zichzelf goed. Heeft de club geen verantwoordelijke met een login, dan gaat het meteen naar de federatie. De
+    federatie ziet onder *Bij de clubs* wat er nog ligt en kan het zelf afwerken (`src/lib/attest-club.ts`).
 - **Elk lid heeft zijn eigen attest.** De club maakt de ledenlijst aan; het lid (en elke ouder) vindt op
   *Mijn profiel* het attest van zichzelf en van de kinderen: afdrukken (`/api/medische-kaart/pdf?ids=…`),
   laten invullen, bezorgen. De club drukt ze af voor de eigen leden, de federatie voor iedereen.
-- **Blanco attest** (`/api/attest/blanco`, voor iedereen): hetzelfde blad zonder lid; de QR wijst naar `/attest`.
-  Het lid schrijft men er met de hand op. Een opgeladen blanco attest gaat altijd naar de federatie.
+- **Blanco attest** (`/api/attest/blanco`, voor iedereen): hetzelfde blad zonder lid; het lid schrijft men er met de hand
+  op. Het blad van een club (`?club=12`, op `/club/attesten` af te drukken of door te sturen) draagt haar naam en een QR
+  die haar aanwijst (`/B/12`): ingescand komt het vanzelf bij haar.
 - **Bezorgen zonder login**: de algemene link **`/attest`** en de QR-link **`/k/<code>`**. Twee manieren:
-  1. *Foto nemen met kader* — de camera opent met een kader in de vorm van het attest (de vier hoekjes op de
-     zwarte hoekmerken). De camera zoekt intussen de QR: het kader kleurt groen als de QR van dit lid goed in
-     beeld staat (dichter/verder/draaien wordt gezegd) en neemt dan zelf de foto. Lamp aan bij weinig licht.
-  2. *Bestand opladen* — een scan (PDF), een foto, iets wat via WhatsApp doorgestuurd werd.
-  Wie zonder login oplaadt, ziet enkel "Kaat K."; meer verklapt het systeem niet. Rate limit 20 per kwartier
-  per IP. Ingelogd oplaadt (Mijn profiel) gebruikt dezelfde schermen.
+  1. *Neem een foto* — de camera rekent uit de QR-codes waar de vier hoeken van het blad liggen (`attest-zicht.ts`): het
+     kader kleurt groen als het hele blad erin staat, hoe het ook gedraaid ligt, en dan neemt het toestel zelf de foto (het
+     scherpste van vier beelden). Lamp aan bij weinig licht. Geeft de browser geen camera, dan opent één knop de gewone.
+  2. *Kies een bestand* — een scan (PDF), een foto, iets wat via WhatsApp doorgestuurd werd.
+  Geen QR gezien: eerst een nieuwe foto, of de code onder de QR overtypen, of zeggen dat er geen op staat (dan naam,
+  geboortedatum en club). Wie zonder login oplaadt, ziet enkel "Kaat K."; meer verklapt het systeem niet. Rate limit 60
+  per kwartier per IP. Ingelogd oplaadt (Mijn profiel) gebruikt dezelfde schermen.
+- **Elk bestand is goed** (`src/lib/attest-bestand.ts`): een iPhone-foto (HEIC), een foto van 48 megapixel, een bestand
+  zonder type. **Een hele stapel in één PDF** (`splitsAttesten`): elk blad wordt een eigen attest met enkel dat blad erin,
+  lege achterkanten vallen weg. Twee attesten op één foto worden geweigerd: anders stak het attest van de ene bij de andere.
 - **Automatisch goedgekeurd als alles juist staat** (`src/lib/attest.ts`): de QR van het lid op de foto, het
-  blad uitgelijnd op de vier hoekmerken, "geschikt" duidelijk aangekruist en "mag niet hoger" duidelijk
-  (aangekruist of leeg). Dan geldt de keuring meteen (datum: wat de uploader gaf, anders vandaag) en zien het
+  hele blad in beeld en uitgelijnd, "geschikt" duidelijk aangekruist, "mag niet hoger" duidelijk (aangekruist of leeg),
+  en iets in het vak van de stempel en dat van de handtekening. Dan geldt de keuring meteen (datum: wat de uploader gaf, anders vandaag) en zien het
   lid, de ouders en de club het. Al de rest gaat **ter nakijken naar de federatie** (`/beheer/attesten`, met
-  teller in het menu en op het dashboard): een blanco attest (het systeem stelt het lid voor met dezelfde naam
-  en geboortedatum), een foto zonder QR (bv. het eigen formulier van de arts), een onduidelijk vakje,
+  teller in het menu en op het dashboard): een blanco attest dat de club aan een lid koppelde, een foto zonder QR (bv. het eigen formulier van de arts), een onduidelijk vakje,
   "geschikt" niet aangekruist. De federatie koppelt het lid, zet de datum en keurt goed, of keurt af met een
   reden. Telkens een melding aan het lid, de ouders en de club; wie zonder login een e-mailadres gaf, een mail.
   Een attest dat wacht, raakt een eerder goedgekeurd attest niet aan. Keurt de federatie een registratie goed,
   dan ook het attest dat erbij lag.
-- **Het lezen** (`src/lib/medische-kaart-lezen.ts`): QR (van wie) → de vier hoekmerken (alle volle zwarte
+- **Het lezen**: de QR's met ZXing (WebAssembly, van onze eigen server) in een reeks pogingen, van gewoon tot opgehaald
+  contrast, met jsQR als laatste (`medische-kaart-scan.ts`); een PDF blad per blad getekend met PDFium. Daarna
+  (`medische-kaart-lezen.ts`): QR (van wie) → de vier hoekmerken (alle volle zwarte
   vierkanten; per hoek het dichtste bij wat de QR voorspelt) → de foto rechtrekenen → elk vakje nog eens
   lokaal opzoeken aan zijn gedrukte kader (tot 4 mm ernaast: een blad dat bol ligt, gevouwen is of in de hand
   gehouden wordt) → inkt tegenover het papier ernaast (ook met schaduw). Vindt het een kader niet, dan zegt
@@ -633,9 +653,9 @@ Details en aannames: [REGELS-CONFORMITEIT.md §6](REGELS-CONFORMITEIT.md).
   (`keuringGeldig` in `src/lib/registratie.ts`, seizoen vanaf 1 juli). Vanaf 1 juni "verloopt binnenkort"
   voor iedereen: dan is een attest voor het volgende seizoen nodig.
 - Code: `src/lib/attest.ts` (wanneer goed), `attest-server.ts` (opslaan, beslissen, publiek, wachtrij),
-  `medische-kaart-code.ts`, `medische-kaart-scan.ts` (QR uit foto of PDF: sharp + jsQR),
+  `attest-club.ts` (blanco bij de club), `medische-kaart-code.ts`, `medische-kaart-scan.ts` (QR uit foto of PDF),
   `medische-kaart-server.ts` (wie mag wat, een stapel opladen), `submit/pdf-medische-kaart.ts`,
-  `src/components/AttestBezorgen.tsx` (camera met kader). Tests: `tests/unit/attest.unit.spec.ts`,
+  `src/components/AttestBezorgen.tsx` en `AttestCamera.tsx`. Tests: `tests/int/attest-club.int.spec.ts`, `tests/unit/attest.unit.spec.ts`,
   `medische-kaart-lezen.unit.spec.ts`, `medische-kaart-qr.unit.spec.ts`, `tests/int/medische-kaart-qr.int.spec.ts`.
 
 ### Ledenfiche, lidmaatschap en verzekerden

@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation'
 import { useState, useSyncExternalStore } from 'react'
 
 import Ic from '@/components/Ic'
+import { FedDialoog } from '@/components/fed-shell/FedDialoog'
+import { MedischDocument } from '@/components/MedischDocument'
 import { QrCode } from '@/components/QrCode'
 import { toast } from '@/components/Toaster'
 import { formatDateBE } from '@/lib/datetime'
@@ -12,6 +14,7 @@ import { HELPT } from '@/lib/helpen'
 import type { AgeCategory } from '@/lib/age-categories'
 import type { NieuweSpeler } from '@/lib/intake-server'
 import type { Aanvraag } from '@/lib/lid-aanvraag'
+import type { MeegegevenDocument } from '@/lib/medisch-document'
 import { ploegKeuze } from '@/lib/ploegen-verdelen'
 import { post } from '@/lib/post'
 import { Balie } from './Balie'
@@ -27,6 +30,8 @@ export function NieuweLeden({ clubId, open, startJaar, emailVanaf, spelers, ploe
   const [keuze, setKeuze] = useState<Record<number, string>>({})
   const [bezig, setBezig] = useState<number | null>(null)
   const [weiger, setWeiger] = useState<number | null>(null)
+  /** Net goedgekeurd: zijn medisch document staat klaar om mee te geven. */
+  const [nieuw, setNieuw] = useState<{ id: number; naam: string; voornaam: string; document: MeegegevenDocument } | null>(null)
 
   const deel = async () => {
     try {
@@ -42,8 +47,9 @@ export function NieuweLeden({ clubId, open, startJaar, emailVanaf, spelers, ploe
   const beslis = async (a: Rij, teamId: number | null) => {
     setBezig(a.id)
     try {
-      const r = await post<{ lidgeld?: boolean; zonderTarief?: boolean }>('/api/club/aanvragen', { id: a.id, teamId })
+      const r = await post<{ playerId?: number; lidgeld?: boolean; zonderTarief?: boolean; document?: MeegegevenDocument | null }>('/api/club/aanvragen', { id: a.id, teamId })
       toast('success', teamId == null ? 'Geweigerd' : r.lidgeld ? `${a.voornaam} is lid, lidgeld staat klaar` : `${a.voornaam} is lid`)
+      if (r.playerId && r.document) setNieuw({ id: r.playerId, naam: `${a.voornaam} ${a.achternaam}`, voornaam: a.voornaam, document: r.document })
       if (r.zonderTarief) toast('error', `Nog geen lidgeld: vul een tarief in voor ${a.categorie || 'deze leeftijd'}`)
       router.refresh()
     } catch (err) {
@@ -57,6 +63,15 @@ export function NieuweLeden({ clubId, open, startJaar, emailVanaf, spelers, ploe
   return (
     <div className="lg">
       <Balie ploegen={ploegen} startJaar={startJaar} emailVanaf={emailVanaf} />
+      {nieuw && (
+        <FedDialoog titel={`${nieuw.voornaam} is lid`} onClose={() => setNieuw(null)}>
+          <div className="nl-klaar">
+            <h3>Nu naar de dokter</h3>
+            <MedischDocument lid={nieuw.id} naam={nieuw.naam} voornaam={nieuw.voornaam} code={nieuw.document.code} gemaild={nieuw.document.gemaild} />
+            <button type="button" onClick={() => setNieuw(null)}>Klaar</button>
+          </div>
+        </FedDialoog>
+      )}
       {aanvragen.length > 0 && <h2 className="lg-h">Online aangemeld</h2>}
       <ul className="lg-lijst">
         {aanvragen.map((a) => {

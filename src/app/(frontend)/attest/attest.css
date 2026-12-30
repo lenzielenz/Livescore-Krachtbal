@@ -3,14 +3,9 @@
 .at-held { padding: 20px 0 8px; }
 .at-boven { margin: 0; color: var(--accent); font-weight: 700; font-size: 0.85rem; }
 .at-held h1 { margin: 6px 0 8px; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.1; }
-.at-intro { margin: 0; color: var(--dim-strong, var(--dim)); font-size: 1.05rem; line-height: 1.5; max-width: 56ch; }
-.at-stappen { list-style: none; margin: 18px 0; padding: 0; display: grid; gap: 10px; }
-@media (min-width: 680px) { .at-stappen { grid-template-columns: repeat(3, 1fr); } }
-.at-stappen li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r-card, 14px); border: 1px solid var(--line); background: var(--panel); }
-.at-stappen li > span { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--accent); color: var(--knop-txt); }
-.at-stappen strong { display: block; margin-bottom: 2px; }
-.at-stappen p { margin: 0; color: var(--dim); font-size: 0.88rem; line-height: 1.4; }
-.at-stappen a, .at-uitleg a { color: var(--accent); }
+.at-blad { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--panel); color: var(--txt); font-weight: 700; text-decoration: none; }
+.at-blad:hover { background: var(--panel-2); }
+.at-blad svg { color: var(--accent); flex: none; }
 .at-kaart { margin: 8px 0 20px; }
 .at-uitleg { display: flex; flex-direction: column; gap: 8px; }
 .at-uitleg details { border: 1px solid var(--line); border-radius: var(--r-card, 14px); padding: 10px 14px; background: var(--panel); }

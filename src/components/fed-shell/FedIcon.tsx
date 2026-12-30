@@ -17,6 +17,7 @@ import {
   CloudRain,
   Dumbbell,
   Euro,
+  FileHeart,
   FileText,
   FolderOpen,
   FileUp,
@@ -97,6 +98,7 @@ const ICONEN: Record<FedIconNaam, LucideIcon> = {
   // Clubplatform
   wedstrijden: CalendarDays,
   lidToevoegen: UserPlus,
+  attest: FileHeart,
   ploegen: Shirt,
   staf: UserCog,
   uitleningen: Handshake,

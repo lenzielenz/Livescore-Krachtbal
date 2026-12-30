@@ -1,14 +1,15 @@
-﻿import { MERKEN, midden, QR, QR_MARGE, type Rect, VAKJE_BINNENRAND, VAKJES, type Vakje } from './medische-kaart-layout'
+﻿import { HANDTEKENING, MERKEN, midden, QR_MARGE, QR_OUD, type Rect, STEMPEL, VAKJE_BINNENRAND, VAKJES, type Vakje } from './medische-kaart-layout'
 
 // Het medisch attest lezen uit een foto (pure rekenwerk op grijswaarden; geen sharp, geen databank).
 //
-// 1. De QR (al gevonden door jsQR) ligt op een gekende plaats op het blad: zijn vier hoeken geven een eerste,
-//    ruwe uitlijning (blad-mm → beeldpixels). Ruw: van een QR van 3 cm naar een hoek 28 cm verder vergroot elke
-//    pixel afwijking.
+// 1. De QR-codes (al gevonden door lib/medische-kaart-scan.ts) liggen op een gekende plaats op het blad: hun hoeken
+//    geven een eerste, ruwe uitlijning (blad-mm → beeldpixels). Met één QR is dat ruw: van een code van 4 cm naar
+//    een hoek 28 cm verder vergroot elke pixel afwijking. Met alle twee (boven en onder) ligt het al goed vast.
 // 2. Daarom zoeken we de vier zwarte hoekmerken niet op één voorspelde plek, maar over de hele foto: elk vol,
 //    ongeveer vierkant zwart vlak van de verwachte grootte is een kandidaat. Per hoek nemen we de kandidaat die het
 //    dichtst bij de voorspelling ligt. Met de vier merken rekenen we de uitlijning opnieuw uit over het hele blad
-//    (nauwkeurig tot in de onderste hoeken, ook bij een scheve foto).
+//    (nauwkeurig tot in de onderste hoeken, ook bij een scheve foto). Valt er een hoek buiten beeld of ligt er een
+//    duim op, dan rekenen de andere merken en de QR-codes samen de uitlijning uit.
 // 3. Elk vakje zoeken we nog eens lokaal op aan zijn gedrukte kader (tot 4 mm naast de voorspelling): een blad
 //    dat niet plat ligt — bol, gevouwen, in de hand — verschuift de vakjes. Vinden we het kader niet, dan zeggen
 //    we niets over het vakje (twijfel).
@@ -19,10 +20,18 @@
 
 export type Punt = { x: number; y: number }
 export type Grijs = { data: Uint8Array | Uint8ClampedArray; b: number; h: number }
-export type QrLigging = { linksboven: Punt; rechtsboven: Punt; linksonder: Punt; rechtsonder: Punt; versie: number }
+/** `vak`: waar deze code op het blad gedrukt staat. */
+export type QrLigging = { linksboven: Punt; rechtsboven: Punt; linksonder: Punt; rechtsonder: Punt; versie: number; vak?: Rect }
 
 export type VakLezing = { aangekruist: boolean | null; inkt: number }
-export type AttestLezing = { uitlijning: 'merken' | 'qr'; vakjes: Record<Vakje, VakLezing> }
+export type AttestLezing = {
+  /** 'merken' = het blad ligt zeker vast en alles wat telt staat in beeld; 'qr' = enkel ongeveer. */
+  uitlijning: 'merken' | 'qr'
+  vakjes: Record<Vakje, VakLezing>
+  /** Staat er iets in het vak van de stempel en dat van de handtekening? Ontbreekt bij attesten van vroeger. */
+  stempel?: boolean
+  handtekening?: boolean
+}
 
 /** Drempels voor de inkt in een vakje (fractie van het binnenvlak). Een kruisje met balpen: ±12–30 %. */
 export const INKT_JA = 0.08
@@ -53,6 +62,51 @@ export function homografie(van: Punt[], naar: Punt[]): number[] | null {
   }
   const h = A.map((rij, i) => rij[8]! / rij[i]!)
   return [...h, 1]
+}
+
+/**
+ * De best passende homografie voor meer dan vier punten (kleinste kwadraten). De punten worden eerst rond nul
+ * gelegd en op schaal gebracht, anders wegen grote pixelwaarden te zwaar in de berekening.
+ */
+export function homografieBest(van: Punt[], naar: Punt[]): number[] | null {
+  if (van.length < 4 || van.length !== naar.length) return null
+  if (van.length === 4) return homografie(van, naar)
+  const schaal = (ps: Punt[]) => {
+    const mx = ps.reduce((s, p) => s + p.x, 0) / ps.length
+    const my = ps.reduce((s, p) => s + p.y, 0) / ps.length
+    const d = ps.reduce((s, p) => s + Math.hypot(p.x - mx, p.y - my), 0) / ps.length || 1
+    return { mx, my, f: Math.SQRT2 / d }
+  }
+  const a = schaal(van)
+  const b = schaal(naar)
+  const M = Array.from({ length: 8 }, () => new Array<number>(9).fill(0))
+  const tel = (rij: number[]) => {
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 9; j++) M[i]![j]! += rij[i]! * rij[j]!
+  }
+  van.forEach((p, i) => {
+    const x = (p.x - a.mx) * a.f
+    const y = (p.y - a.my) * a.f
+    const u = (naar[i]!.x - b.mx) * b.f
+    const v = (naar[i]!.y - b.my) * b.f
+    tel([x, y, 1, 0, 0, 0, -u * x, -u * y, u])
+    tel([0, 0, 0, x, y, 1, -v * x, -v * y, v])
+  })
+  for (let k = 0; k < 8; k++) {
+    let spil = k
+    for (let r = k + 1; r < 8; r++) if (Math.abs(M[r]![k]!) > Math.abs(M[spil]![k]!)) spil = r
+    if (Math.abs(M[spil]![k]!) < 1e-12) return null
+    ;[M[k], M[spil]] = [M[spil]!, M[k]!]
+    for (let r = 0; r < 8; r++) {
+      if (r === k) continue
+      const f = M[r]![k]! / M[k]![k]!
+      for (let c = k; c < 9; c++) M[r]![c]! -= f * M[k]![c]!
+    }
+  }
+  const h = [...M.map((rij, i) => rij[8]! / rij[i]!), 1]
+  // Terug naar mm en pixels: naar⁻¹ · h · van.
+  const maal = (p: number[], q: number[]) => Array.from({ length: 9 }, (_, i) => p[3 * Math.floor(i / 3)]! * q[i % 3]! + p[3 * Math.floor(i / 3) + 1]! * q[(i % 3) + 3]! + p[3 * Math.floor(i / 3) + 2]! * q[(i % 3) + 6]!)
+  const uit = maal([1 / b.f, 0, b.mx, 0, 1 / b.f, b.my, 0, 0, 1], maal(h, [a.f, 0, -a.f * a.mx, 0, a.f, -a.f * a.my, 0, 0, 1]))
+  return Math.abs(uit[8]!) < 1e-12 ? null : uit.map((x) => x / uit[8]!)
 }
 
 export function afbeelden(H: number[], p: Punt): Punt {
@@ -98,11 +152,12 @@ export function otsu(g: Grijs): number {
 }
 
 /** De vier hoeken (blad-mm) van het QR-symbool zelf, zonder de stille rand. */
-function qrHoeken(versie: number): Punt[] {
-  const n = 17 + 4 * versie
-  const mod = QR.b / (n + 2 * QR_MARGE)
-  const x0 = QR.x + QR_MARGE * mod
-  const y0 = QR.y + QR_MARGE * mod
+function qrHoeken(q: QrLigging): Punt[] {
+  const vak = q.vak ?? QR_OUD
+  const n = 17 + 4 * q.versie
+  const mod = vak.b / (n + 2 * QR_MARGE)
+  const x0 = vak.x + QR_MARGE * mod
+  const y0 = vak.y + QR_MARGE * mod
   const z = n * mod
   return [
     { x: x0, y: y0 },
@@ -288,22 +343,75 @@ function leesVak(g: Grijs, H: number[], r: Rect): VakLezing & { rand: number } {
 }
 const xy = (p: Punt): [number, number] => [p.x, p.y]
 
+/** Valt dit stuk van het blad helemaal binnen de foto? */
+const valtIn = (g: Grijs, H: number[], r: Rect) =>
+  [
+    { x: r.x, y: r.y },
+    { x: r.x + r.b, y: r.y },
+    { x: r.x, y: r.y + r.h },
+    { x: r.x + r.b, y: r.y + r.h },
+  ].every((p) => {
+    const q = afbeelden(H, p)
+    return q.x >= 0 && q.y >= 0 && q.x < g.b && q.y < g.h
+  })
+
 /**
- * Leest het attest: uitlijnen op de QR en de hoekmerken, dan de aankruisvakjes. Null als zelfs de ruwe
- * uitlijning niet lukt.
+ * Staat er iets in dit vak (een stempel, een handtekening)? We leggen er een raster van een halve mm op, in blokken van
+ * ±10 mm met elk hun eigen papierkleur (een schaduw over het vak is geen inkt), en tellen de donkere punten.
  */
-export function leesAttest(g: Grijs, qr: QrLigging): AttestLezing | null {
-  const ruw = homografie(qrHoeken(qr.versie), [qr.linksboven, qr.rechtsboven, qr.linksonder, qr.rechtsonder])
+function heeftInkt(g: Grijs, H: number[], r: Rect): boolean {
+  // Ruim binnen de rand: op een blad dat bol ligt, schuift de gedrukte lijn van het vak tot 6 mm op.
+  const RAND = 6
+  const STAP = 0.5
+  const BLOK = 20
+  const nx = Math.floor((r.b - 2 * RAND) / STAP)
+  const ny = Math.floor((r.h - 2 * RAND) / STAP)
+  let donker = 0
+  for (let by = 0; by < ny; by += BLOK) {
+    for (let bx = 0; bx < nx; bx += BLOK) {
+      const w: number[] = []
+      for (let j = by; j < Math.min(ny, by + BLOK); j++) {
+        for (let i = bx; i < Math.min(nx, bx + BLOK); i++) {
+          const p = afbeelden(H, { x: r.x + RAND + i * STAP, y: r.y + RAND + j * STAP })
+          // Het gemiddelde van een kruisje van vijf pixels: ruis valt weg, een pennenstreep blijft.
+          w.push((pix(g, p.x, p.y) + pix(g, p.x - 1, p.y) + pix(g, p.x + 1, p.y) + pix(g, p.x, p.y - 1) + pix(g, p.x, p.y + 1)) / 5)
+        }
+      }
+      const papier = [...w].sort((a, b) => a - b)[Math.floor(w.length * 0.7)]!
+      for (const v of w) if (v < papier * 0.74) donker++
+    }
+  }
+  return donker / (nx * ny) > 0.003
+}
+
+const inBeeld = (q: QrLigging): Punt[] => [q.linksboven, q.rechtsboven, q.linksonder, q.rechtsonder]
+
+/** Hoe ver liggen deze punten van waar de uitlijning ze verwacht (de grootste afwijking, in mm)? */
+function afwijkingMm(H: number[] | null, van: Punt[], naar: Punt[], pxPerMm: number): number {
+  if (!H) return Infinity
+  return Math.max(...van.map((p, i) => Math.hypot(afbeelden(H, p).x - naar[i]!.x, afbeelden(H, p).y - naar[i]!.y) / pxPerMm))
+}
+
+/**
+ * Leest het attest: uitlijnen op de QR-codes (één of twee) en de hoekmerken, dan de aankruisvakjes. Null als zelfs
+ * de ruwe uitlijning niet lukt. `uitlijning: 'merken'` = het blad ligt zeker vast; `'qr'` = enkel ongeveer.
+ */
+export function leesAttest(g: Grijs, qrs: QrLigging | QrLigging[]): AttestLezing | null {
+  const codes = Array.isArray(qrs) ? qrs : [qrs]
+  if (!codes.length) return null
+  const qrMm = codes.flatMap(qrHoeken)
+  const qrPx = codes.flatMap(inBeeld)
+  const ruw = homografieBest(qrMm, qrPx)
   if (!ruw) return null
-  // De verwachte zijde van een merk in pixels (uit de ruwe uitlijning, rond de QR: daar is ze betrouwbaar).
-  const a = afbeelden(ruw, { x: QR.x, y: QR.y })
-  const b = afbeelden(ruw, { x: QR.x + QR.b, y: QR.y })
-  const pxPerMm = Math.hypot(b.x - a.x, b.y - a.y) / QR.b
+  // De verwachte zijde van een merk in pixels (gemeten aan de QR zelf: daar is de ruwe uitlijning betrouwbaar).
+  const pxPerMm = Math.hypot(qrPx[1]!.x - qrPx[0]!.x, qrPx[1]!.y - qrPx[0]!.y) / (qrMm[1]!.x - qrMm[0]!.x)
   const z = MERKEN[0]!.b * pxPerMm
   const kandidaten = z >= 4 ? merkKandidaten(g, otsu(g), z * 0.6, z * 1.6) : []
-  // Per hoek de kandidaat het dichtst bij de voorspelling, binnen een ruime straal (een vijfde van het blad).
-  const straal = 0.2 * Math.hypot(g.b, g.h)
-  const gevonden: Punt[] = []
+  // Per hoek de kandidaat het dichtst bij de voorspelling. Met één QR binnen een ruime straal (een vijfde van het
+  // blad); met twee is de voorspelling scherp en mag een merk hoogstens 2 cm verder liggen (een blad dat bol ligt).
+  const straal = codes.length > 1 ? 20 * pxPerMm : 0.2 * Math.hypot(g.b, g.h)
+  const merkMm: Punt[] = []
+  const merkPx: Punt[] = []
   const gebruikt = new Set<Vlek>()
   for (const m of MERKEN) {
     const c = afbeelden(ruw, midden(m))
@@ -316,31 +424,52 @@ export function leesAttest(g: Grijs, qr: QrLigging): AttestLezing | null {
         bestD = d
       }
     }
-    if (!best) break
+    if (!best) continue
     gebruikt.add(best)
-    gevonden.push(best)
+    merkMm.push(midden(m))
+    merkPx.push(best)
   }
-  const fijn = gevonden.length === 4 ? homografie(MERKEN.map(midden), gevonden) : null
-  // Controle: de QR moet met de fijne uitlijning op zijn plaats vallen. Binnen 3 mm: de merken kloppen. Tot 10 mm
-  // ernaast: het blad ligt niet plat (de QR zit in het midden, waar een bol blad het meest afwijkt) — dan
+  const lees = (H: number[]) => {
+    const geschikt = leesVak(g, H, VAKJES.geschikt)
+    const nietHoger = leesVak(g, H, VAKJES.nietHoger)
+    return { geschikt, nietHoger, kaders: geschikt.rand >= 0.6 && nietHoger.rand >= 0.6 }
+  }
+  // Alle vier de merken: de QR moet met die uitlijning op zijn plaats vallen. Binnen 3 mm: de merken kloppen. Tot
+  // 10 mm ernaast: het blad ligt niet plat (de QR zit in het midden, waar een bol blad het meest afwijkt) — dan
   // vertrouwen we de merken enkel als het kader van beide vakjes daarna ook echt gevonden wordt.
-  const afwijking = fijn
-    ? Math.max(
-        ...qrHoeken(qr.versie).map((p, i) => {
-          const q = afbeelden(fijn, p)
-          const echt = [qr.linksboven, qr.rechtsboven, qr.linksonder, qr.rechtsonder][i]!
-          return Math.hypot(q.x - echt.x, q.y - echt.y) / pxPerMm
-        }),
-      )
-    : Infinity
-  const H = afwijking < 10 ? fijn! : ruw
-  const geschikt = leesVak(g, H, VAKJES.geschikt)
-  const nietHoger = leesVak(g, H, VAKJES.nietHoger)
-  const kaders = geschikt.rand >= 0.6 && nietHoger.rand >= 0.6
-  const merken = afwijking < 3 || (afwijking < 10 && kaders)
-  const zonderRand = (v: VakLezing & { rand: number }): VakLezing => ({ aangekruist: v.aangekruist, inkt: v.inkt })
-  return {
-    uitlijning: merken ? 'merken' : 'qr',
-    vakjes: { geschikt: zonderRand(geschikt), nietHoger: zonderRand(nietHoger) },
+  let H = ruw
+  let zeker = false
+  let v: ReturnType<typeof lees> | null = null
+  if (merkMm.length === 4) {
+    const fijn = homografie(merkMm, merkPx)
+    const af = afwijkingMm(fijn, qrMm, qrPx, pxPerMm)
+    if (fijn && af < 10) {
+      H = fijn
+      v = lees(H)
+      zeker = af < 3 || v.kaders
+    }
   }
+  // Een hoek buiten beeld, een duim erop, of een vlek die op een merk leek: wat er wel is, samen. Enkel zeker als de
+  // punten over het blad verspreid liggen (twee codes, of een code en minstens twee merken), alles op 4 mm klopt en
+  // het kader van beide vakjes gevonden is.
+  if (!zeker && (codes.length > 1 || merkMm.length >= 2)) {
+    for (const metMerken of merkMm.length ? [true, false] : [false]) {
+      if (!metMerken && codes.length < 2) continue
+      const van = metMerken ? [...qrMm, ...merkMm] : qrMm
+      const naar = metMerken ? [...qrPx, ...merkPx] : qrPx
+      const samen = homografieBest(van, naar)
+      if (!samen || afwijkingMm(samen, van, naar, pxPerMm) >= 4) continue
+      const w = lees(samen)
+      if (!w.kaders) continue
+      H = samen
+      v = w
+      zeker = true
+      break
+    }
+  }
+  v ??= lees(H)
+  // Een foto van een half blad: de vakjes kloppen, maar de stempel of de handtekening ziet niemand.
+  if (![VAKJES.geschikt, VAKJES.nietHoger, STEMPEL, HANDTEKENING].every((r) => valtIn(g, H, r))) zeker = false
+  const zonderRand = (x: VakLezing & { rand: number }): VakLezing => ({ aangekruist: x.aangekruist, inkt: x.inkt })
+  return { uitlijning: zeker ? 'merken' : 'qr', vakjes: { geschikt: zonderRand(v.geschikt), nietHoger: zonderRand(v.nietHoger) }, ...(zeker ? { stempel: heeftInkt(g, H, STEMPEL), handtekening: heeftInkt(g, H, HANDTEKENING) } : {}) }
 }
