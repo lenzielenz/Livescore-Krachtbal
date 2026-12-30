@@ -106,9 +106,7 @@ export function ScheidsrechterDialoog({ onClose, naBewaren }: { onClose: () => v
   if (link) {
     return (
       <FedDialoog titel="Scheidsrechter toegevoegd" onClose={onClose}>
-        <p className="fs-dlg-uitleg">
-          Bezorg {naam} deze eenmalige link (24 uur geldig). Daarmee kiest hij of zij zelf een wachtwoord en ziet meteen de toegewezen wedstrijden en de QR in het scheidsrechtersportaal.
-        </p>
+        <p className="fs-dlg-uitleg">Bezorg {naam} deze link (24 uur geldig) om een wachtwoord te kiezen.</p>
         <div className="fs-link-vak">
           <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} aria-label="Uitnodigingslink" />
           <button

@@ -449,7 +449,7 @@ export function AanwezigheidPanel({
               <p className="sb-dim">Maak eerst een ploeg aan voor deze reeks (Beheer → Ploegen) om spelers te kunnen toevoegen.</p>
             ) : (
               <>
-                <p className="sb-dim">Eén naam per lijn (of gescheiden door een komma). Rugnummers volgen automatisch; bestaande namen worden overgeslagen.</p>
+                <p className="sb-dim">Eén naam per lijn. Rugnummers volgen vanzelf.</p>
                 <textarea rows={4} value={newNames} onChange={(e) => setNewNames(e.target.value)} placeholder={'Jan\nPiet\nJonas'} />
                 <div className="tr-addplayers-foot">
                   <button type="button" className="tr-save" onClick={addPlayers} disabled={addBusy || !newNames.trim()}>

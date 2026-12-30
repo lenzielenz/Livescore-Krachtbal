@@ -1,10 +1,15 @@
 'use client'
 
+import { Check, ChevronDown, ChevronRight, Search, UserPlus } from 'lucide-react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
-import Ic from '@/components/Ic'
+import { FunctieKeuze } from '@/components/FunctieKeuze'
 import { Herstellink } from '@/components/Herstellink'
+import { toast } from '@/components/Toaster'
+import { functieZin, type PloegKeuze } from '@/lib/functie-zin'
+import { post } from '@/lib/post'
 
 import './club-team.css'
 
@@ -14,297 +19,225 @@ export type Member = {
   id: number
   name: string | null
   email: string
-  role: TeamRole
+  /** Null: jezelf. Je eigen rechten en account wijzig je hier niet. */
+  role: TeamRole | null
   playerId: number | null
   functies: string[]
   functieTeams: number[]
 }
-export type TeamOption = { id: number; naam: string }
+export type TeamOption = PloegKeuze
 
-const FUNCTIES: { value: string; label: string }[] = [
-  { value: 'speler', label: 'Speler' },
-  { value: 'coach', label: 'Coach' },
-  { value: 'trainer', label: 'Trainer' },
-  { value: 'jeugdverantwoordelijke', label: 'Jeugdverantwoordelijke' },
-  { value: 'lid', label: 'Lid' },
+const RECHT: { value: TeamRole; label: string; mag: string }[] = [
+  { value: 'none', label: 'Supporter', mag: 'Volgt de wedstrijden' },
+  { value: 'club-lid', label: 'Lid', mag: 'Ziet ook zijn eigen training' },
+  { value: 'club-medewerker', label: 'Medewerker', mag: 'Tekent aan, maakt opstellingen en beheert de leden' },
 ]
+const API = '/api/club/team'
+const naamVan = (m: Member) => m.name || m.email.split('@')[0]!
 
-/**
- * Functies in de club (meerdere tegelijk) + de ploegen van een coach/trainer. Een coach zet de
- * opstelling van zijn ploegen; de jeugdverantwoordelijke die van alle jeugdploegen (lib/club-functies.ts).
- */
-function FunctiesEditor({ userId, initFuncties, initTeams, teams }: { userId: number; initFuncties: string[]; initTeams: number[]; teams: TeamOption[] }) {
-  const [functies, setFuncties] = useState<string[]>(initFuncties)
-  const [ploegen, setPloegen] = useState<number[]>(initTeams)
-  const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<string | null>(null)
+/** Eén persoon: dichtgeklapt zie je wat hij doet, open wijzig je het. Elke tik bewaart zichzelf. */
+function Persoon({ m, players, teams, openStart = false }: { m: Member; players: PlayerOption[]; teams: TeamOption[]; openStart?: boolean }) {
+  const router = useRouter()
+  const [open, setOpen] = useState(openStart)
+  const [functies, setFuncties] = useState(m.functies)
+  const [ploegen, setPloegen] = useState(m.functieTeams)
+  const [rol, setRol] = useState(m.role)
+  const [speler, setSpeler] = useState(m.playerId)
+  const [bezig, setBezig] = useState(false)
 
-  const bewaar = async (f: string[], t: number[]) => {
-    const vorig = { f: functies, t: ploegen }
+  const bewaar = async (body: object, terug: () => void) => {
+    setBezig(true)
+    try {
+      await post(API, { userId: m.id, ...body })
+    } catch (e) {
+      terug()
+      toast('error', (e as Error).message)
+    }
+    setBezig(false)
+  }
+  const zetFunctie = (f: string[], t: number[]) => {
+    const vorig = { functies, ploegen }
     setFuncties(f)
     setPloegen(t)
-    setBusy(true)
-    setMsg(null)
-    const { ok, error } = await postTeam({ userId, clubFuncties: f, functieTeams: t })
-    setBusy(false)
-    if (!ok) {
-      setFuncties(vorig.f)
-      setPloegen(vorig.t)
-      setMsg(error ?? 'Bewaren mislukt.')
-    } else setMsg('✓ Bewaard')
-  }
-  const metPloegen = functies.includes('coach') || functies.includes('trainer')
-
-  return (
-    <div className="ct-functies">
-      <div className="ct-pick" role="group" aria-label="Functies in de club">
-        {FUNCTIES.map((f) => {
-          const aan = functies.includes(f.value)
-          return (
-            <button
-              key={f.value}
-              type="button"
-              disabled={busy}
-              aria-pressed={aan}
-              className={`ct-chip ${aan ? 'on' : ''}`}
-              onClick={() => bewaar(aan ? functies.filter((x) => x !== f.value) : [...functies, f.value], ploegen)}
-            >
-              <Ic>{aan ? '✓ ' : ''}</Ic>
-              {f.label}
-            </button>
-          )
-        })}
-      </div>
-      {metPloegen && teams.length > 0 && (
-        <div className="ct-ploegen">
-          <span className="ct-link-lbl">Ploegen</span>
-          {teams.map((t) => {
-            const aan = ploegen.includes(t.id)
-            return (
-              <label key={t.id} className="ct-ploeg">
-                <input type="checkbox" checked={aan} disabled={busy} onChange={() => bewaar(functies, aan ? ploegen.filter((x) => x !== t.id) : [...ploegen, t.id])} /> {t.naam}
-              </label>
-            )
-          })}
-        </div>
-      )}
-      {msg && <span className="ct-msg">{msg}</span>}
-    </div>
-  )
-}
-
-const LABEL: Record<TeamRole, string> = {
-  none: 'Supporter',
-  'club-lid': 'Lid van de club',
-  'club-medewerker': 'Club-medewerker',
-}
-const ORDER: TeamRole[] = ['none', 'club-lid', 'club-medewerker']
-
-async function postTeam(payload: Record<string, unknown>): Promise<{ ok: boolean; error?: string }> {
-  try {
-    const res = await fetch('/api/club/team', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify(payload),
+    void bewaar({ clubFuncties: f, functieTeams: t }, () => {
+      setFuncties(vorig.functies)
+      setPloegen(vorig.ploegen)
     })
-    const data = (await res.json().catch(() => ({}))) as { error?: string }
-    return { ok: res.ok, error: data.error }
-  } catch {
-    return { ok: false, error: 'Er ging iets mis.' }
   }
-}
-
-const playerLabel = (p: PlayerOption) => `${p.shirtNumber != null ? `#${p.shirtNumber} ` : ''}${p.name}`
-
-function MemberRow({ m, players, teams }: { m: Member; players: PlayerOption[]; teams: TeamOption[] }) {
-  const router = useRouter()
-  const [role, setRole] = useState<TeamRole>(m.role)
-  const [playerId, setPlayerId] = useState<string>(m.playerId != null ? String(m.playerId) : '')
-  const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<string | null>(null)
-
-  const changeRole = async (next: TeamRole) => {
-    if (next === role || busy) return
-    const prev = role
-    setRole(next)
-    setBusy(true)
-    setMsg(null)
-    const { ok, error } = await postTeam({ userId: m.id, role: next })
-    setBusy(false)
-    if (!ok) {
-      setRole(prev)
-      setMsg(error ?? 'Bewaren mislukt.')
-    } else setMsg('✓ Bewaard')
-  }
-
-  const changePlayer = async (next: string) => {
-    if (next === playerId || busy) return
-    const prev = playerId
-    setPlayerId(next)
-    setBusy(true)
-    setMsg(null)
-    const { ok, error } = await postTeam({ userId: m.id, playerId: next || '' })
-    setBusy(false)
-    if (!ok) {
-      setPlayerId(prev)
-      setMsg(error ?? 'Bewaren mislukt.')
-    } else setMsg('✓ Bewaard')
-  }
-
-  const remove = async () => {
-    if (busy) return
-    if (!window.confirm(`${m.name || m.email} uit de club halen? Hun clubrol en speler-koppeling vervallen — het account zelf blijft bestaan.`)) return
-    setBusy(true)
-    setMsg(null)
-    const { ok, error } = await postTeam({ userId: m.id, remove: true })
-    if (!ok) {
-      setBusy(false)
-      setMsg(error ?? 'Verwijderen mislukt.')
-    } else {
+  const uitClub = async () => {
+    if (!window.confirm(`${naamVan(m)} uit de club halen? De rol, de functies en de koppeling met een speler vervallen. Het account zelf blijft bestaan.`)) return
+    setBezig(true)
+    try {
+      await post(API, { userId: m.id, remove: true })
       router.refresh()
+    } catch (e) {
+      toast('error', (e as Error).message)
+      setBezig(false)
     }
   }
 
+  const zin = functieZin(functies, ploegen, teams)
+  const recht = RECHT.find((r) => r.value === rol)
   return (
-    <div className="ct-row">
-      <div className="ct-id">
-        <span className="ct-name">{m.name || m.email.split('@')[0]}</span>
-        <span className="ct-email">{m.email}</span>
-        <span className="ct-tags">
-          {role === 'none' && <span className="ct-tag">geen clubrol</span>}
-          {!playerId && <span className="ct-tag">geen speler</span>}
+    <li className="ct-persoon">
+      <button type="button" className="ct-kop" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>
+          <b>{m.role == null ? 'Jij' : naamVan(m)}</b>
+          <small className={zin.mist ? 'mist' : ''}>
+            {zin.tekst || recht?.label || 'Nog geen functie'}
+            {zin.mist && ' · kies nog een ploeg'}
+          </small>
         </span>
-      </div>
-      <div className="ct-actions">
-        <div className="ct-pick" role="group" aria-label={`Rol van ${m.name || m.email}`}>
-          {ORDER.map((opt) => (
-            <button
-              key={opt}
-              type="button"
-              disabled={busy}
-              className={`ct-chip ${role === opt ? 'on' : ''}`}
-              onClick={() => changeRole(opt)}
-            >
-              {LABEL[opt]}
-            </button>
-          ))}
-        </div>
-        <div className="ct-actions-row">
-          {players.length > 0 && (
-            <label className="ct-link">
-              <span className="ct-link-lbl">Speler</span>
-              <select
-                className="ct-select"
-                value={playerId}
-                disabled={busy}
-                onChange={(e) => changePlayer(e.target.value)}
-                title="Koppel dit lid aan z'n speler-dossier (zo ziet een lid enkel z'n eigen training)"
-              >
-                <option value="">— geen —</option>
-                {players.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {playerLabel(p)}
-                  </option>
+        {rol === 'club-medewerker' && <em>Medewerker</em>}
+        <ChevronDown size={20} aria-hidden />
+      </button>
+      {open && (
+        <div className="ct-binnen">
+          <FunctieKeuze naam={naamVan(m)} functies={functies} ploegen={ploegen} teams={teams} bezig={bezig} onZet={zetFunctie} />
+          {rol != null && (
+            <>
+              <h3>Rechten</h3>
+              <div className="fk-tegels drie">
+                {RECHT.map((r) => (
+                  <button
+                    key={r.value}
+                    type="button"
+                    aria-pressed={rol === r.value}
+                    disabled={bezig}
+                    onClick={() => {
+                      if (r.value === rol) return
+                      const vorig = rol
+                      setRol(r.value)
+                      void bewaar({ role: r.value }, () => setRol(vorig))
+                    }}
+                  >
+                    {r.label}
+                  </button>
                 ))}
-              </select>
-            </label>
+              </div>
+              <p>{recht?.mag}</p>
+              {players.length > 0 && (
+                <label className="ct-speler">
+                  Zijn spelersfiche
+                  <select
+                    value={speler ?? ''}
+                    disabled={bezig}
+                    onChange={(e) => {
+                      const vorig = speler
+                      const nieuw = e.target.value ? Number(e.target.value) : null
+                      setSpeler(nieuw)
+                      void bewaar({ playerId: nieuw ?? '' }, () => setSpeler(vorig))
+                    }}
+                  >
+                    <option value="">Speelt niet</option>
+                    {players.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.shirtNumber != null ? `#${p.shirtNumber} ` : ''}
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <div className="ct-voet">
+                <span>{m.email}</span>
+                <Herstellink userId={m.id} email={m.email} chipClassName="ct-knop" />
+                <button type="button" className="ct-knop weg" disabled={bezig} onClick={() => void uitClub()}>
+                  Uit de club
+                </button>
+              </div>
+            </>
           )}
-          <Herstellink userId={m.id} email={m.email} chipClassName="ct-chip" />
-          <button type="button" className="ct-remove" disabled={busy} onClick={remove} title="Dit lid uit de club halen">
-            × Uit club
-          </button>
-          {msg && <span className="ct-msg">{msg}</span>}
-        </div>
-        <FunctiesEditor userId={m.id} initFuncties={m.functies} initTeams={m.functieTeams} teams={teams} />
-      </div>
-    </div>
-  )
-}
-
-function AddByEmail() {
-  const router = useRouter()
-  const [email, setEmail] = useState('')
-  const [role, setRole] = useState<Exclude<TeamRole, 'none'>>('club-lid')
-  const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<string | null>(null)
-
-  const add = async () => {
-    const e = email.trim()
-    if (!e || busy) return
-    setBusy(true)
-    setMsg(null)
-    const { ok, error } = await postTeam({ email: e, role })
-    setBusy(false)
-    if (!ok) {
-      setMsg(error ?? 'Toevoegen mislukt.')
-    } else {
-      setEmail('')
-      setMsg('✓ Toegevoegd')
-      router.refresh()
-    }
-  }
-
-  return (
-    <div className="ct-add">
-      <h2 className="ct-add-title">Lid toevoegen op e-mail</h2>
-      <p className="ct-add-hint">
-        Voor iemand die al een account heeft maar (nog) niet bij jouw club hoort. Het account mag niet
-        bij een andere club zitten en geen hogere rol hebben.
-      </p>
-      <div className="ct-add-row">
-        <input
-          className="ct-select ct-add-email"
-          type="email"
-          placeholder="e-mailadres"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          disabled={busy}
-        />
-        <select className="ct-select" value={role} onChange={(e) => setRole(e.target.value as Exclude<TeamRole, 'none'>)} disabled={busy}>
-          <option value="club-lid">Lid van de club</option>
-          <option value="club-medewerker">Club-medewerker</option>
-        </select>
-        <button type="button" className="ct-chip on" onClick={add} disabled={busy || !email.trim()}>
-          {busy ? '…' : 'Toevoegen'}
-        </button>
-        {msg && <span className="ct-msg">{msg}</span>}
-      </div>
-    </div>
-  )
-}
-
-export function ClubTeamManager({
-  members,
-  players,
-  teams,
-  ik,
-}: {
-  members: Member[]
-  players: PlayerOption[]
-  teams: TeamOption[]
-  ik: { id: number; functies: string[]; functieTeams: number[] }
-}) {
-  return (
-    <>
-      <div className="ct-add">
-        <h2 className="ct-add-title">Jouw eigen functies</h2>
-        <p className="ct-add-hint">Coach of train je zelf een ploeg? Duid het hier aan.</p>
-        <FunctiesEditor userId={ik.id} initFuncties={ik.functies} initTeams={ik.functieTeams} teams={teams} />
-      </div>
-      <AddByEmail />
-      {members.length === 0 ? (
-        <p className="empty">
-          Nog geen leden in je club om een rol te geven. Leden verschijnen hier zodra ze zich
-          registreren met jouw club — of voeg er een toe op e-mail hierboven.
-        </p>
-      ) : (
-        <div className="ct-list">
-          {members.map((m) => (
-            <MemberRow key={m.id} m={m} players={players} teams={teams} />
-          ))}
         </div>
       )}
-    </>
+    </li>
+  )
+}
+
+/** Iemand met een account die nog niet bij de club hoort. */
+function Toevoegen() {
+  const router = useRouter()
+  const [open, setOpen] = useState(false)
+  const [email, setEmail] = useState('')
+  const [bezig, setBezig] = useState(false)
+  if (!open)
+    return (
+      <button type="button" className="ct-erbij" onClick={() => setOpen(true)}>
+        <UserPlus size={19} aria-hidden /> Iemand toevoegen
+      </button>
+    )
+  return (
+    <form
+      className="ct-mail"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        setBezig(true)
+        try {
+          await post(API, { email: email.trim(), role: 'club-lid' })
+          setEmail('')
+          setOpen(false)
+          toast('success', 'Toegevoegd')
+          router.refresh()
+        } catch (err) {
+          toast('error', (err as Error).message)
+        }
+        setBezig(false)
+      }}
+    >
+      <input type="email" required autoFocus placeholder="E-mailadres van zijn account" aria-label="E-mailadres" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <button type="submit" disabled={bezig}>
+        <Check size={20} aria-hidden /> Voeg toe
+      </button>
+    </form>
+  )
+}
+
+export type Wachtend = { id: number; naam: string; functies: string[]; teams: number[] }
+
+export function ClubTeamManager({ members, players, teams, wachtend, ik }: { members: Member[]; players: PlayerOption[]; teams: TeamOption[]; wachtend: Wachtend[]; ik: Member }) {
+  const [zoek, setZoek] = useState('')
+  // Wie iets doet staat eerst; de volgorde blijft staan terwijl je wijzigt.
+  const lijst = useMemo(() => {
+    const doet = (m: Member) => (m.functies.some((f) => f !== 'speler' && f !== 'lid') ? 0 : m.role === 'club-medewerker' ? 1 : m.role === 'club-lid' || m.functies.length ? 2 : 3)
+    return [...members].sort((a, b) => doet(a) - doet(b) || naamVan(a).localeCompare(naamVan(b), 'nl'))
+  }, [members])
+  const q = zoek.trim().toLowerCase()
+  const toon = q ? lijst.filter((m) => `${m.name ?? ''} ${m.email} ${functieZin(m.functies, m.functieTeams, teams).tekst}`.toLowerCase().includes(q)) : lijst
+  const toonWachtend = q ? wachtend.filter((w) => `${w.naam} ${functieZin(w.functies, w.teams, teams).tekst}`.toLowerCase().includes(q)) : wachtend
+  return (
+    <div className="ct">
+      <Toevoegen />
+      {members.length + wachtend.length > 7 && (
+        <label className="ct-zoek">
+          <Search size={18} aria-hidden />
+          <input type="search" placeholder="Zoek op naam of ploeg" aria-label="Zoek op naam of ploeg" value={zoek} onChange={(e) => setZoek(e.target.value)} />
+        </label>
+      )}
+      <ul className="ct-lijst">
+        {!q && <Persoon m={ik} players={[]} teams={teams} />}
+        {toon.map((m) => (
+          <Persoon key={m.id} m={m} players={players} teams={teams} />
+        ))}
+      </ul>
+      {toonWachtend.length > 0 && (
+        <section>
+          <h2>Nog zonder login</h2>
+          <ul className="ct-lijst">
+            {toonWachtend.map((w) => (
+              <li key={w.id} className="ct-persoon">
+                <Link href={`/club/leden?lid=${w.id}`} className="ct-kop">
+                  <span>
+                    <b>{w.naam}</b>
+                    <small>{functieZin(w.functies, w.teams, teams).tekst}</small>
+                  </span>
+                  <ChevronRight size={20} aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {q && !toon.length && !toonWachtend.length && <p className="empty">Niemand gevonden.</p>}
+    </div>
   )
 }

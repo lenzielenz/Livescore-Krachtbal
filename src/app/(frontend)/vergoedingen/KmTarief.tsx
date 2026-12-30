@@ -28,7 +28,7 @@ export function KmTarief({ begin }: { begin: number }) {
   return (
     <section className="wb-card" style={{ maxWidth: 520 }}>
       <h2>Kilometervergoeding</h2>
-      <p className="wb-sub">Eén tarief voor de kwitantie en het forfait-onkostenblad. Pas het aan als de federatie een nieuw tarief beslist.</p>
+      <p className="wb-sub">Voor de kwitantie en het forfaitblad.</p>
       <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', marginTop: 8 }}>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 2, fontSize: '0.8rem', color: 'var(--dim)' }}>
           € per km

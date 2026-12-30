@@ -1,8 +1,10 @@
 import type { Payload } from 'payload'
 
 import { competitionWhere } from './analyse-access'
+import { brusselsWallUtc } from './datetime'
 import { dedupeKey } from './dedupe'
 import type { UitgesteldeWedstrijd } from './federatie-uitslagen'
+import { namenVan } from './ploeg-reeksen'
 import { isPlayed, type RawResult } from './results-import'
 import { buildFixedSimpleScore, EMPTY_SIMPLE_SCORE, readSimpleScore } from './simple-score'
 
@@ -63,6 +65,15 @@ const leeg = (): UitslagRapport => ({
   fouten: [],
 })
 
+/** De echte aftrap, als de wedstrijd bij ons nog later gepland staat dan nu. */
+function gespeeldOp(gepland: string, r: RawResult): string | null {
+  if (!r.date || new Date(gepland).getTime() <= Date.now()) return null
+  const [j, m, d] = r.date.split('-').map(Number)
+  const [u, min] = /^\d{1,2}:\d{2}/.test(r.time) ? r.time.split(':').map(Number) : [12, 0]
+  const op = brusselsWallUtc(j!, m!, d!, u!, min!)
+  return op.getTime() < Date.now() ? op.toISOString() : null
+}
+
 /** Hoeveel dagen een wedstrijd verschoven mag zijn en tóch dezelfde wedstrijd is. */
 const DAG_MARGE = 7
 const DAG_MS = 24 * 60 * 60 * 1000
@@ -94,11 +105,14 @@ export async function pasUitslagenToe(
   // "Buffalo s Sijsele" (federatie) onze "Buffalo's Sijsele" niet, en bleven haar uitslagen liggen.
   const teamsPerNaam = new Map<string, { id: number; reeks: string }[]>()
   for (const t of teamsRes.docs) {
-    const key = dedupeKey(String((t as { name?: unknown }).name ?? ''))
-    if (!key) continue
-    const arr = teamsPerNaam.get(key) ?? []
-    arr.push({ id: (t as { id: number }).id, reeks: String((t as { reeks?: unknown }).reeks ?? '') })
-    teamsPerNaam.set(key, arr)
+    // Ook onder de naam en reeks van vóór een herverdeling: een uitgestelde U12 A-wedstrijd hoort nog altijd bij haar.
+    for (const n of namenVan(t)) {
+      const key = dedupeKey(n.naam)
+      if (!key) continue
+      const arr = teamsPerNaam.get(key) ?? []
+      arr.push({ id: (t as { id: number }).id, reeks: n.reeks })
+      teamsPerNaam.set(key, arr)
+    }
   }
   // Alle ploegen met die naam in die reeks (oudste eerst). Staat een ploeg er dubbel in (nog niet
   // opgekuist), dan zoeken we de wedstrijd bij elk van hen i.p.v. blind de nieuwste te nemen.
@@ -107,7 +121,7 @@ export async function pasUitslagenToe(
     const inReeks = lijst.filter((x) => x.reeks === reeks).map((x) => x.id).sort((a, b) => a - b)
     if (inReeks.length) return inReeks
     // Zonder reeks-treffer enkel accepteren als de naam over het hele platform uniek is.
-    return lijst.length === 1 ? [lijst[0].id] : []
+    return new Set(lijst.map((x) => x.id)).size === 1 ? [lijst[0].id] : []
   }
 
   // Onze wedstrijden van de betrokken reeksen, geïndexeerd op ploegenpaar.
@@ -229,8 +243,11 @@ export async function pasUitslagenToe(
     const eigenThuis = huidig.goals.filter((g) => g.side === 'home').reduce((n, g) => n + g.points, 0)
     const eigenUit = huidig.goals.filter((g) => g.side === 'away').reduce((n, g) => n + g.points, 0)
     const heeftScore = huidig.goals.length > 0
+    // Vroeger gespeeld dan gepland: een gespeelde wedstrijd kan niet in de toekomst liggen, dus ze krijgt de echte datum.
+    const datum = gespeeldOp(wedstrijd.date, r)
     if (heeftScore && eigenThuis === r.homeScore && eigenUit === r.awayScore && wedstrijd.status === 'finished') {
       rapport.ongewijzigd++
+      if (commit && datum) await payload.update({ collection: 'matches', id: wedstrijd.id, data: { date: datum }, overrideAccess: true }).catch(() => null)
       continue
     }
     if (heeftScore && (eigenThuis !== r.homeScore || eigenUit !== r.awayScore)) {
@@ -252,6 +269,7 @@ export async function pasUitslagenToe(
           status: 'finished',
           simpleScore: buildFixedSimpleScore(r.homeScore, r.awayScore) as unknown as Record<string, unknown>,
           autoImported: true,
+          ...(datum ? { date: datum } : {}),
         },
         overrideAccess: true,
       })

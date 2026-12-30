@@ -81,11 +81,6 @@ export default async function ReglementBeheerPage() {
       <SiteHeader active="federatie" />
       <div className="site site-breed">
         <h1 className="page-title"><Ic>📖</Ic> Reglement &amp; regels</h1>
-        <p className="acc-page-intro">
-          Wat in het reglement staat, geldt. Zet hier de nieuwe versie, de verslagen met wijzigingen, en de regels die het
-          platform zelf toepast — elk met zijn bron. Zo weet het systeem bv. wanneer iemand vastgespeeld is, en maakt het zelf de
-          eindronde aan zodra de reeksen uitgespeeld zijn. Publiek: <Link href="/reglement">/reglement</Link>.
-        </p>
         <ReglementBeheer
           reglementen={reglementen}
           verslagen={verslagen}

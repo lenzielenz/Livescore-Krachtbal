@@ -30,9 +30,7 @@ export default async function InschrijvingenPage({ searchParams }: { searchParam
         <SiteHeader active="federatie" />
         <div className="site site-breed">
           <h1 className="page-title"><Ic>📝</Ic> Inschrijvingen</h1>
-          <p className="acc-page-intro">
-            Open de inschrijvingen voor een nieuw seizoen: alle clubs krijgen een melding en schrijven hun ploegen in vóór de deadline, met hun voorkeuren.
-          </p>
+          <p className="acc-page-intro">Kies een seizoen en een deadline. Alle clubs krijgen een melding.</p>
           <NieuweRonde />
         </div>
       </>

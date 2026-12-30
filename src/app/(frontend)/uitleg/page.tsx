@@ -29,7 +29,6 @@ const FEATURES = [
   { ico: '🔮', tone: 'pop', name: 'Pronostiek', desc: 'Voorspel de exacte eindstand en strijd mee in het globale klassement.' },
   { ico: '🎰', tone: 'accent', name: 'Bonusrad', desc: 'De besten van het weekend (aantal schaalt met het deelnemersveld) draaien aan het rad en winnen vermenigvuldigers.' },
   { ico: '📺', tone: 'pop', name: 'Kantinescherm', desc: 'Toon de live stand van je club groot op de tv in de kantine.' },
-  { ico: '📈', tone: 'accent', name: 'Analyse (clubs)', desc: 'Worp-voor-worp-analyse, gevaarzones en een video-replay op het veld.' },
 ] as const
 
 type Step = {
@@ -100,7 +99,9 @@ const STEPS: Step[] = [
       </>
     ),
     list: [
-      'Vier op het veld, vier op de bank.',
+      'Tik aan wie meespeelt: minstens drie, hoogstens acht.',
+      'Bewaar de ploeg als favoriet, dan staat ze volgende keer klaar.',
+      'Tenue vergeten? Pas het rugnummer aan voor deze wedstrijd.',
       'Kapiteins aanduiden (zij tekenen straks af).',
       'Opstelling wordt zichtbaar vanaf de vrijgavetijd.',
     ],
@@ -161,18 +162,17 @@ const STEPS: Step[] = [
         Na de laatste worp controleer je de <strong>eindstand</strong>. Beide kapiteins tekenen
         digitaal af, en de scheidsrechter tekent af en <strong>dient het wedstrijdblad in</strong>.
         Daarna maakt de scheidsrechter z'n onkostennota op — en de wedstrijd is klaar voor de
-        analyse en de knipjes.
+        knipjes.
       </>
     ),
     list: [
       'Eindstand controleren.',
       'Beide kapiteins tekenen af.',
       'Scheidsrechter tekent af en dient in.',
-      'Vergoeding opmaken → analyse & knipjes volgen.',
+      'Vergoeding opmaken → knipjes volgen.',
     ],
     actions: [
       { href: '/vergoedingen', label: '💶 Vergoedingen' },
-      { href: '/analyse', label: '📈 Analyse' },
     ],
   },
 ]
@@ -188,11 +188,7 @@ export default async function UitlegPage() {
           <h1 className="tut-hero-title">
             Krachtbal Live, <span className="brand">van A tot Z</span>
           </h1>
-          <p className="tut-hero-sub">
-            De <strong>volledige flow van een wedstrijd</strong> — van je account aanmaken tot het
-            wedstrijdblad aftekenen — plus alles wat je als supporter kan beleven: tribune, foto’s,
-            pronostiek en het bonusrad.
-          </p>
+          <p className="tut-hero-sub">Van account tot afgetekend blad.</p>
         </div>
 
         <h2 className="tut-section-h"><Ic>⭐</Ic> Meer dan kijken</h2>

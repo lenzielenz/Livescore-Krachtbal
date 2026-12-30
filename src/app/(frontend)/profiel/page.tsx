@@ -1,3 +1,4 @@
+import { eigenPloegen } from '@/lib/ploegen-verdelen'
 import Link from 'next/link'
 
 import { SiteHeader } from '@/components/SiteHeader'
@@ -66,9 +67,12 @@ export default async function ProfielPage() {
   // ProfileForm). Voedt "Mijn ploeg": de wedstrijden van die ene ploeg krijgen een lichte
   // highlight op het live-bord (zie LiveBoard.tsx).
   const teamsRes = await payload
-    .find({ collection: 'teams', where: competitionWhere(), sort: 'displayTitle', depth: 0, limit: 3000, select: { displayTitle: true, club: true } })
-    .catch(() => ({ docs: [] as { id: number; displayTitle?: string | null; club?: unknown }[] }))
-  const teams = teamsRes.docs.map((t) => ({ id: t.id as number, name: String(t.displayTitle ?? 'Ploeg'), clubId: Number(idOf(t.club)) }))
+    .find({ collection: 'teams', where: competitionWhere(), sort: 'displayTitle', depth: 0, limit: 3000, select: { name: true, reeks: true, category: true, club: true } })
+    .catch(() => ({ docs: [] as { id: number; name?: string | null; reeks?: string | null; category?: string | null; club?: unknown }[] }))
+  // Je koos je club al: de ploegen staan er zonder de clubnaam.
+  const perClub = new Map<number, typeof teamsRes.docs>()
+  for (const t of teamsRes.docs) perClub.set(Number(idOf(t.club)), [...(perClub.get(Number(idOf(t.club))) ?? []), t] as typeof teamsRes.docs)
+  const teams = [...perClub].flatMap(([clubId, docs]) => eigenPloegen(docs).map((t) => ({ id: t.id, name: t.naam, clubId })))
 
   const followedClubIds = (Array.isArray(u.followedClubs) ? u.followedClubs : [])
     .map((c) => Number(idOf(c)))
@@ -95,10 +99,7 @@ export default async function ProfielPage() {
       <SiteHeader />
       <div className="site">
         <h1 className="page-title"><span className="brand">Mijn profiel</span></h1>
-        <p className="wb-intro">
-          Stel hier je eigen profiel samen: je naam, je club, je positie in het spel en je profielfoto
-          (uploaden, inzoomen en verschuiven). Klaar? <Link href="/profiel/scorecard" style={{ color: 'var(--accent)', fontWeight: 700 }}>Bekijk je scorecard</Link> · <Link href="/profiel/paspoort" style={{ color: 'var(--accent)', fontWeight: 700 }}>Supporterpaspoort</Link> · <Link href="/profiel/badges" style={{ color: 'var(--accent)', fontWeight: 700 }}>Badges</Link> · <Link href="/profiel/ideeen" style={{ color: 'var(--accent)', fontWeight: 700 }}>Mijn ideeën</Link>
-        </p>
+        <p className="wb-intro"><Link href="/profiel/scorecard" style={{ color: 'var(--accent)', fontWeight: 700 }}>Scorecard</Link> · <Link href="/profiel/paspoort" style={{ color: 'var(--accent)', fontWeight: 700 }}>Supporterpaspoort</Link> · <Link href="/profiel/badges" style={{ color: 'var(--accent)', fontWeight: 700 }}>Badges</Link> · <Link href="/profiel/ideeen" style={{ color: 'var(--accent)', fontWeight: 700 }}>Mijn ideeën</Link></p>
         <MijnOngevallen
           payload={payload}
           playerIds={[idOf(u.player), ...(Array.isArray(u.kinderen) ? u.kinderen : []).map((k) => idOf(k))].filter(Boolean).map(Number)}

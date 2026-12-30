@@ -19,6 +19,12 @@ const nextConfig: NextConfig = {
     return [
       { source: '/virtueel', destination: '/', permanent: false },
       { source: '/virtueel/:pad*', destination: '/', permanent: false },
+      // Analyse en training worden niet meer gebruikt (2026-12-30). De schermen staan dicht, de gegevens blijven bewaard.
+      { source: '/analyse/import', destination: '/beheer/import', permanent: false },
+      { source: '/analyse', destination: '/', permanent: false },
+      { source: '/analyse/:pad*', destination: '/', permanent: false },
+      { source: '/beheer/training', destination: '/', permanent: false },
+      { source: '/beheer/training/:pad*', destination: '/', permanent: false },
     ]
   },
   images: {

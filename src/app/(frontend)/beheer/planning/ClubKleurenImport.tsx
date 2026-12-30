@@ -69,11 +69,7 @@ export function ClubKleurenImport() {
     <details className="plan pi-kleuren">
       <summary><Ic>🎨</Ic> Clubkleuren aanvullen uit de Reeksen-PDF</summary>
       <div className="pi-kleuren-body">
-        <p className="pi-kleuren-intro">
-          Laad de officiële Reeksen-PDF (met truikleuren per ploeg) op. Enkel clubs die nog{' '}
-          <strong>géén</strong> kleur hebben — geen logo, niet handmatig ingesteld — krijgen een
-          startkleur op basis van hun truikleur. Bestaande kleuren blijven onaangeroerd.
-        </p>
+        <p className="pi-kleuren-intro">Geeft clubs zonder kleur de kleur van hun trui, uit de Reeksen-PDF.</p>
 
         <label className="pi-file">
           <input

@@ -99,7 +99,7 @@ function AddGrantForm({
           ))}
         </select>
         <select className="acc-club" value={functie} onChange={(e) => { setFunctie(e.target.value); setClubId('') }} aria-label="Functie">
-          {functies.map((f) => (
+          {functies.filter((f) => !f.weg).map((f) => (
             <option key={f.value} value={f.value}>{f.label} ({f.groep})</option>
           ))}
         </select>

@@ -115,10 +115,7 @@ export const ReclameFitEditor: NumberFieldClientComponent = ({ path }) => {
   return (
     <div className="field-type" style={{ marginBottom: 20 }}>
       <label className="field-label">Beeld bijsnijden &amp; voorvertoning</label>
-      <p style={{ fontSize: 13, color: 'var(--theme-elevation-500)', margin: '0 0 10px' }}>
-        Zoom, versleep en draai tot de reclame recht en vol in de balk staat. Dit is exact de tegel
-        die op het kantinescherm voorbijschuift.
-      </p>
+      <p style={{ fontSize: 13, color: 'var(--theme-elevation-500)', margin: '0 0 10px' }}>Zoom, versleep en draai tot de reclame de balk vult.</p>
 
       {url ? (
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>

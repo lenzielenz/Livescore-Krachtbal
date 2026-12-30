@@ -64,7 +64,7 @@ export function InstagramWeekendCard() {
       <div className="ig-weekend-copy">
         <span className="ig-weekend-kicker">SAMEN LANGS DE ZIJLIJN</span>
         <h2 id="ig-weekend-title">Jullie club. Jullie weekend.</h2>
-        <p>Alle ploegen, alle aftrappen. Een deelklare Story in jullie clubkleuren. Download je plan en nodig iedereen uit om mee te supporteren.</p>
+        <p>Klaar om te delen, in jullie clubkleuren.</p>
         <button type="button" className="btn btn-primary ig-weekend-download" onClick={() => void download()} disabled={downloading}>
           {downloading ? 'Bezig…' : '↓ Download deze Story'}
         </button>

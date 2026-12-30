@@ -24,6 +24,13 @@ describe('platform: wie krijgt welke blokken', () => {
     expect(blokken(alles)).toEqual(['jij', 'scheidsrechter', 'club', 'federatie'])
   })
 
+  it('coach én scheidsrechter: beide lijstjes, elk kort', () => {
+    const b = platformBlokken({ id: 9, roles: ['scheidsrechter'], club: 1, official: 4, clubFuncties: ['coach'] })
+    expect(b.map((x) => x.titel)).toEqual(['Voor jou', 'Scheidsrechter', 'Mijn ploeg'])
+    expect(b[2]!.groepen).toHaveLength(1)
+    expect(b[2]!.href).toBe('/club?tab=wedstrijden')
+  })
+
   it('wat je al had, blijft op dezelfde plaats staan als er een recht bijkomt', () => {
     const voor = items(supporter).map((i) => i.key)
     for (const u of [sr, beheerder, alles]) expect(items(u).slice(0, voor.length).map((i) => i.key)).toEqual(voor)

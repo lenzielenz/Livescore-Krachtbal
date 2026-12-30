@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { formatDateTimeBE } from '@/lib/datetime'
 import type { Ondertekenaar } from '@/lib/wedstrijdblad-toegang'
 import { type OfficialFunctie, officialFieldStatus } from '@/lib/officials-rules'
+import type { Reeks } from '@/lib/reeksen'
 import Ic from '@/components/Ic'
 import { TekenBlad } from './TekenBlad'
 import { type Gekozen, type KantSpelers, OfficialsBlad, SpeeldeBlad } from './VoorafBladen'
@@ -16,7 +17,7 @@ export type Who = Ondertekenaar
 /** Wat er vóór het indienen nog moet: de verplichte officials, en na een wedstrijd op papier wie speelde. Null = niet nodig. */
 export type Vooraf = {
   speelde: { kanten: KantSpelers[]; gekozen: Gekozen } | null
-  officials: { velden: OfficialFunctie[]; namen: Record<string, string> } | null
+  officials: { velden: OfficialFunctie[]; namen: Record<string, string>; reeks: Reeks; ploegen: { home: string; away: string } } | null
 }
 
 export type SignatureData = {
@@ -204,6 +205,8 @@ export function AftekenenPanel({
       {open === 'officials' && vooraf.officials && (
         <OfficialsBlad
           matchId={matchId}
+          reeks={vooraf.officials.reeks}
+          ploegen={vooraf.officials.ploegen}
           velden={vooraf.officials.velden}
           begin={officials}
           onKlaar={(namen) => {

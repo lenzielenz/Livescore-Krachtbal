@@ -1,6 +1,6 @@
 import { hasRole, userClubId, type UserRole } from '@/lib/access'
 import { authUser } from '@/lib/api-auth'
-import { CLUB_FUNCTIES } from '@/lib/club-functies'
+import { leesKeuze, zetWachtend } from '@/lib/lid-functies'
 import { getPayloadClient } from '@/lib/payload-client'
 
 // Clubteam-beheer door een CLUB-BEHEERDER: ken de club-subrollen (club-medewerker / club-lid) toe
@@ -87,6 +87,28 @@ export async function POST(req: Request) {
     return Response.json({ ok: true })
   }
 
+  // ── Een lid uit de ledenlijst (op lidId): zijn account krijgt de functie, of zijn fiche zolang hij er geen heeft ──
+  if (body.lidId != null && 'clubFuncties' in body) {
+    const lidId = Number(body.lidId)
+    if (!Number.isInteger(lidId)) return Response.json({ error: 'Ongeldig lid.' }, { status: 400 })
+    const eigen = await payload.find({
+      collection: 'players',
+      where: { and: [{ id: { equals: lidId } }, { 'team.club': { equals: myClub } }] },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+    if (!eigen.docs[0]) return Response.json({ error: 'Dit lid hoort niet bij jouw club.' }, { status: 403 })
+    const account = (await payload.find({ collection: 'users', where: { player: { equals: lidId } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
+    if (!account) {
+      const k = await leesKeuze(payload, myClub, body)
+      if (!k.ok) return Response.json({ error: k.error }, { status: k.status })
+      await zetWachtend(payload, lidId, k)
+      return Response.json({ ok: true, wacht: true })
+    }
+    body.userId = account.id
+  }
+
   // ── Branch 2/3: op een bestaand lid van de eigen club (op userId) ──
   const userId = Number(body.userId)
   if (!Number.isFinite(userId)) return Response.json({ error: 'Ongeldig account.' }, { status: 400 })
@@ -106,25 +128,13 @@ export async function POST(req: Request) {
     if (!zelf && current.some((r) => PROTECTED.includes(r))) {
       return Response.json({ error: 'Dit account beheer je niet hier (hogere rol — vraag de federatie).' }, { status: 403 })
     }
-    const functies = [...new Set((Array.isArray(body.clubFuncties) ? body.clubFuncties : []).map(String))]
-    if (functies.some((f) => !CLUB_FUNCTIES.has(f))) return Response.json({ error: 'Ongeldige functie.' }, { status: 400 })
-    const teamIds = [...new Set((Array.isArray(body.functieTeams) ? body.functieTeams : []).map(Number).filter(Number.isFinite))]
-    if (teamIds.length) {
-      const eigen = await payload.find({
-        collection: 'teams',
-        where: { and: [{ id: { in: teamIds } }, { club: { equals: myClub } }] },
-        depth: 0,
-        limit: teamIds.length,
-      })
-      if (eigen.docs.length !== teamIds.length) {
-        return Response.json({ error: 'Je kan enkel ploegen van je eigen club toekennen.' }, { status: 403 })
-      }
-    }
+    const k = await leesKeuze(payload, myClub, body)
+    if (!k.ok) return Response.json({ error: k.error }, { status: k.status })
     try {
       await payload.update({
         collection: 'users',
         id: userId,
-        data: { clubFuncties: functies as never, functieTeams: teamIds },
+        data: { clubFuncties: k.functies as never, functieTeams: k.teams },
         overrideAccess: true,
       })
     } catch {

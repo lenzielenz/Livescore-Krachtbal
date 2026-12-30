@@ -36,6 +36,38 @@ export const OFFICIAL_LABELS: Record<OfficialFunctie, string> = {
   coachUit: 'Coach (uit)',
 }
 
+/** Dezelfde taak, welke club ze ook levert: zo onthoudt het systeem wie ze vorige keer deed. */
+export const OFFICIAL_TAAK: Record<OfficialFunctie, string> = {
+  aantekenaar: 'Aantekenaar',
+  tijdopnemer: 'Tijdopnemer',
+  grensrechterThuis: 'Grensrechter',
+  grensrechterUit: 'Grensrechter',
+  terreinafgevaardigde: 'Terreinafgevaardigde',
+  coachThuis: 'Coach',
+  coachUit: 'Coach',
+}
+
+/** Welke ploeg deze official levert. Nationaal brengen de bezoekers de tijdopnemer mee, anders doet de thuisploeg dat. */
+export function officialKant(key: OfficialFunctie, reeks: Reeks | null | undefined): 'home' | 'away' {
+  if (key === 'grensrechterUit' || key === 'coachUit') return 'away'
+  return key === 'tijdopnemer' && reeks && reeksType(reeks) === 'nationaal' ? 'away' : 'home'
+}
+
+const kaal = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+/**
+ * De namen bij wat er getikt is: één letter volstaat, van de voornaam of de naam. Wie met zijn voornaam klopt, staat
+ * eerst. Niets getikt? Dan wie deze taak al deed, en daarna de rest. `bezet` (al ergens anders ingevuld) valt weg.
+ */
+export function zoekNamen(tekst: string, vaak: string[], namen: string[], bezet: string[] = [], max = 6): string[] {
+  const weg = new Set(bezet.map(kaal))
+  const alle = [...new Map([...vaak, ...namen].map((n) => [kaal(n), n])).entries()].filter(([k]) => !weg.has(k))
+  const q = kaal(tekst).trim().split(/\s+/).filter(Boolean)
+  if (!q.length) return alle.slice(0, max).map(([, n]) => n)
+  const past = alle.filter(([k]) => q.every((deel) => k.split(/[\s-]+/).some((w) => w.startsWith(deel))))
+  return [...past.filter(([k]) => k.startsWith(q[0]!)), ...past.filter(([k]) => !k.startsWith(q[0]!))].slice(0, max).map(([, n]) => n)
+}
+
 // Welke functies verplicht ingevuld moeten zijn, per reekstype.
 const REQUIRED_BY_TYPE: Record<ReeksType, OfficialFunctie[]> = {
   jeugd: ['aantekenaar', 'tijdopnemer', 'grensrechterThuis', 'terreinafgevaardigde'],

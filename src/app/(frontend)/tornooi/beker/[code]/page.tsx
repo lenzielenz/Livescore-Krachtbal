@@ -116,14 +116,7 @@ export default async function BekerBoomPagina({
           </Volg>
         </section>
 
-        <p className="bkb-bron">
-          Loting en boom:{' '}
-          <a href="https://www.krachtbal.be/bekercompetitie.php" target="_blank" rel="noreferrer">
-            krachtbal.be
-          </a>
-          . Uitslagen uit livescore; de voorgift (+3 per reeksverschil) telt mee voor wie doorgaat.
-          Tik op een ploeg om haar weg door de boom te volgen.
-        </p>
+        <p className="bkb-bron">Loting: <a href="https://www.krachtbal.be/bekercompetitie.php" target="_blank" rel="noreferrer">krachtbal.be</a> · voorgift +3 per reeksverschil · tik op een ploeg voor haar weg.</p>
       </div>
     </>
   )

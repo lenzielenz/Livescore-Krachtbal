@@ -5,7 +5,9 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { formatDateTimeBE } from '@/lib/datetime'
+import Ic from '@/components/Ic'
+import { MeldingTekst } from '@/components/MeldingTekst'
+import { formatDateBE } from '@/lib/datetime'
 import './bel.css'
 
 type Melding = { id: number; titel: string; tekst?: string | null; url?: string | null; gelezen: boolean; op: string }
@@ -18,7 +20,7 @@ function geleden(op: string, nu: number): string {
   if (min < 1) return 'nu'
   if (min < 60) return `${min} min`
   if (min < 24 * 60) return `${Math.floor(min / 60)} u`
-  return formatDateTimeBE(op)
+  return formatDateBE(op, { day: 'numeric', month: 'short' })
 }
 
 /**
@@ -105,9 +107,11 @@ export function Bel() {
               {lijst.map((m) => {
                 const inhoud = (
                   <>
-                    <strong>{m.titel}</strong>
-                    {m.tekst && <span>{m.tekst}</span>}
-                    <small>{geleden(m.op, nu)}</small>
+                    <span className="kop">
+                      <strong><Ic>{m.titel}</Ic></strong>
+                      <small>{geleden(m.op, nu)}</small>
+                    </span>
+                    <MeldingTekst tekst={m.tekst} max={4} />
                   </>
                 )
                 return (

@@ -5,10 +5,12 @@ import { hasRole, userClubId } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
 import { getAuthUser } from '@/lib/auth-user'
 import { getPayloadClient } from '@/lib/payload-client'
+import { wachtFuncties } from '@/lib/lid-functies'
+import { eigenPloegen } from '@/lib/ploegen-verdelen'
 import { ClubTeamManager, type Member, type PlayerOption, type TeamOption, type TeamRole } from './ClubTeamManager'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Clubteam — Krachtbal Live' }
+export const metadata = { title: 'Coaches & trainers — Krachtbal Live' }
 
 // De federatie beheert staf/admins; die accounts raakt een club-beheerder hier niet aan.
 // Een scheidsrechter mag ook clublid zijn: de club zet dan enkel zijn club-subrol, zijn scheidsrechterrol blijft.
@@ -32,9 +34,9 @@ export default async function ClubTeamPage() {
       <>
         <SiteHeader active="clubs" />
         <div className="site site-breed">
-          <h1 className="page-title"><span className="brand">Clubteam</span></h1>
+          <h1 className="page-title">Coaches &amp; trainers</h1>
           <p className="empty">
-            Enkel een club-beheerder kan het clubteam beheren.{' '}
+            Enkel voor de clubbeheerder.{' '}
             <Link href="/inloggen" style={{ color: 'var(--accent)' }}>Inloggen</Link>
           </p>
         </div>
@@ -47,10 +49,9 @@ export default async function ClubTeamPage() {
       <>
         <SiteHeader active="clubs" />
         <div className="site site-breed">
-          <h1 className="page-title"><span className="brand">Clubteam</span></h1>
+          <h1 className="page-title">Coaches &amp; trainers</h1>
           <p className="empty">
-            Je account is nog niet aan een club gekoppeld. Vraag de federatie om je gebruiker aan je
-            club te koppelen.
+            Je account hoort nog bij geen club. Vraag het aan de federatie.
           </p>
         </div>
       </>
@@ -81,7 +82,8 @@ export default async function ClubTeamPage() {
       .find({ collection: 'teams', where: { and: [{ club: { equals: myClub } }, competitionWhere()] }, sort: 'name', depth: 0, limit: 200 })
       .catch(() => ({ docs: [] as Record<string, unknown>[] })),
   ])
-  const teams: TeamOption[] = teamsRes.docs.map((t) => ({ id: Number(t.id), naam: String((t as { name?: unknown }).name ?? '') }))
+  // Elke ploeg heet zoals de club; pas de reeks zegt welke het is.
+  const teams: TeamOption[] = eigenPloegen(teamsRes.docs as { id: unknown }[]).map(({ id, naam, reeks }) => ({ id, naam, reeks }))
   const ikDoc = usersRes.docs.find((u) => Number(u.id) === meId) ?? me
 
   const players: PlayerOption[] = playersRes.docs.map((p) => ({
@@ -89,6 +91,11 @@ export default async function ClubTeamPage() {
     name: (p as { name?: string }).name ?? '—',
     shirtNumber: typeof (p as { shirtNumber?: number }).shirtNumber === 'number' ? (p as { shirtNumber: number }).shirtNumber : null,
   }))
+
+  // Een functie die de club bij een lid zonder login zette (/club/leden): ze gaat in zodra hij een login heeft.
+  const wachtend = playersRes.docs
+    .map((p) => ({ id: Number(p.id), naam: String((p as { name?: string }).name ?? ''), ...wachtFuncties(p as { wachtFuncties?: string | null; wachtTeams?: string | null }) }))
+    .filter((p) => p.functies.some((f) => f !== 'speler' && f !== 'lid'))
 
   const members: Member[] = usersRes.docs
     .map((u) => ({
@@ -107,20 +114,13 @@ export default async function ClubTeamPage() {
     <>
       <SiteHeader active="clubs" />
       <div className="site site-breed">
-        <h1 className="page-title"><span className="brand">Clubteam</span></h1>
-        <p className="empty" style={{ marginBottom: 16 }}>
-          Geef leden van je club een rol. <strong>Club-medewerker</strong> mag aantekenen, opstellingen
-          zetten en spelers &amp; training beheren; <strong>lid van de club</strong> kan z'n eigen
-          training bekijken. Daarnaast kan iemand <strong>functies</strong> hebben (meerdere tegelijk): een{' '}
-          <strong>coach</strong> zet de opstelling van zijn ploegen, een <strong>trainer</strong> de training, de{' '}
-          <strong>jeugdverantwoordelijke</strong> beide voor alle jeugdploegen. Koppel een lid aan z'n speler-dossier zodat het lid enkel z'n eigen
-          progressie/aanwezigheid ziet. Scheidsrechters en federatie-accounts beheert de federatie.
-        </p>
+        <h1 className="page-title">Coaches &amp; trainers</h1>
         <ClubTeamManager
           members={members}
           players={players}
           teams={teams}
-          ik={{ id: meId, functies: functiesVan(ikDoc), functieTeams: relIds((ikDoc as { functieTeams?: unknown }).functieTeams) }}
+          wachtend={wachtend}
+          ik={{ id: meId, name: String((ikDoc as { name?: unknown }).name ?? ''), email: '', role: null, playerId: null, functies: functiesVan(ikDoc), functieTeams: relIds((ikDoc as { functieTeams?: unknown }).functieTeams) }}
         />
       </div>
     </>

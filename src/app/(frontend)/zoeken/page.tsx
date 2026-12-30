@@ -129,10 +129,7 @@ export default async function ZoekenPage({
       <SiteHeader active="wedstrijden" />
       <div className="site">
         <h1 className="page-title"><span className="brand">Wanneer spelen we?</span></h1>
-        <p className="wb-intro" style={{ maxWidth: 640 }}>
-          Vul je ploeg in — en eventueel de tegenstander — en je ziet meteen wanneer die wedstrijd
-          is. Met één tik staat ze in je agenda, met een melding vooraf.
-        </p>
+        <p className="wb-intro" style={{ maxWidth: 640 }}>Vul je ploeg in, en als je wil de tegenstander.</p>
 
         <form className="zk-form" method="get" action="/zoeken">
           <label className="zk-veld">

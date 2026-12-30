@@ -60,7 +60,7 @@ describe('een aanduiding van begin tot eind', () => {
 
   it('één bericht voor alles samen, en dan bevestigen', async () => {
     expect((await verdeel([[id.m1, id.an], [id.m2, id.an]])).status).toBe(200)
-    expect(await meldingen('an', 'Je fluit 2 wedstrijden')).toHaveLength(1)
+    expect(await meldingen('an', 'Bevestig 2 wedstrijden')).toHaveLength(1)
     expect(await akkoord(id.m1)).toBe(false)
     expect((await doe(null, id.m1, { action: 'akkoord' })).status).toBe(401)
     expect((await doe('lid', id.m1, { action: 'akkoord' })).status).toBe(403)
@@ -97,7 +97,7 @@ describe('een aanduiding van begin tot eind', () => {
     expect((await doe('an', id.m1, { action: 'handoff', targetOfficialId: id.cis })).status).toBe(200)
     expect(Number((await blad(id.m1)).assignedReferee)).toBe(id.cis)
     expect(await akkoord(id.m1)).toBe(false)
-    expect(await meldingen('cis', 'Fluit jij deze wedstrijd?')).toHaveLength(1)
+    expect(await meldingen('cis', 'vraagt of jij fluit')).toHaveLength(1)
     expect(await meldingen('verdeler', 'geeft door aan')).toHaveLength(1)
   })
 
@@ -134,7 +134,7 @@ describe('een aanduiding van begin tot eind', () => {
     const nu = new Date(new Date(await datum(id.m1)).getTime() - 2 * 86_400_000)
     await akkoordHerinneringen(payload, nu)
     await akkoordHerinneringen(payload, nu)
-    expect(await meldingen('cis', 'Fluit je deze wedstrijd?')).toHaveLength(1)
+    expect(await meldingen('cis', 'Bevestig je wedstrijd')).toHaveLength(1)
     const na = new Date(await datum(id.m1)).getTime() + 60_000
     for (const actie of ['akkoord', 'kanniet'] as const) expect(await srDoen(payload, wie.users.cis as { id: number }, id.m1, { actie }, na)).toMatchObject({ ok: false, status: 409 })
     await payload.update({ collection: 'matches', id: id.m1, data: { status: 'live' }, overrideAccess: true })

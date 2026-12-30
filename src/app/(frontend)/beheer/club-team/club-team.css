@@ -1,157 +1,178 @@
-/* Clubteam-beheer (club-beheerder): rol + speler-koppeling per clublid, en een lid op e-mail erbij
-   halen. Sober en op de thema-tokens. */
-
-/* Lid toevoegen op e-mail */
-.ct-add {
-  padding: 14px 16px;
-  border-radius: var(--r-card);
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
-  background:
-    var(--panel);
-  margin-bottom: 16px;
+/* Coaches & trainers: één regel per persoon met wat hij doet, open om te wijzigen. */
+.ct {
+  display: grid;
+  gap: 10px;
+  max-width: 760px;
 }
-.ct-add-title {
-  margin: 0 0 4px;
-  font-size: 1rem;
+.ct :is(button, input, select) {
+  font: inherit;
 }
-.ct-add-hint {
-  margin: 0 0 10px;
-  font-size: 0.82rem;
-  color: var(--dim);
+.ct-erbij,
+.ct-mail button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--accent);
+  color: var(--knop-txt);
+  font-weight: 700;
+  cursor: pointer;
 }
-.ct-add-row {
+.ct-mail {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  align-items: center;
 }
-.ct-add-email {
+.ct :is(.ct-mail input, .ct-zoek, .ct-speler select) {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--knop-rand);
+  border-radius: var(--r-control);
+  background: var(--panel);
+  color: var(--txt);
+}
+.ct-mail input {
   flex: 1 1 220px;
   min-width: 0;
 }
-
-.ct-list {
+.ct-zoek {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  gap: 9px;
+  color: var(--dim);
 }
-.ct-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px 14px;
-  padding: 12px 14px;
-  border-radius: var(--r-card);
-  border: 1px solid var(--line);
-  background: var(--panel);
-}
-.ct-id {
-  display: flex;
-  flex-direction: column;
+.ct-zoek input {
+  flex: 1;
   min-width: 0;
-  padding-top: 4px;
+  border: 0;
+  background: none;
+  color: var(--txt);
+  outline: none;
 }
-.ct-name {
-  font-weight: 700;
-}
-.ct-email {
-  font-size: 0.8rem;
-  color: var(--dim);
-}
-.ct-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-.ct-pick {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.ct-chip {
-  padding: 6px 12px;
-  border-radius: var(--r-control);
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--dim);
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-.ct-chip:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-}
-.ct-chip.on {
-  background: var(--accent);
+.ct-zoek:focus-within {
   border-color: var(--accent);
-  color: var(--knop-txt);
 }
-.ct-chip:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-.ct-link {
-  display: inline-flex;
-  align-items: center;
+.ct-lijst {
+  display: grid;
   gap: 6px;
-  font-size: 0.8rem;
-  color: var(--dim);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.ct-select {
-  padding: 6px 10px;
-  border-radius: var(--r-control);
-  border: 1px solid var(--line);
+.ct-persoon {
+  border-radius: var(--r-card);
   background: var(--panel);
-  color: var(--txt, var(--txt));
-  font-size: 0.85rem;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
-.ct-msg {
-  font-size: 0.78rem;
-  color: var(--dim);
-}
-.ct-tags {
+.ct-kop {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 3px;
-}
-.ct-tag {
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: light-dark(#865b02, #e0a23d);
-  background: color-mix(in srgb, #e0a23d 16%, transparent);
-  border-radius: var(--r-tag);
-  padding: 1px 7px;
-}
-.ct-actions-row {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.ct-remove {
-  padding: 6px 10px;
-  border-radius: var(--r-control);
-  border: 1px solid color-mix(in srgb, #e0533d 40%, var(--line));
-  background: transparent;
-  color: light-dark(#bb2f1a, #e0533d);
-  font-size: 0.8rem;
-  font-weight: 700;
+  gap: 10px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--txt);
+  text-align: left;
   cursor: pointer;
 }
-.ct-remove:hover:not(:disabled) {
-  background: color-mix(in srgb, #e0533d 14%, transparent);
+.ct-kop > span {
+  flex: 1;
+  min-width: 0;
 }
-.ct-remove:disabled {
-  opacity: 0.6;
-  cursor: default;
+.ct-kop :is(b, small) {
+  display: block;
+  overflow-wrap: anywhere;
 }
-/* Functies in de club (meerdere tegelijk) + ploegen van een coach/trainer */
-.ct-functies { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
-.ct-ploegen { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 0.8rem; }
-.ct-ploeg { display: inline-flex; align-items: center; gap: 4px; }
+.ct-kop small {
+  margin-top: 1px;
+  color: var(--dim-strong);
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+.ct-kop small.mist {
+  color: var(--let-op);
+}
+.ct-kop em {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--r-tag);
+  background: var(--knop-2);
+  color: var(--dim-strong);
+  font-size: 0.74rem;
+  font-style: normal;
+  font-weight: 700;
+}
+.ct-kop > svg {
+  flex: none;
+  color: var(--dim);
+  transition: rotate var(--dur-2) var(--ease-out);
+}
+.ct-kop[aria-expanded='true'] > svg {
+  rotate: 180deg;
+}
+.ct-binnen {
+  display: grid;
+  gap: 8px;
+  padding: 2px 14px 14px;
+}
+.ct-binnen h3 {
+  margin: 10px 0 0;
+  font-size: 0.98rem;
+}
+.ct-binnen p {
+  margin: 0;
+  color: var(--dim-strong);
+  font-size: 0.86rem;
+}
+.ct-speler {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+  font-weight: 700;
+}
+.ct-speler select {
+  width: 100%;
+  font-weight: 500;
+}
+.ct-voet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.ct-voet > span:first-child {
+  flex: 1 1 100%;
+  color: var(--dim-strong);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+.ct-knop {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--txt);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ct-knop.weg {
+  color: var(--fout);
+}
+.ct h2 {
+  margin: 12px 0 8px;
+  font-size: 1rem;
+}
+a.ct-kop {
+  text-decoration: none;
+}

@@ -147,10 +147,7 @@ export default async function KantinePage() {
           <KantineClubLink clubs={clubs} myClubId={null} />
           <section className="kt-uitleg kt-uitleg-klein">
             <h2 className="kt-mijn-titel">Meer clubs of losse ploegen?</h2>
-            <p className="kt-blok-sub">
-              Meld je aan en stel je eigen scherm samen: meerdere clubs, losse ploegen of een affiche
-              van een andere club erbij.
-            </p>
+            <p className="kt-blok-sub">Meld je aan om je eigen scherm samen te stellen.</p>
             <Link href="/inloggen" className="kt-snel-knop">Aanmelden</Link>
           </section>
         </div>

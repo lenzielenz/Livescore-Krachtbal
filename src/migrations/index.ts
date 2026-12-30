@@ -179,6 +179,10 @@ import * as migration_20261227_140000_clubwissels from './20261227_140000_clubwi
 import * as migration_20261227_150000_tucht from './20261227_150000_tucht';
 import * as migration_20261227_160000_sr_loopbaan from './20261227_160000_sr_loopbaan';
 import * as migration_20261227_170000_algemene_vergadering from './20261227_170000_algemene_vergadering';
+import * as migration_20261230_000000_functies_leden from './20261230_000000_functies_leden';
+import * as migration_20261230_010000_u12_nieuwe_reeksen from './20261230_010000_u12_nieuwe_reeksen';
+import * as migration_20261230_020000_u12_deel2_kalender from './20261230_020000_u12_deel2_kalender';
+import * as migration_20261230_030000_sr_voorkeur from './20261230_030000_sr_voorkeur';
 
 export const migrations = [
   {
@@ -1080,5 +1084,25 @@ export const migrations = [
     up: migration_20261227_170000_algemene_vergadering.up,
     down: migration_20261227_170000_algemene_vergadering.down,
     name: '20261227_170000_algemene_vergadering',
+  },
+  {
+    up: migration_20261230_000000_functies_leden.up,
+    down: migration_20261230_000000_functies_leden.down,
+    name: '20261230_000000_functies_leden',
+  },
+  {
+    up: migration_20261230_010000_u12_nieuwe_reeksen.up,
+    down: migration_20261230_010000_u12_nieuwe_reeksen.down,
+    name: '20261230_010000_u12_nieuwe_reeksen',
+  },
+  {
+    up: migration_20261230_020000_u12_deel2_kalender.up,
+    down: migration_20261230_020000_u12_deel2_kalender.down,
+    name: '20261230_020000_u12_deel2_kalender',
+  },
+  {
+    up: migration_20261230_030000_sr_voorkeur.up,
+    down: migration_20261230_030000_sr_voorkeur.down,
+    name: '20261230_030000_sr_voorkeur',
   },
 ];

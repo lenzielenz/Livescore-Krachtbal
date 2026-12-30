@@ -23,10 +23,7 @@ export default async function WeekendplanPage() {
             <Link href="/inloggen">Log in</Link> om het weekendplan van je club te downloaden.
           </p>
         ) : clubId == null ? (
-          <p className="empty">
-            Kies eerst je club bij <Link href="/profiel">Mijn profiel</Link>. Daarna staat hier automatisch
-            het volledige weekendprogramma in de kleuren van je club.
-          </p>
+          <p className="empty">Kies eerst je club bij <Link href="/profiel">Mijn profiel</Link>.</p>
         ) : (
           <InstagramWeekendCard />
         )}

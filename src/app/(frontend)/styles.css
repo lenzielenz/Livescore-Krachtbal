@@ -42,8 +42,8 @@
   --fout: light-dark(#b8322a, #ff8d85);
   /* Knoppen: één familie, zie components/knoppen.css. */
   --knop-txt: light-dark(#ffffff, #08131f);
-  --knop-2: light-dark(#e9edf3, #242932);
-  --knop-2-hover: light-dark(#dde3eb, #2e343f);
+  --knop-2: light-dark(#dfe5ed, #242932);
+  --knop-2-hover: light-dark(#d3dbe6, #2e343f);
   --knop-rand: light-dark(#cbd3de, #363d49);
   /* Kaarten liggen plat op de pagina. Enkel wat echt zweeft (menu, venster) krijgt een schaduw. */
   --card-shadow: none;

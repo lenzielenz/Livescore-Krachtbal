@@ -48,10 +48,7 @@ export default async function BekerfinalePage() {
       <h1 className="page-title">Bekerfinales — organisatie</h1>
 
       {finals.docs.length === 0 ? (
-        <p className="wb-intro">
-          Nog geen bekerfinale aangemaakt. Maak er een aan in het <Link href="/admin">beheer</Link>; de
-          standaard takenlijst (OC / Federatie / SRC) wordt automatisch ingevuld.
-        </p>
+        <p className="wb-intro">Nog geen bekerfinale. Maak ze aan in het <Link href="/admin">beheer</Link>.</p>
       ) : (
         finals.docs.map((f) => {
           const taken = (f.checklist ?? []) as Taak[]

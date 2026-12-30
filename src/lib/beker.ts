@@ -38,7 +38,7 @@ export const BEKERS: readonly BekerDef[] = [
   { code: 'BU16M', naam: 'Beker U16 Meisjes', regelReeks: 'U16M', categorie: 'U16', ploegReeksen: ['U16M', 'U16MA', 'U16MB'], pdf: 'Beker U16M.pdf' },
   { code: 'BU14J', naam: 'Beker U14 Jongens', regelReeks: 'U14J', categorie: 'U14', ploegReeksen: ['U14J', 'U14JA', 'U14JB'], pdf: 'Beker U14J.pdf' },
   { code: 'BU14M', naam: 'Beker U14 Meisjes', regelReeks: 'U14M', categorie: 'U14', ploegReeksen: ['U14M'], pdf: 'Beker U14M.pdf' },
-  { code: 'BU12', naam: 'Beker U12', regelReeks: 'U12', categorie: 'U12', ploegReeksen: ['U12', 'U12A', 'U12B'], pdf: 'Beker U12.pdf' },
+  { code: 'BU12', naam: 'Beker U12', regelReeks: 'U12', categorie: 'U12', ploegReeksen: ['U12', 'U12A', 'U12B', 'U12-1', 'U12-2', 'U12-3'], pdf: 'Beker U12.pdf' },
 ]
 
 export const BEKER_OPTIONS = BEKERS.map((b) => ({ label: `${b.code} — ${b.naam}`, value: b.code }))

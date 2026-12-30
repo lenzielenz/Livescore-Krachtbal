@@ -24,17 +24,10 @@ export default async function KaartenOpladenPagina() {
             <Link href="/inloggen?next=/medische-kaart/opladen">Log in</Link> om kaarten op te laden.
           </p>
         ) : !mag ? (
-          <p className="wb-sub">
-            Kaarten in een stapel opladen doet de club of de federatie. Je eigen kaart (of die van je kind) laad je op via{' '}
-            <Link href="/profiel">Mijn profiel</Link>, of door de QR-code op de kaart te scannen.
-          </p>
+          <p className="wb-sub">Enkel voor de club en de federatie. Je eigen kaart: <Link href="/profiel">Mijn profiel</Link></p>
         ) : (
           <section className="wb-card">
-            <p className="wb-sub">
-              Neem van elke ingevulde kaart een foto (of scan ze) en selecteer ze hier allemaal tegelijk. De QR-code op de kaart zegt bij welk lid
-              ze hoort; het attest komt meteen in het dossier van dat lid{isFederationLevel(me) ? '' : ' van je club'}. Een kaart zonder leesbare QR-code
-              laad je op bij het lid zelf.
-            </p>
+            <p className="wb-sub">Kies alle foto&apos;s tegelijk. De QR-code zegt bij welk lid{isFederationLevel(me) ? '' : ' van je club'} ze horen.</p>
             <KaartenOpladen />
           </section>
         )}

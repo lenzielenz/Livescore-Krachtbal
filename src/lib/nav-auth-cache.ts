@@ -1,3 +1,5 @@
+import type { KopMenu } from './kop-menu'
+
 // Lichte client-cache voor de navigatie-auth (ingelogd? + welke menu-items).
 //
 // De SiteHeader leeft in elke pagina (niet in de root-layout), dus hij remount bij élke
@@ -20,6 +22,8 @@ export type NavAuth = {
 
 const KEY = 'kb-nav-auth'
 const TTL_MS = 60_000
+const MENU_KEY = 'kb-kop-menu'
+const MENU_TTL_MS = 5 * 60_000
 
 type Stored = { at: number; state: NavAuth }
 
@@ -51,7 +55,27 @@ export function clearNavAuth(): void {
   if (typeof window === 'undefined') return
   try {
     sessionStorage.removeItem(KEY)
+    sessionStorage.removeItem(MENU_KEY)
   } catch {
     /* niets aan te doen */
+  }
+}
+
+/** Het persoonlijke Meer-menu (lib/kop-menu.ts), en of het nog vers is. Zo staat het er meteen bij het openen. */
+export function readKopMenu(): { menu: KopMenu; fresh: boolean } | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const c = JSON.parse(sessionStorage.getItem(MENU_KEY) ?? 'null') as { at: number; menu: KopMenu } | null
+    return c && Array.isArray(c.menu?.blokken) ? { menu: c.menu, fresh: Date.now() - c.at < MENU_TTL_MS } : null
+  } catch {
+    return null
+  }
+}
+
+export function writeKopMenu(menu: KopMenu): void {
+  try {
+    sessionStorage.setItem(MENU_KEY, JSON.stringify({ at: Date.now(), menu }))
+  } catch {
+    /* geen opslag: volgende keer gewoon opnieuw vragen */
   }
 }

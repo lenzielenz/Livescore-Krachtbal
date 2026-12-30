@@ -46,7 +46,7 @@ export function BackToSite() {
       <Link href="/beheer/spelers" style={linkStyle}>
         + Spelers snel toevoegen
       </Link>
-      <Link href="/analyse/import#uitslagen-federatie" style={linkStyle}>
+      <Link href="/beheer/import" style={linkStyle}>
         🔄 Uitslagen ophalen bij de federatie
       </Link>
       <Link href="/beheer/rechten" style={linkStyle}>

@@ -2,10 +2,11 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import Ic from '@/components/Ic'
 import { FieldSchema, type FieldMarker } from '@/components/FieldSchema'
+import { bewaarNummer } from '@/components/Rugnummer'
 import { balgewichtLabel } from '@/lib/balgewicht'
 import { attackDirForSide, deriveOutcome } from '@/lib/krachtbal-rules'
 import { goalLineNorm, isOpDoellijn, matenVanMatch, projectWerpplaats, totalLengthM, zoneOf } from '@/lib/field'
@@ -17,6 +18,7 @@ import { useActionQueue } from '@/lib/use-action-queue'
 import { fmtClock, useLiveClock } from '@/lib/use-live-clock'
 import { useLiveStream } from '@/lib/use-live-stream'
 import { DemoTutorial } from './DemoTutorial'
+import { NummerBlad } from './Ploegbladen'
 import { WachtrijMeldingen } from './WachtrijMeldingen'
 
 interface RosterPlayer {
@@ -45,7 +47,8 @@ function firstName(name: string): string {
 export function Scorekeeper({
   matchId,
   initialState,
-  roster,
+  roster: spelers,
+  metBlad,
   readiness,
   isAdmin,
   positionOptions,
@@ -53,12 +56,18 @@ export function Scorekeeper({
   matchId: number
   initialState: MatchState
   roster: RosterPlayer[]
+  /** Welke ploegen een opstelling op het wedstrijdblad hebben: daar kan een rugnummer nog wijzigen. */
+  metBlad: { home: boolean; away: boolean }
   readiness: Readiness
   isAdmin: boolean
   positionOptions: { value: string; label: string }[]
 }) {
   const router = useRouter()
   const [state, setState] = useState<MatchState>(initialState)
+  // Een rugnummer dat hier net gewijzigd werd (iemand vergat zijn tenue), tot het scherm opnieuw laadt.
+  const [nieuwNr, setNieuwNr] = useState<Record<number, number>>({})
+  const [nummersOpen, setNummersOpen] = useState(false)
+  const roster = useMemo(() => spelers.map((p) => (nieuwNr[p.id] ? { ...p, shirtNumber: nieuwNr[p.id]! } : p)), [spelers, nieuwNr])
   const isDemo = readiness.isDemo
   const isAnalyseOnly = readiness.analyseOnly
   // Manueel een speler toevoegen aan een ploeg (analyse / ontbrekende tegenstander). Bij een
@@ -1098,12 +1107,26 @@ export function Scorekeeper({
                 ))}
               </div>
               <div className="sk-modal-btns">
+                {metBlad[subSide] && <button type="button" className="sk-btn" onClick={() => setNummersOpen(true)}>Rugnummers</button>}
                 <button type="button" className="sk-btn primary" onClick={() => { setSubOpen(false); setSubOut(null); setSubIn(null) }}>Klaar</button>
               </div>
             </div>
           </div>
         )
       })()}
+
+      {nummersOpen && (
+        <NummerBlad
+          ploeg={state.teams[subSide].name}
+          spelers={roster.filter((p) => p.teamId === state.teams[subSide].id)}
+          onZet={async (id, nr) => {
+            const ok = await bewaarNummer(matchId, subSide, id, nr)
+            if (ok) setNieuwNr((x) => ({ ...x, [id]: nr }))
+            return ok
+          }}
+          onDicht={() => setNummersOpen(false)}
+        />
+      )}
 
       {/* Keuzescherm bij de aftrap: opent via de geblokkeerde timer. */}
       {/* Bevestigingskaart: dezelfde vorm voor starten, beëindigen, heropenen en terugzetten. */}
@@ -1374,10 +1397,7 @@ export function Scorekeeper({
           {!bothConfirmed && (
           <div className="sk-kickoff-card sk-lineup-card">
             <div className="sk-kickoff-title">Veldspelers ({LINEUP_MIN} per ploeg)</div>
-            <div className="sk-kickoff-sub">
-              Kies wie op het veld staat. De overige spelers zijn wissels en kunnen niet
-              geselecteerd worden bij een worp — breng ze tijdens het spel in via ⇄ Wissel.
-            </div>
+            <div className="sk-kickoff-sub">Kies wie begint. De rest breng je in met ⇄ Wissel.</div>
             <div className="sk-lineup-grid">
               {(['home', 'away'] as const).map((side) => {
                 const teamId = side === 'home' ? state.teams.home.id : state.teams.away.id
@@ -1655,10 +1675,7 @@ export function Scorekeeper({
       ) : (
         <>
           {vrijeWorpNaRust && (
-            <div className="sk-halftime-vw" role="status">
-              <Ic>⏸</Ic> Rust — nog één vrije worp te nemen (toegekend vóór het signaal). Registreer ze;
-              daarna verschijnt het rustscherm.
-            </div>
+            <div className="sk-halftime-vw" role="status"><Ic>⏸</Ic> Rust — nog één vrije worp. Registreer ze eerst.</div>
           )}
           <div className="sk-arena">
             <SideRail side="home" arrow={homeArrow} />

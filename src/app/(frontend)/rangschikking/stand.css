@@ -1,0 +1,421 @@
+/* De rangschikking, in de stijl van het Meer-menu (site-header.css): vlakke tegels, lijniconen, en wat van
+   jou is met een rand en tint in de accentkleur. Regels: docs/AFWERKING.md. */
+.stnd-pagina {
+  padding-top: 12px;
+}
+/* De nieuwjaarsslinger hangt net onder de kop. */
+.nieuwjaar-aan .stnd-pagina {
+  padding-top: 26px;
+}
+/* Voor een schermlezer; op het scherm staat de reeks in de kiezer. */
+.stnd-titel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Reeks kiezen ─────────────────────────────────────────────────────── */
+.stnd-kiezer {
+  position: relative;
+  display: flex;
+  gap: 6px;
+}
+.stnd-reeks,
+.stnd-blader {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--txt);
+  font: inherit;
+  text-decoration: none;
+  transition: background-color var(--dur-1) var(--ease-soft);
+}
+.stnd-reeks {
+  flex: 1;
+  gap: 11px;
+  min-width: 0;
+  padding: 6px 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.stnd-blader {
+  flex: 0 0 42px;
+  justify-content: center;
+}
+.stnd-blader.uit {
+  opacity: 0.35;
+}
+.stnd-reeks:hover,
+.stnd-blader:not(.uit):hover {
+  background: var(--knop-2-hover);
+}
+.stnd-reeks > svg {
+  flex: none;
+  color: var(--dim);
+}
+.stnd-reeks > svg:first-child {
+  color: var(--accent);
+}
+.stnd-reeks > svg:last-child {
+  transition: rotate var(--dur-2) var(--ease-out);
+}
+.stnd-reeks[aria-expanded='true'] > svg:last-child {
+  rotate: 180deg;
+}
+.stnd-reeks > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stnd-reeks small {
+  display: block;
+  color: var(--dim);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.stnd-scherm {
+  position: fixed;
+  inset: 0;
+  z-index: 34;
+}
+.stnd-paneel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 35;
+  max-height: calc(100dvh - 140px);
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  box-shadow: var(--zweef-schaduw);
+}
+
+/* ── Keuzebalk: zelfde vorm als Donker / Licht / Auto ─────────────────── */
+.stnd-seg {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-control);
+  background: var(--panel-2);
+}
+.stnd-seg > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--dim-strong);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.stnd-seg > [aria-pressed='true'],
+.stnd-seg > [aria-current='page'] {
+  border-color: var(--knop-rand);
+  background: var(--panel);
+  color: var(--txt);
+}
+.stnd-beeld {
+  margin: 8px 0;
+}
+.stnd-paneel .stnd-seg {
+  margin: 2px 4px 4px;
+}
+
+/* ── De stand ─────────────────────────────────────────────────────────── */
+.stnd {
+  /* 1 = volle rijhoogte; Stand.tsx verlaagt dit tot de laatste ploeg nog op het scherm past. */
+  --dichtheid: 1;
+  --kolommen: 30px 28px minmax(0, 1fr) 112px repeat(5, 34px) 52px 46px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  font-variant-numeric: tabular-nums;
+}
+.stnd-rij {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--kolommen);
+  align-items: center;
+  gap: 0 8px;
+  min-height: calc(28px + 18px * var(--dichtheid));
+  padding: 0 12px 0 8px;
+  text-align: center;
+}
+.stnd-hoofd {
+  min-height: 32px;
+  color: var(--dim);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.stnd-ploeg {
+  border-top: 1px solid var(--line);
+}
+.stnd-rij > span {
+  min-width: 0;
+}
+.stnd-rij .c-naam {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+}
+.stnd-naam {
+  display: -webkit-box;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.18;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.stnd-naam::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.stnd-naam:focus-visible {
+  outline: none;
+}
+.stnd-naam:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+.c-sp,
+.c-cijfer,
+.c-saldo {
+  color: var(--dim-strong);
+  font-size: 0.9rem;
+}
+.c-ptn {
+  font-size: 1.02rem;
+  font-weight: 900;
+}
+
+/* De kop: één toon en één maat. */
+.stnd-hoofd > span {
+  color: var(--dim);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+/* Plaats: een medaille is goud, zilver of brons. De plaats die zakt is rood. */
+.stnd-plaats {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.stnd-plaats.m1 { --medaille: #f0b72f; }
+.stnd-plaats.m2 { --medaille: #c2cad5; }
+.stnd-plaats.m3 { --medaille: #cf8d4c; }
+.stnd-plaats:is(.m1, .m2, .m3) {
+  background: var(--medaille);
+  color: black;
+}
+.stnd-plaats.zakt {
+  background: color-mix(in srgb, var(--fout) 20%, transparent);
+  color: var(--fout);
+}
+
+/* Van jou: je ploeg met rand en tint, een andere ploeg van je club enkel met een tint. */
+.stnd-ploeg.eigen-club {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.stnd-ploeg.eigen-ploeg {
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.stnd-loop {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+.stnd-loop.op { color: var(--goed); }
+.stnd-loop.neer { color: var(--fout); }
+.stnd-tag {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: var(--r-tag);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.stnd-tag.stijgt { color: var(--goed); }
+.stnd-tag.daalt { color: var(--fout); }
+
+/* Vorm: de laatste vijf, de recentste rechts. */
+.c-vorm {
+  display: flex;
+  justify-content: flex-end;
+  gap: 3px;
+}
+.stnd-u {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: color-mix(in srgb, currentColor 17%, transparent);
+  color: var(--dim-strong);
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 800;
+}
+.stnd-u.W { color: var(--goed); }
+.stnd-u.V { color: var(--fout); }
+
+/* Opengetikt: alle cijfers van die ploeg. */
+.stnd-meer {
+  padding: 4px 8px 10px;
+}
+.stnd-meer dl {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0 0 6px;
+}
+.stnd-meer dl > div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 7px 4px;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  text-align: center;
+}
+.stnd-meer dt {
+  color: var(--dim-strong);
+  font-size: 0.72rem;
+}
+.stnd-meer dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.stnd-uitleg {
+  margin: 8px 4px 0;
+  color: var(--dim);
+  font-size: 0.78rem;
+}
+.stnd-uitleg i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--fout) 45%, transparent);
+  vertical-align: -1px;
+}
+
+/* Gsm: enkel de kolommen van het gekozen beeld. */
+@media (max-width: 700px) {
+  .stnd-rij {
+    gap: 0 6px;
+    padding: 0 10px 0 6px;
+  }
+  .stnd[data-beeld='stand'] { --kolommen: 30px 28px minmax(0, 1fr) 30px 40px; }
+  .stnd[data-beeld='cijfers'] { --kolommen: 28px minmax(0, 1fr) repeat(4, 23px) 40px 34px; }
+  .stnd[data-beeld='vorm'] { --kolommen: 30px minmax(0, 1fr) 112px 36px; }
+  .stnd[data-beeld='stand'] :is(.c-vorm, .c-cijfer, .c-saldo),
+  .stnd[data-beeld='cijfers'] :is(.c-logo, .c-vorm, .c-sp),
+  .stnd[data-beeld='vorm'] :is(.c-logo, .c-sp, .c-cijfer, .c-saldo) {
+    display: none;
+  }
+  .stnd[data-beeld='cijfers'] .stnd-naam {
+    font-size: 0.84rem;
+  }
+}
+@media (min-width: 701px) {
+  .stnd-beeld {
+    display: none;
+  }
+  .stnd {
+    margin-top: 10px;
+  }
+  .stnd-meer dl {
+    grid-template-columns: repeat(8, 1fr);
+  }
+}
+
+/* ── Onder de stand ───────────────────────────────────────────────────── */
+.stnd-kop {
+  margin: 22px 4px 7px;
+  color: var(--dim);
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+.stnd-top {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sh-tegel > .stnd-plaats {
+  flex: none;
+}
+.stnd-top small {
+  display: block;
+  color: var(--dim-strong);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+.sh-tegel > .stnd-top-ptn {
+  flex: none;
+  font-weight: 800;
+  text-align: right;
+}
+.stnd-test {
+  display: grid;
+  gap: 3px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: var(--r-control);
+  background: color-mix(in srgb, var(--let-op) 13%, var(--panel));
+  color: var(--txt);
+  font-weight: 700;
+  text-decoration: none;
+}
+.stnd-test b { color: var(--let-op); font-size: 0.86rem; }
+.stnd-test small { color: var(--dim-strong); }

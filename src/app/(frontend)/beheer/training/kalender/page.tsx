@@ -155,10 +155,6 @@ export default async function TrainingKalenderPage({ searchParams }: { searchPar
       <SiteHeader active="training" />
       <div className="site">
         <TrainingHero active="kalender" />
-        <p className="wb-intro">
-          Je trainingen én wedstrijden in één kalender, met een jaarplan over het seizoen. Plan vooruit en
-          zie in één oogopslag hoe druk elke maand is.
-        </p>
 
         <div className="kal-bar">
           <Link className="kal-nav" href={`/beheer/training/kalender?seizoen=${shiftSeason(season, -1)}`}>← {shiftSeason(season, -1)}</Link>
@@ -186,7 +182,7 @@ export default async function TrainingKalenderPage({ searchParams }: { searchPar
         </section>
 
         {groups.length === 0 ? (
-          <p className="empty">Nog geen trainingen of wedstrijden in dit seizoen. Plan een training in via Aanwezigheid, of voeg wedstrijden toe.</p>
+          <p className="empty">Nog niets dit seizoen. Plan een training bij Aanwezigheid.</p>
         ) : (
           <div className="kal-list">
             {groups.map((g) => (

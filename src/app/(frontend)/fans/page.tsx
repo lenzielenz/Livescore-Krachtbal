@@ -101,10 +101,7 @@ export default async function FansPage() {
       <SiteHeader />
       <div className="site">
         <h1 className="page-title"><Ic>📣</Ic> <span className="brand">Supportersklassement</span></h1>
-        <p className="fan-intro">
-          Seizoen {seizoen} — verdien punten door wedstrijden bij te wonen (<b><Ic>🙋</Ic> ik ben erbij</b>) en uitslagen te
-          voorspellen. Hoe actiever je bent, hoe hoger je staat. <Link href="/hub" style={{ color: 'var(--accent)', fontWeight: 700 }}>Naar je hub</Link>
-        </p>
+        <p className="fan-intro">Seizoen {seizoen} · punten voor <b><Ic>🙋</Ic> ik ben erbij</b> en juiste voorspellingen · <Link href="/hub" style={{ color: 'var(--accent)', fontWeight: 700 }}>Mijn Krachtbal</Link></p>
 
         {leaderboard.length === 0 ? (
           <section className="fan-card"><p className="fan-empty">Nog geen supporterspunten dit seizoen. <Link href="/">Woon een wedstrijd bij of voorspel een uitslag</Link></p></section>

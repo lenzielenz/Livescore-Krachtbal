@@ -129,10 +129,7 @@ export function UitslagenSync() {
             {rapport.gelezen === 0 && (
               <details className="imp-det" open>
                 <summary>Niets herkend op die pagina</summary>
-                <p className="imp-hint">
-                  De pagina is opgehaald, maar er stonden geen leesbare uitslagen in. Hieronder het
-                  begin van de eerste tabel — stuur dat door, dan stemmen we de lezing erop af.
-                </p>
+                <p className="imp-hint">Geen leesbare uitslagen gevonden. Stuur het stuk hieronder door.</p>
                 <pre style={{ whiteSpace: 'pre-wrap', fontSize: '0.72rem', overflowX: 'auto' }}>{rapport.fragment}</pre>
               </details>
             )}

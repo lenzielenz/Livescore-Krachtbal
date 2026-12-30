@@ -18,10 +18,10 @@ export type PlanWedstrijd = {
   baan?: string
 }
 
-export const VERVOER = ['auto', 'fiets', 'openbaar', 'meerijden'] as const
+export const VERVOER = ['auto', 'fiets', 'tevoet', 'openbaar', 'meerijden'] as const
 export type Vervoer = (typeof VERVOER)[number]
 
-/** De afspraken met één scheidsrechter, bijgehouden door de verantwoordelijke (collection sr-profielen). */
+/** De afspraken met één scheidsrechter: door hemzelf ingevuld, of door de verantwoordelijke (collection sr-profielen). */
 export type SrProfiel = {
   vervoer: Vervoer | null
   plaats: string
@@ -30,12 +30,16 @@ export type SrProfiel = {
   /** Fluit enkel op de terreinen in `terreinen` (bv. omdat hij met de fiets komt). */
   beperkt: boolean
   terreinen: number[]
+  /** Of: alles tot zoveel km van zijn vertrekplaats. `terreinen` zijn dan de clubs daarbinnen (laadProfielen). */
+  maxKm: number | null
   /** Fluit geen wedstrijden waarin deze clubs spelen, thuis of uit. */
   nietClubs: number[]
   /** Fluit enkel deze reeksen; leeg = alle. */
   reeksen: string[]
   maxPerDag: number | null
   notitie: string
+  /** Wanneer hij het zelf laatst invulde; null = enkel door de verantwoordelijke. */
+  zelfOp: string | null
 }
 
 export const LEEG_PROFIEL: SrProfiel = {
@@ -45,10 +49,12 @@ export const LEEG_PROFIEL: SrProfiel = {
   lng: null,
   beperkt: false,
   terreinen: [],
+  maxKm: null,
   nietClubs: [],
   reeksen: [],
   maxPerDag: null,
   notitie: '',
+  zelfOp: null,
 }
 
 export type PlanScheidsrechter = {
@@ -95,7 +101,7 @@ function vasteRedenen(w: PlanWedstrijd, r: PlanScheidsrechter, b?: Beschikbaarhe
   if (p) {
     if (p.nietClubs.some((c) => w.clubs.includes(c))) uit.push('niet bij deze club')
     if (p.beperkt && (w.clubs[0] == null || !p.terreinen.includes(w.clubs[0]))) {
-      uit.push(p.vervoer === 'fiets' ? 'te ver met de fiets' : 'niet op dit terrein')
+      uit.push(p.maxKm != null ? `verder dan ${p.maxKm} km` : p.vervoer === 'fiets' ? 'te ver met de fiets' : 'niet op dit terrein')
     }
     if (p.reeksen.length > 0 && w.reeks && !p.reeksen.includes(w.reeks)) uit.push('niet deze reeks')
   }

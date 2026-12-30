@@ -135,10 +135,7 @@ export default async function ScorekeeperPage({
         <SiteHeader active="wedstrijden" />
         <div className="site">
           <h1 className="page-title">Aantekenen</h1>
-          <p className="empty">
-            Je kan deze wedstrijd niet aantekenen. In de federatieflow doet de aangeduide tafel dat:
-            de verantwoordelijke van een van beide clubs, een aantekenaar of de scheidsrechter van dienst.
-          </p>
+          <p className="empty">Enkel de clubs, de aantekenaar en de scheidsrechter van deze wedstrijd tekenen aan.</p>
           <p className="sk-login-actions">
             <Link href={`/match/${matchId}`} className="match-score-cta">
               <span aria-hidden><Ic>📺</Ic></span>
@@ -173,12 +170,7 @@ export default async function ScorekeeperPage({
         <SiteHeader active="wedstrijden" />
         <div className="site">
           <h1 className="page-title">Aantekenen</h1>
-          <p className="empty">
-            <b>{trust.scorerName ?? 'Iemand anders'}</b> tekent deze wedstrijd al aan. Om te vermijden
-            dat twee mensen door elkaar scoren, kan er maar één tegelijk aantekenen.
-            {state.match.status === 'live' ? '' : ' Valt die stil vóór de aftrap, dan kan jij het na een tijdje overnemen.'}
-            {supportersMode ? ' Volg intussen mee en bevestig of betwist de stand op de wedstrijdpagina.' : ' Volg intussen mee op de wedstrijdpagina.'}
-          </p>
+          <p className="empty"><b>{trust.scorerName ?? 'Iemand anders'}</b> tekent deze wedstrijd al aan.{state.match.status === 'live' ? '' : ' Valt die stil vóór de aftrap, dan kan jij overnemen.'}</p>
           {state.match.status === 'live' && (
             <Overnemen
               matchId={matchId}
@@ -233,6 +225,7 @@ export default async function ScorekeeperPage({
         supportersMode={supportersMode}
         test={testspelers ? { aan: isDemo || testspelers === 'aan', data: testData(readSimpleScore(matchDoc)) } : null}
         startKlaar={startKlaar}
+        metBlad={{ home: selectie.home.length > 0, away: selectie.away.length > 0 }}
       />
     )
   }
@@ -248,6 +241,7 @@ export default async function ScorekeeperPage({
       matchId={matchId}
       initialState={state}
       roster={roster}
+      metBlad={{ home: selectie.home.length > 0, away: selectie.away.length > 0 }}
       readiness={readiness}
       isAdmin={isAdmin}
       positionOptions={positionOptions}

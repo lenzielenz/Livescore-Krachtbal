@@ -1,3 +1,4 @@
+import { eigenPloegen } from '@/lib/ploegen-verdelen'
 import Link from 'next/link'
 
 import Ic from '@/components/Ic'
@@ -51,7 +52,7 @@ export default async function ClubSeizoenPage() {
     payload.findByID({ collection: 'clubs', id: clubId, depth: 0 }).catch(() => null),
     payload.find({ collection: 'teams', where: { and: [{ club: { equals: clubId } }, competitionWhere()] }, depth: 0, limit: 100, pagination: false }),
   ])
-  const ploegen = teamsRes.docs.map((t) => ({ id: Number(t.id), naam: String(t.name ?? ''), reeks: String(t.reeks ?? '') })).filter((t) => t.reeks)
+  const ploegen = eigenPloegen(teamsRes.docs).map((t) => ({ ...t, reeks: t.reeks ?? '' })).filter((t) => t.reeks)
   const reeksen = [...new Set(ploegen.map((p) => p.reeks))]
   const perReeks = new Map(
     await Promise.all(
@@ -129,7 +130,7 @@ export default async function ClubSeizoenPage() {
                 <div className="cs-ploeg-kop">
                   <div>
                     <h3>{p.naam}</h3>
-                    <span className="cdash-reeks">{p.reeks}</span>
+                    {!p.naam.startsWith(p.reeks) && <span className="cdash-reeks">{p.reeks}</span>}
                   </div>
                   <span className="cs-plaats" title="Plaats in de reeks">
                     {p.plaats ?? '–'}

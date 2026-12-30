@@ -55,11 +55,6 @@ export default async function OngevallenPage({ searchParams }: { searchParams: P
       <SiteHeader active={federatie ? 'federatie' : 'clubs'} />
       <div className="site site-breed">
         <h1 className="page-title">Blessures &amp; ongevallen</h1>
-        <p className="wb-intro">
-          {federatie
-            ? 'Elke blessure die bij een wedstrijd doorgegeven wordt, staat hier. De speler (of zijn ouder) laadt de ingevulde aangifte en het geneeskundig getuigschrift op; jij handelt af of stuurt terug.'
-            : 'De blessures van de leden van je club. Heeft een speler geen login (of hulp nodig)? Laad de documenten hier voor hem op en dien in.'}
-        </p>
         <nav className="od-filters" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 16px' }}>
           {FILTERS.map((f) => (
             <Link key={f} href={`/ongevallen?status=${f}`} className={`wb-btn${f === filter ? ' wb-btn-primary' : ''}`}>

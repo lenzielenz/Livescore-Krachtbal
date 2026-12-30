@@ -1,10 +1,11 @@
 import { authUser, hasRole, userClubId } from '@/lib/api-auth'
 import { getPayloadClient } from '@/lib/payload-client'
-import { ledenIndienen, lidOpslaan } from '@/lib/registratie-server'
+import { ledenIndienen, lidOpslaan, ouderOpslaan } from '@/lib/registratie-server'
 
 // Ledenregistratie door de club (zie lib/registratie-server.ts):
 //   POST { actie: 'opslaan', playerId?, teamId, voornaam, achternaam, birthDate, geslacht, email?, ouderEmail?, ouder2Email?, soortLid,
 //          shirtNumber?, medischeKeuringOp? } → { ok, id }
+//   POST { actie: 'ouder', naam, email, kinderen: number[] } → { ok, id } (kinderen = de volledige lijst)
 //   POST { actie: 'indienen', playerIds: number[] } → { ok, ingediend, overgeslagen }
 // Enkel clubstaf (club-beheerder/-medewerker), enkel voor de eigen club.
 export async function POST(req: Request) {
@@ -31,10 +32,16 @@ export async function POST(req: Request) {
       const r = await ledenIndienen(payload, clubId, ids.slice(0, 200))
       return Response.json({ ok: true, ...r })
     }
+    if (body.actie === 'ouder') {
+      const kinderen = (Array.isArray(body.kinderen) ? body.kinderen : []).map(Number).filter((n) => Number.isInteger(n) && n > 0)
+      const r = await ouderOpslaan(payload, clubId, { naam: String(body.naam ?? '').slice(0, 120), email: String(body.email ?? ''), kinderen: kinderen.slice(0, 20) })
+      if (!r.ok) return Response.json({ error: r.error }, { status: r.status })
+      return Response.json({ ok: true, id: r.id })
+    }
     if (body.actie === 'opslaan') {
       const r = await lidOpslaan(payload, clubId, {
         playerId: body.playerId != null && body.playerId !== '' ? Number(body.playerId) : null,
-        teamId: Number(body.teamId),
+        teamId: Number(body.teamId) || null,
         voornaam: String(body.voornaam ?? ''),
         achternaam: String(body.achternaam ?? ''),
         birthDate: String(body.birthDate ?? ''),

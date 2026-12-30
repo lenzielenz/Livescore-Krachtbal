@@ -38,7 +38,7 @@ export default async function InschrijvingPage() {
         <SiteHeader active="clubs" />
         <div className="site site-breed">
           <h1 className="page-title">Inschrijving ploegen</h1>
-          <p className="empty">De federatie heeft de inschrijvingen voor het nieuwe seizoen nog niet geopend. Je krijgt een melding zodra dat gebeurt.</p>
+          <p className="empty">Nog niet open. Je krijgt een melding.</p>
         </div>
       </>
     )
@@ -53,12 +53,12 @@ export default async function InschrijvingPage() {
         <p className="acc-page-intro">
           {open ? (
             <>
-              Schrijf jullie ploegen in vóór <strong>{formatDateTimeBE(ronde.deadline)}</strong>. Tot dan kan je alles aanpassen en opnieuw indienen.
+              Kan tot <strong>{formatDateTimeBE(ronde.deadline)}</strong>
             </>
           ) : ins.status === 'verwerkt' ? (
-            <>De federatie heeft jullie inschrijving verwerkt. Een wijziging? Neem contact op met de federatie.</>
+            <>Verwerkt door de federatie.</>
           ) : (
-            <>De inschrijvingen zijn gesloten sinds {formatDateTimeBE(ronde.deadline)}.</>
+            <>Gesloten sinds {formatDateTimeBE(ronde.deadline)}</>
           )}{' '}
           Speelweekends van {formatDateBE(ronde.eersteWeekend)} tot {formatDateBE(ronde.laatsteWeekend)}.
         </p>

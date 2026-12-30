@@ -142,15 +142,21 @@ Daaromheen, per feature-cluster:
 | Cluster | Routes (`src/app/(frontend)`) | Lib (`src/lib`) |
 |---|---|---|
 | **Live & score** | `/live`, `/match/[id]`, `/scorekeeper/[id]`, `/veld`, `/kantine`, `/cast` | `match-engine`, `krachtbal-rules`, `sse-hub`, `match-channel`, `match-momentum`, `win-probability` |
-| **Statistiek** | `/analyse`, `/rangschikking` | `season-stats`, `team-radar`, `radar-stats`, `expected-points`, `team-efficiency`, `match-analysis`, `player-danger`, `attack-patterns`, `standings` |
+| **Statistiek** | `/rangschikking` (`/analyse` staat sinds 30-12-2026 uit: `next.config.ts` stuurt door, code en data blijven) | `season-stats`, `team-radar`, `radar-stats`, `expected-points`, `team-efficiency`, `match-analysis`, `player-danger`, `attack-patterns`, `standings` |
 | **Wedstrijdblad** | `/aftekenen`, `/beheer` | `submit/`, `matchsheet-data`, `matchsheet-workflow`, `officials-rules` |
-| **Training & voeding** | `/training`, `/opstelling` | `training-plan`, `training-metrics`, `nutrition-plan`, `calorie-tracker`, `food-database`, `gameplan` |
+| **Training & voeding** | `/training`, `/opstelling` (het trainingsluik `/beheer/training` staat uit) | `training-plan`, `training-metrics`, `nutrition-plan`, `calorie-tracker`, `food-database`, `gameplan` |
 | **Engagement** | `/hub`, `/pronostiek`, `/fans`, `/profiel`, `/wrapped`, `/superster`, `/recap` | `badges`, `fan-score`, `pronostiek-*`, `prediction-score`, `scorecard`, `mvp-vote`, `tribune`, `checkins`, `weekly-recap`, `team-of-the-week`, `match-report` |
 | **Clubs & federatie** | `/clubs`, `/club`, `/federatie`, `/scheidsrechter`, `/vergoedingen`, `/bekerfinale` | `club-colors`, `reeksen`, `reeks-standings`, `referee-credentials`, `vergoeding`, `sanctions` |
 | **Wedstrijddag** | `/scheidsrechter/[id]`, `/match/[id]`, `/scorekeeper/[id]` | `aftrap` (aftrap verschuiven + meeschuiven), `afgelasting`, `blessure`, `use-action-queue` (wachtrij, hartslag), `score-trust` (overnemen), `submit/pdf-noodblad` |
 | **Planning** | `/beheer/inschrijvingen`, `/club/inschrijving`, `/beheer/planner`, `/beheer/kalender` | `inschrijving`, `kalender-planner` (Berger + koppels + lokale zoektocht, puur), `kalender-plan-server`, `kalender-generator`, `verplaatsing` |
 | **Boetes & kosten** | `/beheer/boetes`, `/club/boetes` | `boetes` (voorstellen, opleggen, betwisten, scheidsrechterskosten) |
 | **Nieuws & info** | `/nieuws`, `/reglement`, `/uitleg`, `/demo`, `/prijzen` | `reglement`, `demo`, `krachtbal-quotes` |
+
+### Een ploeg verandert van reeks
+
+Na de heenronde verdeelt de federatie U12 A en B over U12-1, U12-2 en U12-3. De ploeg blijft dezelfde rij; `teams.reeks` en
+`teams.name` zijn de huidige, `teams.vroeger` onthoudt waar ze speelde en hoe ze daar heette. Vraag de ploegen van een reeks
+met `inReeks()` en een naam in een oude stand met `naamInReeks()` (`src/lib/ploeg-reeksen.ts`), nooit rechtstreeks op `reeks`.
 
 ## Live-laag (waarom de SSE-hub bestaat)
 

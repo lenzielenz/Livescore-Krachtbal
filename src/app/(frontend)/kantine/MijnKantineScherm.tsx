@@ -268,10 +268,7 @@ export function MijnKantineScherm({
           </span>
         </summary>
         <div className="kt-keuze-inhoud">
-          <p className="kt-blok-sub">
-            Zoek op ploeg, reeks of uur. Gekozen wedstrijden staan bovenaan en blijven zichtbaar
-            zolang ze bezig of gepland zijn.
-          </p>
+          <p className="kt-blok-sub">Zoek op ploeg, reeks of uur.</p>
           <label className="kt-keuze-zoek">
             <span aria-hidden>⌕</span>
             <input

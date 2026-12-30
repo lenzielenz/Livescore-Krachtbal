@@ -685,6 +685,9 @@ export interface Team {
         | 'U12'
         | 'U12A'
         | 'U12B'
+        | 'U12-1'
+        | 'U12-2'
+        | 'U12-3'
         | 'recreatief'
         | 'beker'
         | 'andere'
@@ -719,6 +722,7 @@ export interface Team {
    * Komma-gescheiden speler-ids. Beheerd via /opstelling.
    */
   vasteOpstellingIds?: string | null;
+  vroeger?: string | null;
   logo?: (number | null) | Media;
   /**
    * Aangemaakt in de analysemodule. Verschijnt nooit in de competitie (live, rangschikking, beheer) — enkel in de eigen analyse-database.
@@ -822,6 +826,8 @@ export interface Player {
   beoordeeldOp?: string | null;
   beoordeeldDoor?: (number | null) | User;
   afkeurReden?: string | null;
+  wachtFuncties?: string | null;
+  wachtTeams?: string | null;
   /**
    * Aangemaakt in de analysemodule. Verschijnt nooit in de competitie (live, rangschikking, beheer) — enkel in de eigen analyse-database.
    */
@@ -1107,6 +1113,9 @@ export interface Match {
     | 'U12'
     | 'U12A'
     | 'U12B'
+    | 'U12-1'
+    | 'U12-2'
+    | 'U12-3'
     | 'recreatief'
     | 'beker'
     | 'andere'
@@ -1328,6 +1337,9 @@ export interface Competitieregel {
         | 'U12'
         | 'U12A'
         | 'U12B'
+        | 'U12-1'
+        | 'U12-2'
+        | 'U12-3'
         | 'recreatief'
         | 'beker'
         | 'andere'
@@ -1662,6 +1674,9 @@ export interface Inschrijvingen {
           | 'U12'
           | 'U12A'
           | 'U12B'
+          | 'U12-1'
+          | 'U12-2'
+          | 'U12-3'
           | 'recreatief'
           | 'beker'
           | 'andere';
@@ -2191,7 +2206,7 @@ export interface LidgeldBetalingen {
 export interface SrProfielen {
   id: number;
   official: number | Official;
-  vervoer?: ('auto' | 'fiets' | 'openbaar' | 'meerijden') | null;
+  vervoer?: ('auto' | 'fiets' | 'tevoet' | 'openbaar' | 'meerijden') | null;
   plaats?: string | null;
   lat?: number | null;
   lng?: number | null;
@@ -2205,6 +2220,7 @@ export interface SrProfielen {
     | number
     | boolean
     | null;
+  maxKm?: number | null;
   nietClubs?:
     | {
         [k: string]: unknown;
@@ -2223,6 +2239,7 @@ export interface SrProfielen {
     | number
     | boolean
     | null;
+  zelfOp?: string | null;
   maxPerDag?: number | null;
   notitie?: string | null;
   updatedAt: string;
@@ -3009,6 +3026,9 @@ export interface Trainingen {
         | 'U12'
         | 'U12A'
         | 'U12B'
+        | 'U12-1'
+        | 'U12-2'
+        | 'U12-3'
         | 'recreatief'
         | 'beker'
         | 'andere'
@@ -4162,6 +4182,7 @@ export interface TeamsSelect<T extends boolean = true> {
   name?: T;
   speelstijl?: T;
   vasteOpstellingIds?: T;
+  vroeger?: T;
   logo?: T;
   analyseOnly?: T;
   analyseOwner?: T;
@@ -4214,6 +4235,8 @@ export interface PlayersSelect<T extends boolean = true> {
   beoordeeldOp?: T;
   beoordeeldDoor?: T;
   afkeurReden?: T;
+  wachtFuncties?: T;
+  wachtTeams?: T;
   analyseOnly?: T;
   analyseOwner?: T;
   updatedAt?: T;
@@ -4900,8 +4923,10 @@ export interface SrProfielenSelect<T extends boolean = true> {
   lng?: T;
   beperkt?: T;
   terreinen?: T;
+  maxKm?: T;
   nietClubs?: T;
   reeksen?: T;
+  zelfOp?: T;
   maxPerDag?: T;
   notitie?: T;
   updatedAt?: T;

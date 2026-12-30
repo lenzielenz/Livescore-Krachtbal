@@ -531,10 +531,7 @@ export function VideoAnalyse({
       {canEdit && (
         <>
           {leeg && (
-            <p className="va-lead">
-              Nog geen opname bij deze wedstrijd. Voeg ze toe — daarna springt elk doelpunt
-              hieronder rechtstreeks naar het juiste beeld.
-            </p>
+            <p className="va-lead">Nog geen opname. Met een video springt elk doelpunt naar het juiste beeld.</p>
           )}
           <div className="va-setup">
             <label className={`va-btn va-upload${leeg ? ' primary' : ''}`}>
@@ -616,14 +613,10 @@ export function VideoAnalyse({
 
       {!source ? (
         canEdit ? null : (
-          <p className="va-hint">Nog geen opname bij deze wedstrijd.</p>
+          <p className="va-hint">Nog geen opname. Met een video springt elk doelpunt naar het juiste beeld.</p>
         )
       ) : source.kind === 'link' ? (
-        <p className="va-hint">
-          Deze host laat insluiten niet toe.{' '}
-          <a href={source.href} target="_blank" rel="noopener noreferrer">Open de video in een nieuw tabblad</a>{' '}
-          Gebruik een YouTube-link of een direct .mp4-bestand om hem hier te kunnen koppelen.
-        </p>
+        <p className="va-hint">Deze video kan hier niet spelen. <a href={source.href} target="_blank" rel="noopener noreferrer">Open hem apart</a>, of gebruik YouTube of een .mp4.</p>
       ) : (
         <>
           {/* Camerawissel: de tijdlijn en de markers blijven op camera 1; de speler toont wat
@@ -827,10 +820,7 @@ export function VideoAnalyse({
           )}
 
           {!isFile && (
-            <p className="va-hint va-hint-sm">
-              YouTube herstart bij elke sprong en meldt zijn positie niet — de lijst loopt dus niet mee.
-              Een direct .mp4-bestand springt vloeiend én markeert het moment dat je bekijkt.
-            </p>
+            <p className="va-hint va-hint-sm">Bij YouTube loopt de lijst niet mee. Een .mp4 doet dat wel.</p>
           )}
         </>
       )}

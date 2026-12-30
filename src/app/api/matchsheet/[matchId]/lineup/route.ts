@@ -1,10 +1,10 @@
-import { hasRole, isFederationLevel, userRoles } from '@/lib/access'
-import { authUser, refereeMayHandleMatch } from '@/lib/api-auth'
-import { magOpstellingVoor } from '@/lib/club-functies'
+import { isFederationLevel, userRoles } from '@/lib/access'
+import { authUser } from '@/lib/api-auth'
 import { SELECTIE_MAX } from '@/lib/match-readiness'
 import { clubsMayEditLineup, type MatchSheetStatus } from '@/lib/matchsheet-workflow'
 import { buildRoster, getOrCreateMatchSheet, type Side } from '@/lib/matchsheet-data'
 import { komtVoor, meldSelectie, wedstrijdStand } from '@/lib/opstelling'
+import { isScheidsrechterVan, magOpstellingVan } from '@/lib/opstelling-toegang'
 import { getPayloadClient } from '@/lib/payload-client'
 import { isSupportersMode } from '@/lib/score-mode'
 
@@ -13,28 +13,9 @@ const sideOf = (v: string | null): Side => (v === 'away' ? 'away' : 'home')
 type Payload = Awaited<ReturnType<typeof getPayloadClient>>
 type User = Awaited<ReturnType<typeof authUser>>
 
-/** Federatie, of de scheidsrechter van deze wedstrijd (toegewezen/backup, of elke bij geen toewijzing). */
-async function isScheidsrechterVan(payload: Payload, user: User, matchId: string): Promise<boolean> {
-  if (isFederationLevel(user)) return true
-  return hasRole(user, 'scheidsrechter') && (await refereeMayHandleMatch(payload, user, matchId))
-}
-
-/**
- * Wie mag de opstelling van deze kant zien of bewerken? Federatie/admin en scheidsrechter altijd;
- * clubstaf enkel voor de kant van de eigen club. Geeft een foutantwoord terug, of null als het mag.
- *
- * Ook het LEZEN is afgeschermd: de roster bevat per speler de reden waarom hij niet mag spelen
- * (medisch attest, doktersverbod, knipjes). Dat is niet voor iedereen bestemd.
- */
 async function geenToegang(payload: Payload, user: User, matchId: string, side: Side): Promise<Response | null> {
   if (!user) return Response.json({ error: 'Niet ingelogd.' }, { status: 401 })
-  if (await isScheidsrechterVan(payload, user, matchId)) return null
-  // Clubstaf voor de kant van de eigen club; een coach voor zijn ploegen; de jeugdverantwoordelijke
-  // voor de jeugdploegen van de club (lib/club-functies.ts).
-  const match = await payload.findByID({ collection: 'matches', id: matchId, depth: 0 }).catch(() => null)
-  const teamId = match ? (side === 'home' ? match.homeTeam : match.awayTeam) : null
-  const team = teamId != null ? await payload.findByID({ collection: 'teams', id: typeof teamId === 'object' ? teamId.id : teamId, depth: 0 }).catch(() => null) : null
-  if (team && magOpstellingVoor(user, { id: team.id, club: team.club, category: team.category })) return null
+  if (await magOpstellingVan(payload, user, matchId, side)) return null
   return Response.json({ error: 'Je kan enkel de opstelling van je eigen ploeg bewerken.' }, { status: 403 })
 }
 
@@ -98,6 +79,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ matchId:
       kapitein: kap && typeof kap === 'object' ? kap.id : (kap ?? null),
       // Vergrendeld voor deze gebruiker (met de reden), of null als hij nog mag wijzigen.
       vergrendeld: referee ? null : slot,
+      // Een rugnummer wijzigen kan ook als de rest vastligt (lib/blad-speler.ts).
+      nummersOpen: sheet.status !== 'ingediend' && (referee || match?.status !== 'finished'),
     })
   } catch (err) {
     return Response.json({ error: (err as Error).message }, { status: 400 })
@@ -155,7 +138,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
     const wedstrijd = await payload.findByID({ collection: 'matches', id: matchId, depth: 0 }).catch(() => null)
     const lineupKey = side === 'home' ? 'homeLineup' : 'awayLineup'
     const confirmKey = side === 'home' ? 'homeLineupConfirmed' : 'awayLineupConfirmed'
-    const vorigeRijen = (sheet[lineupKey] as { player?: number | { id: number }; deelgenomen?: boolean; ibGecontroleerd?: boolean }[]) ?? []
+    const vorigeRijen = (sheet[lineupKey] as { player?: number | { id: number }; rugnummer?: number | null; deelgenomen?: boolean; ibGecontroleerd?: boolean }[]) ?? []
     const spelerVan = (r: { player?: number | { id: number } }) => (typeof r.player === 'object' ? r.player?.id : r.player)
     const slot = clubSlot(sheet as unknown as Record<string, unknown>, wedstrijd?.status, await isSupportersMode(payload), vorigeRijen.length)
     if (slot && !referee) return Response.json({ error: slot }, { status: 409 })
@@ -178,6 +161,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
     if (rows.length > SELECTIE_MAX) {
       return Response.json({ error: `Maximaal ${SELECTIE_MAX} spelers op het blad (4 veldspelers en 4 wissels).` }, { status: 400 })
     }
+    // Tijdens de wedstrijd past ook de tafel een nummer aan: wie er al op stond, houdt het nummer van het blad.
+    const vorige = new Map(vorigeRijen.map((r) => [spelerVan(r), r]))
+    if (wedstrijd?.status === 'live') for (const r of rows) r.rugnummer = vorige.get(r.player)?.rugnummer ?? r.rugnummer
     const nummers = rows.map((r) => r.rugnummer).filter((n): n is number => typeof n === 'number')
     if (new Set(nummers).size !== nummers.length) {
       return Response.json({ error: 'Twee spelers hebben hetzelfde rugnummer.' }, { status: 400 })
@@ -186,9 +172,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
     // Dezelfde controle als het scherm, maar nu op de server: anders kon een club met een eigen
     // verzoek een speler van een andere ploeg, of een niet-speelgerechtigde speler, opstellen.
     // Iemand van een andere ploeg kan niemand opstellen. Een geblokkeerde speler (geen vergunning,
-    // medische keuring, knipjes, vastgespeeld, te hoge categorie) komt niet op de speellijst: pas als
-    // achterliggend alles in orde is volgens het reglement. Ook de scheidsrechter kan dat niet
-    // overschrijven; enkel de federatie (bv. een vergunning die nog niet verwerkt is).
+    // medische keuring, knipjes, vastgespeeld, te hoge categorie) komt niet op de speellijst, wie hem er ook op
+    // zet: eerst moet achterliggend alles in orde zijn volgens het reglement.
     const roster = await buildRoster(payload, matchId, side)
     if (!roster) return Response.json({ error: 'Wedstrijd of ploeg niet gevonden.' }, { status: 404 })
     const perSpeler = new Map(roster.players.map((p) => [p.id, p]))
@@ -198,7 +183,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
     for (const r of rows) {
       const p = perSpeler.get(r.player)
       if (!p) return Response.json({ error: 'Een gekozen speler hoort niet bij deze ploeg.' }, { status: 400 })
-      if (p.selectability.level === 'block' && !isFederationLevel(user)) {
+      if (p.selectability.level === 'block') {
         return Response.json(
           { error: `${p.name} mag niet spelen: ${p.selectability.reasons.join(' ')}` },
           { status: 400 },
@@ -214,17 +199,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ matchId
       return Response.json({ error: 'De kapitein moet in de opstelling staan.' }, { status: 400 })
     }
     // Wie al speelde, behoudt zijn deelname-markering (een scheidsrechter die laat iemand toevoegt).
-    const vorige = new Map(vorigeRijen.map((r) => [spelerVan(r), r]))
     for (const r of rows) {
       const v = vorige.get(r.player)
-      if (v) {
-        r.deelgenomen = Boolean(v.deelgenomen)
-        r.ibGecontroleerd = Boolean(v.ibGecontroleerd)
-      } else if (referee && slot) {
-        // De scheidsrechter zet na de vrijgave zelf een speler bij (laat toegekomen): hij heeft hem
-        // dan ook gecontroleerd.
-        r.ibGecontroleerd = true
-      }
+      r.deelgenomen = Boolean(v?.deelgenomen)
+      // Zette de scheidsrechter na de vrijgave zelf nog iemand bij (laat toegekomen), dan zag hij hem ook.
+      r.ibGecontroleerd = v ? Boolean(v.ibGecontroleerd) : Boolean(referee && slot)
     }
 
     const data: Record<string, unknown> = { [lineupKey]: rows }

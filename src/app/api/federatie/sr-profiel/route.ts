@@ -1,6 +1,6 @@
 import { leesJson, relId } from '@/lib/federatie-api'
 import { geocodePlaats } from '@/lib/geocode'
-import { leesProfiel } from '@/lib/sr-beschikbaarheid-server'
+import { bewaarProfiel, laadProfielen, leesProfiel } from '@/lib/sr-beschikbaarheid-server'
 import { srToegang } from '@/lib/sr-toegang'
 
 // De afspraken met één scheidsrechter (vervoer, vertrekplaats, terreinen, clubs, reeksen, maximum):
@@ -21,25 +21,14 @@ export async function POST(req: Request) {
   const body = await leesJson(req)
   const officialId = relId(body?.officialId)
   if (officialId == null || !body?.profiel || typeof body.profiel !== 'object') return Response.json({ error: 'Ongeldige aanvraag.' }, { status: 400 })
-  const profiel = leesProfiel(body.profiel as Record<string, unknown>)
-  if (profiel.beperkt && profiel.terreinen.length === 0) {
-    return Response.json({ error: 'Kies minstens één terrein, of zet het op "Overal".' }, { status: 400 })
-  }
   try {
     const official = await payload.findByID({ collection: 'officials', id: officialId, depth: 0, disableErrors: true, overrideAccess: true })
     if (!official) return Response.json({ error: 'Scheidsrechter niet gevonden.' }, { status: 404 })
-    if (!profiel.plaats) {
-      profiel.lat = null
-      profiel.lng = null
-    } else if (profiel.lat == null || profiel.lng == null) {
-      const c = await geocodePlaats(profiel.plaats)
-      profiel.lat = c?.lat ?? null
-      profiel.lng = c?.lng ?? null
-    }
-    const al = (await payload.find({ collection: 'sr-profielen', where: { official: { equals: officialId } }, limit: 1, depth: 0, overrideAccess: true })).docs[0]
-    if (al) await payload.update({ collection: 'sr-profielen', id: al.id, data: profiel, overrideAccess: true })
-    else await payload.create({ collection: 'sr-profielen', data: { official: officialId, ...profiel }, overrideAccess: true })
-    return Response.json({ ok: true, profiel })
+    // Wanneer hij het zelf invulde, blijft staan: dat verandert enkel hijzelf.
+    const zelfOp = (await laadProfielen(payload)).get(officialId)?.zelfOp ?? null
+    const r = await bewaarProfiel(payload, officialId, { ...leesProfiel(body.profiel as Record<string, unknown>), zelfOp })
+    if ('fout' in r) return Response.json({ error: r.fout }, { status: 400 })
+    return Response.json({ ok: true, profiel: r.profiel })
   } catch (err) {
     return Response.json({ error: (err as Error).message }, { status: 400 })
   }

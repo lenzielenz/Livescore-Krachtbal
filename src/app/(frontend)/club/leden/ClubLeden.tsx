@@ -1,379 +1,141 @@
 'use client'
 
+import { Check, ChevronDown, ChevronRight, Clock, Download, Plus, Search, Send, Users } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 
-import Ic from '@/components/Ic'
-import { Herstellink } from '@/components/Herstellink'
 import { toast } from '@/components/Toaster'
-import { KaartAanvragen } from '../../profiel/KaartAanvragen'
 import { ledenCsv } from '@/lib/club-overzicht'
 import { dateStrBE } from '@/lib/datetime'
+import { functieZin, FUNCTIES } from '@/lib/functie-zin'
+import { filterLeden, kaal, LEDEN_FILTERS, type LedenFilter, ledenStand, type LijstLid, telLeden } from '@/lib/leden-lijst'
 import { keuringDagen, keuringStand } from '@/lib/leden-register'
-import {
-  clubMagBewerken,
-  ontbreektVoorIndienen,
-  registratieIcoon,
-  type RegistratieInput,
-} from '@/lib/registratie'
+import { clubMagBewerken, ontbreektVoorIndienen, registratieIcoon } from '@/lib/registratie'
+import { type ClubLid, type LidPloeg, registratieVan } from './leden-types'
+import { LidPaneel, stuur } from './LidPaneel'
+import type { Ouder } from './OuderKind'
+import { OuderPaneel, type Soort } from './OuderPaneel'
 
-export type ClubLid = {
-  id: number
-  teamId: number
-  naam: string
-  voornaam: string
-  achternaam: string
-  birthDate: string
-  geslacht: string
-  soortLid: string
-  shirtNumber: number
-  medischeKeuringOp: string
-  attestUrl: string | null
-  registratieStatus: string
-  afkeurReden: string
-  vergunningsstatus: string
-  medischAttest: boolean
-  actief: boolean
-  email: string
-  /** Account gekoppeld aan dit dossier (eigen login), of null. */
-  login: { id: number; email: string } | null
-  /** E-mailadres van een ouder (jeugd) en diens account, dat het dossier van het kind ziet. */
-  ouderEmail: string
-  ouder2Email: string
-  ouder: { id: number; email: string } | null
-  /** Ligt er een aanvraag voor een medische kaart bij de federatie? */
-  kaartOpen: boolean
-  /** Vastspelen: hoe vaak hoger gespeeld, of vast in een hogere reeks (lib/competitieregels.ts). */
-  knipjes: string | null
-}
+type Rij = LijstLid & { lid: ClubLid; doet: string; mist: number; rechts: { tekst: string; toon: string } }
 
-type Team = { id: number; naam: string; reeks: string }
+/** Hoeveel namen er tegelijk open mogen staan. Daarboven begint elke ploeg dicht. */
+const OPEN_TOT = 40
+/** De leden die niet spelen staan samen, niet bij een ploeg. */
+const SPEELT_NIET = -1
+const OUDERS = -2
+const LEIDT = FUNCTIES.filter((f) => f.value !== 'speler' && f.value !== 'lid')
 
-const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-
-const input = (l: ClubLid): RegistratieInput => ({
-  voornaam: l.voornaam,
-  achternaam: l.achternaam,
-  birthDate: l.birthDate,
-  geslacht: l.geslacht,
-  soortLid: l.soortLid,
-  medischeKeuringOp: l.medischeKeuringOp,
-  email: l.email,
-  heeftAttest: Boolean(l.attestUrl),
-  registratieStatus: l.registratieStatus,
-  vergunningsstatus: l.vergunningsstatus,
-  medischAttest: l.medischAttest,
-  actief: l.actief,
-})
-
-/** Bestaande leden van vóór de registratie hebben enkel een volledige naam: splits op de eerste spatie. */
-const splitsNaam = (naam: string): [string, string] => {
-  const i = naam.indexOf(' ')
-  return i < 0 ? [naam, ''] : [naam.slice(0, i), naam.slice(i + 1)]
-}
-
-async function post(
-  url: string,
-  body: unknown,
-): Promise<{ ok: boolean; data: Record<string, unknown> }> {
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    body: JSON.stringify(body),
-  })
-  return { ok: res.ok, data: (await res.json().catch(() => ({}))) as Record<string, unknown> }
-}
-
-function LidFormulier({
-  lid,
-  teams,
-  standaardTeam,
-  onKlaar,
-  emailVanaf,
-}: {
-  lid: ClubLid | null
-  teams: Team[]
-  standaardTeam: number
-  onKlaar: () => void
-  emailVanaf?: number
-}) {
-  const [vn0, an0] = lid
-    ? lid.voornaam || lid.achternaam
-      ? [lid.voornaam, lid.achternaam]
-      : splitsNaam(lid.naam)
-    : ['', '']
-  const [v, setV] = useState({
-    teamId: lid?.teamId ?? standaardTeam,
-    voornaam: vn0,
-    achternaam: an0,
-    birthDate: lid?.birthDate ?? '',
-    geslacht: lid?.geslacht ?? '',
-    soortLid: lid?.soortLid ?? 'speler',
-    shirtNumber: lid ? String(lid.shirtNumber) : '',
-    medischeKeuringOp: lid?.medischeKeuringOp ?? '',
-    email: lid?.email ?? '',
-    ouderEmail: lid?.ouderEmail ?? '',
-    ouder2Email: lid?.ouder2Email ?? '',
-  })
-  const [bestand, setBestand] = useState<File | null>(null)
-  const [bezig, setBezig] = useState(false)
-  const set = (k: keyof typeof v) => (e: { target: { value: string } }) =>
-    setV((o) => ({ ...o, [k]: e.target.value }))
-
-  const bewaar = async () => {
-    setBezig(true)
-    try {
-      const r = await post('/api/club/leden', { actie: 'opslaan', playerId: lid?.id ?? null, ...v })
-      if (!r.ok) {
-        toast('error', String(r.data.error ?? 'Bewaren mislukt.'))
-        return
-      }
-      if (bestand) {
-        const fd = new FormData()
-        fd.set('playerId', String(r.data.id))
-        fd.set('bestand', bestand)
-        const res = await fetch('/api/club/leden/attest', {
-          method: 'POST',
-          body: fd,
-          credentials: 'include',
-        })
-        const d = (await res.json().catch(() => ({}))) as { error?: string }
-        if (!res.ok) {
-          toast('error', `Lid bewaard, maar het attest niet: ${d.error ?? 'fout'}`)
-          onKlaar()
-          return
-        }
-      }
-      toast('success', lid ? 'Lid bijgewerkt.' : 'Lid toegevoegd.')
-      onKlaar()
-    } finally {
-      setBezig(false)
-    }
+function rechts(l: ClubLid, stand: Rij['stand'], mist: number, keuring: boolean): Rij['rechts'] {
+  if (stand === 'inactief') return { tekst: 'Niet actief', toon: 'stil' }
+  if (l.registratieStatus === 'afgekeurd') return { tekst: 'Afgekeurd', toon: 'fout' }
+  if (stand === 'todo') return { tekst: `${mist} ontbreekt`, toon: 'let-op' }
+  if (stand === 'klaar') return { tekst: 'Klaar', toon: 'accent' }
+  if (stand === 'wacht') return { tekst: 'Bij federatie', toon: 'stil' }
+  if (keuring) {
+    const d = keuringDagen({ medischeKeuringOp: l.medischeKeuringOp || null }) ?? 0
+    return { tekst: d < 0 ? 'Keuring verlopen' : `Keuring nog ${d} d`, toon: 'let-op' }
   }
-
-  const speler = v.soortLid !== 'lid'
-  return (
-    <div className="cl-form">
-      <div className="cl-grid">
-        <label>
-          Voornaam
-          <input value={v.voornaam} onChange={set('voornaam')} autoComplete="off" />
-        </label>
-        <label>
-          Naam
-          <input value={v.achternaam} onChange={set('achternaam')} autoComplete="off" />
-        </label>
-        <label>
-          Geboortedatum
-          <input type="date" value={v.birthDate} onChange={set('birthDate')} />
-        </label>
-        <label>
-          Geslacht
-          <select value={v.geslacht} onChange={set('geslacht')}>
-            <option value="">Kies…</option>
-            <option value="m">Man</option>
-            <option value="v">Vrouw</option>
-          </select>
-        </label>
-        <label>
-          E-mailadres{emailVanaf != null ? ` (verplicht vanaf ${emailVanaf} jaar)` : ''}
-          <input
-            type="email"
-            value={v.email}
-            onChange={set('email')}
-            autoComplete="off"
-            placeholder="voor de eigen login"
-          />
-        </label>
-        <label>
-          E-mailadres ouder (jeugd)
-          <input
-            type="email"
-            value={v.ouderEmail}
-            onChange={set('ouderEmail')}
-            autoComplete="off"
-            placeholder="ouder ziet het dossier en laadt het attest op"
-          />
-        </label>
-        <label>
-          E-mailadres tweede ouder (jeugd)
-          <input
-            type="email"
-            value={v.ouder2Email}
-            onChange={set('ouder2Email')}
-            autoComplete="off"
-            placeholder="beide ouders krijgen dezelfde toegang"
-          />
-        </label>
-        <label>
-          Soort
-          <select value={v.soortLid} onChange={set('soortLid')}>
-            <option value="speler">Speler (met vergunning)</option>
-            <option value="lid">Gewoon lid</option>
-          </select>
-        </label>
-        <label>
-          Ploeg
-          <select
-            value={v.teamId}
-            onChange={(e) => setV((o) => ({ ...o, teamId: Number(e.target.value) }))}
-          >
-            {teams.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.naam}
-                {t.reeks ? ` · ${t.reeks}` : ''}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Rugnummer
-          <input
-            inputMode="numeric"
-            value={v.shirtNumber}
-            onChange={set('shirtNumber')}
-            placeholder="vanzelf"
-          />
-        </label>
-        {speler && (
-          <label>
-            Datum medische keuring
-            <input type="date" value={v.medischeKeuringOp} onChange={set('medischeKeuringOp')} />
-          </label>
-        )}
-        {speler && (
-          <label className="cl-wide">
-            Doktersattest (PDF of foto)
-            {lid?.attestUrl ? ' — er is er al één; kies een nieuw om te vervangen' : ''}
-            <input
-              type="file"
-              accept="application/pdf,image/jpeg,image/png,image/webp"
-              onChange={(e) => setBestand(e.target.files?.[0] ?? null)}
-            />
-          </label>
-        )}
-      </div>
-      <div className="cl-form-acties">
-        <button type="button" className="cl-btn cl-btn-primary" disabled={bezig} onClick={bewaar}>
-          {bezig ? 'Bezig…' : lid ? 'Bewaren' : 'Lid toevoegen'}
-        </button>
-        <button type="button" className="cl-btn" disabled={bezig} onClick={onKlaar}>
-          Annuleren
-        </button>
-      </div>
-    </div>
-  )
+  return stand === 'ok' ? { tekst: 'Mag spelen', toon: 'goed' } : { tekst: 'Speelt niet', toon: 'stil' }
 }
 
-// Medische keuring (geldt één competitieseizoen): verloopt binnen 30 dagen of verlopen (lib/leden-register.ts).
-const keuringLet = (l: ClubLid) => {
-  const k = keuringStand({ soortLid: l.soortLid, actief: l.actief, medischeKeuringOp: l.medischeKeuringOp || null })
-  return k === 'verloopt' || k === 'verlopen'
-}
-const keuringTekst = (l: ClubLid) => {
-  const d = keuringDagen({ medischeKeuringOp: l.medischeKeuringOp || null }) ?? 0
-  return d < 0 ? `Medische keuring verlopen (${-d} d) — nieuwe keuring en attest nodig` : `Medische keuring verloopt over ${d} dagen`
-}
-
-export function ClubLeden({
-  teams,
-  leden,
-  emailVanaf,
-  magLinks,
-}: {
-  teams: Team[]
-  leden: ClubLid[]
-  emailVanaf: number
-  magLinks: boolean
-}) {
+export function ClubLeden({ teams, leden, ouders, emailVanaf, startJaar, beheert, begin }: { teams: LidPloeg[]; leden: ClubLid[]; ouders: Ouder[]; emailVanaf: number; startJaar: number; beheert: boolean; begin: { filter: LedenFilter; lid: number | null } }) {
   const router = useRouter()
   const [zoek, setZoek] = useState('')
-  const [filter, setFilter] = useState<'alle' | 'todo' | 'wacht' | 'ok' | 'keuring'>('alle')
-  const [gekozen, setGekozen] = useState<Set<number>>(new Set())
-  const [bewerk, setBewerk] = useState<number | 'nieuw' | null>(null)
+  const [filter, setFilter] = useState<LedenFilter>(begin.filter)
+  const [functie, setFunctie] = useState<string | null>(null)
+  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set(leden.length <= OPEN_TOT ? [...teams.map((t) => t.id), SPEELT_NIET] : []))
+  // De lijst waaruit een lid geopend werd, blijft staan terwijl je bewaart en doorgaat naar het volgende.
+  const [paneel, setPaneel] = useState<{ ids: number[]; i: number } | { ouder: Ouder | null } | { nieuw: Soort } | null>(begin.lid != null && leden.some((l) => l.id === begin.lid) ? { ids: [begin.lid], i: 0 } : null)
   const [bezig, setBezig] = useState(false)
 
-  const klaar = () => {
-    setBewerk(null)
+  const rijen = useMemo<Rij[]>(() => {
+    const ploeg = new Map(teams.map((t) => [t.id, t.naam]))
+    return leden
+      .map((l) => {
+        const reg = registratieVan(l)
+        const toon = registratieIcoon(reg, undefined, emailVanaf).toon
+        const mist = ontbreektVoorIndienen(reg, undefined, emailVanaf).length
+        const stand = ledenStand(toon, l.actief, mist)
+        const k = keuringStand({ soortLid: l.soortLid, actief: l.actief, medischeKeuringOp: l.medischeKeuringOp || null })
+        const keuring = stand === 'ok' && (k === 'verloopt' || k === 'verlopen')
+        const leidt = l.functies.filter((f) => f !== 'speler' && f !== 'lid')
+        const doet = functieZin(leidt, l.functieTeams, teams).tekst
+        return {
+          id: l.id,
+          naam: l.naam,
+          nr: l.shirtNumber,
+          stand,
+          keuring,
+          functies: leidt,
+          zoek: kaal(`${l.naam} ${l.soortLid === 'lid' ? 'speelt niet' : (ploeg.get(l.teamId) ?? '')} ${leidt.join(' ')} ${l.email}`),
+          lid: { ...l, kanIndienen: clubMagBewerken(l.registratieStatus) && mist === 0 && toon !== 'ok' },
+          doet,
+          mist,
+          rechts: rechts(l, stand, mist, keuring),
+        }
+      })
+      .sort((a, b) => a.naam.localeCompare(b.naam, 'nl'))
+  }, [leden, teams, emailVanaf])
+
+  const tel = useMemo(() => telLeden(rijen), [rijen])
+  const perFunctie = LEIDT.map((f) => ({ ...f, n: rijen.filter((r) => r.functies.includes(f.value)).length })).filter((f) => f.n)
+  const toon = useMemo(() => filterLeden(rijen, { zoek, filter, functie }), [rijen, zoek, filter, functie])
+  const gefilterd = Boolean(zoek.trim()) || filter !== 'alle' || functie != null
+  const groepen = [
+    ...teams.map((t) => ({ team: { id: t.id, naam: t.naam }, rijen: toon.filter((r) => r.lid.soortLid !== 'lid' && r.lid.teamId === t.id) })),
+    { team: { id: SPEELT_NIET, naam: 'Speelt niet' }, rijen: toon.filter((r) => r.lid.soortLid === 'lid') },
+  ].filter((g) => g.rijen.length)
+  const naamVan = new Map(leden.map((l) => [l.id, l.naam]))
+  const kindNamen = (o: Ouder) => o.kinderen.map((k) => naamVan.get(k)).filter(Boolean).join(', ')
+  const zoekt = kaal(zoek.trim())
+  const toonOuders = filter !== 'alle' || functie != null ? [] : ouders.filter((o) => !zoekt || kaal(`${o.naam} ${o.email} ${kindNamen(o)}`).includes(zoekt))
+  const volgorde = groepen.flatMap((g) => g.rijen.map((r) => r.id))
+
+  const huidig = paneel && 'ids' in paneel ? rijen.find((r) => r.id === paneel.ids[paneel.i])?.lid : null
+  const wissel = (id: number) =>
+    setOpen((o) => {
+      const n = new Set(o)
+      if (!n.delete(id)) n.add(id)
+      return n
+    })
+  const ga = (stap: 1 | -1) => setPaneel((p) => (p && 'ids' in p ? { ...p, i: Math.min(Math.max(p.i + stap, 0), p.ids.length - 1) } : p))
+
+  const dienAllesIn = async () => {
+    const ids = toon.filter((r) => r.lid.kanIndienen).map((r) => r.id)
+    if (!ids.length) return
+    setBezig(true)
+    let n = 0
+    const niet: string[] = []
+    // De server neemt er 200 per keer.
+    for (let i = 0; i < ids.length; i += 200) {
+      const r = await stuur('/api/club/leden', { actie: 'indienen', playerIds: ids.slice(i, i + 200) })
+      if (!r.ok) {
+        toast('error', String(r.data.error ?? 'Indienen mislukt.'))
+        break
+      }
+      n += (r.data.ingediend as unknown[] | undefined)?.length ?? 0
+      niet.push(...((r.data.overgeslagen as { naam: string; reden: string }[] | undefined) ?? []).map((o) => `${o.naam} (${o.reden})`))
+    }
+    setBezig(false)
+    if (n) toast(niet.length ? 'info' : 'success', `${n} ${n === 1 ? 'lid' : 'leden'} ingediend.${niet.length ? ` Niet: ${niet.slice(0, 5).join('; ')}` : ''}`)
     router.refresh()
   }
 
-  const perPloeg = useMemo(() => {
-    const q = norm(zoek.trim())
-    const map = new Map<number, ClubLid[]>()
-    for (const l of leden) {
-      const ic = registratieIcoon(input(l), undefined, emailVanaf)
-      if (filter === 'todo' && ic.toon !== 'todo' && ic.toon !== 'fout') continue
-      if (filter === 'wacht' && ic.toon !== 'wacht') continue
-      if (filter === 'ok' && ic.toon !== 'ok') continue
-      if (filter === 'keuring' && !keuringLet(l)) continue
-      if (q && !norm(l.naam).includes(q)) continue
-      const arr = map.get(l.teamId) ?? []
-      arr.push(l)
-      map.set(l.teamId, arr)
-    }
-    return teams
-      .map((t) => ({ team: t, leden: map.get(t.id) ?? [] }))
-      .filter((g) => g.leden.length > 0)
-  }, [leden, teams, zoek, filter])
-
-  const tel = useMemo(() => {
-    const c = { ok: 0, wacht: 0, todo: 0, keuring: 0 }
-    for (const l of leden) {
-      if (keuringLet(l)) c.keuring += 1
-      const t = registratieIcoon(input(l), undefined, emailVanaf).toon
-      if (t === 'ok') c.ok += 1
-      else if (t === 'wacht') c.wacht += 1
-      else if (t === 'todo' || t === 'fout') c.todo += 1
-    }
-    return c
-  }, [leden])
-
-  // Indienbaar = volledig en niet al bij de federatie. Wie al speelgerechtigd is, dien je enkel
-  // opnieuw in na een nieuwe keuring (dan is de datum veranderd); die staat dan niet als ✅.
-  const indienbaar = (l: ClubLid) =>
-    clubMagBewerken(l.registratieStatus) &&
-    ontbreektVoorIndienen(input(l), undefined, emailVanaf).length === 0 &&
-    registratieIcoon(input(l), undefined, emailVanaf).toon !== 'ok'
-  const klaarVoorIndienen = leden.filter(indienbaar)
-
-  const dienIn = async (ids: number[]) => {
-    if (!ids.length) return
-    setBezig(true)
-    try {
-      const r = await post('/api/club/leden', { actie: 'indienen', playerIds: ids })
-      if (!r.ok) {
-        toast('error', String(r.data.error ?? 'Indienen mislukt.'))
-        return
-      }
-      const n = (r.data.ingediend as unknown[] | undefined)?.length ?? 0
-      const over = (r.data.overgeslagen as { naam: string; reden: string }[] | undefined) ?? []
-      toast(
-        over.length ? 'info' : 'success',
-        `${n} ${n === 1 ? 'lid' : 'leden'} ingediend bij de federatie.${over.length ? ` Niet ingediend: ${over.map((o) => `${o.naam} (${o.reden})`).join('; ')}` : ''}`,
-      )
-      setGekozen(new Set())
-      router.refresh()
-    } finally {
-      setBezig(false)
-    }
-  }
-
-  // Het volledige ledenbestand als CSV (Excel), zonder medische gegevens — zie lib/club-overzicht.ts.
+  // Als CSV (Excel), zonder medische gegevens — zie lib/club-overzicht.ts.
   const exporteer = () => {
-    const ploegNaam = new Map(teams.map((t) => [t.id, t.naam]))
+    const ploeg = new Map(teams.map((t) => [t.id, t.naam]))
     const csv = ledenCsv(
-      leden.map((l) => ({
+      toon.map(({ lid: l, doet }) => ({
         naam: l.naam,
         voornaam: l.voornaam,
         achternaam: l.achternaam,
-        ploeg: ploegNaam.get(l.teamId) ?? '',
+        ploeg: l.soortLid === 'lid' ? '' : (ploeg.get(l.teamId) ?? ''),
+        functie: doet,
         rugnummer: l.shirtNumber || null,
         geboortedatum: l.birthDate,
         geslacht: l.geslacht,
         soortLid: l.soortLid,
-        status: registratieIcoon(input(l), undefined, emailVanaf).label,
+        status: registratieIcoon(registratieVan(l), undefined, emailVanaf).label,
         email: l.email,
         ouderEmail: l.ouderEmail,
         ouder2Email: l.ouder2Email,
@@ -388,189 +150,141 @@ export function ClubLeden({
     URL.revokeObjectURL(url)
   }
 
-  const toggle = (id: number) =>
-    setGekozen((s) => {
-      const n = new Set(s)
-      if (n.has(id)) n.delete(id)
-      else n.add(id)
-      return n
-    })
-
   return (
-    <div className="cl-wrap">
-      <div className="cl-tellers">
-        <button
-          type="button"
-          className={`cl-teller ${filter === 'ok' ? 'on' : ''}`}
-          onClick={() => setFilter(filter === 'ok' ? 'alle' : 'ok')}
-        >
-          <strong><Ic>✅</Ic> {tel.ok}</strong> mag spelen
+    <div className="ll">
+      <div className="ll-balk">
+        <label className="ll-zoek">
+          <Search size={18} aria-hidden />
+          <input type="search" value={zoek} onChange={(e) => setZoek(e.target.value)} placeholder="Zoek naam, ploeg of functie" aria-label="Zoek een lid op naam, ploeg of functie" />
+        </label>
+        <button type="button" className="ll-nieuw" onClick={() => setPaneel({ nieuw: 'speler' })}>
+          <Plus size={19} aria-hidden /> <span>Lid toevoegen</span>
         </button>
-        <button
-          type="button"
-          className={`cl-teller ${filter === 'wacht' ? 'on' : ''}`}
-          onClick={() => setFilter(filter === 'wacht' ? 'alle' : 'wacht')}
-        >
-          <strong><Ic>⏳</Ic> {tel.wacht}</strong> bij de federatie
-        </button>
-        <button
-          type="button"
-          className={`cl-teller ${filter === 'todo' ? 'on' : ''}`}
-          onClick={() => setFilter(filter === 'todo' ? 'alle' : 'todo')}
-        >
-          <strong><Ic>✎</Ic> {tel.todo}</strong> te doen
-        </button>
-        {tel.keuring > 0 && (
-          <button type="button" className={`cl-teller ${filter === 'keuring' ? 'on' : ''}`} onClick={() => setFilter(filter === 'keuring' ? 'alle' : 'keuring')}>
-            <strong><Ic>🩺</Ic> {tel.keuring}</strong> keuring (bijna) verlopen
+      </div>
+
+      <div className="ll-filters" role="group" aria-label="Toon">
+        {LEDEN_FILTERS.filter((f) => f.sleutel === 'alle' || tel[f.sleutel] > 0 || f.sleutel === filter).map((f) => (
+          <button key={f.sleutel} type="button" aria-pressed={filter === f.sleutel} onClick={() => setFilter(filter === f.sleutel ? 'alle' : f.sleutel)}>
+            <b>{tel[f.sleutel]}</b>
+            <span>{f.label}</span>
           </button>
+        ))}
+      </div>
+      {perFunctie.length > 0 && (
+        <div className="ll-functies" role="group" aria-label="Toon enkel">
+          {perFunctie.map((f) => (
+            <button key={f.value} type="button" aria-pressed={functie === f.value} onClick={() => setFunctie(functie === f.value ? null : f.value)}>
+              {f.label} <b>{f.n}</b>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {filter === 'klaar' && toon.length > 0 && (
+        <button type="button" className="ll-dien" disabled={bezig} onClick={() => void dienAllesIn()}>
+          <Send size={18} aria-hidden /> {bezig ? 'Bezig…' : `${toon.length === 1 ? 'Dit lid' : `Alle ${toon.length}`} indienen bij de federatie`}
+        </button>
+      )}
+
+      {!groepen.length && !toonOuders.length && <p className="empty">Geen leden gevonden.</p>}
+      <div className="ll-ploegen">
+        {groepen.map(({ team, rijen: lijst }) => {
+          const isOpen = gefilterd || open.has(team.id)
+          const werk = lijst.filter((r) => r.stand === 'todo').length
+          return (
+            <section key={team.id}>
+              <h2>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  disabled={gefilterd}
+                  onClick={() => wissel(team.id)}
+                >
+                  <span>{team.naam}</span>
+                  {!gefilterd && werk > 0 && <em>{werk} aan te vullen</em>}
+                  <b>{lijst.length}</b>
+                  {!gefilterd && <ChevronDown size={20} aria-hidden />}
+                </button>
+              </h2>
+              {isOpen && (
+                <ul>
+                  {lijst.map((r) => (
+                    <li key={r.id}>
+                      <button type="button" onClick={() => setPaneel({ ids: volgorde.includes(r.id) && gefilterd ? volgorde : lijst.map((x) => x.id), i: gefilterd ? volgorde.indexOf(r.id) : lijst.indexOf(r) })}>
+                        <i aria-hidden>{r.nr || '–'}</i>
+                        <span>
+                          <b>{r.naam}</b>
+                          {(r.doet || r.lid.knipjes) && <small>{[r.doet, r.lid.knipjes].filter(Boolean).join(' · ')}</small>}
+                        </span>
+                        <em className={r.rechts.toon}>
+                          {r.rechts.toon === 'goed' ? <Check size={18} aria-label={r.rechts.tekst} /> : r.stand === 'wacht' ? <Clock size={17} aria-label={r.rechts.tekst} /> : r.rechts.tekst}
+                        </em>
+                        <ChevronRight size={18} aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )
+        })}
+        {toonOuders.length > 0 && (
+          <section>
+            <h2>
+              <button type="button" aria-expanded={gefilterd || open.has(OUDERS)} disabled={gefilterd} onClick={() => wissel(OUDERS)}>
+                <span>Ouders</span>
+                <b>{toonOuders.length}</b>
+                {!gefilterd && <ChevronDown size={20} aria-hidden />}
+              </button>
+            </h2>
+            {(gefilterd || open.has(OUDERS)) && (
+              <ul>
+                {toonOuders.map((o) => (
+                  <li key={o.email}>
+                    <button type="button" onClick={() => setPaneel({ ouder: o })}>
+                      <i aria-hidden>
+                        <Users size={16} />
+                      </i>
+                      <span>
+                        <b>{o.naam || o.email}</b>
+                        <small>Ouder van {kindNamen(o)}</small>
+                      </span>
+                      <ChevronRight size={18} aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         )}
       </div>
 
-      <div className="cl-toolbar">
-        <input
-          className="acc-search"
-          type="search"
-          value={zoek}
-          onChange={(e) => setZoek(e.target.value)}
-          placeholder="Zoek een lid…"
-          aria-label="Zoek een lid"
-        />
-        <button type="button" className="cl-btn cl-btn-primary" onClick={() => setBewerk('nieuw')}>
-          + Lid toevoegen
+      {toon.length > 0 && (
+        <button type="button" className="cl-btn ll-export" onClick={exporteer}>
+          <Download size={16} aria-hidden /> Download {toon.length === 1 ? 'dit lid' : `deze ${toon.length} leden`} voor Excel
         </button>
-        <button
-          type="button"
-          className="cl-btn cl-btn-send"
-          disabled={bezig || (gekozen.size === 0 && klaarVoorIndienen.length === 0)}
-          onClick={() => dienIn(gekozen.size ? [...gekozen] : klaarVoorIndienen.map((l) => l.id))}
-          title={gekozen.size ? 'Dien de aangevinkte leden in' : 'Dien alle volledige leden in'}
-        >
-          <Ic>📤</Ic> Indienen bij federatie ({gekozen.size || klaarVoorIndienen.length})
-        </button>
-        <button type="button" className="cl-btn" onClick={exporteer} disabled={leden.length === 0} title="Download het ledenbestand voor Excel">
-          <Ic>⬇</Ic> Exporteer ({leden.length})
-        </button>
-      </div>
-
-      {bewerk === 'nieuw' && (
-        <LidFormulier
-          lid={null}
-          teams={teams}
-          standaardTeam={teams[0]?.id ?? 0}
-          onKlaar={klaar}
-          emailVanaf={emailVanaf}
-        />
       )}
 
-      {perPloeg.length === 0 ? (
-        <p className="empty">Geen leden gevonden.</p>
-      ) : (
-        <div className="cl-ploegen">
-          {perPloeg.map(({ team, leden: lijst }) => (
-            <section key={team.id} className="cl-ploeg">
-              <h2 className="acc-group-head">
-                {team.naam} {team.reeks && <span className="acc-count">{team.reeks}</span>}{' '}
-                <span className="acc-count">· {lijst.length}</span>
-              </h2>
-              {lijst.map((l) => {
-                const ic = registratieIcoon(input(l), undefined, emailVanaf)
-                const kan = indienbaar(l)
-                return (
-                  <div key={l.id} className={`cl-rij cl-${ic.toon}`}>
-                    <div className="cl-rij-hoofd">
-                      <input
-                        type="checkbox"
-                        checked={gekozen.has(l.id)}
-                        disabled={!kan}
-                        onChange={() => toggle(l.id)}
-                        aria-label={`Kies ${l.naam} om in te dienen`}
-                      />
-                      <span className="cl-icoon" title={ic.label} aria-label={ic.label}>
-                        <Ic>{ic.icoon}</Ic>
-                      </span>
-                      <span className="cl-id">
-                        <span className="cl-naam">
-                          #{l.shirtNumber} {l.naam}
-                        </span>
-                        <span className="cl-sub">
-                          {ic.label}
-                          {l.registratieStatus === 'afgekeurd' && l.afkeurReden
-                            ? ` — ${l.afkeurReden}`
-                            : ''}
-                        </span>
-                        {keuringLet(l) && <span className="cl-sub cl-keuring"><Ic>🩺</Ic> {keuringTekst(l)}</span>}
-                        {l.knipjes && <span className="cl-sub">{l.knipjes}</span>}
-                      </span>
-                      {l.attestUrl && (
-                        <a
-                          className="cl-link"
-                          href={l.attestUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <Ic>📄</Ic> attest
-                        </a>
-                      )}
-                      {/* Eigen login van het lid: klaar na goedkeuring als er een e-mailadres is. De
-                          club-beheerder kan de (nieuwe) link doorgeven. */}
-                      {l.login ? (
-                        magLinks ? (
-                          <Herstellink
-                            userId={l.login.id}
-                            email={l.login.email}
-                            chipClassName="cl-btn"
-                          />
-                        ) : (
-                          <span className="cl-sub"><Ic>🔑</Ic> login</span>
-                        )
-                      ) : l.email ? (
-                        <span
-                          className="cl-sub"
-                          title="De login wordt aangemaakt bij de goedkeuring"
-                        >
-                          <Ic>✉️</Ic> {l.email}
-                        </span>
-                      ) : null}
-                      {/* De ouder van een jeugdspeler heeft een login met het dossier van het kind. */}
-                      {l.ouder ? (
-                        magLinks ? (
-                          <Herstellink userId={l.ouder.id} email={l.ouder.email} chipClassName="cl-btn" label="👪 ouder" />
-                        ) : (
-                          <span className="cl-sub"><Ic>👪</Ic> {l.ouder.email}</span>
-                        )
-                      ) : null}
-                      {/* De ledenfiche: adres, contact, toestemmingen, documenten, attest van lidmaatschap. */}
-                      <a className="cl-btn" href={`/lid/${l.id}`}>
-                        <Ic>📇</Ic> fiche
-                      </a>
-                      {l.soortLid !== 'lid' && (
-                        <KaartAanvragen open={l.kaartOpen} playerId={l.id} klein />
-                      )}
-                      {clubMagBewerken(l.registratieStatus) && (
-                        <button
-                          type="button"
-                          className="cl-btn"
-                          onClick={() => setBewerk(bewerk === l.id ? null : l.id)}
-                        >
-                          {bewerk === l.id ? 'Sluiten' : 'Bewerken'}
-                        </button>
-                      )}
-                    </div>
-                    {bewerk === l.id && (
-                      <LidFormulier
-                        lid={l}
-                        teams={teams}
-                        standaardTeam={l.teamId}
-                        onKlaar={klaar}
-                      />
-                    )}
-                  </div>
-                )
-              })}
-            </section>
-          ))}
-        </div>
+      {paneel && 'ouder' in paneel && (
+        <OuderPaneel key={paneel.ouder?.email ?? 'nieuw'} ouder={paneel.ouder} leden={leden} onSoort={(s) => setPaneel(s === 'ouder' ? { ouder: null } : { nieuw: s })} onSluit={() => setPaneel(null)} onBewaard={() => router.refresh()} />
+      )}
+      {((paneel && 'nieuw' in paneel) || huidig) && (
+        <LidPaneel
+          key={huidig?.id ?? 'nieuw'}
+          lid={huidig ?? null}
+          plaats={paneel && 'ids' in paneel ? { nr: paneel.i + 1, van: paneel.ids.length } : null}
+          soort={paneel && 'nieuw' in paneel ? paneel.nieuw : undefined}
+          onSoort={() => setPaneel({ ouder: null })}
+          teams={teams}
+          leden={leden}
+          ouders={ouders}
+          startJaar={startJaar}
+          emailVanaf={emailVanaf}
+          beheert={beheert}
+          onSluit={() => setPaneel(null)}
+          onBewaard={() => router.refresh()}
+          onGa={ga}
+        />
       )}
     </div>
   )

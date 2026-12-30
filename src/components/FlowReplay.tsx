@@ -666,10 +666,7 @@ export function FlowReplay({
                     </>
                   ) : (
                     <>
-                      <p className="replay-rec-tip">
-                        <Ic>⬇</Ic> Downloaden zet ze klaar als mp4 (werkt overal, ook WhatsApp) en haalt ze binnen als
-                        bestand. Of bewaar/deel ze via je toestel, of toon een link/QR.
-                      </p>
+                      <p className="replay-rec-tip"><Ic>⬇</Ic> Downloaden geeft een mp4, ook voor WhatsApp.</p>
                       <div className="replay-rec-actions">
                         <button type="button" className="replay-rec-save" onClick={downloadOnDevice} disabled={phoneBusy}>
                           <Ic>{phoneBusy ? '⏳ Bezig…' : '⬇ Downloaden'}</Ic>

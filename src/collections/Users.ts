@@ -5,6 +5,7 @@ import { fieldIsFederation, ROLE_OPTIONS, hasRole, isAdmin, isFederationLevel } 
 
 /** Rollen die rechten binnen één club geven — wie ze draagt, wisselt niet zelf van club. */
 const CLUBROLLEN = new Set(['club-beheerder', 'club-medewerker'])
+import { neemWachtendeFuncties } from '../lib/lid-functies'
 import { POSITION_OPTIONS } from '../lib/positions'
 
 // Eerste gebruiker (bij lege database) wordt automatisch admin; daarna erft de waarde
@@ -44,6 +45,8 @@ export const Users: CollectionConfig = {
     tokenExpiration: 60 * 60 * 24 * 30,
   },
   hooks: {
+    // Een lid zonder login kan al een functie gekregen hebben: die krijgt zijn account zodra het eraan hangt.
+    beforeChange: [neemWachtendeFuncties],
     // Een verwijderde gebruiker mag geen verweesde analyse-entiteiten achterlaten. Clubs/ploegen/
     // spelers hebben bewust geen DB-FK op analyse_owner_id (zie migratie 20260609_260000 — vermijdt
     // deploy-locks), dus we maken ze hier op app-niveau eigenaarloos — analoog aan de ON DELETE SET

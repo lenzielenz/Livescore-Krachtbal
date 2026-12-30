@@ -26,11 +26,6 @@ export default async function KalenderPage() {
       <SiteHeader active="federatie" />
       <div className="site site-breed">
         <h1 className="page-title">Kalender opmaken</h1>
-        <p className="acc-page-intro">
-          Kies een reeks en de eerste speeldag. Elke ploeg speelt één keer thuis en één keer uit tegen elke andere; thuis en uit
-          wisselen eerlijk af. Een vrije datum schuift de speeldag een week op. Je ziet eerst het voorstel; wedstrijden die al
-          bestaan worden niet dubbel aangemaakt.
-        </p>
         {reeksen.length === 0 ? <p className="empty">Nog geen reeks met minstens twee ploegen.</p> : <KalenderMaker reeksen={reeksen} />}
       </div>
     </>

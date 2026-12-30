@@ -59,13 +59,7 @@ export function PapierenUitslag({
   return (
     <section className="rr" aria-label="Uitslag van het noodblad">
       <h2 className="rr-h"><Ic>📝</Ic> Uitslag van papier (noodblad)</h2>
-      <p className="rr-note">
-        Viel het aantekentoestel uit en ging de wedstrijd op papier verder? Geef hier de eindstand van het noodblad in. Op het
-        toestel stond {huidig.home}–{huidig.away}; wat daar genoteerd was blijft staan.{' '}
-        <a href={`/api/matchsheet/${matchId}/pdf?nood=1`} target="_blank" rel="noreferrer">
-          Noodblad afdrukken
-        </a>
-      </p>
+      <p className="rr-note">Eindstand van het noodblad. Op het toestel stond {huidig.home}–{huidig.away}. <a href={`/api/matchsheet/${matchId}/pdf?nood=1`} target="_blank" rel="noreferrer">Noodblad afdrukken</a></p>
       <form
         className="rr-form"
         style={{ marginTop: 10 }}

@@ -208,7 +208,7 @@ export function ProfileForm({
                 ))}
               </div>
             )}
-            <span className="pf-hint">Als coach duid je meteen meerdere ploegen aan — al hun wedstrijden krijgen een lichte highlight op het live-bord.</span>
+            <span className="pf-hint">Hun wedstrijden vallen op in de lijst.</span>
           </div>
         ) : (
           <label style={labelStyle}>

@@ -37,22 +37,14 @@ export function AccountVerwijderen() {
       <h2 className="av-title">Account verwijderen</h2>
       {!open ? (
         <>
-          <p className="av-tekst">
-            Wil je stoppen? Je kan je account hier zelf definitief verwijderen. Wat er precies
-            verdwijnt en wat er bewaard blijft, staat op{' '}
-            <Link href="/account-verwijderen" className="av-link">deze pagina</Link>.
-          </p>
+          <p className="av-tekst"><Link href="/account-verwijderen" className="av-link">Wat verdwijnt er, en wat blijft?</Link></p>
           <button type="button" className="wb-btn av-btn" onClick={() => setOpen(true)}>
             Ik wil mijn account verwijderen
           </button>
         </>
       ) : (
         <>
-          <p className="av-tekst">
-            Dit kan niet ongedaan gemaakt worden. Je account, je profielfoto, je pushmeldingen en je
-            stemmen verdwijnen. De wedstrijden die je aantekende blijven bestaan als officieel
-            verslag, maar niet langer op jouw naam.
-          </p>
+          <p className="av-tekst">Dit kan niet ongedaan gemaakt worden. Je account, foto, meldingen en stemmen verdwijnen; je aangetekende wedstrijden blijven, zonder je naam.</p>
           <label className="av-label" htmlFor="av-bevestig">
             Typ <b>VERWIJDER</b> om te bevestigen:
           </label>

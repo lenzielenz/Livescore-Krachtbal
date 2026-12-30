@@ -188,7 +188,7 @@ export function NewTournament({
         <label className="trn-field">
           <span>Hoofdgroep / tornooidag (optioneel)</span>
           <input value={groep} onChange={(e) => setGroep(e.target.value)} placeholder='Bv. "Beker van Brugge" — bundelt alle reeksen van die dag' />
-          <small className="trn-field-hint">Reeksen met dezelfde groepsnaam delen één publieke pagina en één kantinescherm dat zichzelf de hele dag aanpast.</small>
+          <small className="trn-field-hint">Zelfde naam = samen op één pagina en één kantinescherm.</small>
         </label>
         {clubs.length > 0 && (
           <label className="trn-field">
@@ -249,10 +249,7 @@ export function NewTournament({
             : <>Dezelfde club mag meerdere ploegen inschrijven — nummer ze dan (bv. <strong>KBC Male 1</strong> en <strong>KBC Male 2</strong>). Het clublogo verschijnt automatisch.</>}
         </p>
         {format === 'knockout' && (
-          <p className="trn-hint trn-hint-sub">
-            <Ic>⭐</Ic> Duid de <strong>geplaatste ploegen</strong> aan (bv. de top van vorig seizoen). Zij krijgen een vrijstelling (bye)
-            en worden uit elkaar geloot, zodat de sterkste ploegen elkaar pas in de finale tegenkomen.
-          </p>
+          <p className="trn-hint trn-hint-sub"><Ic>⭐</Ic> <strong>Geplaatste ploegen</strong> zijn de eerste ronde vrij en treffen elkaar pas laat.</p>
         )}
         <p className="trn-hint">
           {filledCount < 2

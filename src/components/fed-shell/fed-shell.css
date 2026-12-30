@@ -94,34 +94,58 @@ body:has(.fs) .site-foot {
   margin: 2px 0 6px;
 }
 .fs-blok {
-  margin: 14px 0 2px;
-  padding: 12px 8px 0;
+  margin-top: 6px;
+  padding-top: 6px;
   border-top: 1px solid var(--line);
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: var(--txt);
 }
-.fs-groep {
-  margin-top: 4px;
+.fs-blok h2 {
+  margin: 0;
 }
+.fs-blok h2 button,
 .fs-groep-kop {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
-  padding: 8px 8px 6px;
   border: 0;
-  border-radius: var(--r-tag);
+  border-radius: var(--r-control);
   background: none;
-  color: var(--dim);
   font: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
   text-align: left;
+  cursor: pointer;
 }
-.fs-groep-kop:hover {
+.fs-blok h2 button {
+  min-height: 44px;
+  padding: 0 8px;
   color: var(--txt);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.fs-groep-kop {
+  min-height: 38px;
+  padding: 0 8px 0 10px;
+  color: var(--dim-strong);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.fs-blok h2 button:disabled {
+  cursor: default;
+}
+.fs-blok h2 button:hover:not(:disabled),
+.fs-groep-kop:hover {
+  background: color-mix(in srgb, var(--panel-2) 80%, transparent);
+}
+.fs-blok :is(h2, .fs-groep) > button > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.fs-blok .fs-chev {
+  flex: none;
+  color: var(--dim);
+  transition: rotate var(--dur-2) var(--ease-out);
+}
+.fs-blok [aria-expanded='true'] > .fs-chev {
+  rotate: 180deg;
 }
 
 .fs-link {
@@ -266,8 +290,25 @@ body:has(.fs) .site-foot {
 .fs-kruimel .fs-chev {
   color: var(--dim);
 }
-/* Op de gsm is er plaats voor één naam: die van het scherm zelf. */
+/* Op de gsm is er plaats voor één naam: die van het scherm zelf. Past ze niet, dan valt ze weg (de pagina heeft ze als titel):
+   een halve naam zegt niets. De naam zakt dan naar een tweede regel, en die zie je niet. */
 @media (max-width: 560px) {
+  .fs-kruimel {
+    flex: 1;
+    flex-wrap: wrap;
+    height: 1.5em;
+    overflow: hidden;
+    gap: 0;
+    line-height: 1.5;
+  }
+  .fs-kruimel::before {
+    content: '';
+    width: 1px;
+    height: 1.5em;
+  }
+  .fs-kruimel strong {
+    flex: none;
+  }
   .fs-kruimel-groep,
   .fs-kruimel-groep + .fs-chev {
     display: none;
@@ -355,23 +396,6 @@ body:has(.fs) .site-foot {
   line-height: 16px;
   text-align: center;
 }
-.fs-open-taken {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 10px 0 6px;
-  border: 1px solid color-mix(in srgb, var(--pop) 40%, var(--line));
-  border-radius: var(--r-tag);
-  color: var(--dim-strong);
-  font-size: 0.8rem;
-  text-decoration: none;
-}
-.fs-open-taken:hover {
-  border-color: var(--pop);
-  color: var(--txt);
-}
-
 .fs-gebruiker {
   position: relative;
 }
@@ -550,9 +574,10 @@ body:has(.fs) .site-foot {
     z-index: 60;
     transform: translateX(-100%);
     transition: transform var(--dur-2, 0.2s) var(--ease-out, ease-out);
-    box-shadow: 0 0 60px light-dark(#10182831, rgba(0, 0, 0, 0.6));
   }
   .fs-side.open {
+    /* Enkel open: dicht viel de schaduw nog over de linkerrand van elke pagina. */
+    box-shadow: 0 0 60px light-dark(#10182831, rgba(0, 0, 0, 0.6));
     transform: translateX(0);
   }
   .fs-scrim {
@@ -580,9 +605,6 @@ body:has(.fs) .site-foot {
   }
   .fs-top-rechts {
     margin-left: 0;
-  }
-  .fs-open-taken-tekst {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -697,6 +719,10 @@ body:has(.fs) .site-foot {
 .fs-link-vak input { flex: 1; min-width: 0; min-height: 36px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--r-control); background: var(--bg-2); color: var(--txt); font: inherit; font-size: 0.82rem; }
 @media (max-width: 900px) {
   .fs-snel-knop { padding: 0 8px; }
+  /* Over de volle breedte onder de balk: aan de knop vast viel het links buiten beeld. */
+  .fs-snel-menu { position: fixed; top: calc(var(--fs-top) + 6px); right: 10px; left: 10px; min-width: 0; max-height: calc(100dvh - var(--fs-top) - 20px); overflow-y: auto; }
+  .fs-snel-menu a,
+  .fs-snel-menu button { min-height: 48px; font-size: 0.98rem; }
   .fs-form-rij { grid-template-columns: 1fr; }
 }
 

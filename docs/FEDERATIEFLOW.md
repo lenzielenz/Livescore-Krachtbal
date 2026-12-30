@@ -28,7 +28,8 @@ nergens rechten.
 
 ### Eén platform: Mijn Krachtbal
 
-Er is één login. Wie ingelogd is, komt in **Mijn Krachtbal** (`/hub`): voor iedereen hetzelfde venster met
+Er is één login. Na het inloggen kom je bij de **wedstrijden** (`/`, zie `src/lib/na-inloggen.ts`); wie via een
+link inlogt, gaat naar die pagina. Via *Meer* opent iedereen **Mijn Krachtbal** (`/hub`): hetzelfde venster met
 een zijbalk links, een topbalk met zoeken (**Ctrl+K**), meldingen en het accountmenu. Je rechten bepalen
 welke **blokken** in het menu staan. Krijgt iemand er een recht bij, dan komt er onderaan een blok bij; wat
 hij al had, blijft op zijn plaats.
@@ -47,7 +48,8 @@ De blokken komen uit `src/lib/platform-nav.ts`, de inhoud ervan uit `src/lib/clu
 en route controleert zelf de rechten.
 
 In het blok *Mijn club* volgt wie wat ziet de tabel hierboven: een coach ziet geen leden en geen geld, enkel
-de beheerder ziet *Coaches & trainers*. Naast Leden, Blessures, Boetes en Facturen staat hoeveel er te doen
+de beheerder ziet *Coaches & trainers*. De functie van een lid zonder login wacht op zijn fiche en gaat naar zijn account zodra dat er is
+(`src/lib/lid-functies.ts`). Naast Leden, Blessures, Boetes en Facturen staat hoeveel er te doen
 is (`/api/club/taken`, enkel voor de staf).
 
 ### Kom je?
@@ -74,6 +76,10 @@ Code: `src/lib/wie-komt.ts`.
 
 Een coach zonder opstelling voor vandaag of morgen krijgt één herinnering (dagelijkse taak). Code:
 `src/lib/ploegen-verdelen.ts` (regels), `ploegen-verdelen-server.ts` en `opstelling.ts`.
+
+**Het Meer-menu** in de sitekop toont wie ingelogd is eerst zijn eigen snelkoppelingen, per status en met wat er
+nog te doen is: federatie, club, scheidsrechter, losse taken, en dan *Voor jou* (ploeg, berichten, fiche). Pas
+daaronder staat de site. Wat waar staat: `src/lib/kop-menu.ts`; de rechten komen uit dezelfde blokken als hierboven.
 
 **Start is een eigen dashboard** (`/hub`). Met *Aanpassen* kiest iedereen zijn tegels uit alles waar hij recht op
 heeft: levende tegels (Kom je?, Ik fluit, Te doen, Aanvragen, wedstrijden…), kanbanborden en elk scherm uit het menu
@@ -119,10 +125,11 @@ nieuwe speler met zijn vier stappen: gegevens, dokter, federatie, speelt. Is het
 volledig, dan gaat de registratie **vanzelf** naar de federatie. Lidgeld en de login voor de ouder komen er ook
 vanzelf bij. Code: `src/lib/intake.ts`, `src/lib/intake-server.ts`. Of in detail:
 
-1. Club, `/club/leden`: naam, voornaam, geboortedatum, geslacht, speler of gewoon lid, datum van de
-   medische keuring, doktersattest (PDF of foto).
-2. De club vinkt aan wie klaar is en dient in. Achter elke naam staat de stand: ✅ mag spelen,
-   ⏳ bij de federatie, ✎ nog aan te vullen, ✗ afgekeurd met de reden.
+1. Club, `/club/leden`: één regel per lid, gemaakt voor 500 namen (zoeken, tellers als filter, ploegen dicht vanaf 40 leden).
+   Tik een lid aan voor zijn functie(s), gegevens en keuring; *Bewaar en volgende* loopt de lijst af. *Lid toevoegen*
+   vraagt eerst wie het is: een **speler** (zijn ploeg volgt uit leeftijd en geslacht), iemand die **niet speelt** (geen
+   ploeg, geen rugnummer) of een **ouder** (meteen gekoppeld aan zijn kinderen).
+2. Wie volledig is, staat onder *Klaar*: dien alles in één keer in. Achter elke naam staat de stand.
 3. Federatie, `/beheer/leden` → *Registraties & kaarten*: de wachtrij met attest, vergunningsnummer,
    goedkeuren (ook alles tegelijk) of afkeuren met een reden. Ook op het bord.
 
@@ -190,8 +197,16 @@ wedstrijd de nieuwe datum en hoort iedereen het; op een andere dag begint "Kom j
 
 **De bel** (`components/fed-shell/Bel.tsx`) ververst elke minuut en toont het laatste nieuws in een venster.
 
+- `/beheer/planner`: alle weekends naast elkaar. Bovenaan staan de **botsingen** (`src/lib/planner-botsingen.ts`): wat er schort, welk weekend
+  en welke wedstrijden. Tik er een aan en je zit erop. Een dubbele wedstrijd kan je daar verwijderen.
 - `/beheer/kalender`: snel één reeks: heen en terug, thuis en uit eerlijk verdeeld, vrije data,
   vast thuisuur per ploeg (ook "za 16:00" uit de reeksindeling). Eerst een voorstel, dan aanmaken.
+- **Profiel** (`/scheidsrechter/portaal?tab=profiel`): de scheidsrechter vult zelf in hoe hij komt (auto, fiets, te voet, bus,
+  rijdt mee), vanwaar, hoe ver hij wil gaan of bij welke clubs, en hoeveel wedstrijden per dag. De verdeler ziet precies
+  hetzelfde en het voorstel houdt er rekening mee. "Tot 20 km" wordt telkens uitgerekend, dus een nieuwe club telt
+  vanzelf mee. Wat de verdeler zelf afsprak (clubs of reeksen niet, notitie) blijft staan en ziet de scheidsrechter niet.
+- **Verdienste** (`src/lib/sr-verdienste.ts`): bij elke wedstrijd staat wat hij krijgt, de vergoeding plus de kilometers. Vooraf is dat een
+  schatting (vogelvlucht × 1,3, heen en terug, één keer per terrein per dag, enkel met de auto); na de wedstrijd telt het blad.
 - **Beschikbaarheid** (`/scheidsrechter/portaal?tab=beschikbaar`): de scheidsrechter tikt per speelweekend
   aan wanneer hij kan (za voormiddag/namiddag/avond, zo voormiddag/namiddag). Meteen bewaard. Zegt hij *kan
   niet* voor een wedstrijd die hij al kreeg, dan hoort de verantwoordelijke het.
@@ -209,7 +224,8 @@ wedstrijd de nieuwe datum en hoort iedereen het; op een andere dag begint "Kom j
   komt vrij en de verantwoordelijke hoort het) of geeft ze door aan iemand die kan. Verhuist de wedstrijd naar een
   andere dag, dan vraagt ze vanzelf opnieuw een akkoord. Wie vijf dagen vooraf niet bevestigde, krijgt één
   herinnering. Bij de vrije wedstrijden staat eerst wat bij hem past. Regels: `src/lib/sr-aanduiding.ts`.
-  Elke scheidsrechter krijgt één melding (🔔 en push) met al zijn nieuwe wedstrijden,
+  Elke scheidsrechter krijgt één melding (🔔 en push) met al zijn nieuwe wedstrijden, per dag en met het uur vooraan
+  (`src/lib/melding-tekst.ts`),
   en wie een wedstrijd kwijtraakt aan een collega ook — anders rijdt hij voor niets naar het terrein.
   Een nieuwe scheidsrechter voeg je toe met **Snel doen → Scheidsrechter toevoegen** (met e-mailadres
   meteen een login en een uitnodigingslink).
@@ -645,6 +661,8 @@ Details en aannames: [REGELS-CONFORMITEIT.md §6](REGELS-CONFORMITEIT.md).
 - Op *Mijn profiel* ziet de ouder het **dossier van elk kind**: status, keuring, hoe het met het medisch attest
   staat (goedgekeurd, bij de federatie, afgekeurd met reden). Hij **drukt er het attest af** (met de QR van dat
   kind) en **bezorgt het** (camera met kader of bestand). De club krijgt telkens een melding.
+- De club kan ook bij de ouder beginnen: *Lid toevoegen* → *Ouder*, het kind zoeken en aantikken (`ouderOpslaan`). Onder *Ouders*
+  staat wie van wie is; een volwassen lid kan op zijn eigen fiche aan zijn kinderen gekoppeld worden.
 - Verandert de club het adres, dan ziet de vorige ouder het dossier niet meer. Een ouder kan zichzelf
   niet aan een kind koppelen: enkel de club (via het adres) of de federatie (`Users.kinderen`).
 - Code: `src/lib/ouders.ts`, `src/lib/medische-kaart.ts` (`keuringInvoeren`), `/api/medische-kaart/keuring`.

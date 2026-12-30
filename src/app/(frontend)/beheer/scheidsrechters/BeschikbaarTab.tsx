@@ -9,7 +9,7 @@ import { dateStrBE, formatDateBE } from '@/lib/datetime'
 import type { Beschikbaarheid } from '@/lib/scheidsrechter-planning'
 import { BLOK_KORT, blokUren, blokVan, dagSleutel, type Antwoord, type Blok, type SpeelWeekend } from '@/lib/sr-beschikbaarheid'
 import type { SrPersoon, SrWedstrijd } from './typen'
-import { VervoerIcoon } from './Vervoer'
+import { VervoerIcoon } from '@/components/Vervoer'
 
 const volgende = (a: Antwoord | null): Antwoord | null => (a == null ? 'ja' : a === 'ja' ? 'nee' : null)
 

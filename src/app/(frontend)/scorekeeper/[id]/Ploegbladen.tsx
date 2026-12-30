@@ -1,9 +1,10 @@
 'use client'
 
-import { Check, Plus, Trash2, Users } from 'lucide-react'
+import { Check, Hash, Plus, Trash2, Users } from 'lucide-react'
 import { type FormEvent, useRef, useState } from 'react'
 
 import { Blad } from '@/components/Blad'
+import { Rugnummer } from '@/components/Rugnummer'
 import { kanWeg, TEST_MAX, testId, testNaam, type TestData, vrijTestNummer } from '@/lib/testspelers'
 import type { SimpleSide } from '@/lib/simple-score'
 import './ploegbladen.css'
@@ -70,7 +71,7 @@ export function DoelBlad({ punten, ploeg, kleur, veld, bank, kapitein, onKies, o
 }
 
 /** Wisselen: tik twee spelers aan, in welke volgorde ook. */
-export function WisselBlad({ ploeg, kleur, veld, bank, kapitein, plaats, onWissel, onErbij, onSpelers, onKapitein, onDicht }: Ploeg & { plaats: boolean; onWissel: (uit: BladSpeler, erin: BladSpeler) => void; onErbij: (p: BladSpeler) => void; onSpelers?: () => void; onKapitein: () => void; onDicht: () => void }) {
+export function WisselBlad({ ploeg, kleur, veld, bank, kapitein, plaats, onWissel, onErbij, onSpelers, onNummers, onKapitein, onDicht }: Ploeg & { plaats: boolean; onNummers?: () => void; onWissel: (uit: BladSpeler, erin: BladSpeler) => void; onErbij: (p: BladSpeler) => void; onSpelers?: () => void; onKapitein: () => void; onDicht: () => void }) {
   const [een, setEen] = useState<{ p: BladSpeler; veld: boolean } | null>(null)
   const tik = (p: BladSpeler, opVeld: boolean) => {
     // Met drie op het veld komt een vierde er gewoon bij.
@@ -105,6 +106,11 @@ export function WisselBlad({ ploeg, kleur, veld, bank, kapitein, plaats, onWisse
         <button type="button" className="pb-knop" onClick={onKapitein}>
           <i aria-hidden>C</i> Kapitein
         </button>
+        {onNummers && (
+          <button type="button" className="pb-knop" onClick={onNummers}>
+            <Hash size={19} aria-hidden /> Nummers
+          </button>
+        )}
         {onSpelers && (
           <button type="button" className="pb-knop" onClick={onSpelers}>
             <Users size={19} aria-hidden /> Spelers
@@ -124,6 +130,25 @@ export function KapiteinBlad({ ploeg, kleur, veld, kapitein, onKies, onDicht }: 
           <Tegel key={p.id} p={p} soort="veld" kapitein={p.id === kapitein} onTik={() => onKies(p)} />
         ))}
       </div>
+    </Blad>
+  )
+}
+
+/** Iemand vergat zijn tenue: zijn rugnummer, enkel voor deze wedstrijd. */
+export function NummerBlad({ ploeg, kleur, spelers, onZet, onDicht }: { ploeg: string; kleur?: string; spelers: { id: number; name: string; shirtNumber: number }[]; onZet: (id: number, nr: number) => Promise<boolean>; onDicht: () => void }) {
+  return (
+    <Blad titel="Rugnummers" ploeg={ploeg} kleur={kleur} onDicht={onDicht}>
+      <ul className="pb-lijst">
+        {spelers.map((p) => (
+          <li key={p.id}>
+            <Rugnummer className="nr" nr={p.shirtNumber} naam={p.name} onZet={(n) => onZet(p.id, n)} />
+            <span className="pb-wie">{p.name}</span>
+          </li>
+        ))}
+      </ul>
+      <button type="button" className="pb-knop vol" onClick={onDicht}>
+        <Check size={21} aria-hidden /> Klaar
+      </button>
     </Blad>
   )
 }

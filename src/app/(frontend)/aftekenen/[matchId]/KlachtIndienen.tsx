@@ -77,7 +77,7 @@ export function KlachtIndienen({ matchId, klachten, magIndienen, weigering }: { 
               Wat klopt er niet op het blad?
               <textarea rows={4} value={reden} onChange={(e) => setReden(e.target.value)} placeholder="Bv. speler 7 van de tegenpartij stond niet op de selectie, of de eindstand is 15–12 in plaats van 15–13." />
             </label>
-            <p className="aft-dim">De federatie krijgt de klacht meteen, de andere club ook. Gaat de federatie akkoord, dan wordt het blad heropend en opnieuw ondertekend.</p>
+            <p className="aft-dim">De federatie en de andere club krijgen je klacht meteen.</p>
             <div className="aft-knoppen">
               <button type="button" className="wb-btn" onClick={() => setOpen(false)} disabled={bezig}>Annuleren</button>
               <button type="button" className="wb-btn wb-btn-primary aft-teken" onClick={dienIn} disabled={bezig || reden.trim().length < 15}>
@@ -124,10 +124,7 @@ function VoorbehoudAntwoord({ k }: { k: KlachtInfo }) {
         Uitgebreid relaas van de feiten{tegen ? ` — tegen ${tegen}` : ''}
         <textarea rows={4} value={relaas} onChange={(e) => setRelaas(e.target.value)} placeholder="Wat gebeurde er precies, wanneer, en wat vraagt de club aan de federatie?" />
       </label>
-      <p className="aft-dim">
-        Bekrachtigen stuurt het voorbehoud naar de federatie. Afzien kost niets. Niets doen: na de termijn vervalt het en volgen 75 euro
-        administratieve kosten.
-      </p>
+      <p className="aft-dim">Afzien is gratis. Doe je niets binnen de termijn, dan volgen 75 euro kosten.</p>
       <div className="aft-knoppen">
         <button type="button" className="wb-btn" onClick={() => void stuur('afzien')} disabled={bezig}>
           Afzien

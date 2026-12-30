@@ -57,10 +57,7 @@ export default async function ClubFacturenPage({ searchParams }: { searchParams:
       <SiteHeader active="clubs" />
       <div className="site site-breed fa">
         <h1 className="page-title"><Ic>🧾</Ic> Facturen</h1>
-        <p className="acc-page-intro">
-          Facturen van de federatie aan je club. Betaal met de gestructureerde mededeling: dan wordt je betaling vanzelf gekoppeld. Een online betaling of
-          een overschrijving verschijnt hier zodra ze binnen is.
-        </p>
+        <p className="acc-page-intro">Betaal met de mededeling op de factuur, dan staat ze hier vanzelf op betaald.</p>
         {net && <p className="fa-let">Bedankt! Zodra de betaling bevestigd is, staat de factuur hier als betaald (meestal binnen enkele minuten).</p>}
 
         <h2>Te betalen {open.length ? `(${eur(open.reduce((t, r) => t + r.beeld.open, 0))})` : ''}</h2>

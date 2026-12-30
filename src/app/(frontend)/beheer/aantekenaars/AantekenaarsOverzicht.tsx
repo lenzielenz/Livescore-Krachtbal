@@ -80,10 +80,7 @@ export function AantekenaarsOverzicht({
 
   if (regels.length === 0) {
     return (
-      <p className="empty">
-        Nog geen enkele tornooiwedstrijd met een aantekenspoor. Zodra iemand een wedstrijd aantekent,
-        verschijnt ze hier.
-      </p>
+      <p className="empty">Nog geen tornooiwedstrijd aangetekend.</p>
     )
   }
 

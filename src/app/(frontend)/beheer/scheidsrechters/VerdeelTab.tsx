@@ -13,7 +13,7 @@ import { afstandKm, blokVan, dagSleutel, type SpeelWeekend } from '@/lib/sr-besc
 import { langsteReeks } from '@/lib/velden'
 import { Paneel } from './Paneel'
 import type { SrClub, SrPersoon, SrWedstrijd } from './typen'
-import { VervoerIcoon } from './Vervoer'
+import { VervoerIcoon } from '@/components/Vervoer'
 
 type Kandidaat = { p: SrPersoon; b: Beoordeling; km: number | null; dag: number; totaal: number }
 

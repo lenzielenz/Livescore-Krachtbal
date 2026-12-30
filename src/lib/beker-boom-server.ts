@@ -44,7 +44,7 @@ function seizoenGrenzen(seizoen: string): { van: string; tot: string } {
 }
 
 /** Clubnaam uit een bekernaam: "D&W Koekelare A" → "D&W Koekelare" (voor het logo). */
-const clubNaam = (n: string) => n.replace(/\s+[AB]$/, '').trim()
+const clubNaam = (n: string) => n.replace(/\s+([AB]|\d)$/, '').trim()
 
 async function echteWedstrijden(payload: Payload, seizoen: string, codes: string[]): Promise<Map<string, EchteBekerMatch[]>> {
   const { van, tot } = seizoenGrenzen(seizoen)

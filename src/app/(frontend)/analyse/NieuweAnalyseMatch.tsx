@@ -381,10 +381,7 @@ export function NieuweAnalyseMatch({ teams, reeksOptions, positionOptions }: { t
               ))}
             </div>
           )}
-          <p className="nam-hint">
-            De opname staat volledig los van het live-platform: de kalender wordt enkel gelezen —
-            wat je hier aantekent, blijft in jouw analyse.
-          </p>
+          <p className="nam-hint">Staat los van de competitie: enkel jij ziet dit.</p>
           {error && <p className="nam-error">{error}</p>}
           <div className="nam-actions">
             <button type="button" className="sk-demo-cta" disabled={busy || gekozen == null} onClick={() => gekozen != null && void create(nieuweAnalyseBody({ bron: 'kalender', fromMatch: gekozen, modus }))}>

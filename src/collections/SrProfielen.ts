@@ -7,7 +7,7 @@ import { isFederationLevel, userOfficialId } from '../lib/access'
 // wedstrijdblad), en iemands woonplaats of een persoonlijke afspraak hoort daar niet bij.
 //
 // Lezen: de federatie, en de scheidsrechter zijn eigen profiel (zonder de interne notitie). Schrijven
-// loopt via /api/federatie/sr-profiel, waar ook de verantwoordelijke met een functietoekenning bij mag.
+// loopt via /api/federatie/sr-profiel (de verantwoordelijke) en /api/scheidsrechter/profiel (de scheidsrechter zelf).
 export const SrProfielen: CollectionConfig = {
   slug: 'sr-profielen',
   labels: { singular: 'Scheidsrechtersprofiel', plural: 'Scheidsrechtersprofielen' },
@@ -36,6 +36,7 @@ export const SrProfielen: CollectionConfig = {
       options: [
         { label: 'Auto', value: 'auto' },
         { label: 'Fiets', value: 'fiets' },
+        { label: 'Te voet', value: 'tevoet' },
         { label: 'Openbaar vervoer', value: 'openbaar' },
         { label: 'Rijdt mee', value: 'meerijden' },
       ],
@@ -45,8 +46,10 @@ export const SrProfielen: CollectionConfig = {
     { name: 'lng', type: 'number' },
     { name: 'beperkt', label: 'Enkel op gekozen terreinen', type: 'checkbox', defaultValue: false },
     { name: 'terreinen', label: 'Toegelaten terreinen (club-id’s)', type: 'json' },
+    { name: 'maxKm', label: 'Of: tot zoveel km van zijn vertrekplaats', type: 'number', min: 1, max: 200 },
     { name: 'nietClubs', label: 'Fluit deze clubs niet (club-id’s)', type: 'json' },
     { name: 'reeksen', label: 'Enkel deze reeksen', type: 'json' },
+    { name: 'zelfOp', label: 'Door de scheidsrechter zelf ingevuld op', type: 'date', admin: { readOnly: true } },
     { name: 'maxPerDag', label: 'Maximum per dag', type: 'number', min: 1, max: 6 },
     {
       name: 'notitie',

@@ -55,9 +55,6 @@ export default async function ReglementPage() {
           Officiële PDF (RCVK)
         </a>
       </p>
-      <p className="empty">
-        Bron: <strong>{reglement.bron}</strong>. Dit is dezelfde tekst die de regellogica van het platform voedt.
-      </p>
 
       {(wijzigingen.verslagen.length > 0 || wijzigingen.regels.length > 0) && (
         <section className="wb-card" style={{ marginBottom: 24 }}>

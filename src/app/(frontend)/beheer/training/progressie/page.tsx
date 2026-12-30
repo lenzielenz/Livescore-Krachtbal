@@ -97,10 +97,7 @@ export default async function TrainingProgressiePage() {
       <SiteHeader active="training" />
       <div className="site">
         <TrainingHero active="progressie" />
-        <p className="wb-intro">
-          Meet sprintsnelheid over 18 m (vooruit/achteruit) en werpafstand per aanloop (4/9/18 m), en
-          volg de progressie per speler op.
-        </p>
+        <p className="wb-intro">Sprint over 18 m en werpafstand, per speler.</p>
         <TrainingPanel players={players} metingen={metingen} doelen={doelen} canWrite={canWrite} />
       </div>
     </>

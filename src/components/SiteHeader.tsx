@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
@@ -9,15 +10,21 @@ import { KijkmodusBalk, useKijkmodus } from '@/components/KijkmodusBalk'
 import { useInFedShell } from '@/components/fed-shell/context'
 import { WeatherWidget } from '@/components/WeatherWidget'
 import { menuRechten } from '@/lib/menu-rechten'
-import { readNavAuth, writeNavAuth } from '@/lib/nav-auth-cache'
+import type { KopMenu } from '@/lib/kop-menu'
+import { readKopMenu, readNavAuth, writeKopMenu, writeNavAuth } from '@/lib/nav-auth-cache'
 import { uitloggen, zetKijkmodus } from '@/lib/sessie-client'
 import './site-header.css'
 
 // Eén gedeelde navigatie. Supporters volgen wedstrijden (primair). Al de rest zit
-// onder één opgekuist "Meer"-menu, met bovenaan één grote ingang: Inloggen, of Mijn Krachtbal als je al
+// onder één opgekuist "Meer"-menu, met bovenaan één uitgelichte ingang: Inloggen, of Mijn Krachtbal als je al
 // ingelogd bent. Daar vindt iedereen de blokken waar hij recht op heeft (lib/platform-nav.ts).
+// Wie ingelogd is, krijgt daaronder eerst wat bij zijn status hoort (IngelogdMenu, lib/kop-menu.ts).
 // De `active`-prop markeert de huidige sectie.
 export type NavSection = 'wedstrijden' | 'stand' | 'demo' | 'analyse' | 'training' | 'tornooi' | 'clubs' | 'scheidsrechters' | 'federatie' | null
+
+// Pas geladen voor wie ingelogd is: een bezoeker hoeft de iconen van het platform niet te downloaden.
+const laadIngelogdMenu = () => import('@/components/IngelogdMenu').then((m) => m.IngelogdMenu)
+const IngelogdMenu = dynamic(laadIngelogdMenu, { ssr: false })
 
 const PRIMARY: { href: string; label: string; key: NavSection }[] = [
   { href: '/', label: 'Wedstrijden', key: 'wedstrijden' },
@@ -84,6 +91,23 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
       })
       .catch(() => {})
   }, [])
+  // Het persoonlijke deel van het menu: meteen na het laden halen, zodat het er staat als je het opent.
+  const [menu, setMenu] = useState<KopMenu | null>(null)
+  useEffect(() => {
+    if (!loggedIn) return
+    void laadIngelogdMenu()
+    const bewaard = readKopMenu()
+    if (bewaard) setMenu(bewaard.menu)
+    if (bewaard?.fresh) return
+    fetch('/api/platform/menu', { credentials: 'include' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { menu?: KopMenu | null } | null) => {
+        if (!d?.menu) return
+        setMenu(d.menu)
+        writeKopMenu(d.menu)
+      })
+      .catch(() => {})
+  }, [loggedIn])
   // 🔔 Ongelezen meldingen (lib/meldingen.ts). Hoogstens één keer per minuut opvragen per tab.
   const [ongelezen, setOngelezen] = useState(0)
   useEffect(() => {
@@ -150,48 +174,56 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
             {open && (
               <>
                 <div className="sh-more-backdrop" onClick={() => setOpen(false)} />
-                <div className="sh-more-menu">
-                  {/* Eén grote ingang voor iedereen: supporter, speler, scheidsrechter, club en federatie.
-                      Zelfde venster; je rechten bepalen welke blokken erin staan. */}
-                  <div className="sh-more-group">
-                    {loggedIn ? (
-                      <Link href="/hub" className="sh-more-item sh-more-hoofd" onClick={() => setOpen(false)}>
-                        <Ic>🏠</Ic> Mijn Krachtbal
-                      </Link>
-                    ) : (
-                      <>
-                        <Link href="/inloggen" className="sh-more-item sh-more-hoofd" onClick={() => setOpen(false)}>
-                          <Ic>🔐</Ic> Inloggen
-                        </Link>
-                        <Link href="/registreren" className="sh-more-item" onClick={() => setOpen(false)}>
-                          <Ic>📝</Ic> Registreren
-                        </Link>
-                      </>
-                    )}
-                  </div>
-                  <div className="sh-more-group">
-                    <div className="sh-more-grouphead">Volgen &amp; meespelen</div>
-                    {VOLGEN.map((l) => (
-                      <Link key={l.href} href={l.href} className="sh-more-item" onClick={() => setOpen(false)}>
-                        <Ic>{l.label}</Ic>
-                      </Link>
-                    ))}
-                  </div>
-                  <div className="sh-more-group">
-                    <div className="sh-more-grouphead">Ontdekken</div>
-                    {ONTDEKKEN.map((l) => (
-                      <Link key={l.href} href={l.href} className="sh-more-item" onClick={() => setOpen(false)}>
-                        <Ic>{l.label}</Ic>
-                      </Link>
-                    ))}
-                  </div>
+                <div className={`sh-more-menu${loggedIn && menu ? ' ingelogd' : ''}`}>
+                  {loggedIn && menu ? (
+                    <IngelogdMenu menu={menu} sluit={() => setOpen(false)} />
+                  ) : (
+                    <>
+                      {/* Eén ingang voor iedereen: supporter, speler, scheidsrechter, club en federatie.
+                          Zelfde venster; je rechten bepalen welke blokken erin staan. */}
+                      <div className="sh-more-group">
+                        <div className="sh-tegels">
+                          {loggedIn ? (
+                            <Link href="/hub" className="sh-tegel hoofd breed" onClick={() => setOpen(false)}>
+                              <Ic>🏠</Ic> <span>Mijn Krachtbal</span>
+                            </Link>
+                          ) : (
+                            <>
+                              <Link href="/inloggen" className="sh-tegel hoofd" onClick={() => setOpen(false)}>
+                                <Ic>🔐</Ic> <span>Inloggen</span>
+                              </Link>
+                              <Link href="/registreren" className="sh-tegel" onClick={() => setOpen(false)}>
+                                <Ic>📝</Ic> <span>Registreren</span>
+                              </Link>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                      <div className="sh-more-group">
+                        <div className="sh-more-grouphead">Volgen &amp; meespelen</div>
+                        {VOLGEN.map((l) => (
+                          <Link key={l.href} href={l.href} className="sh-more-item" onClick={() => setOpen(false)}>
+                            <Ic>{l.label}</Ic>
+                          </Link>
+                        ))}
+                      </div>
+                      <div className="sh-more-group">
+                        <div className="sh-more-grouphead">Ontdekken</div>
+                        {ONTDEKKEN.map((l) => (
+                          <Link key={l.href} href={l.href} className="sh-more-item" onClick={() => setOpen(false)}>
+                            <Ic>{l.label}</Ic>
+                          </Link>
+                        ))}
+                      </div>
+                    </>
+                  )}
                   <div className="sh-more-group">
                     <ThemaKeuze />
                   </div>
                   {loggedIn && (
                     <div className="sh-more-group">
                       <div className="sh-more-grouphead">Account</div>
-                      <>
+                      <div className="sh-more-account">
                         {/* Beheerder? Bekijk de site zoals een vers geregistreerd lid ze ziet.
                             Terugkeren gebeurt via de vaste banner onderaan (die blijft altijd
                             zichtbaar, ook al is dit menu-item in kijkmodus verborgen). */}
@@ -203,7 +235,7 @@ function SiteHeaderInner({ active = null }: { active?: NavSection }) {
                         <button type="button" className="sh-more-item" onClick={() => { setOpen(false); void uitloggen() }}>
                           <Ic>🚪</Ic> Uitloggen
                         </button>
-                      </>
+                      </div>
                     </div>
                   )}
                 </div>

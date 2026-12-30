@@ -147,6 +147,8 @@ export const Teams: CollectionConfig = {
       type: 'text',
       admin: { hidden: true, description: 'Komma-gescheiden speler-ids. Beheerd via /opstelling.' },
     },
+    // Waar de ploeg eerder dit seizoen speelde en hoe ze daar heette (lib/ploeg-reeksen.ts).
+    { name: 'vroeger', type: 'text', admin: { hidden: true } },
     {
       // Verouderd: het logo hoort nu bij de Club. Verborgen gehouden (niet verwijderd) zodat
       // bestaande databases geen kolom-migratie/rename-prompt nodig hebben.

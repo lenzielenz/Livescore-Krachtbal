@@ -78,10 +78,7 @@ export function ReportResult({
         <span className="rr-team away">{awayName}</span>
         <button type="submit" className="rr-send" disabled={busy}>{busy ? '…' : 'Uitslag doorgeven'}</button>
       </form>
-      <p className="rr-hint">
-        De wedstrijd wordt hiermee afgesloten met deze eindstand. Andere supporters kunnen ze daarna
-        bevestigen of betwisten — zo blijft het bord betrouwbaar.
-      </p>
+      <p className="rr-hint">Dit sluit de wedstrijd af. Andere supporters kunnen de stand bevestigen of betwisten.</p>
       {err && <p className="rr-err">{err}</p>}
     </section>
   )

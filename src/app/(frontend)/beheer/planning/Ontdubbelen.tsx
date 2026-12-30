@@ -66,12 +66,7 @@ export function Ontdubbelen() {
   return (
     <details className="pi-wipe od">
       <summary><Ic>🧹</Ic> Dubbele wedstrijden opruimen</summary>
-      <p className="pi-hint">
-        Staat dezelfde wedstrijd twee keer in de agenda? Dan is er ooit een import dubbel
-        gelopen. Hieronder wordt per <strong>reeks, dag en ploegenpaar</strong> gekeken hoeveel
-        wedstrijden er te veel staan. Wat er gespeeld is of waar een video aan hangt, blijft
-        altijd staan — een lege kopie verdwijnt.
-      </p>
+      <p className="pi-hint">Zoekt wedstrijden die er twee keer staan. Wat gespeeld is, blijft altijd.</p>
 
       <div className="tm-acties">
         <button type="button" className="va-btn" onClick={() => void tellen()} disabled={bezig != null}>

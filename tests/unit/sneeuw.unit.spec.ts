@@ -3,14 +3,15 @@ import { describe, it, expect } from 'vitest'
 import { isFeestdagen, sneeuwActief, sneeuwOpPad } from '@/lib/sneeuw'
 
 describe('sneeuw', () => {
-  it('feestdagen: 1 december t.e.m. Nieuwjaar', () => {
+  it('kersttijd: 1 t.e.m. 26 december, daarna is het de nieuwjaarseditie', () => {
     expect(isFeestdagen('2026-11-30')).toBe(false)
     expect(isFeestdagen('2026-12-01')).toBe(true)
     expect(isFeestdagen('2026-12-25')).toBe(true)
-    expect(isFeestdagen('2027-01-01')).toBe(true)
-    expect(isFeestdagen('2027-01-02')).toBe(false)
+    expect(isFeestdagen('2026-12-26')).toBe(true)
+    expect(isFeestdagen('2026-12-27')).toBe(false)
+    expect(isFeestdagen('2027-01-01')).toBe(false)
   })
-  it('na Nieuwjaar enkel bij vorst', () => {
+  it('na de nieuwjaarseditie enkel bij vorst', () => {
     expect(sneeuwActief('2027-01-15', 3)).toBe(false)
     expect(sneeuwActief('2027-01-15', -0.4)).toBe(true)
     expect(sneeuwActief('2027-01-15', null)).toBe(false)

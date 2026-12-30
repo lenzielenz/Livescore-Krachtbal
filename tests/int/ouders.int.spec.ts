@@ -6,7 +6,7 @@ import { describe, it, beforeAll, expect } from 'vitest'
 
 import config from '@/payload.config'
 import { kaartAanvragen, keuringInvoeren } from '@/lib/medische-kaart'
-import { lidOpslaan } from '@/lib/registratie-server'
+import { lidOpslaan, ouderOpslaan } from '@/lib/registratie-server'
 
 // Een jeugdspeler hangt bij de ouder: de ouder ziet het dossier, vraagt de medische kaart aan en voert
 // de keuring in; de club hoort het. Een ander account kan dat niet.
@@ -130,5 +130,38 @@ describe('ouders van jeugdspelers', () => {
     expect((await lidOpslaan(payload, ids.club, { ...basis, ouderEmail: a, ouder2Email: null })).ok).toBe(true)
     expect([kinderen(await zoek(a)), kinderen(await zoek(b))]).toEqual([[ids.kind], []])
     expect((await lidOpslaan(payload, ids.club, { ...basis, ouderEmail: 'fout', ouder2Email: b })).ok).toBe(false)
+  })
+
+  it('een ouder koppel je rechtstreeks aan zijn kinderen, met zijn eigen naam', async () => {
+    const zoek = async (email: string) => (await payload.find({ collection: 'users', where: { email: { equals: email } }, depth: 0, overrideAccess: true })).docs[0]!
+    const lid = { teamId: ids.ploeg, achternaam: `Koppel${STAMP}`, geslacht: 'm', soortLid: 'speler' }
+    const een = (await lidOpslaan(payload, ids.club, { ...lid, voornaam: 'Tom', birthDate: '2016-03-01' })) as { id: number }
+    const twee = (await lidOpslaan(payload, ids.club, { ...lid, voornaam: 'Kaat', birthDate: '2017-03-01' })) as { id: number }
+    const email = `koppel-${STAMP}@test.be`
+    expect(await ouderOpslaan(payload, ids.club, { naam: ' Els  Koppel ', email: email.toUpperCase(), kinderen: [een.id, twee.id] })).toMatchObject({ ok: true })
+    expect((await zoek(email)).name).toBe('Els Koppel')
+    expect(kinderen(await zoek(email)).sort()).toEqual([een.id, twee.id].sort())
+    // De lijst is volledig: wie er niet meer in staat, gaat eraf. Een bestaande naam blijft van hem.
+    expect(await ouderOpslaan(payload, ids.club, { naam: 'Iemand anders', email, kinderen: [twee.id] })).toMatchObject({ ok: true })
+    expect([kinderen(await zoek(email)), (await zoek(email)).name]).toEqual([[twee.id], 'Els Koppel'])
+    // Hoogstens twee ouders, enkel leden van de eigen club, en niet niemand.
+    expect(await ouderOpslaan(payload, ids.club, { naam: 'B', email: `b-${STAMP}@koppel.be`, kinderen: [twee.id] })).toMatchObject({ ok: true })
+    expect(await ouderOpslaan(payload, ids.club, { naam: 'C', email: `c-${STAMP}@koppel.be`, kinderen: [een.id, twee.id] })).toMatchObject({ ok: false, status: 409 })
+    expect((await payload.findByID({ collection: 'players', id: een.id, depth: 0, overrideAccess: true })).ouderEmail ?? null).toBeNull()
+    const ander = await payload.create({ collection: 'clubs', data: { name: `Ander ${STAMP}` }, overrideAccess: true })
+    expect(await ouderOpslaan(payload, Number(ander.id), { naam: 'D', email, kinderen: [twee.id] })).toMatchObject({ ok: false, status: 404 })
+    expect(await ouderOpslaan(payload, ids.club, { naam: 'E', email: `e-${STAMP}@koppel.be`, kinderen: [] })).toMatchObject({ ok: false, status: 400 })
+  })
+
+  it('wie niet speelt, hoeft geen ploeg te kiezen en krijgt geen rugnummer; een speler wel', async () => {
+    const lid = { teamId: null, achternaam: `Bestuur${STAMP}`, birthDate: '1980-03-01', geslacht: 'v', email: `bestuur-${STAMP}@test.be` }
+    const r = await lidOpslaan(payload, ids.club, { ...lid, voornaam: 'Rita', soortLid: 'lid' })
+    expect(r).toMatchObject({ ok: true })
+    const p = await payload.findByID({ collection: 'players', id: (r as { id: number }).id, depth: 0, overrideAccess: true })
+    expect([p.soortLid, p.shirtNumber, Number(p.team)]).toEqual(['lid', 0, ids.ploeg])
+    expect(await lidOpslaan(payload, ids.club, { ...lid, voornaam: 'Rik', soortLid: 'speler' })).toMatchObject({ ok: false, status: 400 })
+    // Gaat ze toch spelen, dan krijgt ze een nummer.
+    expect(await lidOpslaan(payload, ids.club, { ...lid, playerId: Number(p.id), voornaam: 'Rita', soortLid: 'speler', teamId: ids.ploeg })).toMatchObject({ ok: true })
+    expect(Number((await payload.findByID({ collection: 'players', id: p.id, depth: 0, overrideAccess: true })).shirtNumber)).toBeGreaterThan(0)
   })
 })

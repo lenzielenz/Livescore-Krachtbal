@@ -192,10 +192,6 @@ export default async function OefeningenPage({
       <SiteHeader active="training" />
       <div className="site">
         <TrainingHero active="oefeningen" />
-        <p className="wb-intro">
-          Blader door de oefeningenbibliotheek of gebruik een kant-en-klaar sessiesjabloon als
-          startpunt voor je volgende training.
-        </p>
 
         {/* Tab-balk */}
         <div className="oef-tabs">

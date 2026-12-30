@@ -22,10 +22,7 @@ export default function WachtwoordVergetenPage() {
           <p className="login-sub">Geen paniek — dit is zo geregeld</p>
 
           <ol className="pw-stappen">
-            <li>
-              Vraag een <strong>herstellink</strong> aan bij je clubverantwoordelijke of bij de
-              federatie. Zeg erbij met welk e-mailadres je account staat.
-            </li>
+            <li>Vraag een herstellink aan je club of de federatie, met je e-mailadres erbij.</li>
             <li>
               Je krijgt een link doorgestuurd (bv. via WhatsApp). Die is <strong>één dag</strong>{' '}
               geldig en werkt <strong>één keer</strong>.

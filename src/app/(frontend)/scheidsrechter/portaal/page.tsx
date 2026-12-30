@@ -1,20 +1,25 @@
 
-import { Banknote, CalendarCheck, ClipboardList, GraduationCap, Hand, QrCode, type LucideIcon } from 'lucide-react'
+import { Banknote, CalendarCheck, ChevronRight, ClipboardList, GraduationCap, Hand, MapPinned, QrCode, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
-import Ic from '@/components/Ic'
 import { SiteHeader } from '@/components/SiteHeader'
 import { hasRole, isFederationLevel, userOfficialId } from '@/lib/access'
 import { getAuthUser } from '@/lib/auth-user'
 import { getPayloadClient } from '@/lib/payload-client'
 import { personalCode, personalQrValue } from '@/lib/referee-credentials'
 import { isSupportersMode } from '@/lib/score-mode'
+import { seizoenStartJaar } from '@/lib/registratie'
+import { LEEG_PROFIEL } from '@/lib/scheidsrechter-planning'
 import { portaal } from '@/lib/sr-aanduiding'
+import { laadProfielen } from '@/lib/sr-beschikbaarheid-server'
 import { mijnLoopbaan } from '@/lib/sr-loopbaan-server'
+import { formatEuro } from '@/lib/vergoeding'
+import { buildKwitantieData } from '@/lib/vergoeding-data'
 import { Beschikbaarheid } from './Beschikbaarheid'
 import { MijnFluiten, VrijFluiten } from './Fluiten'
 import { MijnDossier } from './MijnDossier'
+import { MijnProfiel } from './MijnProfiel'
 import { laadMijnBeschikbaarheid } from './laad-beschikbaarheid'
 import { RefereeLogin } from './RefereeLogin'
 import { RefereePortal } from './RefereePortal'
@@ -29,15 +34,17 @@ export const dynamic = 'force-dynamic'
 //   Mijn wedstrijden (standaard) — jouw komende en net gespeelde wedstrijden, met "Open wedstrijdblad"
 //   Beschikbaarheid              — per speelweekend aantikken wanneer je kan fluiten
 //   Vrije wedstrijden            — zelf een wedstrijd zonder scheidsrechter opnemen
+//   Profiel                      — hoe je komt, van waar, en hoe ver of bij welke clubs je wil fluiten
 //   Dossier                      — je opleiding, brevet en evaluaties; wie jij als begeleider beoordeelt
 //   Mijn QR                      — je persoonlijke QR (+ code) om een wedstrijd vrij te geven; tijdelijke QR bij ziekte
 //   Vergoedingen                 — je kwitantie
 // Verdelen over alle wedstrijden gebeurt op /beheer/scheidsrechters.
-type PortaalTab = 'mijn' | 'beschikbaar' | 'vrij' | 'dossier' | 'qr' | 'vergoedingen'
+type PortaalTab = 'mijn' | 'beschikbaar' | 'vrij' | 'profiel' | 'dossier' | 'qr' | 'vergoedingen'
 const TAB_LABEL: Record<PortaalTab, [LucideIcon, string]> = {
   mijn: [ClipboardList, 'Mijn'],
   beschikbaar: [CalendarCheck, 'Wanneer'],
   vrij: [Hand, 'Vrij'],
+  profiel: [MapPinned, 'Profiel'],
   dossier: [GraduationCap, 'Dossier'],
   qr: [QrCode, 'QR'],
   vergoedingen: [Banknote, 'Geld'],
@@ -51,7 +58,6 @@ export default async function RefereePortaalPage({ searchParams }: { searchParam
   const user = await getAuthUser()
 
   const isReferee = hasRole(user, 'scheidsrechter') || isFederationLevel(user)
-  const loggedIn = Boolean(user && isReferee)
   const supportersMode = await isSupportersMode(payload)
   if (!user || !isReferee) {
     return (
@@ -77,10 +83,44 @@ export default async function RefereePortaalPage({ searchParams }: { searchParam
     if (myOfficialId == null) inhoud = GEEN_DOSSIER
     else {
       const p = await portaal(payload, myOfficialId)
-      inhoud = tab === 'mijn' ? <MijnFluiten lijst={p.mijn} /> : <VrijFluiten lijst={p.vrij} />
+      const profiel = tab === 'mijn' ? (await laadProfielen(payload)).get(myOfficialId) : null
+      inhoud =
+        tab === 'mijn' ? (
+          <>
+            {!profiel?.vervoer && (
+              <Link href="/scheidsrechter/portaal?tab=profiel" className="fl-nu">
+                <MapPinned size={22} aria-hidden />
+                <span>
+                  <b>Vul je profiel in</b>
+                  <small>Hoe kom je, en hoe ver wil je gaan?</small>
+                </span>
+                <ChevronRight size={20} aria-hidden />
+              </Link>
+            )}
+            <MijnFluiten lijst={p.mijn} />
+          </>
+        ) : (
+          <VrijFluiten lijst={p.vrij} />
+        )
     }
   } else if (tab === 'beschikbaar') {
     inhoud = myOfficialId == null ? GEEN_DOSSIER : <Beschikbaarheid {...(await laadMijnBeschikbaarheid(myOfficialId))} />
+  } else if (tab === 'profiel') {
+    if (myOfficialId == null) inhoud = GEEN_DOSSIER
+    else {
+      const [profielen, clubs] = await Promise.all([
+        laadProfielen(payload),
+        payload.find({ collection: 'clubs', where: { analyseOnly: { not_equals: true } }, select: { name: true, plaats: true, lat: true, lng: true }, sort: 'name', depth: 0, limit: 1000, pagination: false, overrideAccess: true }),
+      ])
+      // Enkel wat van hemzelf is: de interne notitie en de clubs die de verantwoordelijke uitsluit, blijven daar.
+      const { vervoer, plaats, lat, lng, beperkt, terreinen, maxKm, maxPerDag } = profielen.get(myOfficialId) ?? LEEG_PROFIEL
+      inhoud = (
+        <MijnProfiel
+          begin={{ vervoer, plaats, lat, lng, beperkt, terreinen, maxKm, maxPerDag }}
+          clubs={clubs.docs.map((c) => ({ id: Number(c.id), naam: String(c.name ?? ''), plaats: String(c.plaats ?? ''), lat: c.lat ?? null, lng: c.lng ?? null }))}
+        />
+      )
+    }
   } else if (tab === 'dossier') {
     inhoud = myOfficialId == null ? GEEN_DOSSIER : <MijnDossier begin={await mijnLoopbaan(payload, myOfficialId)} />
   } else if (tab === 'qr') {
@@ -94,12 +134,26 @@ export default async function RefereePortaalPage({ searchParams }: { searchParam
       )
     }
   } else {
-    inhoud = (
-      <section className="wb-card">
-        <h2>Vergoedingen</h2>
-        <p className="wb-sub">Je kwitantie bundelt al je gefloten wedstrijden van een periode: €13 per wedstrijd plus de kilometers.</p>
+    const start = `${seizoenStartJaar(new Date())}-08-01`
+    const b = myOfficialId == null ? null : (await buildKwitantieData(payload, myOfficialId, start)).berekening
+    inhoud = !b ? (
+      GEEN_DOSSIER
+    ) : (
+      <section className="fl-geld">
+        <h2>Dit seizoen</h2>
+        <strong>{formatEuro(b.totaal)}</strong>
+        <dl>
+          <div>
+            <dt>{b.aantalWedstrijden === 1 ? '1 wedstrijd' : `${b.aantalWedstrijden} wedstrijden`}</dt>
+            <dd>{formatEuro(b.wedstrijdvergoeding)}</dd>
+          </div>
+          <div>
+            <dt>{b.km} km</dt>
+            <dd>{formatEuro(b.kmVergoeding)}</dd>
+          </div>
+        </dl>
         <Link href="/vergoedingen" className="wb-btn wb-btn-primary">
-          <Ic>💶</Ic> Kwitantie opmaken
+          Kwitantie opmaken
         </Link>
       </section>
     )
@@ -112,15 +166,9 @@ export default async function RefereePortaalPage({ searchParams }: { searchParam
         <h1 className="page-title">
           Scheidsrechter <span className="brand">·</span> {String(user.name ?? '')}
         </h1>
-        {/* Staat het platform op vrije livescore, dan geeft niemand nog een wedstrijd vrij. Zeg dat hier: de
-            aanduiding en de vergoedingen blijven, het akkoord en de QR-code niet. */}
-        {loggedIn && supportersMode && (
-          <p className="wb-intro">
-            <strong>Vrije livescore staat aan.</strong> Je QR-code is nu niet nodig om een wedstrijd te starten.
-          </p>
-        )}
         <nav className="ctabs sr-tabs" aria-label="Onderdelen van het portaal">
-          {TABS.map((t) => {
+          {/* Bij vrije livescore geeft niemand een wedstrijd vrij: dan is de QR-code nergens voor nodig. */}
+          {TABS.filter((t) => t !== 'qr' || !supportersMode).map((t) => {
             const Icoon = TAB_LABEL[t][0]
             return (
             <Link key={t} href={t === 'mijn' ? '/scheidsrechter/portaal' : `/scheidsrechter/portaal?tab=${t}`} className={`ctab${t === tab ? ' actief' : ''}`} aria-current={t === tab ? 'page' : undefined}>

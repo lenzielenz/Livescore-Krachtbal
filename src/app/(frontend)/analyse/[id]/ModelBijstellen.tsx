@@ -88,13 +88,7 @@ export function ModelBijstellen() {
   return (
     <section className="sa" id="model-bijstellen">
       <h3 className="sa-h3"><Ic>🎛️</Ic> Het model bijstellen op onze wedstrijden</h3>
-      <p className="sa-lead">
-        Het houdingsmodel beslist met twee drempels wanneer iets een worp is. Die waren geschat.
-        Hier worden ze geleerd uit de wedstrijden die al geanalyseerd zijn: de meting van het
-        model naast wat er écht gebeurde — de voorstellen die jij op de video bevestigd hebt
-        (daar komt geen ijking aan te pas), aangevuld met de ingevoerde worpen wanneer de video
-        wél geijkt is.
-      </p>
+      <p className="sa-lead">Het model leert uit de worpen die jij bevestigde.</p>
 
       {model ? (
         <>
@@ -107,10 +101,7 @@ export function ModelBijstellen() {
           {model.holdout ? (
             <Cijferrij kop="Op de holdout — dít cijfer telt" c={model.holdout} />
           ) : (
-            <p className="sa-let-op">
-              Er was maar één wedstrijd, dus er is gefit en gemeten op dezelfde beelden. Die
-              cijfers zijn te mooi. Analyseer een tweede wedstrijd en stel opnieuw bij.
-            </p>
+            <p className="sa-let-op">Van één wedstrijd, dus te mooi. Analyseer er nog een en stel opnieuw bij.</p>
           )}
         </>
       ) : (

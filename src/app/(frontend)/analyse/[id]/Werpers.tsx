@@ -80,12 +80,7 @@ export function Werpers({ matchId, naarTijd }: { matchId: number; naarTijd?: (s:
   return (
     <section className="sa" id="werpers">
       <h3 className="sa-h3"><Ic>🙋</Ic> Wie wierp wat?</h3>
-      <p className="sa-lead">
-        Het model kan geen rugnummer van een truitje lezen, maar het volgt wél dezelfde persoon
-        zolang die in beeld blijft. Hieronder staat elke werper die het onderscheidde, met het
-        meeste werk bovenaan. Zeg één keer wie dat is en élke worp van die werper komt op de
-        juiste naam.
-      </p>
+      <p className="sa-lead">Zeg één keer wie dit is, dan staan al zijn worpen op zijn naam.</p>
 
       <div className="ms-cijfers">
         <span>
@@ -163,17 +158,7 @@ export function Werpers({ matchId, naarTijd }: { matchId: number; naarTijd?: (s:
         </tbody>
       </table>
 
-      <p className="sa-hint">
-        Liep een speler even uit beeld, dan komt die terug als een nieuwe werper — wijs die gewoon
-        aan dezelfde speler toe. Dezelfde speler mag zo vaak voorkomen als nodig.
-        {zonderWerper > 0 && (
-          <>
-            {' '}
-            Bij {zonderWerper} worp(en) kon het model niemand volgen; die blijven een gok, hoe
-            volledig je de rest ook invult.
-          </>
-        )}
-      </p>
+      <p className="sa-hint">Dezelfde speler mag meermaals voorkomen.{zonderWerper > 0 && ` Bij ${zonderWerper} worp(en) was niemand te volgen.`}</p>
       {bewaard && <p className="sa-klaar">{bewaard}</p>}
     </section>
   )

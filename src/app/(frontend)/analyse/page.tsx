@@ -133,10 +133,7 @@ export default async function AnalysePage() {
           {kaarten.length === 0 ? (
             <div className="hub-leeg">
               <b>Nog geen analyses.</b>
-              <p>
-                Analyseer een wedstrijd in de krachtbal-analyse-app en stuur ze door via Resultaten → Naar krachtbal.live.
-                Ze verschijnt hier meteen, met video, 3D, heatmaps en notities.
-              </p>
+              <p>In de analyse-app: Resultaten, dan Naar krachtbal.live. Hier verschijnt ze meteen.</p>
             </div>
           ) : (
             <div className="hub-raster">

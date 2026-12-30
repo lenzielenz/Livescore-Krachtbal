@@ -66,7 +66,7 @@ async function resolveLineup(
 }
 
 /** Minimaal 3 veldspelers (§4) en unieke rugnummers binnen de ploeg, anders een duidelijke fout. */
-async function assertValidLineup(payload: Payload, playerIds: number[], label: string): Promise<void> {
+async function assertValidLineup(payload: Payload, playerIds: number[], label: string, nummers: Map<number, number>): Promise<void> {
   if (playerIds.length < 3) {
     throw new Error(`De ${label} heeft minder dan 3 veldspelers — vul de opstelling aan (§4).`)
   }
@@ -76,7 +76,8 @@ async function assertValidLineup(payload: Payload, playerIds: number[], label: s
     depth: 0,
     limit: FIELD_PLAYERS,
   })
-  const nums = res.docs.map((p) => p.shirtNumber).filter((n): n is number => typeof n === 'number')
+  // Het nummer van deze wedstrijd telt, niet dat van de spelersfiche.
+  const nums = res.docs.map((p) => nummers.get(p.id) ?? p.shirtNumber).filter((n): n is number => typeof n === 'number')
   if (new Set(nums).size !== nums.length) {
     throw new Error(`De ${label} heeft twee spelers met hetzelfde rugnummer (§4).`)
   }
@@ -204,8 +205,9 @@ export async function startMatch(payload: Payload, matchId: number, startingTeam
   // Reglement §4: minstens 3 veldspelers om te spelen, en rugnummers uniek binnen een ploeg.
   // Een demo/oefenwedstrijd mag met minder (de uitleg-flow), dus daar slaan we de controle over.
   if (!match.isDemo) {
-    await assertValidLineup(payload, homeLineup, 'thuisploeg')
-    await assertValidLineup(payload, awayLineup, 'uitploeg')
+    const nummers = bladNummers(await wedstrijdSelectie(payload, matchId))
+    await assertValidLineup(payload, homeLineup, 'thuisploeg', nummers)
+    await assertValidLineup(payload, awayLineup, 'uitploeg', nummers)
   }
 
   // De klok start nooit vanzelf: de aantekenaar zet ze aan bij het fluitsignaal. Vergeten? Dan
@@ -1598,6 +1600,7 @@ export async function loadMatchThrowData(
     limit: 1000,
   })
   const possById = new Map(possRes.docs.map((p) => [p.id, p]))
+  const nummers = bladNummers(await wedstrijdSelectie(payload, matchId))
 
   const stat: import('./stats').StatThrow[] = []
   const shots: ShotPoint[] = []
@@ -1617,7 +1620,7 @@ export async function loadMatchThrowData(
     stat.push({
       playerId: player?.id ?? 0,
       playerName: player?.name ?? '—',
-      shirtNumber: player?.shirtNumber ?? 0,
+      shirtNumber: (player && nummers.get(player.id)) ?? player?.shirtNumber ?? 0,
       teamSide: side,
       throwNumber: t.throwNumber,
       isLastThrow: t.throwNumber >= allowed,
@@ -1634,7 +1637,7 @@ export async function loadMatchThrowData(
       outcome: t.outcome,
       type: t.type,
       playerId: player?.id ?? 0,
-      shirtNumber: player?.shirtNumber ?? 0,
+      shirtNumber: (player && nummers.get(player.id)) ?? player?.shirtNumber ?? 0,
       teamSide: side,
       throwNumber: t.throwNumber,
       isLastThrow: t.throwNumber >= allowed,
@@ -1717,12 +1720,13 @@ export async function buildPassStats(payload: Payload, matchId: number): Promise
     ? await payload.find({ collection: 'players', where: { id: { in: ids } }, depth: 0, limit: 200 })
     : { docs: [] as { id: number; name: string; shirtNumber: number; team: unknown }[] }
   const byId = new Map(playersRes.docs.map((p) => [p.id, p]))
+  const nummers = bladNummers(await wedstrijdSelectie(payload, matchId))
   const verrijk = (s: PlayerPassStats): PassPlayer => {
     const p = byId.get(s.playerId)
     return {
       ...s,
       name: p?.name ?? '?',
-      shirtNumber: p?.shirtNumber ?? 0,
+      shirtNumber: nummers.get(s.playerId) ?? p?.shirtNumber ?? 0,
       teamSide: sideOfTeam(idOf(p?.team), homeId) ?? 'home',
     }
   }
@@ -1767,6 +1771,7 @@ export async function buildDefenseStats(payload: Payload, matchId: number): Prom
     limit: 2000,
   })
   const by = new Map<number, DefensePlayer>()
+  const nummers = bladNummers(await wedstrijdSelectie(payload, matchId))
   const ensure = (pl: unknown): DefensePlayer | null => {
     if (!pl || typeof pl !== 'object') return null
     const p = pl as { id?: number; name?: string; shirtNumber?: number; team?: unknown }
@@ -1774,7 +1779,7 @@ export async function buildDefenseStats(payload: Payload, matchId: number): Prom
     let d = by.get(p.id)
     if (!d) {
       const teamId = p.team && typeof p.team === 'object' ? (p.team as { id?: number }).id ?? -1 : (p.team as number) ?? -1
-      d = { playerId: p.id, name: p.name ?? '?', shirtNumber: p.shirtNumber ?? 0, teamSide: sideOfTeam(teamId, homeId) ?? 'home', catches: 0, taps: 0, total: 0 }
+      d = { playerId: p.id, name: p.name ?? '?', shirtNumber: nummers.get(p.id) ?? p.shirtNumber ?? 0, teamSide: sideOfTeam(teamId, homeId) ?? 'home', catches: 0, taps: 0, total: 0 }
       by.set(p.id, d)
     }
     return d

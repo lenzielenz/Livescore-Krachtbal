@@ -1,0 +1,59 @@
+/* Meldingen: één lijst met lijntjes ertussen, titel en tijd op één regel. */
+.ml {
+  display: grid;
+  gap: 18px;
+  max-width: 720px;
+  margin-top: 14px;
+}
+.ml h2 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+.ml ul {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--panel);
+  list-style: none;
+}
+.ml li + li {
+  border-top: 1px solid var(--line);
+}
+.ml li > :is(a, div) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  color: var(--txt);
+  text-decoration: none;
+}
+.ml li > a:hover {
+  background: var(--panel-2);
+}
+.ml li svg {
+  flex: none;
+  color: var(--dim-strong);
+}
+.ml-in {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.ml-kop {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.ml-kop strong {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.ml-kop time {
+  flex: none;
+  color: var(--dim-strong);
+  font-size: 0.84rem;
+}

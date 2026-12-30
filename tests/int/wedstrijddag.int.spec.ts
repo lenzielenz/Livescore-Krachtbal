@@ -130,7 +130,7 @@ describe('wedstrijddag van selectie tot indienen', () => {
     expect((await refereeRoute(json('/x', 'ref', { action: 'keuring', keuring: {}, bevestigd: true }), p(ids.match))).status).toBe(200)
     // Elke speler moet eerst door de scheidsrechter gecontroleerd zijn.
     const zonderControle = await vrij()
-    expect(((await zonderControle.json()) as { error: string }).error).toContain('te controleren')
+    expect(((await zonderControle.json()) as { error: string }).error).toContain('identiteit van')
     expect((await refereeRoute(json('/x', 'ref', { action: 'controle', side: 'home', alle: true }), p(ids.match))).status).toBe(200)
     expect((await refereeRoute(json('/x', 'ref', { action: 'controle', side: 'away', alle: true }), p(ids.match))).status).toBe(200)
     const ok = await vrij()

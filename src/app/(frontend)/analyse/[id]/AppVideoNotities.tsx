@@ -181,10 +181,7 @@ export function AppVideoNotities({
           )}
         </>
       ) : (
-        <p className="appa-uitleg">
-          De wedstrijdvideo staat niet op de site (te groot om mee te sturen). De volgcamera en het wedstrijdcentrum
-          tonen de wedstrijd wel; notities kan je hieronder gewoon toevoegen.
-        </p>
+        <p className="appa-uitleg">De video staat niet op de site. Notities toevoegen kan wel.</p>
       )}
 
       <div className="appv-notities" id="notities">

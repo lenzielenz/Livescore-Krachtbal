@@ -56,7 +56,7 @@ export default async function LidPagina({ params }: { params: Promise<{ id: stri
 
         <section className="wb-card">
           <h2>Attest van lidmaatschap</h2>
-          <p className="wb-sub">Voor de mutualiteit (terugbetaling van het lidgeld) of de werkgever. De club vult het ontvangen lidgeld in en tekent.</p>
+          <p className="wb-sub">Voor je mutualiteit of werkgever. De club vult het lidgeld in en tekent.</p>
           {lm ? (
             <a className="wb-btn" href={`/api/lid-documenten/attest?playerId=${id}&seizoen=${lm.seizoen}`} target="_blank" rel="noopener">
               <Ic>🖨️</Ic> Attest {lm.seizoen} (PDF)
@@ -68,7 +68,7 @@ export default async function LidPagina({ params }: { params: Promise<{ id: stri
 
         <section className="wb-card">
           <h2>Documenten</h2>
-          <p className="wb-sub">Bv. het formulier van de mutualiteit, een identiteitskaart voor de vergunning, een toestemming. Enkel de federatie, de club en het lid (of de ouders) zien ze.</p>
+          <p className="wb-sub">Enkel de federatie, de club en het lid (of de ouders) zien dit.</p>
           <LidDocumenten playerId={id} docs={docs ?? []} staf={staf} />
         </section>
       </div>

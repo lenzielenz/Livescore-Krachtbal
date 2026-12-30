@@ -4,6 +4,7 @@ import localFont from 'next/font/local'
 import React from 'react'
 
 import { Installeren } from '@/components/Installeren'
+import { Nieuwjaar } from '@/components/Nieuwjaar'
 import { ServiceWorker } from '@/components/ServiceWorker'
 import { SessieVerlengen } from '@/components/SessieVerlengen'
 import { TestOmgevingBand } from '@/components/TestOmgevingBand'
@@ -63,8 +64,9 @@ export default function RootLayout(props: { children: React.ReactNode }) {
         <ServiceWorker />
         <SessieVerlengen />
         <Installeren />
-        {/* Feestdagen (en vorst): sneeuw zoals de kersteditie van Loxone — lib/sneeuw.ts. */}
+        {/* Kersttijd (en vorst): sneeuw — lib/sneeuw.ts. Rond Nieuwjaar: vuurwerk — lib/nieuwjaar.ts. */}
         <Sneeuw />
+        <Nieuwjaar />
       </body>
     </html>
   )

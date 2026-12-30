@@ -65,10 +65,7 @@ export function InschrijvingFormulier({
 
       <section className="ins-blok">
         <h2>1. Ploegen</h2>
-        <p className="ins-uitleg">
-          Per ploeg de reeks en wanneer jullie thuis spelen. <strong>Koppelen</strong>: twee ploegen van jullie club (bv. heren en dames) die zo veel
-          mogelijk hetzelfde weekend tegen dezelfde club spelen, op hetzelfde terrein — leuk voor supporters, makkelijk voor vervoer.
-        </p>
+        <p className="ins-uitleg"><strong>Koppelen</strong> = twee ploegen die hetzelfde weekend tegen dezelfde club spelen.</p>
         <div className="ins-ploegen">
           {v.ploegen.map((p, i) => (
             <div key={i} className="ins-ploeg">
@@ -143,10 +140,7 @@ export function InschrijvingFormulier({
             ))}
           </div>
         </div>
-        <p className="ins-uitleg">
-          Weekends dat jullie terrein <strong>niet vrij</strong>{' '}is (kermis, eigen tornooi, werken). Daar plannen we geen thuiswedstrijd. &quot;Liever niet&quot; proberen we te
-          vermijden; &quot;kan echt niet&quot; is hard.
-        </p>
+        <p className="ins-uitleg">Weekends zonder thuiswedstrijd. “Liever niet” vermijden we als het kan.</p>
         {v.onbeschikbaar.map((o, i) => (
           <div key={i} className="ins-rij ins-onb">
             <span className="ins-datum">{formatDateBE(o.weekend)}</span>

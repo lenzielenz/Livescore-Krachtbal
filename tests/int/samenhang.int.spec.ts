@@ -46,7 +46,7 @@ describe('samenhang over de modules', () => {
     expect((await payload.findByID({ collection: 'officials', id: id.off, depth: 0, overrideAccess: true })).user).toBe(u.ref.id)
     id.m = await match(9)
     expect(await aanduiden(payload, [{ matchId: id.m, officialId: id.off }])).toEqual({ ok: true, gewijzigd: 1 })
-    expect((await titels('ref'))[0]).toContain('Je fluit een wedstrijd')
+    expect((await titels('ref'))[0]).toContain('Bevestig je wedstrijd')
     await payload.update({ collection: 'users', id: u.ref.id, data: { official: null }, overrideAccess: true })
     expect((await payload.findByID({ collection: 'officials', id: id.off, depth: 0, overrideAccess: true })).user ?? null).toBeNull()
     await payload.update({ collection: 'officials', id: id.off, data: { user: u.ref.id }, overrideAccess: true })

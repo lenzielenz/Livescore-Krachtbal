@@ -1,5 +1,6 @@
 'use client'
 
+import { Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
@@ -40,6 +41,7 @@ export function WedstrijdPaneel({
   onWeekend,
   onSluit,
   onVernieuw,
+  dubbel,
 }: {
   w: PlannerWedstrijd
   /** De datum zoals ze nu in de planner staat (met de nog niet bewaarde wijziging). */
@@ -50,6 +52,8 @@ export function WedstrijdPaneel({
   onWeekend: () => void
   onSluit: () => void
   onVernieuw: () => void
+  /** Staat dezelfde wedstrijd er twee keer? Dan mag er één weg. */
+  dubbel: boolean
 }) {
   const [tijd, setTijd] = useState(lokaal(huidig))
   const [ref, setRef] = useState<string>(w.scheidsrechter != null ? String(w.scheidsrechter) : '')
@@ -114,7 +118,22 @@ export function WedstrijdPaneel({
     }
   }
 
-  const huidigeRef = refs.find((r) => r.id === w.scheidsrechter)
+  const verwijder = async () => {
+    if (!window.confirm(`${w.thuis.naam} – ${w.uit.naam} definitief verwijderen? De andere blijft staan.`)) return
+    setBezig(true)
+    try {
+      const res = await fetch(`/api/matches/${w.id}`, { method: 'DELETE', credentials: 'include' })
+      if (!res.ok) return toast('error', 'Verwijderen mislukt.')
+      toast('success', 'De dubbele wedstrijd is weg.')
+      onSluit()
+      onVernieuw()
+    } catch {
+      toast('error', 'Geen verbinding.')
+    } finally {
+      setBezig(false)
+    }
+  }
+
 
   return (
     <>
@@ -129,9 +148,6 @@ export function WedstrijdPaneel({
             <h2 id="pl-paneel-titel">
               {w.thuis.naam} – {w.uit.naam}
             </h2>
-            <span className="pl-r1">
-              {w.thuis.clubNaam || '?'} – {w.uit.clubNaam || '?'}
-            </span>
           </div>
           <button type="button" className="pl-sluit" onClick={onSluit} aria-label="Sluiten">
             <Ic>✕</Ic>
@@ -165,7 +181,6 @@ export function WedstrijdPaneel({
               <Ic>↔</Ic> Ander weekend kiezen
             </button>
           </div>
-          <span className="pl-uitleg">Bewaren gebeurt met “Opslaan en iedereen verwittigen” bovenaan: clubs, scheidsrechter en spelers horen het nieuwe tijdstip.</span>
         </section>
 
         <section className="pl-blok">
@@ -196,7 +211,6 @@ export function WedstrijdPaneel({
             >
               Bewaren
             </button>
-            {huidigeRef && <span className="pl-uitleg">Nu: {huidigeRef.naam}</span>}
           </div>
         </section>
 
@@ -219,11 +233,14 @@ export function WedstrijdPaneel({
         ) : (
           <section className="pl-blok">
             <h3><Ic>⛈️</Ic> Afgelast</h3>
-            <span className="pl-uitleg">
-              Kies hierboven een nieuwe datum en bewaar: de wedstrijd is dan weer gepland. Foto’s en de reden staan bij{' '}
-              <Link href="/beheer/afgelastingen">Afgelastingen</Link>.
-            </span>
+            <span className="pl-uitleg">Kies een nieuwe datum. Reden en foto’s: <Link href="/beheer/afgelastingen">Afgelastingen</Link></span>
           </section>
+        )}
+
+        {dubbel && (
+          <button type="button" className="ft-btn pl-weg" disabled={bezig} onClick={() => void verwijder()}>
+            <Trash2 size={17} aria-hidden /> Verwijder deze dubbele
+          </button>
         )}
 
         <nav className="pl-rij pl-links">

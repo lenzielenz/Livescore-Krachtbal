@@ -2,6 +2,7 @@ import { hasRole, isFederationLevel } from '@/lib/access'
 import { competitionWhere } from '@/lib/analyse-access'
 import { authUser } from '@/lib/api-auth'
 import { getPayloadClient } from '@/lib/payload-client'
+import { namenVan } from '@/lib/ploeg-reeksen'
 import { reeksCategorie, type Reeks } from '@/lib/reeksen'
 import { dedupeKey } from '@/lib/dedupe'
 import { cleanTeamName, isPlayed, parseResultsHtml } from '@/lib/results-import'
@@ -45,11 +46,13 @@ export async function POST(req: Request) {
     // "Buffalo's Sijsele" niet, en maakte deze import er een tweede ploeg (én wedstrijden) bij.
     const byName = new Map<string, { id: number; reeks: string }[]>()
     for (const t of teamsRes.docs) {
-      const key = dedupeKey(String((t as { name?: unknown }).name ?? ''))
-      if (!key) continue
-      const arr = byName.get(key) ?? []
-      arr.push({ id: (t as { id: number }).id, reeks: String((t as { reeks?: unknown }).reeks ?? '') })
-      byName.set(key, arr)
+      for (const n of namenVan(t)) {
+        const key = dedupeKey(n.naam)
+        if (!key) continue
+        const arr = byName.get(key) ?? []
+        arr.push({ id: (t as { id: number }).id, reeks: n.reeks })
+        byName.set(key, arr)
+      }
     }
     // Alle ploegen met die naam in die reeks, oudste eerst (dat is de ploeg van de kalender).
     const teamsInReeks = (name: string, reeks: string): number[] =>

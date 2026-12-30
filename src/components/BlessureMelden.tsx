@@ -62,11 +62,7 @@ export function BlessureMelden({ matchId, kanten }: { matchId: string | number; 
   return (
     <section className="wb-card" id="blessure" style={{ marginBottom: 16 }}>
       <h2><Ic>🚑</Ic> Blessure doorgeven</h2>
-      <p className="wb-sub">
-        Kies de speler en omschrijf kort wat er gebeurde. Het moment (helft, klok, stand) komt er vanzelf bij. Het staat
-        daarna op het wedstrijdblad, de ongevalsaangifte is klaar en de club, de speler (of zijn ouder) en de federatie
-        krijgen een melding.
-      </p>
+      <p className="wb-sub">Kies de speler en omschrijf het kort. De rest gaat vanzelf: blad, aangifte en meldingen.</p>
       <div className="bl-form">
         <label>
           Ploeg

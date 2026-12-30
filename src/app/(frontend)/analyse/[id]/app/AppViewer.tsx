@@ -343,7 +343,7 @@ export function AppViewer(props: AppViewerProps) {
             onBewaar={(b) => notitieStaat.voegToe({ tekst: b.tekst, tijdS: b.tijdS, tekening: { pijlen: b.pijlen }, zichtbaarheid: b.gedeeld ? 'gedeeld' : 'prive' })}
           />
           {legende}
-          <p className="appa-uitleg">Sleep om te draaien, scroll of knijp om te zoomen, rechtermuisknop of twee vingers om te verschuiven. Stap met ◀ <Ic>▶</Ic> door de fases van elke actie; de spelers schuiven mee naar hun plaats op dat moment. Met <Ic>✏️</Ic> zet je pijlen op het veld en bewaar je ze als notitie.</p>
+          <p className="appa-uitleg">Sleep om te draaien, knijp om te zoomen. ◀ <Ic>▶</Ic> stapt door de actie, <Ic>✏️</Ic> tekent.</p>
           {worpKaart}
         </div>
       )}
@@ -485,7 +485,6 @@ export function AppViewer(props: AppViewerProps) {
       {tab === 'origineel' && centrumUrl && (
         <div className="appx-paneel">
           <div className="appa-kop">
-            <p className="appa-uitleg">Het wedstrijdcentrum precies zoals de app het toont: veld, elke speler, elke actie in beeld, dekking, coach, tactiek en afspelen.</p>
             <a className="appa-knop vol" href={centrumHref}>Schermvullend <Ic>↗</Ic></a>
           </div>
           <iframe className="appx-centrum" src={centrumUrl} title="Wedstrijdcentrum" sandbox="allow-scripts allow-popups allow-downloads allow-modals" />

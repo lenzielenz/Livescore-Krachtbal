@@ -30,11 +30,7 @@ export default async function ReferendumBeheerPage() {
       <SiteHeader active="federatie" />
       <div className="site site-breed">
         <h1 className="page-title"><Ic>🏅</Ic> Referendum</h1>
-        <p className="acc-page-intro">
-          Spelers uit {huidig?.reeksHeren ?? '1NAH'} en {huidig?.reeksDames ?? '1NAD'} met minstens {huidig?.minWedstrijden ?? 5} gespeelde
-          wedstrijden stemmen op <Link href="/referendum">/referendum</Link>: 5 tot 1 punt aan vijf spelers van hun competitie, niet
-          van de eigen club. De belofte is de beste jonger dan {huidig?.maxLeeftijdBelofte ?? 21} jaar.
-        </p>
+        <p className="acc-page-intro">Stemmen kan wie minstens {huidig?.minWedstrijden ?? 5} wedstrijden speelde, op <Link href="/referendum">/referendum</Link>. Belofte: jonger dan {huidig?.maxLeeftijdBelofte ?? 21}.</p>
         <RondeBeheer
           ronde={huidig ? { id: huidig.id, seizoen: huidig.seizoen, status: huidig.status } : null}
           voorstelSeizoen={seasonFromDate(new Date())}

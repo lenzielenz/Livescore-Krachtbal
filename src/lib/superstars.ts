@@ -2,6 +2,7 @@ import type { Payload, Where } from 'payload'
 
 import { competitionWhere } from './analyse-access'
 import { seasonClause } from './seasons'
+import { inReeks } from './ploeg-reeksen'
 
 // "Superster"-klassement per reeks: wie scoorde het meest (doelpunten + punten) en wie gooide de
 // meeste rugworpen (+2). Telt zowel de gedetailleerde worpen (throws, outcome 'goal') als de
@@ -31,7 +32,7 @@ export async function buildSuperstars(
   // Ploegen van de reeks → spelers (naam, rugnummer, ploegnaam). Competitie-only: sluit analyse-
   // eigen ploegen uit zodat ze nooit in dit publieke klassement opduiken.
   const teamsRes = await payload
-    .find({ collection: 'teams', where: { and: [{ reeks: { equals: reeks } }, competitionWhere()] }, depth: 0, limit: 300 })
+    .find({ collection: 'teams', where: { and: [inReeks(reeks), competitionWhere()] }, depth: 0, limit: 300 })
     .catch(() => ({ docs: [] as { id: number; name: string }[] }))
   const teamName = new Map<number, string>(teamsRes.docs.map((t) => [t.id, t.name as string]))
   const teamIds = teamsRes.docs.map((t) => t.id)

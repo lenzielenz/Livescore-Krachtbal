@@ -60,10 +60,6 @@ export default async function TornooiHub() {
       <div className="trn-page">
       <div className="trn-hub-head">
         <h1 className="trn-hub-title"><Ic>🏆</Ic> Tornooien</h1>
-        <p className="trn-hub-intro">
-          Open een tornooi en je ziet de categorieën (senioren, U12, U14 …) met hun volledige
-          schema — van de eerste ronde tot de finale, live te volgen.
-        </p>
       </div>
       {(magAantekenen || canCreate) && (
         <div className="trn-actions">

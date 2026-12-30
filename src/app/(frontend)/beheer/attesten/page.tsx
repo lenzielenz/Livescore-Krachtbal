@@ -30,25 +30,16 @@ export default async function AttestenPage({ searchParams }: { searchParams: Pro
       <SiteHeader active="federatie" />
       <div className="site site-breed">
         <h1 className="page-title"><Ic>🩺</Ic> Medische kaarten</h1>
-        <p className="acc-page-intro">
-          Hier laad je ingevulde medische kaarten (attesten) op en ken je ze toe. Een kaart met de QR-code van een lid komt vanzelf bij dat lid
-          en is meteen goedgekeurd als alles juist staat. Al de rest komt in de lijst <strong>Ter nakijken</strong> hieronder: daar kies je het lid
-          en keur je goed of af.
-        </p>
 
         {toon === 'nakijken' && (
           <section className="wb-card" style={{ marginBottom: 18 }}>
             <h2><Ic>📷</Ic> Kaarten opladen</h2>
-            <p className="wb-sub">
-              Selecteer een stapel foto&apos;s of scans tegelijk (ook een PDF). Kaarten zonder leesbare QR-code of blanco kaarten komen ter nakijken
-              om toe te kennen.
-            </p>
+            <p className="wb-sub">Meer tegelijk mag, ook een PDF. Zonder leesbare QR-code komt een kaart bij Ter nakijken.</p>
             <KaartenOpladen />
           </section>
         )}
 
         <h2 style={{ margin: '0 0 6px' }}>{toon === 'nakijken' ? `Ter nakijken (${lijst.length})` : 'Recent afgekeurd'}</h2>
-        <p className="acc-page-intro">Kaarten die het systeem niet vanzelf kon goedkeuren: blanco, zonder QR-code, of met een onduidelijk vakje.</p>
         <div className="wb-btn-row" style={{ margin: '0 0 14px' }}>
           {toon === 'nakijken' ? (
             <Link className="wb-btn" href="/beheer/attesten?toon=afgekeurd">

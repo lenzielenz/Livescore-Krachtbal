@@ -62,11 +62,6 @@ export default async function RechtenPage() {
       <SiteHeader active="federatie" />
       <div className="site site-breed">
         <h1 className="page-title"><span className="brand">Rechten</span></h1>
-        <p className="acc-page-intro">
-          Ken één functie toe aan één gebruiker, zonder hem de volledige rol te geven — bv. iemand die
-          enkel het veldscherm of de kantine mag bedienen, zonder club-medewerker te zijn. Club-beheerder
-          en federatie/admin behouden hun volledige toegang, ongeacht wat hier staat.
-        </p>
         <RechtenManager grants={grants} users={users} clubs={clubs} functies={FUNCTIES} />
       </div>
     </>

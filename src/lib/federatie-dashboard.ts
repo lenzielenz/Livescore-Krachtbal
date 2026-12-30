@@ -2,24 +2,24 @@ import type { Payload, Where } from 'payload'
 
 import { vervallenFacturen } from './facturatie-server'
 import { eindrondeStatus } from './competitieregels'
-import { formatDateTimeBE } from './datetime'
+import { formatDateBE } from './datetime'
+import type { FedIcon } from './federatie-nav'
+import { getScoreMode } from './score-mode'
 
-// Wat staat er voor de federatie nog te doen? Eén lijst taken, elk met een aantal, een paar
-// voorbeelden en de plek waar je het oplost. Gelezen bij elke paginalading van /federatie: enkel
-// tellingen en de eerste paar items, geen zware aggregaties.
+// Wat staat er voor de federatie nog te doen? Eén lijst opdrachten, elk met één zin en de plek waar je het
+// oplost. Gelezen bij elke paginalading van /federatie: enkel tellingen, geen zware aggregaties.
 
-export type TaakItem = { label: string; href?: string }
 export type Taak = {
   sleutel: string
-  icoon: string
+  icoon: FedIcon
+  /** Wat je moet doen, als opdracht: "Scheidsrechters aanduiden". */
   titel: string
-  uitleg: string
+  /** Waarover het gaat, met het aantal erin: "100 wedstrijden in de komende 2 weken". */
+  zin: string
   aantal: number
   /** 'rood' = moet nu, 'oranje' = deze week, 'groen' = niets te doen. */
   dringend: 'rood' | 'oranje' | 'groen'
   href: string
-  actie: string
-  items: TaakItem[]
 }
 
 const DAG = 86_400_000
@@ -27,9 +27,7 @@ const relId = (v: unknown): number | null => {
   const id = v && typeof v === 'object' ? (v as { id?: unknown }).id : v
   return id == null || !Number.isFinite(Number(id)) ? null : Number(id)
 }
-const naamVan = (v: unknown): string => (v && typeof v === 'object' ? String((v as { name?: unknown }).name ?? '') : '')
-const wedstrijdLabel = (m: { homeTeam?: unknown; awayTeam?: unknown; date?: unknown }) =>
-  `${naamVan(m.homeTeam) || '?'} – ${naamVan(m.awayTeam) || '?'} · ${m.date ? formatDateTimeBE(String(m.date)) : ''}`
+const meer = (n: number, een: string, meerv: string) => `${n} ${n === 1 ? een : meerv}`
 
 const COMPETITIE: Where[] = [{ analyseOnly: { not_equals: true } }, { isDemo: { not_equals: true } }]
 
@@ -49,14 +47,14 @@ export async function federatieTaken(payload: Payload, nu: Date = new Date()): P
     .catch(() => ({ totalDocs: 0 }))
   const iso = (ms: number) => new Date(ms).toISOString()
 
-  const [registraties, komend, live, recentAf, clubs, beheerders, kaarten, ongevallen, ongevallenOpen, afgelast, attesten, vervallen] = await Promise.all([
+  const [registraties, komend, live, recentAf, clubs, beheerders, kaarten, ongevallen, afgelast, attesten, vervallen, modus] = await Promise.all([
     payload.count({ collection: 'players', where: { registratieStatus: { equals: 'ingediend' } }, overrideAccess: true }),
     payload.find({
       collection: 'matches',
       // Afgelaste wedstrijden staan apart (taak "Afgelaste wedstrijden"), niet als opstelling of scheidsrechter te regelen.
       where: { and: [...COMPETITIE, { status: { equals: 'scheduled' } }, { afgelast: { not_equals: true } }, { date: { greater_than_equal: iso(t) } }, { date: { less_than: iso(t + 14 * DAG) } }] },
       sort: 'date',
-      depth: 1,
+      depth: 0,
       limit: 500,
       pagination: false,
       overrideAccess: true,
@@ -64,15 +62,16 @@ export async function federatieTaken(payload: Payload, nu: Date = new Date()): P
     payload.find({
       collection: 'matches',
       where: { and: [...COMPETITIE, { status: { equals: 'live' } }, { date: { less_than: iso(t - 4 * 3600_000) } }] },
-      depth: 1,
+      depth: 0,
       limit: 50,
       overrideAccess: true,
     }),
     payload.find({
       collection: 'matches',
-      where: { and: [...COMPETITIE, { status: { equals: 'finished' } }, { date: { greater_than_equal: iso(t - 30 * DAG) } }] },
+      // Een uitslag die van krachtbal.be komt, heeft daar haar blad: bij ons is er geen in te dienen.
+      where: { and: [...COMPETITIE, { status: { equals: 'finished' } }, { autoImported: { not_equals: true } }, { date: { greater_than_equal: iso(t - 30 * DAG) } }, { date: { less_than_equal: iso(t) } }] },
       sort: '-date',
-      depth: 1,
+      depth: 0,
       limit: 500,
       pagination: false,
       overrideAccess: true,
@@ -80,12 +79,14 @@ export async function federatieTaken(payload: Payload, nu: Date = new Date()): P
     payload.find({ collection: 'clubs', where: { analyseOnly: { not_equals: true } }, depth: 0, limit: 500, pagination: false, overrideAccess: true }),
     payload.find({ collection: 'users', where: { roles: { contains: 'club-beheerder' } }, depth: 0, limit: 2000, pagination: false, overrideAccess: true }),
     payload.count({ collection: 'medische-kaart-aanvragen', where: { status: { equals: 'aangevraagd' } }, overrideAccess: true }),
-    payload.find({ collection: 'accidents', where: { status: { equals: 'ingediend' } }, sort: 'ingediendOp', depth: 0, limit: 4, overrideAccess: true }),
-    payload.count({ collection: 'accidents', where: { status: { equals: 'gemeld' } }, overrideAccess: true }),
-    payload.find({ collection: 'afgelastingen', where: { status: { equals: 'gemeld' } }, sort: 'createdAt', depth: 2, limit: 4, overrideAccess: true }),
+    payload.count({ collection: 'accidents', where: { status: { equals: 'ingediend' } }, overrideAccess: true }),
+    payload.count({ collection: 'afgelastingen', where: { status: { equals: 'gemeld' } }, overrideAccess: true }),
     payload.count({ collection: 'medische-attesten', where: { status: { equals: 'nakijken' } }, overrideAccess: true }),
     vervallenFacturen(payload).catch(() => []),
+    getScoreMode(payload),
   ])
+  // In de supportersmodus is er geen opstelling en geen blad: daar valt dan niets aan te doen.
+  const metBlad = modus === 'federatie'
 
   const matchIds = [...komend.docs, ...recentAf.docs].map((m) => Number(m.id))
   const bladen = matchIds.length
@@ -95,11 +96,11 @@ export async function federatieTaken(payload: Payload, nu: Date = new Date()): P
 
   const zonderRef = komend.docs.filter((m) => relId(bladVan.get(Number(m.id))?.assignedReferee) == null)
   const binnen48 = komend.docs.filter((m) => new Date(String(m.date)).getTime() < t + 2 * DAG)
-  const opstellingOpen = binnen48.filter((m) => {
+  const opstellingOpen = !metBlad ? [] : binnen48.filter((m) => {
     const b = bladVan.get(Number(m.id))
     return !b?.homeLineupConfirmed || !b?.awayLineupConfirmed
   })
-  const nietIngediend = recentAf.docs.filter((m) => bladVan.get(Number(m.id))?.status !== 'ingediend')
+  const nietIngediend = !metBlad ? [] : recentAf.docs.filter((m) => bladVan.get(Number(m.id))?.status !== 'ingediend')
 
   // Clubs met ploegen maar zonder iemand die de club kan beheren: die club kan niets registreren.
   const metBeheerder = new Set(beheerders.docs.map((u) => relId(u.club)).filter((x): x is number => x != null))
@@ -112,193 +113,35 @@ export async function federatieTaken(payload: Payload, nu: Date = new Date()): P
   // Eindrondes volgens de regels: klaar om te starten (het systeem maakt ze zelf aan na de volgende
   // afgelopen wedstrijd) of al aangemaakt in de laatste 14 dagen (kalender nakijken).
   const eindRegels = await payload.find({ collection: 'competitieregels', where: { and: [{ soort: { equals: 'eindronde' } }, { actief: { equals: true } }] }, depth: 0, limit: 20, overrideAccess: true })
-  const eindItems: TaakItem[] = []
+  const eindItems: string[] = []
   for (const r of eindRegels.docs) {
     const st = await eindrondeStatus(payload, r as never).catch(() => null)
     if (!st) continue
     if (st.bestaat) {
       const er = await payload.findByID({ collection: 'eindrondes', id: st.bestaat, depth: 0, overrideAccess: true }).catch(() => null)
-      if (er && t - new Date(String(er.createdAt)).getTime() < 14 * DAG) eindItems.push({ label: `${st.naam}: aangemaakt — kijk de kalender na`, href: `/eindronde/${st.bestaat}` })
-    } else if (st.klaar) eindItems.push({ label: `${st.naam}: reeksen uitgespeeld, ${st.doorgaan.length} ploegen gaan door`, href: '/federatie/reglement' })
+      if (er && t - new Date(String(er.createdAt)).getTime() < 14 * DAG) eindItems.push(`${st.naam}: kijk de kalender na`)
+    } else if (st.klaar) eindItems.push(`${st.naam}: ${st.doorgaan.length} ploegen gaan door`)
   }
   const eersteRefDatum = zonderRef[0] ? new Date(String(zonderRef[0].date)).getTime() : Infinity
 
+  const eersteRef = zonderRef[0] ? formatDateBE(String(zonderRef[0].date), { weekday: 'long', day: 'numeric', month: 'long' }) : ''
+
   return [
-    {
-      sleutel: 'registraties',
-      icoon: '📥',
-      titel: 'Spelers goed te keuren',
-      uitleg: 'Door clubs ingediend, wachten op jouw controle van het attest.',
-      aantal: registraties.totalDocs,
-      dringend: kleur(registraties.totalDocs, registraties.totalDocs > 20),
-      href: '/beheer/leden',
-      actie: 'Keuren',
-      items: [],
-    },
-    {
-      sleutel: 'eindrondes',
-      icoon: '🏁',
-      titel: 'Eindrondes',
-      uitleg: 'Volgens de regels van het reglement; het systeem maakt ze zelf aan.',
-      aantal: eindItems.length,
-      dringend: kleur(eindItems.length, false),
-      href: '/federatie/reglement',
-      actie: 'Bekijken',
-      items: eindItems.slice(0, 4),
-    },
-    {
-      sleutel: 'verplaatsingen',
-      icoon: '🔁',
-      titel: 'Verplaatsingen te beslissen',
-      uitleg: 'Een club vroeg een andere datum.',
-      aantal: verplaatsingenOpen.totalDocs,
-      dringend: kleur(verplaatsingenOpen.totalDocs, false),
-      href: '/beheer/planner',
-      actie: 'Beslissen',
-      items: [],
-    },
-    {
-      sleutel: 'inschrijvingen',
-      icoon: '📝',
-      titel: 'Inschrijvingen te verwerken',
-      uitleg: 'Door de club ingediend: verwerken zet de ploegen klaar voor de kalender.',
-      aantal: inschrijvingenOpen.totalDocs,
-      dringend: kleur(inschrijvingenOpen.totalDocs, false),
-      href: '/beheer/inschrijvingen',
-      actie: 'Verwerken',
-      items: [],
-    },
-    {
-      sleutel: 'klachten',
-      icoon: '⚖️',
-      titel: 'Klachten over wedstrijdbladen',
-      uitleg: 'Een club klaagt over een ingediend blad: heropenen (opnieuw ondertekenen) of afwijzen.',
-      aantal: klachtenOpen.totalDocs,
-      dringend: kleur(klachtenOpen.totalDocs, true),
-      href: '/beheer/klachten',
-      actie: 'Beslissen',
-      items: [],
-    },
-    {
-      sleutel: 'boetes',
-      icoon: '💶',
-      titel: 'Boetes te beoordelen',
-      uitleg: 'Voorstellen van het systeem (forfait, blad te laat, aftrap later), betwistingen en gemelde betalingen.',
-      aantal: boetesOpen.totalDocs,
-      dringend: kleur(boetesOpen.totalDocs, false),
-      href: '/beheer/boetes',
-      actie: 'Beoordelen',
-      items: [],
-    },
-    {
-      sleutel: 'afgelastingen',
-      icoon: '⛈️',
-      titel: 'Afgelaste wedstrijden',
-      uitleg: "Door de scheidsrechter afgelast, met foto's. Plan een nieuwe datum.",
-      aantal: afgelast.totalDocs,
-      dringend: kleur(afgelast.totalDocs, false),
-      href: '/beheer/afgelastingen',
-      actie: 'Herplannen',
-      items: afgelast.docs.map((a) => ({ label: a.match && typeof a.match === 'object' ? wedstrijdLabel(a.match) : 'Wedstrijd', href: '/beheer/afgelastingen' })),
-    },
-    {
-      sleutel: 'ongevallen',
-      icoon: '🚑',
-      titel: 'Ongevalsdossiers te behandelen',
-      uitleg: `Ingediend door speler of club. ${ongevallenOpen.totalDocs} blessure(s) wachten nog op documenten.`,
-      aantal: ongevallen.totalDocs,
-      dringend: kleur(ongevallen.totalDocs, false),
-      href: '/ongevallen',
-      actie: 'Behandelen',
-      items: ongevallen.docs.map((a) => ({ label: String(a.slachtofferNaam ?? ''), href: '/ongevallen' })),
-    },
-    {
-      sleutel: 'facturen',
-      icoon: '🧾',
-      titel: 'Vervallen facturen',
-      uitleg: 'Niet (volledig) betaald na de vervaldatum. De club krijgt elke week een herinnering; lees het bankafschrift in om betalingen te boeken.',
-      aantal: vervallen.length,
-      dringend: kleur(vervallen.length, false),
-      href: '/beheer/facturen',
-      actie: 'Opvolgen',
-      items: vervallen.slice(0, 4).map((f) => ({ label: `${f.nummer} · ${f.club.naam}`, href: '/beheer/facturen' })),
-    },
-    {
-      sleutel: 'attesten',
-      icoon: '🩺',
-      titel: 'Medische attesten na te kijken',
-      uitleg: 'Niet vanzelf goedgekeurd: een blanco attest, een foto zonder QR-code of een onduidelijk vakje.',
-      aantal: attesten.totalDocs,
-      dringend: kleur(attesten.totalDocs, false),
-      href: '/beheer/attesten',
-      actie: 'Nakijken',
-      items: [],
-    },
-    {
-      sleutel: 'kaarten',
-      icoon: '🩺',
-      titel: 'Medische kaarten aangevraagd',
-      uitleg: 'Door een lid of zijn club; lid en club krijgen bericht zodra je ze behandelt.',
-      aantal: kaarten.totalDocs,
-      dringend: kleur(kaarten.totalDocs, false),
-      href: '/beheer/leden#kaarten',
-      actie: 'Behandelen',
-      items: [],
-    },
-    {
-      sleutel: 'scheidsrechters',
-      icoon: '🧑‍⚖️',
-      titel: 'Wedstrijden zonder scheidsrechter',
-      uitleg: 'In de komende 14 dagen.',
-      aantal: zonderRef.length,
-      dringend: kleur(zonderRef.length, eersteRefDatum < t + 3 * DAG),
-      href: '/beheer/scheidsrechters',
-      actie: 'Toewijzen',
-      items: zonderRef.slice(0, 4).map((m) => ({ label: wedstrijdLabel(m) })),
-    },
-    {
-      sleutel: 'opstellingen',
-      icoon: '📋',
-      titel: 'Opstelling niet bevestigd',
-      uitleg: 'Wedstrijden binnen 48 uur waar een club de opstelling nog niet bevestigde.',
-      aantal: opstellingOpen.length,
-      dringend: kleur(opstellingOpen.length, true),
-      href: '/beheer/wedstrijden',
-      actie: 'Bekijken',
-      items: opstellingOpen.slice(0, 4).map((m) => ({ label: wedstrijdLabel(m), href: `/opstelling/${m.id}` })),
-    },
-    {
-      sleutel: 'bladen',
-      icoon: '📝',
-      titel: 'Wedstrijdblad niet ingediend',
-      uitleg: 'Afgelopen wedstrijden (laatste 30 dagen) zonder ingediend blad.',
-      aantal: nietIngediend.length,
-      dringend: kleur(nietIngediend.length, false),
-      href: '/beheer/wedstrijden?filter=bladen',
-      actie: 'Bekijken',
-      items: nietIngediend.slice(0, 4).map((m) => ({ label: wedstrijdLabel(m), href: `/scheidsrechter/${m.id}` })),
-    },
-    {
-      sleutel: 'live',
-      icoon: '⏱️',
-      titel: 'Vergeten af te sluiten',
-      uitleg: 'Staat al meer dan 4 uur live.',
-      aantal: live.docs.length,
-      dringend: kleur(live.docs.length, true),
-      href: '/beheer/wedstrijden?filter=live',
-      actie: 'Afsluiten',
-      items: live.docs.slice(0, 4).map((m) => ({ label: wedstrijdLabel(m), href: `/scheidsrechter/${m.id}` })),
-    },
-    {
-      sleutel: 'clubs',
-      icoon: '🏟️',
-      titel: 'Clubs zonder login',
-      uitleg: 'Club met ploegen maar zonder clubbeheerder: kan geen leden registreren.',
-      aantal: zonderLogin.length,
-      dringend: kleur(zonderLogin.length, false),
-      href: '/beheer/clubs',
-      actie: 'Uitnodigen',
-      items: zonderLogin.slice(0, 4).map((c) => ({ label: String(c.name ?? '') })),
-    },
+    { sleutel: 'registraties', icoon: 'leden', titel: 'Spelers goedkeuren', zin: `${meer(registraties.totalDocs, 'speler wacht', 'spelers wachten')} op je goedkeuring`, aantal: registraties.totalDocs, dringend: kleur(registraties.totalDocs, registraties.totalDocs > 20), href: '/beheer/leden' },
+    { sleutel: 'eindrondes', icoon: 'beker', titel: 'Eindronde nakijken', zin: eindItems[0] ?? '', aantal: eindItems.length, dringend: kleur(eindItems.length, false), href: '/federatie/reglement' },
+    { sleutel: 'verplaatsingen', icoon: 'verplaatsen', titel: 'Verplaatsingen beslissen', zin: `${meer(verplaatsingenOpen.totalDocs, 'club vraagt', 'keer vraagt een club')} een andere datum`, aantal: verplaatsingenOpen.totalDocs, dringend: kleur(verplaatsingenOpen.totalDocs, false), href: '/beheer/planner' },
+    { sleutel: 'inschrijvingen', icoon: 'inschrijvingen', titel: 'Inschrijvingen verwerken', zin: `${meer(inschrijvingenOpen.totalDocs, 'club schreef haar ploegen in', 'clubs schreven hun ploegen in')}`, aantal: inschrijvingenOpen.totalDocs, dringend: kleur(inschrijvingenOpen.totalDocs, false), href: '/beheer/inschrijvingen' },
+    { sleutel: 'klachten', icoon: 'klachten', titel: 'Klachten beslissen', zin: `${meer(klachtenOpen.totalDocs, 'klacht', 'klachten')} over een wedstrijdblad`, aantal: klachtenOpen.totalDocs, dringend: kleur(klachtenOpen.totalDocs, true), href: '/beheer/klachten' },
+    { sleutel: 'boetes', icoon: 'boetes', titel: 'Boetes beoordelen', zin: `${meer(boetesOpen.totalDocs, 'boete wacht', 'boetes wachten')} op je beslissing`, aantal: boetesOpen.totalDocs, dringend: kleur(boetesOpen.totalDocs, false), href: '/beheer/boetes' },
+    { sleutel: 'afgelastingen', icoon: 'afgelast', titel: 'Nieuwe datum kiezen', zin: `${meer(afgelast.totalDocs, 'afgelaste wedstrijd', 'afgelaste wedstrijden')}`, aantal: afgelast.totalDocs, dringend: kleur(afgelast.totalDocs, false), href: '/beheer/afgelastingen' },
+    { sleutel: 'ongevallen', icoon: 'ongevallen', titel: 'Ongevallen behandelen', zin: `${meer(ongevallen.totalDocs, 'volledig dossier', 'volledige dossiers')}`, aantal: ongevallen.totalDocs, dringend: kleur(ongevallen.totalDocs, false), href: '/ongevallen' },
+    { sleutel: 'facturen', icoon: 'facturen', titel: 'Onbetaalde facturen opvolgen', zin: `${meer(vervallen.length, 'factuur is', 'facturen zijn')} over de vervaldatum`, aantal: vervallen.length, dringend: kleur(vervallen.length, false), href: '/beheer/facturen' },
+    { sleutel: 'attesten', icoon: 'leden', titel: 'Doktersattesten nakijken', zin: `${meer(attesten.totalDocs, 'attest is', 'attesten zijn')} niet leesbaar of onvolledig`, aantal: attesten.totalDocs, dringend: kleur(attesten.totalDocs, false), href: '/beheer/attesten' },
+    { sleutel: 'kaarten', icoon: 'leden', titel: 'Medische kaarten bezorgen', zin: `${meer(kaarten.totalDocs, 'kaart', 'kaarten')} aangevraagd`, aantal: kaarten.totalDocs, dringend: kleur(kaarten.totalDocs, false), href: '/beheer/leden#kaarten' },
+    { sleutel: 'scheidsrechters', icoon: 'scheidsrechters', titel: 'Scheidsrechters aanduiden', zin: `${meer(zonderRef.length, 'wedstrijd', 'wedstrijden')} zonder, de eerste op ${eersteRef}`, aantal: zonderRef.length, dringend: kleur(zonderRef.length, eersteRefDatum < t + 3 * DAG), href: '/beheer/scheidsrechters' },
+    { sleutel: 'opstellingen', icoon: 'oefeningen', titel: 'Opstellingen opvragen', zin: `${meer(opstellingOpen.length, 'wedstrijd', 'wedstrijden')} binnen 48 uur zonder opstelling`, aantal: opstellingOpen.length, dringend: kleur(opstellingOpen.length, true), href: '/beheer/wedstrijden' },
+    { sleutel: 'bladen', icoon: 'bladen', titel: 'Wedstrijdbladen afwerken', zin: `${meer(nietIngediend.length, 'gespeelde wedstrijd', 'gespeelde wedstrijden')} zonder blad`, aantal: nietIngediend.length, dringend: kleur(nietIngediend.length, false), href: '/beheer/wedstrijden?filter=bladen' },
+    { sleutel: 'live', icoon: 'live', titel: 'Wedstrijden afsluiten', zin: `${meer(live.docs.length, 'wedstrijd staat', 'wedstrijden staan')} al meer dan 4 uur live`, aantal: live.docs.length, dringend: kleur(live.docs.length, true), href: '/beheer/wedstrijden?filter=live' },
+    { sleutel: 'clubs', icoon: 'clubs', titel: 'Clubs uitnodigen', zin: `${meer(zonderLogin.length, 'club heeft', 'clubs hebben')} nog geen login`, aantal: zonderLogin.length, dringend: kleur(zonderLogin.length, false), href: '/beheer/clubs' },
   ]
 }

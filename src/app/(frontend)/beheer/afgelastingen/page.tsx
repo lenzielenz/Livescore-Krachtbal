@@ -26,10 +26,7 @@ export default async function AfgelastingenPage({ searchParams }: { searchParams
       <SiteHeader active="federatie" />
       <div className="site site-breed">
         <h1 className="page-title"><Ic>⛈️</Ic> Afgelastingen</h1>
-        <p className="acc-page-intro">
-          Door de scheidsrechter afgelast, met foto&apos;s van het terrein of het weer. Plan een nieuwe datum: beide clubs
-          en de scheidsrechter krijgen een melding. {alle ? <Link href="/beheer/afgelastingen">Enkel te plannen</Link> : <Link href="/beheer/afgelastingen?alle=1">Ook behandelde tonen</Link>}
-        </p>
+        <p className="acc-page-intro">{alle ? <Link href="/beheer/afgelastingen">Enkel te plannen</Link> : <Link href="/beheer/afgelastingen?alle=1">Ook behandelde tonen</Link>}</p>
         {lijst.length === 0 ? <p className="empty">Geen afgelastingen te plannen. <Ic>☀️</Ic></p> : <AfgelastingenBeheer lijst={lijst} />}
       </div>
     </>

@@ -1,29 +1,43 @@
 /* Planner (Planner.tsx): weekends als kolommen, horizontaal scrollen; kaarten groot genoeg voor een vinger. */
 .pl { display: flex; flex-direction: column; gap: 10px; }
-.pl-balk { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: sticky; top: 0; z-index: 5; padding: 8px 0; background: var(--bg); }
-.pl-balk select { min-height: 40px; border-radius: var(--r-control); border: 1px solid var(--line); background: var(--bg); color: var(--txt); padding: 0 8px; }
-.pl-samen { display: inline-flex; gap: 6px; align-items: center; font-size: 0.85rem; }
-.pl-stat { font-size: 0.85rem; color: var(--dim); }
-.pl-hint { margin: 0; padding: 8px 12px; border-radius: var(--r-control); background: color-mix(in srgb, var(--accent) 14%, transparent); font-size: 0.9rem; }
-.pl-link { border: 0; background: none; color: var(--accent); font-weight: 700; cursor: pointer; padding: 0; }
+.pl-balk { display: flex; gap: 8px; }
+.pl-balk select { flex: 0 1 260px; min-width: 0; min-height: 46px; padding: 0 10px; border: 1px solid var(--knop-rand); border-radius: var(--r-control); background: var(--panel); color: var(--txt); font: inherit; }
+.pl-samen { display: inline-flex; flex: 1 1 220px; gap: 8px; align-items: center; min-height: 40px; font-size: 0.9rem; }
+.pl-samen input { width: 20px; height: 20px; }
+.pl-hint { position: sticky; top: 64px; z-index: 6; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 10px 14px; border-radius: var(--r-card); background: color-mix(in srgb, var(--accent) 16%, var(--panel)); }
+.pl-hint .ft-btn { margin-left: auto; }
+.pl-botsingen { display: grid; gap: 8px; justify-items: start; padding: 14px; border: 1px solid color-mix(in srgb, var(--fout) 45%, var(--line)); border-radius: var(--r-card); background: color-mix(in srgb, var(--fout) 6%, var(--panel)); }
+.pl-botsingen h2 { margin: 0; font-size: 1.1rem; }
+.pl-botsingen ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px 18px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.pl-botsingen li { display: grid; gap: 5px; align-content: start; }
+.pl-botsingen p { display: flex; align-items: baseline; gap: 10px; margin: 0; }
+.pl-botsingen p strong { flex: 1; min-width: 0; color: var(--let-op); }
+.pl-botsingen .hard p strong { color: var(--fout); }
+.pl-botsingen p span, .pl-botsingen small { flex: none; color: var(--dim-strong); font-size: 0.86rem; }
+.pl-botsingen li button { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 48px; padding: 6px 12px; border: 0; border-radius: var(--r-control); background: var(--knop-2); color: var(--txt); font: inherit; font-size: 0.94rem; line-height: 1.25; text-align: left; cursor: pointer; }
+.pl-botsingen li button:hover { background: var(--knop-2-hover); }
+.pl-botsingen li button b { font-variant-numeric: tabular-nums; }
+.pl-kolom { flex: 0 0 260px; min-height: 160px; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--panel); }
+.pl-kaart { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 9px 11px; min-height: 48px; border-radius: var(--r-control); border: 1px solid var(--line); background: var(--bg); color: var(--txt); cursor: grab; font-size: 0.9rem; line-height: 1.25; }
+.pl-hier { box-shadow: 0 0 0 3px var(--accent); }
+.pl-bewaar { position: sticky; bottom: 0; z-index: 6; display: flex; gap: 8px; margin: 0 -4px; padding: 10px 4px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg); }
+.pl-bewaar .ft-primair { flex: 1; }
 .pl-bord { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 12px; align-items: flex-start; }
-.pl-kolom { flex: 0 0 230px; min-height: 160px; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: var(--r-card); border: 1px solid var(--line); background: var(--panel); }
 .pl-kan { outline: 2px dashed var(--accent); cursor: pointer; }
 .pl-niet { opacity: 0.45; cursor: not-allowed; }
-.pl-kop { display: flex; justify-content: space-between; font-size: 0.86rem; position: sticky; top: 0; }
+.pl-kop { display: flex; justify-content: space-between; font-size: 1rem; position: sticky; top: 0; }
 .pl-vrij, .pl-reden, .pl-zacht { margin: 0; font-size: 0.76rem; font-weight: 700; }
 .pl-vrij, .pl-reden { color: light-dark(#bb2f1a, #e0533d); }
 .pl-zacht { color: light-dark(#865b02, #e0a23d); }
-.pl-kaart { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px 10px; min-height: 48px; border-radius: var(--r-control); border: 1px solid var(--line); background: var(--bg); color: var(--txt); cursor: grab; font-size: 0.8rem; }
 .pl-kaart:active { cursor: grabbing; }
-.pl-r1 { color: var(--dim); font-size: 0.74rem; }
+.pl-r1 { color: var(--dim-strong); font-size: 0.82rem; }
 .pl-r2 { font-weight: 700; }
 .pl-gekozen { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .pl-botst { border-color: #e0533d; }
 .pl-let { border-color: light-dark(#cf9229, #e0a23d); }
 .pl-nieuw { background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }
-.pl-rood { color: light-dark(#bb2f1a, #e0533d); font-weight: 700; font-size: 0.74rem; }
-.pl-oranje { color: light-dark(#885a05, #c98a1f); font-size: 0.74rem; }
+.pl-rood { color: light-dark(#bb2f1a, #e0533d); font-weight: 700; font-size: 0.84rem; }
+.pl-oranje { color: light-dark(#885a05, #c98a1f); font-size: 0.84rem; }
 
 /* Paneel om één wedstrijd aan te passen (WedstrijdPaneel.tsx): rechts op een scherm, onderaan op een gsm. */
 .pl-schaduw { position: fixed; inset: 0; z-index: 40; background: light-dark(#10182814, rgb(0 0 0 / 0.35)); }
@@ -38,7 +52,7 @@
 .pl-rij { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pl-uitleg { font-size: 0.8rem; color: var(--dim); }
 .pl-links a { color: var(--accent); font-weight: 700; }
-.pl-kaart { cursor: pointer; }
 @media (max-width: 640px) {
   .pl-paneel { top: auto; left: 0; width: 100vw; max-height: 88vh; border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; }
 }
+.pl-weg { justify-content: center; color: var(--fout); }

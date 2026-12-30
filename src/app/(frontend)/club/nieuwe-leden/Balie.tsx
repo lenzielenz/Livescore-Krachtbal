@@ -8,6 +8,7 @@ import Ic from '@/components/Ic'
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
 import { categorieVoorGeboortedatum } from '@/lib/age-categories'
 import { post } from '@/lib/post'
+import { ploegKeuze } from '@/lib/ploegen-verdelen'
 import { leeftijd } from '@/lib/registratie'
 import { print, stuurDoor } from './document'
 import type { Ploeg } from './NieuweLeden'
@@ -52,17 +53,17 @@ export function Balie({ ploegen, startJaar, emailVanaf }: { ploegen: Ploeg[]; st
 
 function Formulier({ ploegen, startJaar, emailVanaf, onKlaar }: { ploegen: Ploeg[]; startJaar: number; emailVanaf: number; onKlaar: (k: { id: number; voornaam: string; lidgeld: boolean }) => void }) {
   const [geboren, setGeboren] = useState('')
+  const [geslacht, setGeslacht] = useState<'m' | 'v' | null>(null)
   const [ploeg, setPloeg] = useState('')
   const [bezig, setBezig] = useState(false)
   const [fout, setFout] = useState('')
   const jaar = geboren ? leeftijd(geboren) : null
   const cat = jaar != null && jaar >= 3 ? categorieVoorGeboortedatum(geboren, startJaar) : null
-  // Enkel de ploegen van zijn leeftijd; is er maar één, dan staat die al aangeduid.
-  const passend = ploegen.filter((p) => p.categorie === cat)
-  const [alle, setAlle] = useState(false)
-  const andere = ploegen.filter((p) => p.categorie !== cat)
-  const toonAlles = alle || !passend.length
-  const gekozen = ploeg || (passend.length === 1 ? String(passend[0]!.id) : ploegen.length === 1 ? String(ploegen[0]!.id) : '')
+  // Zodra de leeftijd (en M of V) er staat, blijven enkel de ploegen over waarin hij mag spelen. Eén ploeg? Dan staat die al aan.
+  const [metHoger, setMetHoger] = useState(false)
+  const { eerst, hoger, geen } = ploegKeuze(ploegen, cat, geslacht)
+  const toon = metHoger ? [...eerst, ...hoger] : eerst
+  const gekozen = toon.some((p) => String(p.id) === ploeg) ? ploeg : eerst.length === 1 ? String(eerst[0]!.id) : ''
 
   const stuur = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -86,16 +87,17 @@ function Formulier({ ploegen, startJaar, emailVanaf, onKlaar }: { ploegen: Ploeg
       <div className="nl-twee">
         <label>Geboren<input name="birthDate" type="date" required value={geboren} onChange={(e) => setGeboren(e.target.value)} /></label>
         <div className="nl-mv" role="radiogroup" aria-label="Geslacht">
-          <label><input type="radio" name="geslacht" value="m" required /><span>M</span></label>
-          <label><input type="radio" name="geslacht" value="v" /><span>V</span></label>
+          <label><input type="radio" name="geslacht" value="m" required onChange={() => setGeslacht('m')} /><span>M</span></label>
+          <label><input type="radio" name="geslacht" value="v" onChange={() => setGeslacht('v')} /><span>V</span></label>
         </div>
       </div>
       <div className="nl-ploegen" role="group" aria-label="Ploeg">
-        {[...passend, ...(toonAlles ? andere : [])].map((p) => (
-          <button key={p.id} type="button" aria-pressed={gekozen === String(p.id)} className={p.categorie === cat ? 'past' : ''} onClick={() => setPloeg(String(p.id))}>{p.naam}</button>
+        {toon.map((p) => (
+          <button key={p.id} type="button" aria-pressed={gekozen === String(p.id)} onClick={() => setPloeg(String(p.id))}>{p.naam}</button>
         ))}
-        {!toonAlles && andere.length > 0 && <button type="button" onClick={() => setAlle(true)}>Andere…</button>}
+        {!metHoger && hoger.length > 0 && <button type="button" onClick={() => setMetHoger(true)}>Hoger spelen…</button>}
       </div>
+      {geen && cat && <p className="nl-geen">Jullie hebben geen ploeg voor {cat === 'senioren' ? 'volwassenen' : cat}. Dit is wat er het dichtst bij ligt.</p>}
       {jaar != null && jaar < 18 && <label>E-mail ouder<input name="ouderEmail" type="email" required maxLength={120} /></label>}
       {jaar != null && (jaar >= 18 || jaar >= emailVanaf) && <label>{jaar < 18 ? 'E-mail speler' : 'E-mail'}<input name="email" type="email" required maxLength={120} /></label>}
       <label>Telefoon<input name="telefoon" type="tel" maxLength={25} /></label>

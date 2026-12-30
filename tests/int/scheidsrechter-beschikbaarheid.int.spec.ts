@@ -13,6 +13,8 @@ import { POST as profielRoute } from '@/app/api/federatie/sr-profiel/route'
 import { POST as herinneringRoute } from '@/app/api/federatie/sr-herinnering/route'
 import { POST as toewijzingenRoute } from '@/app/api/federatie/toewijzingen/route'
 import { POST as beschikbaarRoute } from '@/app/api/scheidsrechter/beschikbaarheid/route'
+import { POST as eigenProfielRoute } from '@/app/api/scheidsrechter/profiel/route'
+import { laadProfielen } from '@/lib/sr-beschikbaarheid-server'
 import { dateStrBE, shiftDateStr, zaterdagVan } from '@/lib/datetime'
 import config from '@/payload.config'
 
@@ -107,6 +109,27 @@ describe('beschikbaarheid van scheidsrechters', () => {
     expect(p.docs[0]).toMatchObject({ terreinen: [1, 2], maxPerDag: null, vervoer: 'fiets' })
     await expect(payload.find({ collection: 'sr-profielen', overrideAccess: false })).rejects.toThrow()
     await expect(payload.find({ collection: 'sr-beschikbaarheid', overrideAccess: false })).rejects.toThrow()
+  })
+
+  it('de scheidsrechter vult zelf in hoe hij komt; wat de verantwoordelijke afsprak, blijft', async () => {
+    const dicht = await payload.create({ collection: 'clubs', data: { name: `Dicht ${STAMP}`, lat: 51.2, lng: 3.2 }, overrideAccess: true })
+    const ver = await payload.create({ collection: 'clubs', data: { name: `Ver ${STAMP}`, lat: 50.7, lng: 4.4 }, overrideAccess: true })
+    expect((await profielRoute(req('verdeler', { officialId: an, profiel: { nietClubs: [7], reeksen: ['U12A'], notitie: 'intern' } }))).status).toBe(200)
+    expect((await eigenProfielRoute(req('lid', { profiel: {} }))).status).toBe(403)
+    const mijn = { vervoer: 'tevoet', plaats: 'Brugge', lat: 51.21, lng: 3.22, beperkt: true, maxKm: 5, maxPerDag: 2, nietClubs: [], notitie: 'gehackt' }
+    const r = (await (await eigenProfielRoute(req('an', { profiel: mijn }))).json()) as { profiel: Record<string, unknown> }
+    expect(r.profiel).toMatchObject({ vervoer: 'tevoet', maxKm: 5, notitie: '', nietClubs: [] })
+    const p = (await laadProfielen(payload)).get(an)!
+    expect(p).toMatchObject({ vervoer: 'tevoet', maxKm: 5, maxPerDag: 2, nietClubs: [7], reeksen: ['U12A'], notitie: 'intern' })
+    expect(p.zelfOp).toBeTruthy()
+    // De afstand rekenen we telkens uit: enkel de clubs die dichtbij liggen (of waarvan we de plaats niet kennen).
+    expect([p.terreinen.includes(Number(dicht.id)), p.terreinen.includes(Number(ver.id))]).toEqual([true, false])
+    // De verantwoordelijke hoort het, hoogstens één keer per dag.
+    await eigenProfielRoute(req('an', { profiel: { ...mijn, maxKm: 6 } }))
+    const m = await payload.count({ collection: 'meldingen', where: { and: [{ user: { equals: verdeler } }, { titel: { contains: 'paste zijn voorkeuren aan' } }] }, overrideAccess: true })
+    expect(m.totalDocs).toBe(1)
+    // "Bij deze clubs" zonder club kan niet.
+    expect((await eigenProfielRoute(req('an', { profiel: { ...mijn, maxKm: null, terreinen: [] } }))).status).toBe(400)
   })
 
   it('een scheidsrechter verwijderen neemt profiel en beschikbaarheid mee', async () => {

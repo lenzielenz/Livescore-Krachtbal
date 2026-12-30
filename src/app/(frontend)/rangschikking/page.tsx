@@ -10,14 +10,16 @@ import { clubColors, clubLogoFit, clubLogoUrl } from '@/lib/match-engine'
 import { formatDateTimeBE } from '@/lib/datetime'
 import { getPayloadClient } from '@/lib/payload-client'
 import { reeksenMetData } from '@/lib/analyse-season'
+import { ploegvorm } from '@/lib/ploegvorm'
 import { isAdultReeks, type Reeks } from '@/lib/reeksen'
 import { buildSuperstars } from '@/lib/superstars'
 import { buildReeksStandings, seizoenenVanReeks } from '@/lib/reeks-standings'
 import { besluitVan } from '@/lib/seizoen-server'
 import { computeStandings } from '@/lib/standings'
-import { RangTable, type RangRow } from './RangTable'
-import { ReeksPicker } from './ReeksPicker'
-import './rangschikking.css'
+import { ReeksKiezer } from './ReeksKiezer'
+import { naamInReeks } from '@/lib/ploeg-reeksen'
+import { Stand, type StandRij } from './Stand'
+import './stand.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -89,7 +91,7 @@ export default async function RangschikkingPage({ searchParams }: { searchParams
   ])
   const teamInfo = new Map<number, TeamInfo>()
   for (const t of teamsRes.docs) {
-    teamInfo.set(Number(t.id), { name: t.name, logoUrl: clubLogoUrl(t), logoFit: clubLogoFit(t), colors: clubColors(t), clubId: clubIdOf(t) })
+    teamInfo.set(Number(t.id), { name: naamInReeks(t, reeks, seizoen), logoUrl: clubLogoUrl(t), logoFit: clubLogoFit(t), colors: clubColors(t), clubId: clubIdOf(t) })
   }
   const teamIds = table.map((r) => r.teamId)
 
@@ -117,75 +119,60 @@ export default async function RangschikkingPage({ searchParams }: { searchParams
     ? (await payload.find({ collection: 'matches', where: { and: [{ testVoor: { equals: reeks } }, { seizoen: { equals: seizoen } }] }, sort: '-date', depth: 0, limit: 1 }).catch(() => ({ docs: [] }))).docs[0]
     : null
 
-  // Rijen voor de (client) tabel: serialiseerbaar, met positieverloop t.o.v. vorige week.
-  const rows: RangRow[] = table.map((r, i) => {
+  const eigenPloegen = new Set([myTeamId, ...myTeamIdsCoach].filter((x) => x != null).map(Number))
+  const rijen: StandRij[] = table.map((r, i) => {
     const info = teamInfo.get(r.teamId)
-    const mine = myClubNum != null && info?.clubId === myClubNum
-    const prev = prevRank.get(r.teamId)
-    const delta = prev == null ? 0 : prev - i
-    const moveCls: RangRow['moveCls'] = prevMatches.length === 0 ? 'flat' : delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat'
+    const toen = prevRank.get(r.teamId)
     return {
       teamId: r.teamId,
-      rank: i + 1,
-      name: info?.name ?? '—',
+      plaats: i + 1,
+      naam: info?.name ?? '—',
       logoUrl: info?.logoUrl ?? null,
       logoFit: info?.logoFit ?? null,
       ringColor: info?.colors?.primary ?? null,
-      mine,
-      played: r.played,
-      won: r.won,
-      drawn: r.drawn,
-      lost: r.lost,
+      eigen: eigenPloegen.has(r.teamId) ? 'ploeg' : myClubNum != null && info?.clubId === myClubNum ? 'club' : null,
+      gespeeld: r.played,
+      gewonnen: r.won,
+      gelijk: r.drawn,
+      verloren: r.lost,
       forfaits: r.forfaits,
-      goalsFor: r.goalsFor,
-      goalsAgainst: r.goalsAgainst,
-      points: r.points,
-      moveCls,
-      delta,
-      danger: besluit ? besluit.daalt.has(r.teamId) : dangerFrom >= 0 && i >= dangerFrom,
-      champion: r.teamId === kampioen,
+      voor: r.goalsFor,
+      tegen: r.goalsAgainst,
+      punten: r.points,
+      vorm: ploegvorm(standingsMatches, r.teamId),
+      // Enkel in het lopende seizoen van een volwassen reeks: jeugd stijgt of daalt niet.
+      loop: adult && !vorigSeizoen && !besluit && prevMatches.length > 0 && toen != null ? toen - i : 0,
+      gevaar: besluit ? besluit.daalt.has(r.teamId) : dangerFrom >= 0 && i >= dangerFrom,
+      kampioen: r.teamId === kampioen,
       gevolg: besluit?.stijgt.has(r.teamId) ? 'stijgt' : besluit?.daalt.has(r.teamId) ? 'daalt' : null,
       straf: r.strafpunten ?? 0,
     }
   })
 
+  // De reeksen van je eigen club bovenaan in de kiezer.
+  const clubReeksen =
+    myClubNum != null
+      ? await payload
+          .find({ collection: 'teams', where: { and: [{ club: { equals: myClubNum } }, competitionWhere()] }, depth: 0, limit: 100, select: { reeks: true } })
+          .then((x) => new Set(x.docs.map((t) => t.reeks as string)))
+          .catch(() => new Set<string>())
+      : new Set<string>()
+
   // Topscorers van dezelfde reeks: je kijkt hier tóch al naar deze reeks, dus dat hoort hier —
   // geen extra pagina of klik voor. Telt zowel worp-events als snelscore-doelpunten mee.
   const topscorers = (await buildSuperstars(payload, reeks, seizoen).catch(() => [])).slice(0, 5)
 
-  const metSeizoen = vorigSeizoen ? `&seizoen=${seizoen}` : ''
-  // Snel bladeren door de reeksen-rangschikkingen (prev/next).
-  const idx = reeksen.findIndex((o) => o.value === reeks)
-  const prevReeks = idx > 0 ? reeksen[idx - 1].value : null
-  const nextReeks = idx >= 0 && idx < reeksen.length - 1 ? reeksen[idx + 1].value : null
-
   return (
     <>
       <SiteHeader active="stand" />
-      <div className="site">
-        <h1 className="page-title rang-title"><span className="brand">Rangschikking</span></h1>
-        <div className="rang-nav">
-          {prevReeks ? (
-            <Link href={`/rangschikking?reeks=${prevReeks}${metSeizoen}`} className="rang-arrow" aria-label="Vorige reeks">‹</Link>
-          ) : (
-            <span className="rang-arrow disabled" aria-hidden>‹</span>
-          )}
-          <ReeksPicker reeks={reeks} options={reeksen} seizoen={seizoen} seizoenen={seizoenen} />
-          {nextReeks ? (
-            <Link href={`/rangschikking?reeks=${nextReeks}${metSeizoen}`} className="rang-arrow" aria-label="Volgende reeks">›</Link>
-          ) : (
-            <span className="rang-arrow disabled" aria-hidden>›</span>
-          )}
-        </div>
+      <div className="site stnd-pagina">
+        <h1 className="stnd-titel">Rangschikking {reeksen.find((o) => o.value === reeks)?.label}</h1>
+        <ReeksKiezer reeks={reeks} opties={reeksen} eigen={reeksen.filter((o) => clubReeksen.has(o.value))} seizoen={seizoen} seizoenen={seizoenen} />
 
-        {rows.length === 0 ? (
-          <p className="empty">Nog geen ploegen of wedstrijden in deze reeks.</p>
-        ) : (
-          <RangTable rows={rows} showMove={adult && !vorigSeizoen && !besluit} />
-        )}
+        {rijen.length === 0 ? <p className="empty">Nog geen ploegen of wedstrijden in deze reeks.</p> : <Stand rijen={rijen} />}
 
         {samen.length > 0 && (
-          <Link href={test ? `/match/${test.id}` : '/live'} className="rang-test">
+          <Link href={test ? `/match/${test.id}` : '/live'} className="stnd-test">
             <b><Ic>⚖️</Ic> Testwedstrijd om de titel</b>
             {samen.map((t) => teamInfo.get(t)?.name).join(' – ')}
             {test && <small>{formatDateTimeBE(String(test.date))}{test.plaats ? ` · ${test.plaats}` : ''}</small>}
@@ -193,21 +180,24 @@ export default async function RangschikkingPage({ searchParams }: { searchParams
         )}
 
         {topscorers.length > 0 && (
-          <section className="rang-top">
-            <h2 className="rang-top-title">Topscorers</h2>
-            <ol className="rang-top-list">
+          <section>
+            <h2 className="stnd-kop">Topscorers</h2>
+            <ol className="stnd-top">
               {topscorers.map((p, i) => (
-                <li key={p.playerId} className="rang-top-row">
-                  <span className="rang-top-rank">{i + 1}</span>
-                  <Link href={`/spelers/${p.playerId}`} className="rang-top-naam">
-                    {p.shirtNumber != null && <span className="rang-top-num">{p.shirtNumber}</span>}
-                    {p.name}
-                    <span className="rang-top-team">{p.teamName}</span>
+                <li key={p.playerId}>
+                  <Link href={`/spelers/${p.playerId}`} className="sh-tegel">
+                    <span className={`stnd-plaats${i < 3 ? ` m${i + 1}` : ''}`}>{i + 1}</span>
+                    <span className="stnd-top-naam">
+                      {p.name}
+                      <small>{p.teamName}</small>
+                    </span>
+                    <span className="stnd-top-ptn">
+                      {p.points} ptn
+                      <small>
+                        {p.goals} {p.goals === 1 ? 'doelpunt' : 'doelpunten'}
+                      </small>
+                    </span>
                   </Link>
-                  <span className="rang-top-cijfers">
-                    <b>{p.points}</b> ptn
-                    <span className="rang-top-sub">{p.goals} {p.goals === 1 ? 'doelpunt' : 'doelpunten'}{p.rug > 0 ? ` · ${p.rug} rugworp${p.rug === 1 ? '' : 'en'}` : ''}</span>
-                  </span>
                 </li>
               ))}
             </ol>

@@ -114,7 +114,7 @@ export function ErelijstBrowser({
           <section className="erl-boards">
             <div className="erl-board">
               <h2 className="erl-section-title"><Ic>🏛️</Ic> Clubs met de meeste prijzen</h2>
-              <p className="erl-board-sub">Kampioenschappen + bekers + referendumprijzen van haar spelers samengeteld, per club zoals genoteerd in het archief.</p>
+              <p className="erl-board-sub">Titels, bekers en referendumprijzen samen.</p>
               <ol className="erl-board-lijst">
                 {topClubs.map((c, i) => (
                   <li

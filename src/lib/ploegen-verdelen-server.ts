@@ -9,7 +9,7 @@ import { withDbLock } from './db-lock'
 import { toonVan } from './leden-register'
 import { getSeasonStartYear } from './matchsheet-data'
 import { accountsVanSpeler, meld, relId } from './meldingen'
-import { past, type Volgende, vrijNummer, type VPloeg, type VSpeler } from './ploegen-verdelen'
+import { eigenPloegen, past, type Volgende, vrijNummer, type VPloeg, type VSpeler } from './ploegen-verdelen'
 import { reeksNaam, reeksRang } from './reeksen'
 import { ploegenVan, wieKomt } from './wie-komt'
 
@@ -88,8 +88,10 @@ export async function laadVerdeling(payload: Payload, user: { id: unknown } | nu
     const tel = (a: string | null) => w.spelers.filter((s) => s.antwoord === a).length
     return { match: w.matchId, mag: leidtOpstelling(user, { id: ploeg, club: p.club, category: p.category }), datum: w.aftrap, tegen: thuis ? w.uit : w.thuis, thuis, ja: tel('ja'), nee: tel('nee'), open: tel(null), stand: (thuis ? b?.homeLineupConfirmed : b?.awayLineupConfirmed) ? 'klaar' : rijen.length ? 'bezig' : null }
   }
+  // Zonder de clubnaam: iedereen hier weet bij welke club hij zit. Enkel wie ploegen van meer clubs ziet, krijgt ze erbij.
+  const kort = new Set(alle.map((p) => relId(p.club))).size === 1 ? new Map(eigenPloegen(alle).map((p) => [p.id, p.naam])) : null
   const ploegen = alle
-    .map((p): VPloeg => ({ id: p.id, naam: ploegNaam(p), reeks: p.reeks ? reeksNaam(p.reeks) : '', ...kern(p), coaches: accounts.filter((u) => isCoachVan(u, p.id)).map((u) => ({ id: Number(u.id), naam: accountNaam(u) })), volgende: volgende(p), verdeelt: verdeelt(user, p) }))
+    .map((p): VPloeg => ({ id: p.id, naam: kort?.get(p.id) ?? ploegNaam(p), reeks: p.reeks ? reeksNaam(p.reeks) : '', ...kern(p), coaches: accounts.filter((u) => isCoachVan(u, p.id)).map((u) => ({ id: Number(u.id), naam: accountNaam(u) })), volgende: volgende(p), verdeelt: verdeelt(user, p) }))
     .sort((a, b) => AGE_CATEGORIES.indexOf(b.cat) - AGE_CATEGORIES.indexOf(a.cat) || (reeksRang(alle.find((p) => p.id === a.id)?.reeks) ?? 99) - (reeksRang(alle.find((p) => p.id === b.id)?.reeks) ?? 99) || a.naam.localeCompare(b.naam))
   const mij = Number(user!.id)
   return {

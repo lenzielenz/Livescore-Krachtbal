@@ -68,10 +68,7 @@ export default async function AnalyseSpelersPage() {
       <div className="site">
         <AnalyseNav active="beheer" />
         <h1 className="page-title"><span className="brand">Analyse-spelers</span></h1>
-        <p className="acc-page-intro">
-          Kies een ploeg en bouw haar roster op. Elke speler heeft een <strong>rugnummer</strong> en een
-          <strong> positie</strong> (die voedt de analyse). Een geboortedatum is niet nodig.
-        </p>
+        <p className="acc-page-intro">Rugnummer en positie volstaan.</p>
         <AnalyseSpelersManager teams={teams} spelers={spelers} positionOptions={[...POSITION_OPTIONS]} />
       </div>
     </>

@@ -263,11 +263,7 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
             </>
           ) : (
             <>
-              <p className="sa-lead">
-                De analyse-omgeving (Python met opencv) staat nog niet op deze server. Ze wordt
-                eenmalig opgehaald en op het volume gezet — ongeveer <strong>320 MB</strong>, klaar
-                in een minuut. Daarna blijft ze staan, ook na een nieuwe versie van de site.
-              </p>
+              <p className="sa-lead">De server haalt eerst eenmalig zijn software op: ongeveer een minuut.</p>
               {omgeving?.status === 'mislukt' && <p className="sa-let-op"><Ic>❌</Ic> Mislukt: {omgeving.fout}</p>}
               <button type="button" className="va-btn primary" disabled={busy} onClick={() => void installeer('basis')}>
                 <Ic>{busy ? 'Bezig…' : '⚙️ Analyse-omgeving installeren'}</Ic>
@@ -312,16 +308,9 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
             </ol>
           )}
           {langStil && (
-            <p className="sa-let-op">
-              Al {Math.round((stilS as number) / 60)} minuten niets gehoord van deze stap. Ze kan
-              nog bezig zijn met een zwaar stuk video, maar als dit blijft duren breek je ze beter
-              af en probeer je opnieuw op de stand “snel”.
-            </p>
+            <p className="sa-let-op">Al {Math.round((stilS as number) / 60)} minuten stil. Duurt het te lang, breek dan af en probeer op “snel”.</p>
           )}
-          <p className="sa-hint">
-            Dit duurt minuten tot een uur, afhankelijk van de lengte van de video. Je mag deze
-            pagina gerust sluiten — de analyse loopt door en de stand blijft hier staan.
-          </p>
+          <p className="sa-hint">Duurt minuten tot een uur. De pagina mag dicht.</p>
           <button type="button" className="va-btn" disabled={busy} onClick={() => void stop()}>
             Analyse afbreken
           </button>
@@ -384,11 +373,7 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
                 <span className="sa-kleur rood" /> bal
                 <span className="sa-kleur roze" /> spelers
               </p>
-              <p className="sa-hint">
-                Loopt het groene veld mee met het echte veld, dan klopt de meting. Schuift het weg,
-                dan is de kalibratie of het beeld op dat moment niet betrouwbaar — die worpen kan je
-                bij het reviewen met een korrel zout nemen.
-              </p>
+              <p className="sa-hint">Loopt het groene veld mee met het echte, dan klopt de meting.</p>
             </div>
           )}
 
@@ -417,26 +402,10 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
           {/* Onderbroken is niet hetzelfde als weg: wat af was staat op het volume en wordt
               overgeslagen. Dat hoort er te staan, anders begint iemand van nul aan drie uur. */}
           {(s?.hervatbaar?.stappenKlaar ?? 0) > 0 && s?.status !== 'bezig' && (
-            <p className="sa-uitleg">
-              ↻ {s?.hervatbaar?.stappenKlaar} van de {s?.hervatbaar?.stappen} stappen staan al klaar
-              en worden overgeslagen. Starten gaat verder waar ze stond — je verliest hoogstens de
-              stap die net bezig was.
-            </p>
+            <p className="sa-uitleg">↻ {s?.hervatbaar?.stappenKlaar} van de {s?.hervatbaar?.stappen} stappen zijn klaar. Starten gaat daar verder.</p>
           )}
 
-          <p className="sa-lead">
-            De server zoekt <strong>momenten met veel beweging</strong> en zet die klaar als
-            voorstellen die jij bevestigt of afwijst. Hij herkent nog geen worpen als zodanig:
-            het is een spotter die kandidaten aandraagt, geen scheidsrechter. Op een opname met
-            een bewegende camera vindt hij er duidelijk minder — de camerabeweging overstemt dan
-            wat de spelers doen.
-            {info && !info.heeftKalibratie && (
-              <>
-                {' '}Zonder veldkalibratie weet hij <em>wanneer</em> er geworpen wordt, maar niet
-                waar de bal landt — kalibreer hieronder om ook zones en afstanden te krijgen.
-              </>
-            )}
-          </p>
+          <p className="sa-lead">De server zoekt worpen, jij bevestigt ze.{info && !info.heeftKalibratie && ' Kalibreer eerst het veld, anders ken je geen zones en afstanden.'}</p>
 
           <div className="sa-opties">
             <label className="sa-optie">
@@ -448,23 +417,8 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
                 <option value="ultra">Ultra — hele nacht</option>
               </select>
             </label>
-            <p className="sa-uitleg">
-              Elke stand kijkt <strong>twee keer</strong>: eerst de hele video af op zoek naar
-              alles wat op een worp lijkt, daarna élk beeld rond die momenten opnieuw. Zo hangt
-              het niet van toeval af of er net een meting midden in de zwaai viel — en dát is wat
-              een worp gevonden of gemist maakt. De precisie hierboven bepaalt hoe grondig er
-              gezócht wordt.
-            </p>
             {stand === 'ultra' && (
-              <p className="sa-let-op sa-ultra">
-                Ultra zoekt met het zwaarste model en laat niets liggen: reken op uren, niet op
-                minuten. Zet ze aan vóór je gaat slapen — je ziet hieronder rond welk uur ze klaar
-                is.
-                <br />
-                <strong>Let wel:</strong> komt er ondertussen een nieuwe versie van de site
-                online, of herstart de server, dan sneuvelt de lopende analyse en moet ze
-                opnieuw. Bij een run van acht uur is dat een echte kans.
-              </p>
+              <p className="sa-let-op sa-ultra">Ultra duurt uren: start het voor je gaat slapen. Herstart de site intussen, dan begint het opnieuw.</p>
             )}
             <label className="sa-vink">
               <input type="checkbox" checked={bewegend} onChange={(e) => setBewegend(e.target.checked)} />
@@ -492,10 +446,7 @@ export function ServerAnalyse({ matchId, heeftVideo }: { matchId: number; heeftV
             {aiModel ? (
               <label className="sa-vink">
                 <input type="checkbox" checked={ai} onChange={(e) => setAi(e.target.checked)} />
-                <span>
-                  Worpen herkennen met het houdingsmodel <em>(kijkt naar de spelers zelf —
-                  werkt ook bij een bewegende camera, maar rekent trager)</em>
-                </span>
+                <span>Worpen herkennen aan de spelers <em>(trager)</em></span>
               </label>
             ) : (
               info?.omgevingOk &&

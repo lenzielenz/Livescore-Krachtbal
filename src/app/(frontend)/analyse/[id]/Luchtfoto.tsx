@@ -102,12 +102,7 @@ export function Luchtfoto({
   return (
     <section className="lf">
       <h3 className="lf-titel"><Ic>🛰️</Ic> Ankerpunten van een luchtfoto</h3>
-      <p className="lf-uitleg">
-        Vaste punten <em>buiten</em> de lijnen — de hoek van de omheining, een paal, de hoek van de
-        kantine — houden de kalibratie op haar plaats wanneer de veldlijnen tekortschieten. Duid
-        eerst de vier hoeken van het veld aan; daarna krijgt elk punt dat je aantikt vanzelf zijn
-        coördinaten.
-      </p>
+      <p className="lf-uitleg">Duid de vier hoeken van het veld aan, dan een paal of hoek van de omheining.</p>
 
       {!foto ? (
         <label className="lf-kies">
@@ -120,10 +115,7 @@ export function Luchtfoto({
             }}
           />
           <span>Kies een luchtfoto van het terrein</span>
-          <em>
-            Tip: de orthofoto&apos;s van Geopunt zijn open data en scherp genoeg. De foto blijft op
-            dit toestel — er wordt niets geüpload.
-          </em>
+          <em>De foto blijft op je toestel. Goede luchtfoto&apos;s staan op Geopunt.</em>
         </label>
       ) : (
         <>

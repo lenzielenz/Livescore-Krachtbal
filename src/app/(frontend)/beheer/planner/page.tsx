@@ -32,9 +32,9 @@ export default async function PlannerPage() {
     overrideAccess: true,
   })
   const ploeg = (t: unknown) => {
-    const o = t && typeof t === 'object' ? (t as { id?: number; name?: string; club?: unknown; koppelMet?: unknown }) : null
+    const o = t && typeof t === 'object' ? (t as { id?: number; name?: string; reeks?: string | null; club?: unknown; koppelMet?: unknown }) : null
     const club = o?.club && typeof o.club === 'object' ? (o.club as { id?: number; name?: string }) : null
-    return { id: Number(o?.id ?? 0), naam: String(o?.name ?? '?'), club: relId(o?.club) ?? 0, clubNaam: String(club?.name ?? '') }
+    return { id: Number(o?.id ?? 0), naam: String(o?.name ?? '?'), club: relId(o?.club) ?? 0, clubNaam: String(club?.name ?? ''), reeks: String(o?.reeks ?? '') }
   }
   const wedstrijden: PlannerWedstrijd[] = res.docs.map((m) => ({
     id: Number(m.id),

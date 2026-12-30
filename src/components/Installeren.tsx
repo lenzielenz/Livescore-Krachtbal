@@ -104,7 +104,7 @@ export function Installeren() {
       </span>
       <div className="kb-install-tekst">
         <strong>Zet Krachtbal op je beginscherm</strong>
-        <span>Sneller openen, zonder browserbalk — en meldingen bij de start en de eindstand.</span>
+        <span>Sneller openen, met een melding bij start en eindstand.</span>
         {uitnodiging === 'ios-uitleg' && uitleg && (
           <ol className="kb-install-stappen">
             {/* Geen SF-Symbols-teken voor de deel-knop: dat komt uit Apple's private use area en

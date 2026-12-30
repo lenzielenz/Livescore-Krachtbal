@@ -2,6 +2,7 @@
 
 import { useSearchParams } from 'next/navigation'
 
+import { naInloggen } from '@/lib/na-inloggen'
 import { clearNavAuth } from '@/lib/nav-auth-cache'
 
 type Dienst = 'google' | 'microsoft' | 'apple'
@@ -43,9 +44,8 @@ const LABEL: Record<Dienst, string> = { google: 'Doorgaan met Google', microsoft
 /** "Doorgaan met …" — enkel de diensten die de site ingesteld heeft (lib/oauth.ts). */
 export function OAuthKnoppen({ diensten }: { diensten: Dienst[] }) {
   const sp = useSearchParams()
-  const next = sp.get('next')
   const fout = sp.get('fout')
-  const q = next && next.startsWith('/') && !next.startsWith('//') ? `?next=${encodeURIComponent(next)}` : '?next=%2Fhub'
+  const q = `?next=${encodeURIComponent(naInloggen(sp.get('next')))}`
   return (
     <>
       {fout && (

@@ -24,6 +24,13 @@ Kort lijstje, zodat elk nieuw scherm bij de rest past. De kleuren en maten staan
 
 ## Tekst
 
+- **Elke pagina leidt zichzelf.** Geen uitleg bovenaan. Is er een zin nodig om een scherm te begrijpen, dan is het scherm nog
+  niet klaar: maak de knop, de volgorde of het label duidelijker. Een stuk tekst is hoogstens 110 tekens; enkel een
+  waarschuwing, een termijn of iets juridisch staat er volledig. ⚙️ (`tests/unit/korte-teksten.unit.spec.ts`)
+- Geen vulling. Een knop of label dat "in orde" zegt, hoort er niet: toon wat er te doen is.
+- Kies uit wat past. Wat voor deze persoon of leeftijd niet kan, staat er niet bij. Een lijst van meer dan een scherm krijgt
+  een zoekveld of klapt dicht.
+- Ploegen van de eigen club staan er zonder de clubnaam (`eigenPloegen` in `src/lib/ploegen-verdelen.ts`).
 - Gewone letters, geen KAPITALEN met uitgerekte spatie. ⚙️
 - Titels zijn wit. Een kleur in de tekst betekent iets: in orde, let op, fout.
 
@@ -50,5 +57,7 @@ stand. De keuze staat per toestel in `localStorage` (`src/lib/thema.ts`).
 
 - Bewegen mag als antwoord op een tik, of omdat er nu iets gebeurt (live, doelpunt). Niets glanst of
   pulseert voor de sier.
+- De versiering op de publieke site (lampjes, vuurwerk) is de uitzondering. In Mijn Krachtbal is er geen:
+  `src/lib/platform-open.ts`.
 
 De 3D-wereld en het rad hebben hun eigen, speelse stijl en vallen hier buiten.

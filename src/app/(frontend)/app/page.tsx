@@ -88,10 +88,7 @@ export default async function AppPage() {
         <h1 className="page-title">
           <span className="brand">Android-apps</span>
         </h1>
-        <p className="wb-intro" style={{ maxWidth: 760 }}>
-          Krachtbal Live heeft twee apps voor Android. Ze staan nog niet in de Play Store; je installeert ze zelf, in een
-          minuut. Bijwerken kan altijd door de nieuwe versie over de oude te installeren: je blijft ingelogd.
-        </p>
+        <p className="wb-intro" style={{ maxWidth: 760 }}>Twee apps voor Android. Bijwerken? Installeer de nieuwe over de oude.</p>
 
         {gesorteerd.length === 0 ? (
           <p className="empty">De apps staan op dit moment niet klaar. Probeer het later opnieuw.</p>
@@ -103,12 +100,10 @@ export default async function AppPage() {
           <h2 style={{ marginTop: 0 }}>Zo installeer je de app</h2>
           <ol style={{ lineHeight: 1.7, fontSize: '0.92rem', paddingLeft: 20, margin: 0 }}>
             <li>Tik op <b>Download voor Android</b>. Vraagt je browser of je dit type bestand wil bewaren, kies dan <i>Toch downloaden</i>.</li>
-            <li>Open het gedownloade bestand. Vraagt Android om <i>installeren van onbekende apps</i> toe te staan voor je browser of Bestanden? Zet het aan, ga terug en tik op <i>Installeren</i>.</li>
-            <li>Open de app. Meldt Google Play Protect dat de app onbekend is? Kies <i>Toch installeren</i>: deze apps komen rechtstreeks van dit platform.</li>
+            <li>Open het bestand. Vraagt Android toestemming voor onbekende apps? Zet het aan en tik op Installeren.</li>
+            <li>Open de app. Meldt Play Protect iets? Kies Toch installeren.</li>
           </ol>
-          <p className="wb-sub" style={{ marginBottom: 0 }}>
-            Vereist Android 8.0 of nieuwer. Een iPhone? Gebruik de website: tik in Safari op <i>Deel</i> en dan op <i>Zet op beginscherm</i>.
-          </p>
+          <p className="wb-sub" style={{ marginBottom: 0 }}>Vanaf Android 8. iPhone? Tik in Safari op Deel en dan Zet op beginscherm.</p>
         </section>
       </div>
     </>

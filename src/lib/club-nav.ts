@@ -9,7 +9,7 @@ import type { FedNavGroup, FedNavItem } from './federatie-nav'
 // Wie wat ziet volgt de rechten in de club (docs/FEDERATIEFLOW.md §2):
 //   clubbeheerder   alles, ook coaches & trainers aanstellen
 //   clubmedewerker  alles behalve de rollen en functies
-//   coach, trainer, jeugdverantwoordelijke   wedstrijden, training en de clubpagina's voor iedereen
+//   coach, trainer, jeugdverantwoordelijke   enkel wat bij die functie hoort (VOOR_FUNCTIE), in één kort lijstje
 // Een gewoon lid of een speler krijgt dit blok niet. Het hele menu, met de andere blokken: lib/platform-nav.ts.
 
 export type ClubRechten = {
@@ -17,8 +17,10 @@ export type ClubRechten = {
   beheerder: boolean
   /** Clubstaf (beheerder of medewerker): leden, geld, inschrijving, schermen. */
   staf: boolean
-  /** Het trainingsluik (canTraining). */
+  /** Coach, trainer of jeugdverantwoordelijke, of clubstaf (canTraining): feedback en materiaal. */
   training: boolean
+  /** Geen clubstaf, wel coach, trainer of jeugdverantwoordelijke: dan enkel de menu's van die functies. */
+  functies?: string[]
   /** De federatie die in haar eigen club meekijkt, zonder zelf in de staf te zitten. */
   federatie?: boolean
 }
@@ -69,18 +71,7 @@ export const CLUB_NAV: ClubNavGroup[] = [
       { key: 'uitleningen', label: 'Uitleningen jeugd', hint: 'Een jeugdspeler uitlenen aan of lenen van een andere club', href: '/club/uitleningen', icon: 'uitleningen', staf: true, zoek: ['uitlenen', 'lenen', 'jeugd'] },
       { key: 'tucht', label: 'Tucht', hint: 'Uitsluitingen en schorsingen van je spelers; verweer en beroep', href: '/tucht', icon: 'tucht', staf: true, prive: true, zoek: ['schorsing', 'uitsluiting', 'beroep', 'verweer'] },
       { key: 'blessures', label: 'Blessures & ongevallen', hint: 'Aangiften en getuigschriften voor de verzekering', href: '/ongevallen', icon: 'ongevallen', staf: true, zoek: ['blessure', 'ongeval', 'getuigschrift', 'verzekering'] },
-    ],
-  },
-  {
-    key: 'training',
-    titel: 'Training',
-    items: [
-      { key: 'training', label: 'Training', hint: 'Het trainingsluik: plan op maat, belasting, voeding en alle tools', href: '/beheer/training', icon: 'training', training: true, zoek: ['trainingsplan', 'plan', 'trends', 'belasting', 'voeding'] },
-      { key: 'trainingskalender', label: 'Trainingskalender', hint: 'Trainingen en wedstrijden in één kalender, met een jaarplan', href: '/beheer/training/kalender', icon: 'kalender', training: true, zoek: ['jaarplan'] },
-      { key: 'aanwezigheid', label: 'Aanwezigheid', hint: 'Per training bijhouden wie er was', href: '/beheer/training/aanwezigheid', icon: 'aanwezigheid', training: true, zoek: ['opkomst', 'aanwezig'] },
       { key: 'feedback', label: 'Feedback', hint: 'Een compliment of tip voor één speler; enkel hij en zijn ouders zien het', href: '/club/feedback', icon: 'bladen', training: true, zoek: ['tip', 'compliment', 'werkpunt', 'evaluatie'] },
-      { key: 'oefeningen', label: 'Oefeningen', hint: 'De oefeningenbibliotheek en sessiesjablonen', href: '/beheer/training/oefeningen', icon: 'oefeningen', training: true, zoek: ['drills', 'sjablonen'] },
-      { key: 'progressie', label: 'Progressie', hint: 'Sprint en werpafstand per speler meten en opvolgen', href: '/beheer/training/progressie', icon: 'progressie', training: true, zoek: ['meten', 'sprint', 'werpafstand'] },
     ],
   },
   {
@@ -116,7 +107,16 @@ export const CLUB_NAV: ClubNavGroup[] = [
   },
 ]
 
-const PLOEGFUNCTIES = new Set(['coach', 'trainer', 'jeugdverantwoordelijke'])
+// Wie een ploeg leidt, komt voor zijn ploeg: opstelling, wie komt, spelers. De rest van de club (documenten, statistieken,
+// Instagram …) staat niet in zijn menu. Meer functies = de lijstjes samen.
+const VOOR_FUNCTIE: Record<string, string[]> = {
+  coach: ['wedstrijden', 'wie-komt', 'ploegen', 'feedback', 'bladen'],
+  trainer: ['wie-komt', 'ploegen', 'feedback', 'materiaal'],
+  jeugdverantwoordelijke: ['wedstrijden', 'wie-komt', 'ploegen', 'feedback', 'bladen'],
+}
+const PLOEGFUNCTIES = new Set(Object.keys(VOOR_FUNCTIE))
+/** Bij een coach zijn "Ploegen" zijn eigen spelers. */
+const EIGEN_NAAM: Record<string, string> = { ploegen: 'Spelers' }
 
 /**
  * Krijgt deze gebruiker het clubplatform, en met welke rechten? Null = nee: geen club, een gewoon lid
@@ -131,9 +131,9 @@ export function clubRechtenVan(user: unknown): ClubRechten | null {
   if (!user || userClubId(user) == null) return null
   const beheerder = hasRole(user, 'club-beheerder')
   const staf = beheerder || hasRole(user, 'club-medewerker')
-  const ploegfunctie = clubFunctiesVan(user).some((f) => PLOEGFUNCTIES.has(f))
-  if (!staf && !ploegfunctie) return null
-  return { beheerder, staf, training: canTraining(user) }
+  const functies = clubFunctiesVan(user).filter((f) => PLOEGFUNCTIES.has(f))
+  if (!staf && !functies.length) return null
+  return { beheerder, staf, training: canTraining(user), ...(staf ? {} : { functies }) }
 }
 
 /** Hoe de gebruiker onderaan de zijbalk staat: zijn rol in de club, anders zijn functies. */
@@ -147,8 +147,18 @@ export function clubRolLabel(user: unknown): string {
   return f.length ? f.join(' · ') : 'Club'
 }
 
+/** De titel boven het lijstje van een coach, trainer of jeugdverantwoordelijke. */
+export const ploegTitel = (functies: string[]): string => (functies.includes('jeugdverantwoordelijke') ? 'Jeugdploegen' : 'Mijn ploeg')
+
 /** De zijbalk voor deze rechten: wat de gebruiker niet mag, verdwijnt; lege groepen ook. */
 export function clubNavVoor(r: ClubRechten): FedNavGroup[] {
+  if (r.functies) {
+    const mag = new Set(r.functies.flatMap((f) => VOOR_FUNCTIE[f] ?? []))
+    const items = CLUB_NAV.flatMap((g) => g.items)
+      .filter((i) => mag.has(i.key) && (!i.training || r.training))
+      .map(({ staf: _s, beheerder: _b, training: _t, prive: _p, ...i }) => ({ ...i, label: EIGEN_NAAM[i.key] ?? i.label }))
+    return [{ key: 'ploeg', titel: ploegTitel(r.functies), items }]
+  }
   return CLUB_NAV.map((g) => ({
     key: g.key,
     titel: g.titel,

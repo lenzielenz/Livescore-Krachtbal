@@ -2,6 +2,7 @@ import type { Payload, Where } from 'payload'
 
 import { competitionWhere } from './analyse-access'
 import { countMatches, deleteMatchesCascade } from './match-cleanup'
+import { leesVroeger, naamInReeks } from './ploeg-reeksen'
 import { reeksCategorie, type Reeks } from './reeksen'
 import {
   DUBBEL_IN_BESTAND,
@@ -149,6 +150,8 @@ async function voerImportUit(
   for (const t of teamsRes.docs) {
     const naam = String((t as { name?: unknown }).name ?? '')
     const reeks = String((t as { reeks?: unknown }).reeks ?? '')
+    // De huidige naam wint; een vroegere (vóór een herverdeling halfweg) vult enkel aan.
+    for (const n of leesVroeger(t)) if (!teamIdPerSleutel.has(`${naamSleutel(n.naam)}|${n.reeks}`)) teamIdPerSleutel.set(`${naamSleutel(n.naam)}|${n.reeks}`, t.id as number)
     teamIdPerSleutel.set(`${naamSleutel(naam)}|${reeks}`, t.id as number)
     teamNaamPerId.set(t.id as number, naam)
   }
@@ -211,13 +214,12 @@ async function voerImportUit(
       })
       .catch(() => ({ docs: [] as Record<string, unknown>[] }))
 
-    const naamVanTeam = (v: unknown): string =>
-      v && typeof v === 'object' ? String((v as { name?: unknown }).name ?? '') : ''
+    const naamVanTeam = (v: unknown, reeks: string): string => (v && typeof v === 'object' ? naamInReeks(v, reeks) : '')
     for (const m of bestaandeRes.docs) {
       const reeks = String((m as { reeks?: unknown }).reeks ?? '')
       const datum = String((m as { date?: unknown }).date ?? '')
-      const thuis = naamVanTeam((m as { homeTeam?: unknown }).homeTeam)
-      const uit = naamVanTeam((m as { awayTeam?: unknown }).awayTeam)
+      const thuis = naamVanTeam((m as { homeTeam?: unknown }).homeTeam, reeks)
+      const uit = naamVanTeam((m as { awayTeam?: unknown }).awayTeam, reeks)
       if (!reeks || !datum || !thuis || !uit) continue
       bestaandeSleutels.set(matchSleutel(reeks, datum, thuis, uit), {
         id: m.id as number,

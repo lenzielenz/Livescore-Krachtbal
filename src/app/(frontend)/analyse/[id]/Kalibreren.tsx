@@ -235,22 +235,11 @@ export function Kalibreren({
       </summary>
       <div className="kal-body">
         {!isBestand ? (
-          <p className="sa-let-op">
-            Kalibreren kan alleen op een geüploade video. Een YouTube-speler laat zijn beeld niet
-            uitlezen — upload het bestand om ook zones en afstanden te laten berekenen.
-          </p>
+          <p className="sa-let-op">Kalibreren kan enkel op een opgeladen video, niet op YouTube.</p>
         ) : (
           <>
-            <p className="tm-lead">
-              Wijs aan waar de lijnen van dít veld liggen. Zie je niet alles tegelijk — bij een
-              camera die pant is dat normaal — spoel dan door, neem een tweede beeld en duid daar
-              de rest aan. Elk beeld telt mee op zijn eigen tijdstip.
-            </p>
-            <p className="sa-hint">
-              Is de opname onderbroken (camera gestopt en opnieuw gestart)? Neem dan in élk stuk
-              een beeld. Over zo'n onderbreking kan de server de camera niet volgen, dus een stuk
-              zonder eigen ijkbeeld wordt niet gemeten — na de analyse zie je hier welk stuk dat is.
-            </p>
+            <p className="tm-lead">Wijs de lijnen van het veld aan. Zie je ze niet allemaal, neem dan een tweede beeld.</p>
+            <p className="sa-hint">Stond de camera even stil? Neem dan in elk stuk een beeld.</p>
 
             <label className="kal-standpunt">
               <span>Waar stond de camera?</span>
@@ -266,10 +255,7 @@ export function Kalibreren({
                   </optgroup>
                 ))}
               </select>
-              <span className="sa-hint">
-                De server rekent uit je punten terug waar de camera écht stond en legt dat naast
-                deze keuze — klopt het niet, dan zit er een fout in het aanduiden.
-              </span>
+              <span className="sa-hint">Klopt dit niet met de berekening, dan zit er een fout in je punten.</span>
             </label>
 
             <video
@@ -348,11 +334,7 @@ export function Kalibreren({
                     beschrijf={beschrijf}
                   />
                 ) : (
-                  <p className="sa-hint">
-                    Dit beeld komt uit een eerdere sessie: de punten staan er nog, het beeld zelf
-                    niet. Wil je hier iets verplaatsen, spoel dan naar {klok(huidig.tijd)} en neem
-                    het beeld opnieuw.
-                  </p>
+                  <p className="sa-hint">Van een eerdere keer. Iets verplaatsen? Spoel naar {klok(huidig.tijd)} en neem het beeld opnieuw.</p>
                 )}
                 <p className="kal-volgende">
                   {volgende ? (
@@ -433,10 +415,7 @@ export function Kalibreren({
                     of pas de keuze hierboven aan.
                   </p>
                 ) : standpunt.oordeel === 'onzeker' ? (
-                  <p>
-                    Onzeker: het standpunt verschuift te veel als één punt wegvalt. Duid er meer
-                    aan, goed verspreid over het veld.
-                  </p>
+                  <p>Nog onzeker. Duid meer punten aan, verspreid over het veld.</p>
                 ) : (
                   <p>Dat klopt met wat je koos.</p>
                 )}
@@ -454,11 +433,7 @@ export function Kalibreren({
                   per pixel
                 </span>
                 {(precisie.slechtste ?? 0) > 0.25 ? (
-                  <p>
-                    Achteraan is één pixel {Math.round((precisie.slechtste ?? 0) * 100)} cm waard —
-                    een landingspunt dáár is een schatting, geen meting. Dat hoort bij een camera
-                    die in de diepte kijkt: hoe hoger ze staat, hoe scherper de overkant wordt.
-                  </p>
+                  <p>Achteraan is één pixel {Math.round((precisie.slechtste ?? 0) * 100)} cm: een landing daar is een schatting.</p>
                 ) : (
                   <p>Over het hele veld ongeveer even scherp — goed standpunt.</p>
                 )}

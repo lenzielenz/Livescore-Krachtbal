@@ -1,0 +1,100 @@
+/* Vervoer, vertrekplaats en afstand van een scheidsrechter: tegels zoals in het menu. */
+.srw {
+  display: grid;
+  gap: 18px;
+}
+.srw h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.srw input:not([type='range']) {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--knop-rand);
+  border-radius: var(--r-control);
+  background: var(--bg);
+  color: var(--txt);
+  font: inherit;
+}
+.srw-tegels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.4rem), 1fr));
+  gap: 6px;
+}
+.srw-tegels.drie {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.srw-tegels.vier {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.srw-tegels.clubs {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  margin-top: 8px;
+}
+.srw-tegels button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--knop-2);
+  color: var(--txt);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+.srw-tegels:is(.drie, .vier) button {
+  justify-content: center;
+  padding: 6px;
+  text-align: center;
+}
+.srw-tegels button:hover {
+  background: var(--knop-2-hover);
+}
+.srw-tegels button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 18%, var(--panel));
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.srw-tegels svg {
+  flex: none;
+}
+.srw-tegels button span {
+  flex: 1;
+  min-width: 0;
+}
+.srw small {
+  color: var(--dim-strong);
+  font-size: 0.84rem;
+  font-weight: 400;
+}
+.srw-km {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.srw-km span {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.srw-km b {
+  flex: 1;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.srw-km input {
+  width: 100%;
+  height: 32px;
+  accent-color: var(--accent);
+}
+.srw-km em {
+  color: var(--let-op);
+  font-style: normal;
+  font-weight: 700;
+}

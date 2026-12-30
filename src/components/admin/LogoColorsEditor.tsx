@@ -76,10 +76,7 @@ export const LogoColorsEditor: TextFieldClientComponent = ({ path }) => {
   return (
     <div className="field-type" style={{ marginBottom: 20 }}>
       <label className="field-label">Clubkleuren</label>
-      <p style={{ fontSize: 13, color: 'var(--theme-elevation-500)', margin: '0 0 12px' }}>
-        Twee kleuren waarop de live-schermen hun stijl bouwen. Automatisch uit het logo gehaald —
-        pas ze hieronder gerust handmatig aan.
-      </p>
+      <p style={{ fontSize: 13, color: 'var(--theme-elevation-500)', margin: '0 0 12px' }}>Uit het logo gehaald. Pas ze aan als het nodig is.</p>
 
       <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', gap: 16 }}>

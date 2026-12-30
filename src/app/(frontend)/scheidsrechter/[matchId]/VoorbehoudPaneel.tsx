@@ -135,11 +135,7 @@ export function VoorbehoudPaneel({
   return (
     <section className="wb-card" id="voorbehoud" style={{ marginBottom: 16 }}>
       <h2><Ic>⚖️</Ic> Voorbehoud en uitsluiting</h2>
-      <p className="wb-sub">
-        Enkel de kapitein (U12–U16: de coach) vraagt voorbehoud, tijdens de eerstvolgende onderbreking na de feiten. Noteer een kort
-        relaas met de stand en de speeltijd. Na het indienen moet de club het binnen 5 werkdagen bekrachtigen, anders volgen 75 euro
-        administratieve kosten (RCVK item 25).
-      </p>
+      <p className="wb-sub">De kapitein vraagt het (U12–U16: de coach), bij de eerste onderbreking. De club bekrachtigt binnen 5 werkdagen, anders 75 euro kosten.</p>
       {vergrendeld ? (
         <p className="wb-sub">{vergrendeld}</p>
       ) : (
@@ -216,9 +212,7 @@ export function VoorbehoudPaneel({
         </>
       )}
       {rijen.voorbehoud.length + rijen.uitsluitingen.length > 0 ? (
-        <p className="wb-sub" style={{ marginTop: 10 }}>
-          <Ic>📝</Ic> Op het blad komt <strong>zie scheidsrechtersrapport</strong>. Maak na de wedstrijd het rapport op (hieronder) voor het scheidsrechterscomité.
-        </p>
+        <p className="wb-sub" style={{ marginTop: 10 }}><Ic>📝</Ic> Maak na de wedstrijd je rapport op, hieronder.</p>
       ) : (
         <label className="wb-sub" style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10 }}>
           <input type="checkbox" checked={rapportVolgt} disabled={bezig || Boolean(vergrendeld)} onChange={(e) => void zetRapportVolgt(e.target.checked)} />

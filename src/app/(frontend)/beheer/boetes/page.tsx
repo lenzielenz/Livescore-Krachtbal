@@ -38,11 +38,10 @@ export default async function BoetesPage({ searchParams }: { searchParams: Promi
       <div className="site site-breed">
         <h1 className="page-title"><Ic>💶</Ic> Boetes</h1>
         <p className="acc-page-intro">
-          Het systeem stelt voor, jij beslist: pas een opgelegde boete ziet de club. Openstaand: <strong>{formatEuro(openTotaal)}</strong>.{' '}
+          Openstaand: <strong>{formatEuro(openTotaal)}</strong>.{' '}
           {soorten.length === 0 ? (
             <>
-              <strong>Er is nog geen boetelijst.</strong> Zet de bedragen in <Link href="/admin/collections/boete-soorten">Federatie → Boetelijst</Link> — kies daar ook of het systeem
-              ze voorstelt bij een forfait, een laattijdig blad of een latere aftrap.
+              <strong>Nog geen bedragen.</strong> <Link href="/admin/collections/boete-soorten">Boetelijst invullen</Link>
             </>
           ) : (
             <Link href="/admin/collections/boete-soorten">Boetelijst bewerken</Link>

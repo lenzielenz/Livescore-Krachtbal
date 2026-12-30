@@ -48,6 +48,7 @@ describe('ledenCsv', () => {
     voornaam: 'Jan',
     achternaam: 'Peeters',
     ploeg: 'Heren',
+    functie: 'Coach van Heren',
     rugnummer: 7,
     geboortedatum: '2001-03-04',
     geslacht: 'M',
@@ -62,7 +63,7 @@ describe('ledenCsv', () => {
   it('puntkomma, BOM en kop', () => {
     const csv = ledenCsv([lid])
     expect(csv.startsWith('﻿Naam;Voornaam;Ploeg;')).toBe(true)
-    expect(csv).toContain('Peeters;Jan;Heren;7;2001-03-04;M;speler;Mag spelen;jan@voorbeeld.be;;;ja')
+    expect(csv).toContain('Peeters;Jan;Heren;Coach van Heren;7;2001-03-04;M;speler;Mag spelen;jan@voorbeeld.be;;;ja')
   })
 
   it('beschermt tegen formules en escapet puntkomma en aanhalingstekens', () => {

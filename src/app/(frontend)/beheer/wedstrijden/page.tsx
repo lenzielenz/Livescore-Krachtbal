@@ -22,9 +22,9 @@ const lokaal = (iso: string) => {
 }
 
 const FILTERS = {
-  komend: 'Komende wedstrijden',
-  live: 'Vergeten af te sluiten',
-  bladen: 'Wedstrijdblad niet ingediend',
+  komend: 'Komend',
+  live: 'Nog af te sluiten',
+  bladen: 'Zonder wedstrijdblad',
 } as const
 type Filter = keyof typeof FILTERS
 
@@ -43,7 +43,7 @@ export default async function WedstrijdenPage({ searchParams }: { searchParams: 
     filter === 'live'
       ? { and: [...basis, { status: { equals: 'live' } }, { date: { less_than: new Date(nu - 4 * 3600_000).toISOString() } }] }
       : filter === 'bladen'
-        ? { and: [...basis, { status: { equals: 'finished' } }, { date: { greater_than_equal: new Date(nu - 30 * DAG).toISOString() } }] }
+        ? { and: [...basis, { status: { equals: 'finished' } }, { autoImported: { not_equals: true } }, { date: { greater_than_equal: new Date(nu - 30 * DAG).toISOString() } }, { date: { less_than_equal: new Date(nu).toISOString() } }] }
         : { and: [...basis, { status: { equals: 'scheduled' } }, { date: { greater_than_equal: new Date(nu - DAG).toISOString() } }, { date: { less_than: new Date(nu + 120 * DAG).toISOString() } }] }
 
   const matches = await payload.find({ collection: 'matches', where: waar, sort: filter === 'bladen' ? '-date' : 'date', depth: 1, limit: 1500, pagination: false, overrideAccess: true })

@@ -114,10 +114,7 @@ export default async function RecapPage({ searchParams }: { searchParams: Promis
         </header>
 
         {recap.matches === 0 ? (
-          <p className="recap-empty">
-            Er werd de voorbije week niet gespeeld. Bekijk de <Link href="/">komende wedstrijden</Link> of doe je{' '}
-            <Link href="/pronostiek">voorspelling</Link> voor het volgende weekend.
-          </p>
+          <p className="recap-empty">Vorige week werd er niet gespeeld. <Link href="/">Komende wedstrijden</Link> · <Link href="/pronostiek">Pronostiek</Link></p>
         ) : (
           <>
             {recap.highlights.length > 0 && (

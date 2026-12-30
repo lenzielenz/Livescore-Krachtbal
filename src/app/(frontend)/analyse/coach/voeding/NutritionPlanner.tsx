@@ -586,7 +586,7 @@ export function NutritionPlanner({ initial, canSave = false, tracker = null, sta
                     </div>
                   ))}
                 </div>
-                <p className="vd-week-note">Richtlijn: porties zijn geschaald op je daginname en gemiddeld over de week — pas gerust aan naar smaak en honger.</p>
+                <p className="vd-week-note">Een richtlijn: pas gerust aan naar smaak en honger.</p>
               </div>
             )}
           </section>

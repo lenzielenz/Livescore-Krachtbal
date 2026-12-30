@@ -2,6 +2,7 @@ import type { Payload, Where } from 'payload'
 
 import { buildMatchStats } from './match-engine'
 import { seasonClause } from './seasons'
+import { inReeks } from './ploeg-reeksen'
 
 // Seizoensaggregatie per speler over álle afgelopen wedstrijden van een reeks.
 // Telt de per-match statistieken op (buildMatchStats) en bewaart een punten-per-
@@ -39,7 +40,7 @@ export async function buildSeasonStats(payload: Payload, reeks: string, seizoen?
   // toegepast: analyse-pagina's geven analyseOwnWhere mee zodat enkel de eigen analyse-ploegen meedoen
   // (competitie-ploegen verschijnen nooit); competitie-callers geven competitionWhere mee.
   const teamsRes = await payload
-    .find({ collection: 'teams', where: { and: [{ reeks: { equals: reeks } }, ...(matchFilter ? [matchFilter] : [])] }, depth: 0, limit: 200 })
+    .find({ collection: 'teams', where: { and: [inReeks(reeks), ...(matchFilter ? [matchFilter] : [])] }, depth: 0, limit: 200 })
     .catch(() => ({ docs: [] as { id: number; name: string }[] }))
   const teamName = new Map<number, string>(teamsRes.docs.map((t) => [t.id, t.name as string]))
   const teamIds = teamsRes.docs.map((t) => t.id)

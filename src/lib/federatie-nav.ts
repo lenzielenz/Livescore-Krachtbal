@@ -114,6 +114,7 @@ export const FED_NAV: FedNavGroup[] = [
       { key: 'weekend', label: 'Speelweekend verplaatsen', hint: 'Een uitgesteld weekend in één keer naar een ander weekend', href: '/beheer/weekend', icon: 'weekend', zoek: ['uitgesteld', 'week 43'] },
       { key: 'afgelastingen', label: 'Afgelastingen', hint: "Door de scheidsrechter afgelast, met foto's; nieuwe datum plannen", href: '/beheer/afgelastingen', icon: 'afgelast', zoek: ['weer', 'foto'] },
       { key: 'planning', label: 'Planning importeren', hint: 'Kalender of reeksindeling uit een bestand', href: '/beheer/planning', icon: 'import', zoek: ['csv', 'excel', 'bestand', 'seizoensplanning'] },
+      { key: 'uitslagen-import', label: 'Uitslagen & opkuis', hint: 'Uitslagen en loting van krachtbal.be, dubbele clubs en ploegen', href: '/beheer/import', icon: 'ledenbestand', zoek: ['krachtbal.be', 'uitslagen', 'beker', 'loting', 'dubbel', 'samenvoegen', 'opkuisen'] },
     ],
   },
   {
@@ -233,7 +234,7 @@ export function groepVan(groepen: FedNavGroup[], item: FedNavItem | null): FedNa
 }
 
 /** Tellers per menu-item uit de open taken: de taak-href (zonder ?filter of #anker) bepaalt het item. */
-export function tellersPerItem(groepen: FedNavGroup[], taken: { href: string; aantal: number }[]): Record<string, number> {
+export function tellersPerItem(groepen: { items: { key: string; href: string }[] }[], taken: { href: string; aantal: number }[]): Record<string, number> {
   const perPad = new Map<string, number>()
   for (const t of taken) {
     if (t.aantal <= 0) continue

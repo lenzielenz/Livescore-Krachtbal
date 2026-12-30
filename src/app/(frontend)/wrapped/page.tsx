@@ -183,7 +183,7 @@ export default async function WrappedPage() {
         </div>
 
         {empty ? (
-          <p className="wr-empty">Je seizoen is nog maar net begonnen. Tik op een wedstrijd <b>🙋 Ik ben erbij</b> aan en voorspel een uitslag — dan vult je Wrapped zich vanzelf.</p>
+          <p className="wr-empty">Nog leeg. Tik bij een wedstrijd op 🙋 Ik ben erbij en voorspel een uitslag.</p>
         ) : (
           <p className="wr-share">📸 Maak een screenshot van je kaart en deel ze met je ploegmaats! · <Link href="/fans" style={{ color: 'var(--accent)', fontWeight: 700 }}>Supportersklassement</Link></p>
         )}
