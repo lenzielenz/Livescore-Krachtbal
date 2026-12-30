@@ -290,7 +290,8 @@ Elke stap bewaakt de volgende; het wedstrijdblad volgt de wedstrijd vanzelf
 (`src/lib/blad-status.ts`: vrijgegeven → *wedstrijdklaar*, gestart → *bezig*, afgelopen → *af te tekenen*).
 
 1. **Selectie — coach** (`/opstelling/[id]`, of via "Mijn club": een coach ziet er zijn eigen ploegen).
-   - Hij tikt spelers aan (vaste ploeg bovenaan, spelers uit een lagere ploeg met hun knipjes): de eerste vier staan
+   - Hij tikt spelers aan (eigen ploeg bovenaan, dan de vlinders, dan wie uit een lagere ploeg komt met zijn knipjes, dan wie
+     nog te verdelen is). Heeft iemand een nummer dat al meespeelt, dan krijgt hij op dit blad het laagste vrije. De eerste vier staan
      op het veld, de rest op de bank. Tik er een aan voor het **rugnummer op dit blad** en de **kapitein (C)**, of
      om te wisselen van plaats.
    - Hij ziet enkel zijn eigen kant; van de tegenstander enkel of die klaar is.
