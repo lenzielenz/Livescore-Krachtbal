@@ -38,6 +38,7 @@ import { mijnVerlengingen } from '@/lib/verlengen'
 import { Belangrijk } from './Belangrijk'
 import { Blijf } from './Blijf'
 import { HubWedstrijd, type HubWedstrijdInfo } from './HubWedstrijd'
+import { IkFluit } from './IkFluit'
 import { KomJe, type Vraag } from './KomJe'
 import { Lidgeld } from './Lidgeld'
 
@@ -221,29 +222,12 @@ async function fluiten({ payload, me }: Ctx) {
   const id = Number(userOfficialId(me as never))
   if (!id) return null
   const lijst = await mijnAanduidingen(payload, id)
-  const vraag = lijst.filter((w) => !w.akkoord).length
   return (
     <section className="db-kaart">
       <h2>
-        <FedIcon naam="fluiten" /> Ik fluit {vraag > 0 && <b>{vraag} te bevestigen</b>}
+        <FedIcon naam="fluiten" /> Ik fluit
       </h2>
-      {lijst.slice(0, 4).map((w) => (
-        <Link key={w.id} href="/scheidsrechter/portaal" className="db-rij">
-          <span>
-            {w.wat}
-            <small>
-              {formatDateBE(w.datum, {
-                weekday: 'short',
-                day: 'numeric',
-                month: 'short',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </small>
-          </span>
-          <b className={w.akkoord ? 'groen' : 'oranje'}><Ic>{w.akkoord ? '✓' : '?'}</Ic></b>
-        </Link>
-      ))}
+      <IkFluit lijst={lijst} />
       {!lijst.length && (
         <Link href="/scheidsrechter/portaal?tab=vrij" className="db-rij">
           Bekijk de vrije wedstrijden

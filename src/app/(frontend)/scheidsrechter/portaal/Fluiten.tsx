@@ -2,15 +2,13 @@
 
 import { ArrowRightLeft, Check, ChevronDown, ClipboardCheck, Navigation, X } from 'lucide-react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useMemo, useState, useTransition } from 'react'
+import { useMemo, useState } from 'react'
 
 import Ic from '@/components/Ic'
 import { FedDialoog } from '@/components/fed-shell/FedDialoog'
-import { toast } from '@/components/Toaster'
+import { bevestigTekst, useSrAntwoord } from '@/components/sr-antwoord'
 import { useActie } from '@/components/use-actie'
 import { dateStrBE, formatDateBE } from '@/lib/datetime'
-import { post } from '@/lib/post'
 import type { FluitWedstrijd } from '@/lib/sr-aanduiding'
 import type { Verdienste } from '@/lib/sr-verdienste'
 import { formatEuro } from '@/lib/vergoeding'
@@ -70,31 +68,11 @@ export function MijnFluiten({ lijst }: { lijst: FluitWedstrijd[] }) {
 }
 
 function Dag({ dag, ws }: { dag: string; ws: FluitWedstrijd[] }) {
-  const router = useRouter()
-  const [stuurt, setStuurt] = useState(false)
-  const [ververst, start] = useTransition()
+  const [bezig, stuur] = useSrAntwoord()
   const [venster, setVenster] = useState(false)
-  const bezig = stuurt || ververst
   const open = ws.filter((w) => w.kanNog && !w.akkoord)
   const som = ws.reduce((n, w) => n + w.verdienste.bedrag, 0)
-
-  /** Eén antwoord voor meer wedstrijden van die dag. Loopt er één mis, dan zegt het scherm daarna wat nog open staat. */
-  const antwoord = async (wie: FluitWedstrijd[], action: 'akkoord' | 'release', klaar: string) => {
-    setStuurt(true)
-    try {
-      for (const w of wie) await post(`/api/scheidsrechter/wedstrijd/${w.id}`, { action })
-      toast('success', klaar)
-      return true
-    } catch (err) {
-      toast('error', (err as Error).message)
-      return false
-    } finally {
-      setStuurt(false)
-      start(() => router.refresh())
-    }
-  }
-  const bevestig = (wie: FluitWedstrijd[]) => void antwoord(wie, 'akkoord', wie.length > 1 ? `${wie.length} wedstrijden bevestigd` : 'Bevestigd')
-  const knop = open.length > 1 ? (open.length === ws.length ? `Bevestig alle ${open.length}` : `Bevestig ${open.length} wedstrijden`) : ws.length > 1 ? `Bevestig ${open[0]?.uur}` : 'Bevestig'
+  const antwoord = (wie: FluitWedstrijd[], action: 'akkoord' | 'release') => stuur(wie.map((w) => w.id), action)
   return (
     <section className="fl-dag" aria-label={dagNaam(dag)} aria-busy={bezig}>
       <h2>
@@ -113,20 +91,20 @@ function Dag({ dag, ws }: { dag: string; ws: FluitWedstrijd[] }) {
       </h2>
       <ul>
         {ws.map((w) => (
-          <Mijn key={w.id} w={w} bezig={bezig} gemengd={open.length > 0 && open.length < ws.length} vandaag={dag === dateStrBE()} onBevestig={open.length > 1 && open.includes(w) ? () => bevestig([w]) : undefined} onKanNiet={() => antwoord([w], 'release', 'Doorgegeven')} />
+          <Mijn key={w.id} w={w} bezig={bezig} gemengd={open.length > 0 && open.length < ws.length} vandaag={dag === dateStrBE()} onBevestig={open.length > 1 && open.includes(w) ? () => void antwoord([w], 'akkoord') : undefined} onKanNiet={() => antwoord([w], 'release')} />
         ))}
       </ul>
       {open.length > 0 && (
         <div className="fl-voet">
-          <button type="button" className="fl-ja" disabled={bezig} onClick={() => bevestig(open)}>
-            <Check size={18} strokeWidth={2.5} aria-hidden /> {knop}
+          <button type="button" className="fl-ja" disabled={bezig} onClick={() => void antwoord(open, 'akkoord')}>
+            <Check size={18} strokeWidth={2.5} aria-hidden /> {bevestigTekst(open.length, ws.length, open[0]!.uur)}
           </button>
           <button type="button" disabled={bezig} onClick={() => setVenster(true)}>
             Kan niet
           </button>
         </div>
       )}
-      {venster && <KanNiet ws={open} bezig={bezig} onSluit={() => setVenster(false)} onKanNiet={(wie) => antwoord(wie, 'release', 'Doorgegeven')} />}
+      {venster && <KanNiet ws={open} bezig={bezig} onSluit={() => setVenster(false)} onKanNiet={(wie) => antwoord(wie, 'release')} />}
     </section>
   )
 }
