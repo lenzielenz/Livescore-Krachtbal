@@ -118,3 +118,7 @@
 /* Na het opslaan: de medische attesten van wie er net bij kwam. */
 .bulk-druk { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: var(--r-control); background: var(--knop-2); color: var(--txt); font-weight: 700; text-decoration: none; }
 .bulk-druk:hover { background: var(--knop-2-hover); }
+/* De tekst ernaast zegt al wat de knop doet; het kale bestandsveld maakte het scherm op een gsm te breed. */
+.bulk-file { position: relative; }
+.bulk-file input[type='file'] { position: absolute; width: 1px; min-width: 0; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; }
+.bulk-file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }

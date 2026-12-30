@@ -300,6 +300,7 @@ export async function attestPubliek(
   if (o.code && codeLid == null) return { ok: false, fout: 'Die code klopt niet. Kijk ze na onder de QR-code op het blad.' }
   // Een ouder scant de bladen van twee kinderen graag samen in één PDF: elk blad gaat naar zijn eigen lid.
   const delen = await splitsAttesten(klaar.bestand)
+  if (delen.length > PUBLIEK_MAX_BLADEN) return { ok: false, fout: 'Dat zijn veel bladen. Laat de club deze stapel inscannen.' }
   if (delen.length === 1) return eenPubliek(payload, delen[0]!.bestand, delen[0]!.scan, codeLid, o)
   const uit: PubliekUitkomst[] = []
   for (const d of delen) uit.push(await eenPubliek(payload, d.bestand, d.scan, null, o))
@@ -308,6 +309,9 @@ export async function attestPubliek(
   if (!goed.length) return uit[0]!
   return { ...goed[0]!, samen: uit.flatMap((u) => (u.ok ? [{ naam: u.naam, status: u.status }] : [])), overgeslagen: uit.length - goed.length }
 }
+
+/** Zonder login hoogstens een gezin tegelijk; een stapel scant de club of de federatie. */
+const PUBLIEK_MAX_BLADEN = 10
 
 async function eenPubliek(
   payload: Payload,
