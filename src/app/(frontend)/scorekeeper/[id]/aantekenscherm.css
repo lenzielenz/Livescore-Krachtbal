@@ -1,0 +1,118 @@
+/* Het aantekenscherm op één scherm (SimpleScorekeeper.tsx). Niets scrolt: de klok staat boven, de tellers onder, en de
+   doelpuntknoppen krijgen al de hoogte die overblijft. De tornooitafel deelt simple-scorekeeper.css, dus wat enkel hier
+   geldt staat onder .ssk-een. */
+body:has(.ssk-een) { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+body:has(.ssk-een) > main { flex: 1 1 auto; min-height: 0; }
+body:has(.ssk-een) :is(.site-foot, .kb-install) { display: none; }
+.ssk-een { --gat: 10px; box-sizing: border-box; gap: var(--gat); height: 100%; min-height: 0; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; }
+.ssk-een:fullscreen { padding: 12px 14px; }
+.ssk-kop { display: flex; flex: 0 0 auto; flex-direction: column; gap: var(--gat); }
+
+.ssk-een .ssk-top { flex-wrap: nowrap; gap: 10px; }
+.ssk-een .ssk-home { display: flex; flex: 1; align-items: center; gap: 5px; min-width: 0; min-height: 44px; }
+.ssk-een .ssk-home-reeks { display: none; overflow: hidden; color: var(--accent); text-overflow: ellipsis; white-space: nowrap; }
+.ssk-een .ssk-meerknop { display: grid; }
+.ssk-een .ssk-clock { padding: 10px; }
+.ssk-een .ssk-clockadj { margin-top: 0; }
+.ssk-een .ssk-meta { gap: 10px; }
+.ssk-een .ssk-offline { min-width: 0; overflow: hidden; color: var(--let-op); font-size: 0.84rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.ssk-een :is(.ssk-status, .ssk-testknop, .ssk-clockadj-btn) { flex: 0 0 auto; white-space: nowrap; }
+.ssk-een .ssk-startklaar { margin-top: 0; }
+
+/* Naam, score, doelpunt, wissel, tellers: beide ploegen delen deze rijen. */
+.ssk-een .ssk-board { min-height: 0; grid-template-rows: auto auto minmax(var(--doel, 92px), 1fr) auto auto; }
+.ssk-een .ssk-team { grid-row: span 5; padding: 10px; }
+.ssk-een .ssk-team > .ssk-score { margin-top: 6px; }
+.ssk-een .ssk-team > .ssk-goalbtns { min-height: 0; margin-top: var(--gat); }
+.ssk-een .ssk-goal { padding: 0 2px; }
+.ssk-team > .ssk-wisselknop { grid-row: 4; margin-top: var(--gat); }
+.ssk-team > :is(.ssk-tellers, .ssk-eind) { grid-row: 5; margin-top: var(--gat); }
+
+/* Eén knop, bij elke ploeg even groot, met hoeveel wissels ook. */
+.ssk-wisselknop, .ssk-tel { border: 0; border-radius: var(--r-control); background: var(--knop-2); color: var(--txt); font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.ssk-wisselknop { display: flex; align-items: center; justify-content: center; gap: 9px; height: var(--knop-h, 48px); font-size: 1.04rem; }
+.ssk-wisselknop svg { color: light-dark(#8a6400, #f6c544); }
+.ssk-tellers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ssk-tel { display: grid; align-content: center; justify-items: center; gap: 3px; min-width: 0; height: var(--tel-h, 52px); padding: 0; color: var(--dim-strong); font-size: 0.8rem; line-height: 1.1; }
+.ssk-tel span { display: flex; align-items: center; gap: 6px; }
+.ssk-tel b { color: var(--txt); font-size: 1.3rem; font-variant-numeric: tabular-nums; line-height: 1; }
+:is(.ssk-wisselknop, .ssk-tel):disabled { opacity: 0.45; cursor: default; }
+:is(.ssk-wisselknop, .ssk-tel):active:not(:disabled) { background: var(--knop-2-hover); }
+.ssk-eind { display: flex; justify-content: center; gap: 18px; color: var(--dim-strong); font-weight: 700; }
+.ssk-eind span { display: flex; align-items: center; gap: 6px; }
+
+/* Onderaan: de minuut van de scheidsrechter en het einde van de helft. Even hoog als de rij erboven. */
+.ssk-onder { display: grid; flex: 0 0 auto; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ssk-onder .ssk-tel { grid-auto-flow: column; justify-content: center; align-items: center; gap: 9px; border: 1px solid var(--knop-rand); height: var(--knop-h, 48px); font-size: 0.98rem; }
+.ssk-onder .ssk-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: var(--knop-h, 48px); padding: 0 8px; font-family: inherit; font-size: 0.98rem; touch-action: manipulation; }
+
+/* Afgelopen: niets meer om te vullen, dus gewoon onder elkaar. */
+.ssk-een.klaar > * { flex: 0 0 auto; }
+.ssk-een.klaar .ssk-board { grid-template-rows: repeat(5, auto); }
+.ssk-een.klaar .ssk-team-name { padding-inline: 0; }
+
+/* Net gewijzigd: het balkje ligt precies op de onderste rij. Tik op de tekst en het is weg. */
+.ssk-een .ssk-terug { bottom: calc(6px + env(safe-area-inset-bottom)); padding: 4px 4px 4px 16px; }
+.ssk-een .ssk-terug button { min-height: 44px; }
+.ssk-terug .tekst { flex: 1; min-width: 0; padding: 0; background: none; color: inherit; font-weight: 700; text-align: left; }
+
+@media (max-width: 480px) {
+  .ssk-een .ssk-score { font-size: 44px; }
+  .ssk-een .ssk-team-name { min-height: 38px; line-height: 1.2; }
+  /* "(25 + 2)" brak de regel af en duwde alles omlaag; de tellers eronder zeggen het ook. */
+  .ssk-een .ssk-clock-extra { display: none; }
+}
+/* Een gsm in de browser, met de adresbalk erbij: de reeks komt naast het menu en de klok wordt vlakker. */
+@media (max-height: 720px) {
+  .ssk-een { --gat: 8px; padding-block: 8px calc(8px + env(safe-area-inset-bottom)); }
+  .ssk-een .ssk-meta:not(.offline) { display: none; }
+  .ssk-een .ssk-home:has(.ssk-home-reeks) :is(.brand, .ssk-home-rest) { display: none; }
+  .ssk-een .ssk-home-reeks { display: block; }
+  .ssk-een .ssk-clock { padding: 7px; }
+  .ssk-een .ssk-clock-time { font-size: 32px; }
+  .ssk-een .ssk-clock-half { margin-top: 3px; }
+  .ssk-een .ssk-clock-action { margin-top: 3px; }
+  .ssk-een .ssk-cl-logo { padding: 3px; }
+  .ssk-een .ssk-cl-logo > * { zoom: 0.86; }
+  .ssk-een .ssk-clockadj-btn { min-height: 38px; }
+  .ssk-een .ssk-team { padding: 8px; }
+  .ssk-een .ssk-score { font-size: 40px; }
+  .ssk-een .ssk-team > .ssk-score { margin-top: 2px; }
+}
+@media (max-height: 620px) {
+  .ssk-een { --gat: 6px; --knop-h: 42px; --tel-h: 44px; --doel: 80px; }
+  .ssk-een .ssk-clockrow .ssk-clock { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; text-align: left; }
+  .ssk-een .ssk-clock-time { grid-row: span 2; }
+  .ssk-een .ssk-cl-logo { display: none; }
+  .ssk-een .ssk-score { font-size: 34px; }
+}
+/* Een gsm op zijn kant: de ploegen links en rechts, klok en einde in het midden. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .ssk-een { --doel: 70px; display: grid; grid-template: auto 1fr / 1fr minmax(210px, 0.8fr) 1fr; max-width: none; padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+  .ssk-een .ssk-board { display: contents; }
+  .ssk-een .ssk-team { grid-area: 1 / 1 / 3 / 2; grid-template-rows: auto auto minmax(var(--doel), 1fr) auto auto; }
+  .ssk-een .ssk-team.side-away { grid-area: 1 / 3 / 3 / 4; }
+  .ssk-een .ssk-team-name { min-height: 40px; }
+  .ssk-een .ssk-clockrow .ssk-clock { display: block; text-align: center; }
+  .ssk-een :is(.ssk-clock-extra, .ssk-clockadj-lbl, .ssk-testknop span) { display: none; }
+  .ssk-een .ssk-clockadj-btn { flex: 1; min-width: 0; }
+  .ssk-kop { grid-area: 1 / 2; }
+  .ssk-onder { grid-area: 2 / 2; grid-template-columns: 1fr; align-content: end; gap: var(--gat); }
+  .ssk-een > :is(.ssk-done, .ssk-test, .ssk-error) { grid-column: 1 / -1; }
+}
+
+/* Het menu en de bladen die eruit komen (Tafelmenu.tsx). */
+.tm-lijst { display: grid; gap: 8px; }
+.tm-lijst .pb-knop { justify-content: flex-start; min-height: 54px; }
+.tm-lijst .gevaar { color: var(--fout); }
+.tm-ploeg { display: grid; gap: 4px; }
+.tm-ploeg p { display: flex; align-items: center; justify-content: space-between; margin: 0; color: var(--dim-strong); font-weight: 600; }
+.tm-ploeg b { color: var(--txt); }
+.tm-stap { display: inline-flex; align-items: center; }
+.tm-stap b { min-width: 44px; font-size: 1.24rem; font-variant-numeric: tabular-nums; text-align: center; }
+.tm-stap button { width: 52px; height: 48px; border: 0; border-radius: var(--r-control); background: var(--knop-2); color: var(--txt); font: inherit; font-size: 1.4rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.tm-stap button:disabled { opacity: 0.35; cursor: default; }
+.tm-code { display: flex; gap: 8px; }
+.tm-code input { font-size: 1.5rem; letter-spacing: 0.18em; text-align: center; }
+.tm-code .pb-knop { flex: 0 0 auto; }
+.pb .ssk-test { margin-top: 0; padding: 0; border: 0; }
