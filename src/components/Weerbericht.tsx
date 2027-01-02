@@ -92,7 +92,7 @@ function Scene({ code, isDag, wind }: { code: number; isDag: boolean; wind: numb
           <span className="wbr-bliksem" />
         </>
       )}
-      {scene === 'mist' && [0, 1, 2].map((i) => <span key={`m${i}`} className="wbr-mist" style={{ top: `${38 + i * 18}%`, animationDelay: `${-i * 4}s` }} />)}
+      {scene === 'mist' && [0, 1, 2].map((i) => <span key={`m${i}`} className="wbr-mistbaan" style={{ top: `${38 + i * 18}%`, animationDelay: `${-i * 4}s` }} />)}
       {Array.from({ length: strepen }, (_, i) => (
         <span key={`r${i}`} className="wbr-windstreep" style={{ top: `${20 + spreid(i, strepen) * 60}%`, animationDelay: `${i * 0.37}s` }} />
       ))}
@@ -181,7 +181,7 @@ export function Weerbericht({ onClose, loc }: { onClose: () => void; loc: Loc })
         ) : (
           <>
             {/* Held: de bewegende scène met het weer van nu erover. */}
-            <section className="wbr-held">
+            <section className={`wbr-held${w.nu.isDag ? '' : ' donker'}`}>
               <Scene code={w.nu.code} isDag={w.nu.isDag} wind={w.nu.wind} />
               <div className="wbr-held-tekst">
                 <span className="wbr-plaats">📍 {loc.place}</span>

@@ -15,7 +15,7 @@
    Schermen die altijd donker zijn (kantine-tv, veldscherm, 3D) herhalen de tokens met
    color-scheme: dark, zo kloppen ze ook midden in een lichte pagina. */
 :root,
-.kt-screen, .kt-tile, .gk, .sk, .rad, .radteaser, .vk-scene, .vk-kaart-beeld, .wbr,
+.kt-screen, .kt-tile, .gk, .sk, .rad, .radteaser, .vk-scene, .vk-kaart-beeld,
 .rb, .an-recap-aurora, .pan-card, .sc-card, .wr-card, .pp-card, .donker {
   --bg: light-dark(#eef1f5, #090a0c);
   --bg-2: light-dark(#e6eaf0, #0f1116);
@@ -49,7 +49,7 @@
   --card-shadow: none;
   --zweef-schaduw: 0 12px 32px light-dark(#10182833, rgba(0, 0, 0, 0.5));
 }
-.kt-screen, .kt-tile, .gk, .sk, .rad, .radteaser, .vk-scene, .vk-kaart-beeld, .wbr,
+.kt-screen, .kt-tile, .gk, .sk, .rad, .radteaser, .vk-scene, .vk-kaart-beeld,
 .rb, .an-recap-aurora, .pan-card, .sc-card, .wr-card, .pp-card, .donker {
   color-scheme: dark;
   color: var(--txt);

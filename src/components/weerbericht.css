@@ -1,16 +1,19 @@
 /* Uitgebreid weerbericht (components/Weerbericht.tsx). Hangt onder dezelfde .wx-pop-laag als de
    vroegere urenlijst (positie, in-/uitfaden en Escape blijven gelijk), maar breder en rijker:
    een bewegende weerscène, tegels, een urenstrip met temperatuurlijn en de komende dagen.
-   Alle beweging is transform/opacity (compositor), en enkel zolang het venster open is. */
+   Alle beweging is transform/opacity (compositor), en enkel zolang het venster open is.
+
+   Volgt het gekozen thema. In het licht loopt een daghemel onderaan uit in wit, met donkere tekst erop. Een
+   nachthemel blijft in beide donker: dan krijgt .wbr-held de klas `donker`. */
 
 .wx-pop.wbr {
   width: min(390px, calc(100vw - 16px));
   padding: 0;
   overflow-x: hidden;
-  background: linear-gradient(180deg, #0d1118, #07090d);
-  border: 1px solid color-mix(in srgb, #fff 9%, #1a1f28);
+  background: linear-gradient(180deg, light-dark(#ffffff, #0d1118), light-dark(#f7f9fc, #07090d));
+  border: 1px solid light-dark(#d3dae3, color-mix(in srgb, #fff 9%, #1a1f28));
   border-radius: var(--r-card);
-  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 24px 60px -18px light-dark(#1018285c, rgba(0, 0, 0, 0.9));
 }
 .wbr-sluit {
   position: absolute;
@@ -20,14 +23,14 @@
   width: 30px;
   height: 30px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(6, 10, 16, 0.45);
-  color: #fff;
+  border: 1px solid light-dark(#10182829, rgba(255, 255, 255, 0.25));
+  background: light-dark(rgba(255, 255, 255, 0.8), rgba(6, 10, 16, 0.45));
+  color: light-dark(#161b22, #fff);
   font-size: 0.85rem;
   cursor: pointer;
   backdrop-filter: blur(6px);
 }
-.wbr-sluit:hover { background: rgba(6, 10, 16, 0.7); }
+.wbr-sluit:hover { background: light-dark(#ffffff, rgba(6, 10, 16, 0.7)); }
 .wbr-laden {
   padding: 34px 16px;
   text-align: center;
@@ -45,7 +48,8 @@
   position: relative;
   height: 190px;
   overflow: hidden;
-  border-radius: 18px 18px 0 0;
+  /* Zelfde ronding als het venster, min de rand: anders piept de achtergrond in de hoeken. */
+  border-radius: calc(var(--r-card) - 1px) calc(var(--r-card) - 1px) 0 0;
 }
 .wbr-held-tekst {
   position: absolute;
@@ -54,8 +58,8 @@
   z-index: 3;
   display: flex;
   flex-direction: column;
-  color: #fff;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+  color: light-dark(#161b22, #fff);
+  text-shadow: 0 2px 14px light-dark(rgba(255, 255, 255, 0.75), rgba(0, 0, 0, 0.55));
 }
 .wbr-plaats { font-size: 0.76rem; font-weight: 700; opacity: 0.92; }
 .wbr-temp {
@@ -74,23 +78,23 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  /* Hemel per weertype; onderaan altijd naar donker zodat de tekst leesbaar blijft. */
-  background: linear-gradient(180deg, #3f8fe0 0%, #2a6fc2 55%, #123a6b 100%);
+  /* Hemel per weertype; onderaan naar wit (licht) of donker, zodat de tekst leesbaar blijft. */
+  background: linear-gradient(180deg, light-dark(#58aef5, #3f8fe0) 0%, light-dark(#a9d6fb, #2a6fc2) 55%, light-dark(#eaf5fe, #123a6b) 100%);
 }
 .wbr-scene::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(180deg, transparent 35%, rgba(4, 7, 12, 0.55) 100%);
+  background: linear-gradient(180deg, transparent 35%, light-dark(rgba(255, 255, 255, 0.6), rgba(4, 7, 12, 0.55)) 100%);
   pointer-events: none;
 }
-.wbr-halfbewolkt { background: linear-gradient(180deg, #4d8fd6 0%, #3470b5 55%, #163a66 100%); }
-.wbr-bewolkt { background: linear-gradient(180deg, #7b8a9e 0%, #56657a 55%, #262f3d 100%); }
-.wbr-mist { background: linear-gradient(180deg, #9aa6b4 0%, #6d7988 55%, #2c3440 100%); }
-.wbr-motregen, .wbr-regen { background: linear-gradient(180deg, #4f5d72 0%, #36435a 55%, #151c28 100%); }
-.wbr-sneeuw { background: linear-gradient(180deg, #a9bdd6 0%, #7d93b2 55%, #2d3a52 100%); }
-.wbr-onweer { background: linear-gradient(180deg, #33334a 0%, #23243a 55%, #0e0f1a 100%); }
+.wbr-halfbewolkt { background: linear-gradient(180deg, light-dark(#6db6f3, #4d8fd6) 0%, light-dark(#b4d9f8, #3470b5) 55%, light-dark(#ecf5fd, #163a66) 100%); }
+.wbr-bewolkt { background: linear-gradient(180deg, light-dark(#a5b4c6, #7b8a9e) 0%, light-dark(#ccd6e1, #56657a) 55%, light-dark(#f0f3f7, #262f3d) 100%); }
+.wbr-mist { background: linear-gradient(180deg, light-dark(#b9c3ce, #9aa6b4) 0%, light-dark(#d5dce3, #6d7988) 55%, light-dark(#f1f4f7, #2c3440) 100%); }
+.wbr-motregen, .wbr-regen { background: linear-gradient(180deg, light-dark(#8d9fb6, #4f5d72) 0%, light-dark(#bccadb, #36435a) 55%, light-dark(#eaeff5, #151c28) 100%); }
+.wbr-sneeuw { background: linear-gradient(180deg, light-dark(#8fabcc, #a9bdd6) 0%, light-dark(#bdd0e5, #7d93b2) 55%, light-dark(#edf3f9, #2d3a52) 100%); }
+.wbr-onweer { background: linear-gradient(180deg, light-dark(#7c81a0, #33334a) 0%, light-dark(#b4b8cd, #23243a) 55%, light-dark(#e9ebf2, #0e0f1a) 100%); }
 .wbr-scene.nacht { background: linear-gradient(180deg, #0b1630 0%, #0a1226 55%, #050913 100%); }
 .wbr-scene.nacht.wbr-bewolkt, .wbr-scene.nacht.wbr-mist { background: linear-gradient(180deg, #1d2534 0%, #141a26 55%, #07090f 100%); }
 .wbr-scene.nacht.wbr-regen, .wbr-scene.nacht.wbr-motregen, .wbr-scene.nacht.wbr-onweer { background: linear-gradient(180deg, #141a2a 0%, #0e1320 55%, #05070d 100%); }
@@ -160,9 +164,10 @@
   z-index: 1;
   width: 130px;
   height: 40px;
-  border-radius: var(--r-tag);
+  /* Een wolk is rond: geen hoek uit de drie vaste maten. */
+  border-radius: 999px;
   background: linear-gradient(180deg, #ffffff, #dbe3ec);
-  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 24px -8px light-dark(#1018284d, rgba(0, 0, 0, 0.35));
   opacity: 0.94;
   animation: wbr-drijf 26s linear infinite;
 }
@@ -190,7 +195,7 @@
   width: 2px;
   height: 16px;
   border-radius: 2px;
-  background: linear-gradient(180deg, rgba(190, 220, 255, 0), rgba(190, 220, 255, 0.85));
+  background: linear-gradient(180deg, light-dark(rgba(36, 92, 160, 0), rgba(190, 220, 255, 0)), light-dark(rgba(36, 92, 160, 0.75), rgba(190, 220, 255, 0.85)));
   animation: wbr-val 0.7s linear infinite;
 }
 .wbr-druppel.fijn { height: 9px; width: 1.5px; opacity: 0.7; }
@@ -207,7 +212,7 @@
   height: 6px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 6px light-dark(rgba(52, 88, 132, 0.6), rgba(255, 255, 255, 0.8));
   animation: wbr-dwarrel 3.6s linear infinite;
 }
 @keyframes wbr-dwarrel {
@@ -243,15 +248,15 @@
   0%, 62%, 66%, 70%, 100% { opacity: 0; }
   63%, 68% { opacity: 1; }
 }
-/* Mist: brede, zachte banen die heen en weer schuiven. */
-.wbr-mist {
+/* Mist: brede, zachte banen die heen en weer schuiven. Een eigen naam: `wbr-mist` is de hemel zelf. */
+.wbr-mistbaan {
   position: absolute;
   left: -30%;
   z-index: 1;
   width: 160%;
   height: 26px;
   border-radius: 999px;
-  background: linear-gradient(90deg, transparent, rgba(235, 240, 246, 0.55), transparent);
+  background: linear-gradient(90deg, transparent, light-dark(rgba(255, 255, 255, 0.85), rgba(235, 240, 246, 0.55)), transparent);
   filter: blur(4px);
   animation: wbr-mist 12s ease-in-out infinite alternate;
 }
@@ -267,7 +272,7 @@
   width: 70px;
   height: 2px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.65);
+  background: light-dark(rgba(40, 82, 134, 0.4), rgba(255, 255, 255, 0.65));
   animation: wbr-waai var(--wbr-windduur, 1.6s) linear infinite;
 }
 @keyframes wbr-waai {
@@ -304,8 +309,8 @@
   min-width: 0;
   padding: 10px 10px;
   border-radius: var(--r-card);
-  background: rgba(255, 255, 255, 0.06);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  background: light-dark(#f1f4f8, rgba(255, 255, 255, 0.06));
+  box-shadow: inset 0 0 0 1px light-dark(#e0e6ed, rgba(255, 255, 255, 0.06));
 }
 .wbr-tegel-wind {
   grid-column: 1 / -1;
@@ -323,7 +328,7 @@
   display: block;
   height: 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: light-dark(#dbe2ea, rgba(255, 255, 255, 0.08));
   overflow: hidden;
 }
 .wbr-meter > span {
@@ -331,11 +336,11 @@
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, #5aa9ff, #2f7bff);
-  box-shadow: 0 0 8px rgba(80, 160, 255, 0.7);
+  box-shadow: 0 0 8px light-dark(transparent, rgba(80, 160, 255, 0.7));
   transform-origin: left;
   animation: wbr-groei 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
-.wbr-meter.vocht > span { background: linear-gradient(90deg, #7ce0d0, #22b8a6); box-shadow: 0 0 8px rgba(40, 200, 180, 0.6); }
+.wbr-meter.vocht > span { background: linear-gradient(90deg, #7ce0d0, #22b8a6); box-shadow: 0 0 8px light-dark(transparent, rgba(40, 200, 180, 0.6)); }
 @keyframes wbr-groei {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
@@ -348,11 +353,11 @@
   width: 78px;
   height: 78px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 70%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 0 0 9px rgba(255, 255, 255, 0.025), 0 6px 18px -8px rgba(0, 0, 0, 0.8);
+  background: radial-gradient(circle at 50% 40%, light-dark(#ffffff, rgba(255, 255, 255, 0.1)), light-dark(#fafbfd, rgba(255, 255, 255, 0.02)) 70%);
+  box-shadow: inset 0 0 0 1px light-dark(#c9d2dd, rgba(255, 255, 255, 0.14)), inset 0 0 0 9px light-dark(#10182808, rgba(255, 255, 255, 0.025)), 0 6px 18px -8px light-dark(#10182840, rgba(0, 0, 0, 0.8));
 }
 .wbr-kompas > span[class^='wbr-kompas-'] { position: absolute; font-size: 0.6rem; font-weight: 800; color: var(--dim); }
-.wbr-kompas-n { top: 4px; left: 50%; transform: translateX(-50%); color: #ff6b6b !important; }
+.wbr-kompas-n { top: 4px; left: 50%; transform: translateX(-50%); color: light-dark(#c21e35, #ff6b6b) !important; }
 .wbr-kompas-z { bottom: 4px; left: 50%; transform: translateX(-50%); }
 .wbr-kompas-o { right: 6px; top: 50%; transform: translateY(-50%); }
 .wbr-kompas-w { left: 6px; top: 50%; transform: translateY(-50%); }
@@ -394,8 +399,8 @@
   height: 8px;
   margin: -4px 0 0 -4px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
+  background: light-dark(#161b22, #fff);
+  box-shadow: 0 0 0 3px light-dark(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.15));
 }
 
 /* ── Komende uren ────────────────────────────────────────────────────────── */
@@ -413,9 +418,9 @@
 }
 .wbr-uren-binnen { position: relative; }
 .wbr-lijn { display: block; position: absolute; top: 18px; left: 0; pointer-events: none; }
-.wbr-lijn-pad { stroke: #ffb547; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(255, 181, 71, 0.6)); }
-.wbr-lijn-punt { fill: #ffb547; }
-.wbr-lijn-nu { fill: #fff; stroke: #ffb547; stroke-width: 2; }
+.wbr-lijn-pad { stroke: light-dark(#d97a00, #ffb547); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 4px light-dark(transparent, rgba(255, 181, 71, 0.6))); }
+.wbr-lijn-punt { fill: light-dark(#d97a00, #ffb547); }
+.wbr-lijn-nu { fill: #fff; stroke: light-dark(#d97a00, #ffb547); stroke-width: 2; }
 .wbr-uren-rij { display: flex; }
 .wbr-uur {
   flex: 0 0 var(--wbr-kolom, 54px);
@@ -430,6 +435,8 @@
 .wbr-uur-temp { font-size: 0.8rem; font-weight: 800; color: var(--txt); font-variant-numeric: tabular-nums; height: 18px; line-height: 18px; }
 /* Ruimte voor de temperatuurlijn die erover ligt. */
 .wbr-uur-ico { margin-top: 46px; font-size: 1.15rem; line-height: 1; }
+/* Een witte wolk of sneeuwvlok heeft op een lichte achtergrond een randje nodig. */
+.wbr-uur-ico, .wbr-dag-ico { filter: drop-shadow(0 0 1px light-dark(#10182899, transparent)); }
 .wbr-uur-wind { display: inline-flex; align-items: center; gap: 2px; font-size: 0.7rem; color: var(--dim-strong); font-variant-numeric: tabular-nums; }
 .wbr-uur-pijl { display: inline-block; color: var(--accent); font-weight: 900; }
 .wbr-uur-regen {
@@ -437,7 +444,7 @@
   width: 10px;
   height: 30px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.06);
+  background: light-dark(#dbe2ea, rgba(255, 255, 255, 0.06));
   overflow: hidden;
 }
 .wbr-uur-regen > span {
@@ -454,12 +461,12 @@
   from { transform: scaleY(0); }
   to { transform: scaleY(1); }
 }
-.wbr-uur-kans { font-size: 0.66rem; font-weight: 700; color: #7dbbff; height: 12px; line-height: 12px; font-variant-numeric: tabular-nums; }
+.wbr-uur-kans { font-size: 0.66rem; font-weight: 700; color: light-dark(#1951a0, #7dbbff); height: 12px; line-height: 12px; font-variant-numeric: tabular-nums; }
 .wbr-uur-label { font-size: 0.7rem; font-weight: 700; color: var(--dim); }
 .wbr-uur.nu .wbr-uur-label { color: var(--accent); }
 
 /* ── Komende dagen ───────────────────────────────────────────────────────── */
-.wbr-dagen { padding: 4px 0 4px; border-top: 1px solid rgba(255, 255, 255, 0.06); margin-top: 2px; }
+.wbr-dagen { padding: 4px 0 4px; border-top: 1px solid light-dark(#e0e6ed, rgba(255, 255, 255, 0.06)); margin-top: 2px; }
 .wbr-dagen .wbr-kop { padding-top: 10px; }
 .wbr-dag {
   display: grid;
@@ -469,17 +476,17 @@
   padding: 6px 14px;
   font-size: 0.86rem;
 }
-.wbr-dag:nth-child(even) { background: rgba(255, 255, 255, 0.025); }
+.wbr-dag:nth-child(even) { background: light-dark(#10182808, rgba(255, 255, 255, 0.025)); }
 .wbr-dag-naam { font-weight: 800; color: var(--txt); }
 .wbr-dag-ico { font-size: 1.05rem; text-align: center; }
-.wbr-dag-kans { font-size: 0.72rem; font-weight: 700; color: #7dbbff; }
+.wbr-dag-kans { font-size: 0.72rem; font-weight: 700; color: light-dark(#1951a0, #7dbbff); }
 .wbr-dag-min { text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
 .wbr-dag-max { font-weight: 800; color: var(--txt); font-variant-numeric: tabular-nums; }
 .wbr-dag-balk {
   position: relative;
   height: 6px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
+  background: light-dark(#dbe2ea, rgba(255, 255, 255, 0.07));
 }
 .wbr-dag-balk > span {
   position: absolute;
@@ -487,7 +494,7 @@
   bottom: 0;
   border-radius: inherit;
   background: linear-gradient(90deg, #5aa9ff, #ffd23f 60%, #ff8a3d);
-  box-shadow: 0 0 8px rgba(255, 190, 80, 0.45);
+  box-shadow: 0 0 8px light-dark(transparent, rgba(255, 190, 80, 0.45));
 }
 
 .wbr-voet {
@@ -495,7 +502,7 @@
   padding: 10px 14px 12px;
   font-size: 0.68rem;
   color: var(--dim);
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid light-dark(#e0e6ed, rgba(255, 255, 255, 0.06));
 }
 
 /* Wie liever geen beweging ziet, krijgt een stilstaande scène. */
