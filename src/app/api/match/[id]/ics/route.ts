@@ -1,8 +1,8 @@
 import { formatDateTimeBE } from '@/lib/datetime'
 import { buildMatchState } from '@/lib/match-engine'
-import { buildMatchIcs, icsFilename } from '@/lib/match-ics'
+import { agendaReeks, buildMatchIcs, icsFilename } from '@/lib/match-ics'
+import { basisUrl } from '@/lib/oauth'
 import { getPayloadClient } from '@/lib/payload-client'
-import { reeksNaam, type Reeks } from '@/lib/reeksen'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,11 +25,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     const date = (doc as { date?: string }).date
     if (!date) return new Response('Geen datum', { status: 404 })
 
-    const reeks = (doc as { reeks?: Reeks }).reeks ? reeksNaam((doc as { reeks?: Reeks }).reeks as Reeks) : null
+    const reeks = agendaReeks(doc)
     const club = ((doc as { homeTeam?: { club?: { accommodatie?: string; plaats?: string } } }).homeTeam)?.club
     const location = club?.accommodatie?.trim() || club?.plaats?.trim() || null
-    const origin = new URL(req.url).origin
-    const url = `${origin}/match/${matchId}`
+    // Achter de Railway-proxy is req.url intern (localhost:8080); de link moet bij iedereen openen.
+    const url = `${basisUrl(req)}/match/${matchId}`
     const home = state.teams.home.name
     const away = state.teams.away.name
 
