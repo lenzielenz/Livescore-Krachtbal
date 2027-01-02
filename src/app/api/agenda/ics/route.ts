@@ -1,6 +1,7 @@
 import { competitionWhere } from '@/lib/analyse-access'
 import { formatDateTimeBE } from '@/lib/datetime'
-import { buildMultiMatchIcs, icsFilenameFor, type MatchIcsInput } from '@/lib/match-ics'
+import { agendaReeks, buildMultiMatchIcs, icsFilenameFor, type MatchIcsInput } from '@/lib/match-ics'
+import { basisUrl } from '@/lib/oauth'
 import { getPayloadClient } from '@/lib/payload-client'
 import { reeksNaam, type Reeks } from '@/lib/reeksen'
 import type { Where } from 'payload'
@@ -62,7 +63,8 @@ export async function GET(req: Request) {
       limit: MAX_MATCHES,
     })
 
-    const origin = url.origin
+    // Achter de Railway-proxy is req.url intern (localhost:8080); de link moet bij iedereen openen.
+    const origin = basisUrl(req)
     const events: MatchIcsInput[] = matchesRes.docs
       .filter((m) => m.date)
       .map((m) => {
@@ -70,7 +72,7 @@ export async function GET(req: Request) {
         const away = (m.awayTeam && typeof m.awayTeam === 'object' ? m.awayTeam.name : null) ?? 'Bezoekers'
         const club = m.homeTeam && typeof m.homeTeam === 'object' && m.homeTeam.club && typeof m.homeTeam.club === 'object' ? m.homeTeam.club : null
         const location = club?.accommodatie?.trim() || club?.plaats?.trim() || null
-        const reeksLabel = m.reeks ? reeksNaam(m.reeks as Reeks) : null
+        const reeksLabel = agendaReeks(m)
         const matchUrl = `${origin}/match/${m.id}`
         return {
           id: m.id,

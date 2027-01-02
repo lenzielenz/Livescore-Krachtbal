@@ -20,7 +20,7 @@ import { mayEditMatchVideo } from '@/lib/video-access'
 import { dateStrBE, formatDateTimeBE, formatTimeBE } from '@/lib/datetime'
 import { buildExpectedScore } from '@/lib/expected-score'
 import { googleCalendarUrl } from '@/lib/google-calendar'
-import { matchTitel } from '@/lib/match-ics'
+import { agendaReeks, matchTitel } from '@/lib/match-ics'
 import { isVeldschermPreMatchLead } from '@/lib/field-screens'
 import { buildMatchSheet, buildMatchState, buildMatchStats, buildTimeline } from '@/lib/match-engine'
 import { getPayloadClient } from '@/lib/payload-client'
@@ -274,7 +274,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
     // Het terrein is altijd dat van de thuisploeg: accommodatie als de club ze invulde, anders de gemeente.
     const terrein = accommodatie || homeClub?.plaats?.trim() || null
     googleAgenda = googleCalendarUrl({
-      title: matchTitel(state.teams.home.name, state.teams.away.name, reeks),
+      title: matchTitel(state.teams.home.name, state.teams.away.name, agendaReeks(matchDoc)),
       startIso: matchDatum,
       location: terrein,
       details: [

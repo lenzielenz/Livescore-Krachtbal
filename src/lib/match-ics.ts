@@ -2,6 +2,9 @@
 // Laat supporters een wedstrijd in hun agenda (Google/Apple/Outlook) zetten — een functie die de
 // grote live-score/teamapps standaard bieden. Pure functies → los testbaar.
 
+import { bekerDef, isBekerMatch } from './beker'
+import { reeksNaam } from './reeksen'
+
 /** Tekst veilig maken voor een ICS-waarde (RFC 5545: \ ; , en nieuwe regels escapen). */
 export function icsEscape(s: string): string {
   return String(s)
@@ -69,13 +72,24 @@ function alarmLines(minuten: number[] | undefined, summary: string): string[] {
 }
 
 /**
- * Titel zoals ze in een agenda thuishoort. In je agenda staat van alles door elkaar, dus begint ze
- * met de sport; daarna de affiche en de reeks, zodat je bij drie ploegen in één gezin meteen ziet
- * wélke wedstrijd het is.
+ * De reeks zoals ze vooraan in de agendatitel staat. Een beker krijgt zijn eigen naam ("Beker U12"
+ * i.p.v. enkel "Beker") en een testwedstrijd de reeks waarvoor ze telt: anders zie je vooraan nog
+ * altijd niet voor wélke ploeg het is.
+ */
+export function agendaReeks(m: { reeks?: unknown; bekerCode?: unknown; testVoor?: unknown } | null | undefined): string | null {
+  if (m?.testVoor) return `Testwedstrijd ${reeksNaam(m.testVoor)}`
+  if (isBekerMatch(m)) return bekerDef(m?.bekerCode)?.naam ?? 'Beker'
+  return m?.reeks ? reeksNaam(m.reeks) : null
+}
+
+/**
+ * Titel zoals ze in een agenda thuishoort: eerst de reeks, dan de affiche. Een agenda op gsm kapt
+ * lange titels af, dus wat je nodig hebt om de wedstrijden van een gezin met drie ploegen uit
+ * elkaar te houden, staat vooraan.
  */
 export function matchTitel(home: string, away: string, reeks?: string | null): string {
   const affiche = `${home} – ${away}`
-  return reeks ? `Krachtbal: ${affiche} (${reeks})` : `Krachtbal: ${affiche}`
+  return reeks ? `${reeks}: ${affiche}` : affiche
 }
 
 function eventLines(o: MatchIcsInput): (string | null)[] {

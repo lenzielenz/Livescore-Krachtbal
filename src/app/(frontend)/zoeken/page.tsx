@@ -9,7 +9,7 @@ import { TeamLogo } from '@/components/TeamLogo'
 import { competitionWhere } from '@/lib/analyse-access'
 import { formatDateTimeBE } from '@/lib/datetime'
 import { googleCalendarUrl } from '@/lib/google-calendar'
-import { matchTitel } from '@/lib/match-ics'
+import { agendaReeks, matchTitel } from '@/lib/match-ics'
 import { clubColors, clubLogoFit, clubLogoUrl } from '@/lib/match-engine'
 import { getPayloadClient } from '@/lib/payload-client'
 import { reeksNaam, type Reeks } from '@/lib/reeksen'
@@ -271,7 +271,7 @@ function WedstrijdRegel({
 
   // Zelfde titel als in het .ics-bestand (match-ics.ts), zodat een wedstrijd er in je agenda
   // hetzelfde uitziet langs welke weg je ze ook toevoegde.
-  const titel = matchTitel(homeNaam, awayNaam, reeksLabel)
+  const titel = matchTitel(homeNaam, awayNaam, agendaReeks(m))
   // De locatie is altijd het terrein van de THUISPLOEG: de accommodatie als de club ze invulde,
   // anders de gemeente. Zo weet je waar je moet zijn zonder de wedstrijdpagina te openen.
   const google = datum

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 
-import { buildMatchIcs, buildMultiMatchIcs, icsEscape, icsFilename, icsFilenameFor, toIcsUtc } from '@/lib/match-ics'
+import { agendaReeks, buildMatchIcs, buildMultiMatchIcs, icsEscape, icsFilename, icsFilenameFor, matchTitel, toIcsUtc } from '@/lib/match-ics'
 
 describe('toIcsUtc', () => {
   it('formatteert als YYYYMMDDTHHMMSSZ in UTC', () => {
@@ -43,6 +43,25 @@ describe('buildMatchIcs', () => {
   it('respecteert een eigen duur', () => {
     const short = buildMatchIcs({ id: 1, home: 'A', away: 'B', startIso: '2026-06-17T18:00:00Z', durationMin: 90 })
     expect(short).toContain('DTEND:20260617T193000Z')
+  })
+})
+
+describe('titel in de agenda', () => {
+  it('begint met de reeks en laat het woord krachtbal weg', () => {
+    expect(matchTitel('KBC St. Michiels 2', 'Sporting Brugge', 'U12-2')).toBe('U12-2: KBC St. Michiels 2 – Sporting Brugge')
+    const ics = buildMatchIcs({ id: 1, home: 'A', away: 'B', reeks: 'U12-2', startIso: '2027-04-17T10:00:00Z' })
+    expect(ics).toContain('SUMMARY:U12-2: A – B\r\n')
+    expect(ics).not.toContain('Krachtbal:')
+  })
+  it('toont enkel de affiche zonder reeks', () => {
+    expect(matchTitel('A', 'B')).toBe('A – B')
+  })
+  it('noemt bij een beker en een testwedstrijd ook de reeks', () => {
+    expect(agendaReeks({ reeks: 'U12-2' })).toBe('U12-2')
+    expect(agendaReeks({ reeks: 'beker', bekerCode: 'BU12' })).toBe('Beker U12')
+    expect(agendaReeks({ reeks: 'beker' })).toBe('Beker')
+    expect(agendaReeks({ reeks: 'andere', testVoor: 'LH' })).toBe('Testwedstrijd Landelijke Heren')
+    expect(agendaReeks({})).toBeNull()
   })
 })
 
