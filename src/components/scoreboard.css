@@ -55,11 +55,11 @@
      tekstzone eronder sowieso rustig. */
   background: linear-gradient(
     100deg,
-    color-mix(in srgb, var(--home) 46%, transparent) 0%,
-    color-mix(in srgb, var(--home) 20%, transparent) calc(var(--home-share) * 100% - 30%),
+    light-dark(color-mix(in srgb, var(--home) 58%, transparent), color-mix(in srgb, var(--home) 46%, transparent)) 0%,
+    light-dark(color-mix(in srgb, var(--home) 26%, transparent), color-mix(in srgb, var(--home) 20%, transparent)) calc(var(--home-share) * 100% - 30%),
     transparent calc(var(--home-share) * 100%),
-    color-mix(in srgb, var(--away) 20%, transparent) calc(var(--home-share) * 100% + 30%),
-    color-mix(in srgb, var(--away) 46%, transparent) 100%
+    light-dark(color-mix(in srgb, var(--away) 26%, transparent), color-mix(in srgb, var(--away) 20%, transparent)) calc(var(--home-share) * 100% + 30%),
+    light-dark(color-mix(in srgb, var(--away) 58%, transparent), color-mix(in srgb, var(--away) 46%, transparent)) 100%
   );
   opacity: 0.95;
 }
@@ -133,6 +133,7 @@
   border-radius: var(--r-tag);
   border: 1px solid var(--line);
   color: var(--dim-strong);
+  background: light-dark(rgba(255, 255, 255, 0.82), transparent);
   white-space: nowrap;
 }
 .sb-trust.confirmed { border-color: color-mix(in srgb, var(--pop) 45%, transparent); color: var(--pop); }

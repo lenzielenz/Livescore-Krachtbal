@@ -878,7 +878,7 @@ export function LiveBoard({
                           <Link href={`/ploegen/${m.home.teamId}`} className="lbl-logo" onClick={(e) => e.stopPropagation()} aria-label={`${m.home.name} — seizoensagenda`}>
                             <TeamLogo name={m.home.name} logoUrl={m.home.logoUrl} logoFit={m.home.logoFit} side="home" size={44} ringColor={m.home.colors?.primary} lazy />
                           </Link>
-                          <span className="lbl-center">
+                          <span className={`lbl-center${played ? ' stand' : ''}`}>
                             {/* Bekerwedstrijd: altijd herkenbaar, ook in de "nu live"-lijst of bij sorteren op tijd. */}
                             {m.beker && (
                               <span className="lb-bekerbadge" title={m.beker}>

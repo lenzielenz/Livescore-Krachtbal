@@ -49,8 +49,9 @@ stand. De keuze staat per toestel in `localStorage` (`src/lib/thema.ts`).
   kloppen in beide thema's.
 - Een eigen kleur schrijf je als `light-dark(licht, donker)`, nooit als losse hex voor tekst. ⚙️
 - Tekst op een vol vlak: `--knop-txt` op `--accent`, wit op `--live`.
-- Scorebord, affiche en wedstrijdkaart volgen het thema: de clubkleuren worden in het licht een zachte tint op wit
-  (`clubkleurInThema` in `src/lib/club-colors.ts`), in het donker blijven ze vol.
+- Scorebord, affiche en wedstrijdkaart volgen het thema, maar de clubkleuren zijn in beide vol: geen fletse tint op
+  wit. Wat erop staat (stand, uur, ster) krijgt in het licht een wit vlak, zodat het ook op een zwarte club leesbaar
+  blijft. Een clubkleur als tekst of cijfer gaat via `clubkleurInThema` (`src/lib/club-colors.ts`).
 - Altijd donker: kantine-tv, veldscherm, uitgebreid aantekenen, 3D en rad. Zo'n
   scherm krijgt de klas `donker` (of staat in de lijst bovenaan `styles.css`).
 

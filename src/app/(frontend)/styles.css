@@ -1488,15 +1488,25 @@ body.kb-scherm .site-foot { display: none; }
   pointer-events: none;
   background: linear-gradient(
     115deg,
-    light-dark(color-mix(in srgb, var(--hc, var(--accent)) 52%, #fff), color-mix(in srgb, var(--hc, var(--accent)) 82%, #0a0e14)) 0%,
-    light-dark(color-mix(in srgb, var(--hc, var(--accent)) 14%, #fff), color-mix(in srgb, var(--hc, var(--accent)) 34%, #0c1018)) 40%,
-    light-dark(color-mix(in srgb, var(--ac, var(--accent)) 14%, #fff), color-mix(in srgb, var(--ac, var(--accent)) 34%, #0c1018)) 60%,
-    light-dark(color-mix(in srgb, var(--ac, var(--accent)) 52%, #fff), color-mix(in srgb, var(--ac, var(--accent)) 82%, #0a0e14)) 100%
+    light-dark(color-mix(in srgb, var(--hc, var(--accent)) 94%, #fff), color-mix(in srgb, var(--hc, var(--accent)) 82%, #0a0e14)) 0%,
+    light-dark(color-mix(in srgb, var(--hc, var(--accent)) 46%, #fff), color-mix(in srgb, var(--hc, var(--accent)) 34%, #0c1018)) 40%,
+    light-dark(color-mix(in srgb, var(--ac, var(--accent)) 46%, #fff), color-mix(in srgb, var(--ac, var(--accent)) 34%, #0c1018)) 60%,
+    light-dark(color-mix(in srgb, var(--ac, var(--accent)) 94%, #fff), color-mix(in srgb, var(--ac, var(--accent)) 82%, #0a0e14)) 100%
   );
   background-size: 160% 160%;
   animation: match-affiche-glow 13s ease-in-out infinite;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, rgba(0, 0, 0, 0.25) 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 45%, rgba(0, 0, 0, 0.25) 100%);
+  /* Vol achter de logo's, rustig achter de namen. In het licht zakt de kleur sneller weg: de namen zijn er donker en
+     moeten ook bij een zwarte club leesbaar zijn. */
+  --masker: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 38%,
+    light-dark(rgba(0, 0, 0, 0.64), #000) 45%,
+    light-dark(rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.77)) 62%,
+    rgba(0, 0, 0, 0.25) 100%
+  );
+  -webkit-mask-image: var(--masker);
+  mask-image: var(--masker);
 }
 @keyframes match-affiche-glow {
   0%, 100% { background-position: 20% 30%; }
@@ -1512,7 +1522,7 @@ body.kb-scherm .site-foot { display: none; }
   height: 55%;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(180deg, light-dark(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.13)), rgba(255, 255, 255, 0));
+  background: linear-gradient(180deg, light-dark(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.13)), rgba(255, 255, 255, 0));
 }
 /* Logo en ploegnaam vormen één ondeelbare kolom. Zo delen thuis en uit exact dezelfde
    rasterlijnen, ook wanneer één ploegnaam over twee regels loopt of logo's anders zijn uitgesneden. */
